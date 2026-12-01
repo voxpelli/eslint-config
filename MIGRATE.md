@@ -66,7 +66,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 #### How to migrate
 
 1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later and target Node.js 22 in TypeScript, eg. by extending `@voxpelli/tsconfig/node22.json`, which includes `ESNext.Array`. Do this before running the autofix, so `Array.fromAsync()` is both available and type checked.
-2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint again after fixing.
+2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint and type check again after fixing. If a fix breaks TypeScript narrowing, as `Boolean(…) && …` from `unicorn/prefer-logical-operator-over-ternary` can, write the condition out instead of reverting the fix.
 3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
 4. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
 5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
