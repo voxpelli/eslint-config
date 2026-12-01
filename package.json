@@ -10,7 +10,7 @@
     "url": "git://github.com/voxpelli/eslint-config.git"
   },
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.23.0 || ^24.18.0 || >=26.4.0"
   },
   "type": "module",
   "exports": "./index.js",
@@ -48,10 +48,9 @@
     "test": "run-s check"
   },
   "devDependencies": {
-    "@types/eslint-plugin-security": "~3.0.1",
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.20.7",
     "@voxpelli/tsconfig": "^16.2.1",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "installed-check": "^10.0.1",
     "knip": "^6.32.2",
@@ -64,19 +63,19 @@
     "validate-conventional-commit": "^1.0.4"
   },
   "peerDependencies": {
-    "eslint": "^9.38.0"
+    "eslint": "^10.6.0"
   },
   "dependencies": {
-    "eslint-plugin-es-x": "^9.6.0",
-    "eslint-plugin-jsdoc": "^62.9.0",
-    "eslint-plugin-mocha": "^11.3.0",
-    "eslint-plugin-package-json": "^0.91.2",
-    "eslint-plugin-perfectionist": "^5.9.0",
-    "eslint-plugin-regexp": "^3.1.1",
-    "eslint-plugin-security": "^4.0.0",
-    "eslint-plugin-unicorn": "^64.0.0",
-    "globals": "^17.0.0",
-    "jsonc-eslint-parser": "^2.4.2",
-    "neostandard": "^0.14.0-next.1"
+    "eslint-plugin-es-x": "^10.1.0",
+    "eslint-plugin-jsdoc": "^65.6.2",
+    "eslint-plugin-mocha": "^12.0.2",
+    "eslint-plugin-package-json": "^1.14.0",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-regexp": "^3.3.3",
+    "eslint-plugin-security": "^4.2.1",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "globals": "^17.14.0",
+    "jsonc-eslint-parser": "^3.3.2",
+    "neostandard": "^0.14.1"
   }
 }

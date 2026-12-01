@@ -8,11 +8,11 @@ This guide covers breaking changes when upgrading `@voxpelli/eslint-config`.
 
 #### What broke
 
-Node.js 20 is no longer supported. This package now requires Node.js `^22.13.0 || >=24.0.0`.
+Node.js 20 is no longer supported, and neither are Node.js 25 or early releases of Node.js 22, 24 and 26. This package now requires Node.js `^22.23.0 || ^24.18.0 || >=26.4.0`, the range required by its newest bundled plugins.
 
 #### How to migrate
 
-Upgrade local development, CI, and deployment runtimes to Node.js 22.13.0 or later in the 22.x line, or Node.js 24.0.0 or later.
+Upgrade the runtimes you lint on (local development and CI) to Node.js 22.23.0 or later in the 22.x line, 24.18.0 or later in the 24.x line, or 26.4.0 or later. Since this is a development dependency, your own package's `engines` only needs to change if you lint on every supported runtime.
 
 ### Changed JavaScript and TypeScript defaults
 
@@ -34,3 +34,47 @@ The `cjs` option has been removed. ESM is now the expected standard mode for all
 
 1. Remove `cjs` from `voxpelli()` options. `.cjs` files receive the script Node.js configuration automatically.
 2. When using standalone profile factories, pass your base configuration's ignore patterns: `browserFiles(globs, ignores)` and `cliFiles(globs, ignores)`.
+
+### Requires ESLint 10
+
+#### What broke
+
+The `eslint` peer dependency is now `^10.6.0`; ESLint 9 is no longer supported. ESLint 10 also changes a default this config inherits: [`no-shadow-restricted-names`](https://eslint.org/docs/latest/rules/no-shadow-restricted-names) now reports shadowing of `globalThis`.
+
+#### How to migrate
+
+1. Upgrade with `npm install --save-dev eslint@^10.6.0` (or `install-peerdeps --dev @voxpelli/eslint-config`).
+2. Follow the [ESLint 10 migration guide](https://eslint.org/docs/latest/use/migrate-to-10.0.0) for anything outside this config, such as custom rules, `/* eslint-env */` comments and removed CLI flags.
+3. Rename any local variable or parameter called `globalThis`.
+
+### Updated bundled ESLint plugins
+
+#### What broke
+
+The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `eslint-plugin-mocha` 12, `eslint-plugin-jsdoc` 65, `eslint-plugin-package-json` 1, `eslint-plugin-es-x` 10 and `jsonc-eslint-parser` 3. As a result:
+
+* **New `unicorn` rules are enabled**, mostly auto-fixable (eg. `prefer-array-from-async`, `no-useless-else`, `require-spread-parentheses`, `prefer-split-limit`, `consistent-conditional-object-spread`, `prefer-unicode-code-point-escapes`). Opinionated readability rules are enabled as warnings (eg. `no-unreadable-for-of-expression`, `prefer-early-return`, `require-array-sort-compare`). New rules that conflict with this config's conventions are deactivated, see the README.
+* **`unicorn/prevent-abbreviations` was replaced by `unicorn/name-replacements`**, which stays deactivated. `unicorn/no-array-for-each` was removed upstream and is no longer enforced. Other deprecated rules were replaced: `no-hex-escape` (by `prefer-literal-ascii` and `prefer-unicode-code-point-escapes`), `no-instanceof-array` (by `no-instanceof-builtins`), `no-length-as-slice-end` (by `no-unnecessary-slice-end`), `no-array-push-push` (by `prefer-single-call`), `prefer-json-parse-buffer` (by `consistent-json-file-read`) and `prefer-dom-node-dataset` (by `dom-node-dataset`).
+* **Some `eslint-disable` comments become unused**, for example ones for `unicorn/no-hex-escape`, or ones for `unicorn/prefer-ternary` and `unicorn/import-style` whose behavior narrowed. `--report-unused-disable-directives` reports them.
+* **`eslint-plugin-mocha` removed rules**: `no-global-tests`, `no-hooks-for-single-case`, `no-return-and-callback`, `no-setup-in-describe`, `no-sibling-hooks` and `no-top-level-hooks`. Disable comments that name them now fail with "Definition for rule … was not found". New recommended rules such as `consistent-structure`, `no-async-and-done` and `no-top-level-tests` are enabled.
+* **`jsdoc/ts-ban-ts-comment`** warns on `// @ts-ignore` and on `// @ts-expect-error` without a description.
+* **`security/detect-invisible-characters`** warns on invisible Unicode characters in source code.
+* **`eslint-plugin-package-json`** adds `valid-*` rules for `browser`, `gypfile`, `libc` and `peerDependenciesMeta`.
+* **The `jsoncParser` export is now the ES module namespace** of `jsonc-eslint-parser` 3, which no longer has a default export. It has the same members (plus `tokenize`) and still works as `languageOptions.parser`.
+
+#### How to migrate
+
+1. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff.
+2. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
+3. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
+4. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
+
+### Stay on TypeScript 6.0.x
+
+#### What broke
+
+Nothing in this config changed, but TypeScript 7 is now the `latest` release on npm, and the `typescript-eslint` bundled through `neostandard` only supports `typescript <6.1.0`. npm does not warn about the mismatch, and with TypeScript 7 installed, linting crashes – even for plain JavaScript files, as TypeScript support is enabled by default (`ts: true`).
+
+#### How to migrate
+
+Keep `typescript` at `~6.0.3` until `typescript-eslint` supports TypeScript 7.

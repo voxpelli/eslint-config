@@ -19,6 +19,11 @@ To easily install correct peer dependencies, you can use [`install-peerdeps`](ht
 install-peerdeps --dev @voxpelli/eslint-config
 ```
 
+Requires ESLint 10 and Node.js `^22.23.0 || ^24.18.0 || >=26.4.0`.
+
+> [!WARNING]
+> Stay on TypeScript 6.0.x for now. The bundled `typescript-eslint` supports `typescript <6.1.0`, and npm will not warn if TypeScript 7 gets installed next to it – linting then crashes, even for plain JavaScript files, as TypeScript support is enabled by default (`ts: true`).
+
 ## Usage
 
 Add an `eslint.config.js` (or `eslint.config.mjs` if your project is CJS) that exports this config:
@@ -80,7 +85,7 @@ export default [
 ];
 ```
 
-Note: `voxpelli()` returns a flat config array. With ESLint 9.37+ you can also use `defineConfig()` from `eslint/config` which auto-flattens arrays — no spread needed:
+Note: `voxpelli()` returns a flat config array. You can also use `defineConfig()` from `eslint/config` which auto-flattens arrays — no spread needed:
 
 ```js
 import { defineConfig } from 'eslint/config';
@@ -192,15 +197,15 @@ Markers can combine when a rule has both a severity change and a separate config
 
 * :wrench: [`unicorn/catch-error-name`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/catch-error-name.md) – *changed* – I prefer `err` over `error` as I find `error`to be a far too similar name to the built in `Error` class
 * :mute: [`unicorn/explicit-length-check`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/explicit-length-check.md) – *deactivated* – I don't see an issue with `if (string.length)` instead of `if (string.length !== 0)`
-* :warning: [`unicorn/unicorn/no-await-expression-member`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/unicorn/no-await-expression-member.md) – *changed* – eg. useful in chai tests
-* :warning: [`unicorn/unicorn/no-negated-condition`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/unicorn/no-negated-condition.md) – *deactivated* – turned off, there are valid cases for this, so it simply gets noisy
+* :warning: [`unicorn/no-await-expression-member`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/no-await-expression-member.md) – *changed* – eg. useful in chai tests
+* :mute: [`unicorn/no-negated-condition`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/no-negated-condition.md) – *deactivated* – turned off, there are valid cases for this, so it simply gets noisy
 * :mute: [`unicorn/numeric-separators-style`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/numeric-separators-style.md) – *deactivated* – currently not enough good support for this in engines
 * :warning: [`unicorn/prefer-add-event-listener`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/prefer-add-event-listener.md) – *changed* – set to `warn` instead of `error`
 * :warning: [`unicorn/prefer-event-target`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules//prefer-event-target.md) – *changed* – set to `warn` instead of `error`
 * :mute: [`unicorn/prefer-module`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/prefer-module.md) – *deactivated*  – only useful when you know you're targetting ESM
 * :warning: [`unicorn/prefer-spread`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/prefer-spread.md) – *changed* – set to `warn` instead of `error`
 * :warning: [`unicorn/prefer-string-replace-all`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/prefer-string-replace-all.md) – *changed* – set to `warn` instead of `error`
-* :mute: [`unicorn/prevent-abbreviations`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/prevent-abbreviations.md) – *deactivated* – same as `unicorn/catch-error-name`, I prefer an abbreviated `err` over a non-abbreviated `error`because the latter is too similar to `Error` for my taste
+* :mute: [`unicorn/name-replacements`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/name-replacements.md) – *deactivated* – (replaces the deprecated `unicorn/prevent-abbreviations`) same as `unicorn/catch-error-name`, I prefer an abbreviated `err` over a non-abbreviated `error`because the latter is too similar to `Error` for my taste
 * :mute: [`unicorn/prefer-string-raw`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-string-raw.md) – *deactivated*
 * :wrench: [`unicorn/switch-case-braces`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/master/docs/rules/switch-case-braces.md) – *changed* – I prefer to avoid braces in `case` statements rather than enforcing them
 * :mute: [`unicorn/consistent-assert`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-assert.md) – *deactivated* – opinionated assert style preference that doesn't fit these projects
@@ -211,10 +216,30 @@ Markers can combine when a rule has both a severity change and a separate config
 * :warning: [`unicorn/no-immediate-mutation`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-immediate-mutation.md) – *changed* – set to `warn`, can be noisy
 * :warning: [`unicorn/prefer-class-fields`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-class-fields.md) – *changed* – set to `warn` for gradual adoption
 * :warning: [`unicorn/prefer-classlist-toggle`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-classlist-toggle.md) – *changed* – set to `warn`, DOM-specific
-* :mute: [`unicorn/prefer-import-meta-properties`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-import-meta-properties.md) – *deactivated* – requires Node.js 20.11+, consistent with `prefer-module` being off by default
+* :mute: [`unicorn/prefer-import-meta-properties`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-import-meta-properties.md) – *deactivated* – consistent with `prefer-module` being off by default
 * :warning: [`unicorn/prefer-response-static-json`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-response-static-json.md) – *changed* – set to `warn`, API-specific
 * :warning: [`unicorn/prefer-simple-condition-first`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-simple-condition-first.md) – *changed* – set to `warn` instead of `error`
 * :warning: [`unicorn/switch-case-break-position`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/switch-case-break-position.md) – *changed* – set to `warn` instead of `error`
+* :mute: [`unicorn/better-dom-traversing`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/better-dom-traversing.md) – *deactivated* – without type information it also flags `.children[0]` on non-DOM trees like mdast or virtual DOM nodes
+* :mute: [`unicorn/consistent-boolean-name`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/consistent-boolean-name.md) – *deactivated* – opinionated naming convention with a renaming autofix, same reasoning as `unicorn/name-replacements`
+* :warning: [`unicorn/max-nested-calls`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/max-nested-calls.md) – *changed* – set to `warn`, readability preference
+* :mute: [`unicorn/no-asterisk-prefix-in-documentation-comments`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-asterisk-prefix-in-documentation-comments.md) – *deactivated* – would strip the `*` prefix of JSDoc blocks, conflicting with [types in js](https://github.com/voxpelli/types-in-js)
+* :warning: [`unicorn/no-break-in-nested-loop`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-break-in-nested-loop.md) – *changed* – set to `warn`, readability preference
+* :mute: [`unicorn/no-computed-property-existence-check`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-computed-property-existence-check.md) – *deactivated* – flags canonical checks like `Symbol.iterator in value`
+* :warning: [`unicorn/no-declarations-before-early-exit`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-declarations-before-early-exit.md) – *changed* – set to `warn`, readability preference
+* :mute: [`unicorn/no-this-outside-of-class`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-this-outside-of-class.md) – *deactivated* – flags Mocha's `this.timeout()` (which `mocha/no-mocha-arrows` relies on) as well as object literal methods
+* :mute: [`unicorn/no-unnecessary-parameters`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-unnecessary-parameters.md) – *deactivated* – infers from the call sites it can see, so it flags parameters that current callers happen to leave at their default (pushing towards removing API flexibility) as well as `_`-prefixed placeholder parameters that `no-unused-vars` is configured to allow
+* :warning: [`unicorn/no-unreadable-for-of-expression`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-unreadable-for-of-expression.md) – *changed* – set to `warn`, readability preference
+* :warning: [`unicorn/no-unreadable-object-destructuring`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-unreadable-object-destructuring.md) – *changed* – set to `warn`, readability preference
+* :warning: [`unicorn/no-unsafe-string-replacement`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/no-unsafe-string-replacement.md) – *changed* – set to `warn`, flags any non-literal replacement value even when it can't contain `$` patterns
+* :mute: [`unicorn/prefer-await`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-await.md) – *deactivated* – duplicates [`promise/prefer-await-to-then`](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/prefer-await-to-then.md) which is used instead
+* :warning: [`unicorn/prefer-combined-guards`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-combined-guards.md) – *changed* – set to `warn`, readability preference
+* :warning: [`unicorn/prefer-continue`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-continue.md) – *changed* – set to `warn`, readability preference
+* :warning: [`unicorn/prefer-default-parameters`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-default-parameters.md) – *changed* – set to `warn`, a default parameter is not equivalent to `||` for falsy values
+* :warning: [`unicorn/prefer-early-return`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-early-return.md) – *changed* – set to `warn`, readability preference
+* :mute: [`unicorn/prefer-then-catch`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/prefer-then-catch.md) – *deactivated* – contradicts [`promise/prefer-await-to-then`](https://github.com/eslint-community/eslint-plugin-promise/blob/main/docs/rules/prefer-await-to-then.md)
+* :warning: [`unicorn/require-array-sort-compare`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/require-array-sort-compare.md) – *changed* – set to `warn`, consistent with `unicorn/no-array-sort` and gives false positives on string arrays
+* :mute: [`unicorn/single-line-block-comment-style`](https://github.com/sindresorhus/eslint-plugin-unicorn/blob/main/docs/rules/single-line-block-comment-style.md) – *deactivated* – would rewrite `/** @type {X} */` one-liners, conflicting with [types in js](https://github.com/voxpelli/types-in-js)
 
 ### :heavy_plus_sign: Additional standalone ESLint rules
 

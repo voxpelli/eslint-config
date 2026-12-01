@@ -82,7 +82,7 @@ export function voxpelli (options) {
   const ignores = [
     'coverage/**/*',
     ...resolveIgnoresFromGitignore(),
-    ...rawIgnores || [],
+    ...(rawIgnores || []),
   ];
 
   /** @type {Required<Omit<NeostandardOptions, keyof typeof neostandardOptions>> & typeof neostandardOptions} */
@@ -111,13 +111,13 @@ export function voxpelli (options) {
   } = filePatterns;
 
   const configWithFilePatterns = [
-    ...noStyle ? [] : modifiedNeostandardStyleRules,
+    ...(noStyle ? [] : modifiedNeostandardStyleRules),
     ...additionalRules,
-    ...noStyle ? [] : additionalStyleRules,
+    ...(noStyle ? [] : additionalStyleRules),
     ...jsdocRules,
     ...regexpRules,
     ...esmRules,
-    ...noStyle ? [] : perfectionistRules,
+    ...(noStyle ? [] : perfectionistRules),
   ].map(config => ({
     ...config,
     files: jsTsFiles,
@@ -138,17 +138,17 @@ export function voxpelli (options) {
     // `configWithFilePatterns` map that overwrites `files`/`ignores`.
     ...packageJsonRules,
 
-    ...noMocha ? [] : mochaRules,
+    ...(noMocha ? [] : mochaRules),
 
-    ...browserFiles?.length ? browserFilesConfig(browserFiles, jsTsIgnores) : [],
-    ...cliFiles?.length ? cliFilesConfig(cliFiles, jsTsIgnores) : [],
+    ...(browserFiles?.length ? browserFilesConfig(browserFiles, jsTsIgnores) : []),
+    ...(cliFiles?.length ? cliFilesConfig(cliFiles, jsTsIgnores) : []),
   ];
 }
 
 export { plugins } from 'neostandard';
 export { default as globals } from 'globals';
 export { default as packageJsonPlugin } from 'eslint-plugin-package-json';
-export { default as jsoncParser } from 'jsonc-eslint-parser';
+export * as jsoncParser from 'jsonc-eslint-parser';
 
 export { browserFilesConfig as browserFiles } from './profiles/browser.js';
 export { cliFilesConfig as cliFiles } from './profiles/cli.js';
