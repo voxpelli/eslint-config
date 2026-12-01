@@ -6,25 +6,25 @@
   "packageRules": [
     {
       "enabled": true,
-      "matchPackageNames": ["/eslint-plugin/", "neostandard"],
+      "matchPackageNames": ["/eslint-plugin/", "jsonc-eslint-parser", "neostandard"],
       "rangeStrategy": "bump"
     },
     {
       "enabled": true,
-      "matchPackageNames": ["/eslint-plugin/", "neostandard"],
+      "matchPackageNames": ["/eslint-plugin/", "jsonc-eslint-parser", "neostandard"],
       "matchUpdateTypes": ["major"],
       "semanticCommitScope": "",
       "semanticCommitType": "feat!"
     },
     {
       "enabled": true,
-      "matchPackageNames": ["/eslint-plugin/", "neostandard"],
+      "matchPackageNames": ["/eslint-plugin/", "jsonc-eslint-parser", "neostandard"],
       "matchUpdateTypes": ["minor"],
       "semanticCommitType": "feat"
     },
     {
       "enabled": true,
-      "matchPackageNames": ["/eslint-plugin/", "neostandard"],
+      "matchPackageNames": ["/eslint-plugin/", "jsonc-eslint-parser", "neostandard"],
       "matchUpdateTypes": ["patch"],
       "semanticCommitType": "fix"
     },
@@ -38,6 +38,11 @@
       "matchUpdateTypes": ["major"],
       "semanticCommitScope": "",
       "semanticCommitType": "feat!"
+    },
+    {
+      "description": "typescript-eslint (bundled through neostandard) supports typescript <6.1.0 and TypeScript 7 crashes linting",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
     }
   ]
 }
