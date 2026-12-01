@@ -54,6 +54,7 @@ The `eslint` peer dependency is now `^10.6.0`; ESLint 9 is no longer supported. 
 The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `eslint-plugin-mocha` 12, `eslint-plugin-jsdoc` 65, `eslint-plugin-package-json` 1, `eslint-plugin-es-x` 10 and `jsonc-eslint-parser` 3. As a result:
 
 * **New `unicorn` rules are enabled**, mostly auto-fixable (eg. `prefer-array-from-async`, `no-useless-else`, `require-spread-parentheses`, `prefer-split-limit`, `consistent-conditional-object-spread`, `prefer-unicode-code-point-escapes`). Opinionated readability rules are enabled as warnings (eg. `no-unreadable-for-of-expression`, `prefer-early-return`, `require-array-sort-compare`). New rules that conflict with this config's conventions are deactivated, see the README.
+* **`unicorn/prefer-array-from-async` rewrites accumulation loops to `Array.fromAsync()`**, which requires Node.js 22. In projects that still support older Node.js versions or don't include `ESNext.Array` in their TypeScript `lib`, the autofix causes type errors and runtime failures on those versions.
 * **`unicorn/prevent-abbreviations` was replaced by `unicorn/name-replacements`**, which stays deactivated. `unicorn/no-array-for-each` was removed upstream and is no longer enforced. Other deprecated rules were replaced: `no-hex-escape` (by `prefer-literal-ascii` and `prefer-unicode-code-point-escapes`), `no-instanceof-array` (by `no-instanceof-builtins`), `no-length-as-slice-end` (by `no-unnecessary-slice-end`), `no-array-push-push` (by `prefer-single-call`), `prefer-json-parse-buffer` (by `consistent-json-file-read`) and `prefer-dom-node-dataset` (by `dom-node-dataset`).
 * **Some `eslint-disable` comments become unused**, for example ones for `unicorn/no-hex-escape`, or ones for `unicorn/prefer-ternary` and `unicorn/import-style` whose behavior narrowed. `--report-unused-disable-directives` reports them.
 * **`eslint-plugin-mocha` removed rules**: `no-global-tests`, `no-hooks-for-single-case`, `no-return-and-callback`, `no-setup-in-describe`, `no-sibling-hooks` and `no-top-level-hooks`. Disable comments that name them now fail with "Definition for rule … was not found". New recommended rules such as `consistent-structure`, `no-async-and-done` and `no-top-level-tests` are enabled.
@@ -64,10 +65,11 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 #### How to migrate
 
-1. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff.
-2. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
-3. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
-4. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
+1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later and target Node.js 22 in TypeScript, eg. by extending `@voxpelli/tsconfig/node22.json`, which includes `ESNext.Array`. Do this before running the autofix, so `Array.fromAsync()` is both available and type checked.
+2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint again after fixing.
+3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
+4. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
+5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
 
 ### Stay on TypeScript 6.0.x
 
