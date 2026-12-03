@@ -124,8 +124,7 @@ export function voxpelli (options) {
     ignores: jsTsIgnores,
   }));
 
-  return [
-    { name: '@voxpelli/ignores', ignores },
+  const configs = [
     ...neostandard(resolvedNeostandardOptions),
 
     ...modifiedNeostandardRules(filePatterns),
@@ -143,6 +142,40 @@ export function voxpelli (options) {
     ...(browserFiles?.length ? browserFilesConfig(browserFiles, jsTsIgnores) : []),
     ...(cliFiles?.length ? cliFilesConfig(cliFiles, jsTsIgnores) : []),
   ];
+
+  return [
+    { name: '@voxpelli/ignores', ignores },
+    { name: '@voxpelli/plugins', plugins: collectPlugins(configs) },
+    ...configs,
+  ];
+}
+
+/**
+ * Every config above is scoped with `files`, and so are the plugins they
+ * register. A consumer's own override without `files`, such as
+ * `{ rules: { '@stylistic/indent': ['error', 2] } }`, applies to every file,
+ * and ESLint refuses to run it where the plugin isn't registered. Registering
+ * each plugin once without `files` keeps such overrides working. It enables no
+ * rules by itself.
+ *
+ * @param {Linter.Config[]} configs
+ * @returns {NonNullable<Linter.Config['plugins']>}
+ */
+function collectPlugins (configs) {
+  /** @type {NonNullable<Linter.Config['plugins']>} */
+  const result = {};
+
+  for (const config of configs) {
+    const plugins = Object.entries(config.plugins || {});
+    for (const [name, plugin] of plugins) {
+      if (result[name] && result[name] !== plugin) {
+        throw new Error(`Plugin "${name}" is registered with two different objects`);
+      }
+      result[name] = plugin;
+    }
+  }
+
+  return result;
 }
 
 export { plugins } from 'neostandard';

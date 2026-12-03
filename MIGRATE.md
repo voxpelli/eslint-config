@@ -65,11 +65,31 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 #### How to migrate
 
-1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later and target Node.js 22 in TypeScript, eg. by extending `@voxpelli/tsconfig/node22.json`, which includes `ESNext.Array`. Do this before running the autofix, so `Array.fromAsync()` is both available and type checked.
+1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later and target Node.js 22 in TypeScript, eg. by extending `@voxpelli/tsconfig/node22.json`, which includes `ESNext.Array`. Do this before running the autofix, so `Array.fromAsync()` is both available and type checked. If you can't raise it yet, turn the rule off until you can:
+
+   ```js
+   export default [
+     ...voxpelli(),
+     { rules: { 'unicorn/prefer-array-from-async': 'off' } },
+   ];
+   ```
+
 2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint and type check again after fixing. If a fix breaks TypeScript narrowing, as `Boolean(…) && …` from `unicorn/prefer-logical-operator-over-ternary` can, write the condition out instead of reverting the fix.
 3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
 4. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
 5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
+
+### Updated neostandard and `@stylistic`
+
+#### What broke
+
+`neostandard` moved from 0.13 to 0.14, which brings `@stylistic/eslint-plugin` from 2.11 to 5.10. Several of its formatting rules report more than before, eg. `@stylistic/indent` and `@stylistic/operator-linebreak`.
+
+`neostandard` 0.14 also limits its configs to JavaScript and TypeScript files. This config registers every bundled plugin for all files, so rule overrides without `files`, eg. `{ rules: { '@stylistic/indent': ['error', 2] } }`, keep working.
+
+#### How to migrate
+
+Run `npx eslint --fix .` and review the diff. The `@stylistic` rules are auto-fixable.
 
 ### Stay on TypeScript 6.0.x
 
