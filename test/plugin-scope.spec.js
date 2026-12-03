@@ -25,6 +25,7 @@ async function lint (overrides, code, filePath) {
   });
   const [result] = await eslint.lintText(code, { filePath });
   assert.ok(result);
+  assert.strictEqual(result.fatalErrorCount, 0, JSON.stringify(result.messages));
   return result.messages;
 }
 

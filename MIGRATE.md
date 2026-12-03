@@ -65,7 +65,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 #### How to migrate
 
-1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later and target Node.js 22 in TypeScript, eg. by extending `@voxpelli/tsconfig/node22.json`, which includes `ESNext.Array`. Do this before running the autofix, so `Array.fromAsync()` is both available and type checked. If you can't raise it yet, turn the rule off until you can:
+1. If your project supports Node.js versions older than 22, raise its `engines.node` to Node.js 22 or later. Also make sure TypeScript includes `ESNext.Array` in its `lib`, eg. by extending `@voxpelli/tsconfig/node22.json`, even if you already require Node.js 22. Do both before running the autofix, so `Array.fromAsync()` is both available and type checked. If you can't do this yet, turn the rule off until you can:
 
    ```js
    export default [
