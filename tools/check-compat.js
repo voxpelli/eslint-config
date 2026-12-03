@@ -26,27 +26,27 @@ const projectRoot = path.resolve(import.meta.dirname, '..');
  * @param {string} s
  * @returns {string}
  */
-const green = s => `\u001B[32m${s}\u001B[0m`;
+const green = s => `\u{1B}[32m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const red = s => `\u001B[31m${s}\u001B[0m`;
+const red = s => `\u{1B}[31m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const yellow = s => `\u001B[33m${s}\u001B[0m`;
+const yellow = s => `\u{1B}[33m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const dim = s => `\u001B[2m${s}\u001B[0m`;
+const dim = s => `\u{1B}[2m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const bold = s => `\u001B[1m${s}\u001B[0m`;
+const bold = s => `\u{1B}[1m${s}\u{1B}[0m`;
 
 // --- Pattern registry ---
 
@@ -195,13 +195,7 @@ async function collectRepo (slug, patterns) {
   const eslintConfigFile = configJs ? 'eslint.config.js' : (configMjs ? 'eslint.config.mjs' : undefined);
 
   // Search for patterns (grouped by searchTerm to reduce API calls)
-  /** @type {Map<string, PatternEntry[]>} */
-  const searchGroups = new Map();
-  for (const p of patterns) {
-    const existing = searchGroups.get(p.searchTerm) ?? [];
-    existing.push(p);
-    searchGroups.set(p.searchTerm, existing);
-  }
+  const searchGroups = Map.groupBy(patterns, p => p.searchTerm);
 
   /** @type {RawRepoData['patternHits']} */
   const patternHits = [];
@@ -251,8 +245,7 @@ function analyzeRepo (raw, localConfig) {
       const reqMinor = /** @type {number} */ (localConfig.peerEslintMin[1]);
       const reqPatch = /** @type {number} */ (localConfig.peerEslintMin[2]);
       eslintVersionOk = major > reqMajor ||
-        (major === reqMajor && minor > reqMinor) ||
-        (major === reqMajor && minor === reqMinor && patch >= reqPatch);
+        (major === reqMajor && (minor > reqMinor || (minor === reqMinor && patch >= reqPatch)));
     }
   }
 
@@ -344,7 +337,6 @@ function renderTerminal (results) {
 
 /** @param {RepoResult[]} results */
 function renderJson (results) {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   const localPkg = /** @type {PackageJson} */ (JSON.parse(readFileSync(`${projectRoot}/package.json`, 'utf8')));
   console.log(JSON.stringify({
     generatedAt: new Date().toISOString(),
@@ -480,14 +472,12 @@ async function main () {
   const jsonOutput = flags.json;
 
   // Load local config
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   const localPkg = /** @type {PackageJson} */ (JSON.parse(readFileSync(`${projectRoot}/package.json`, 'utf8')));
-  const peerRange = localPkg.peerDependencies?.['eslint'] ?? '^9.0.0';
+  const peerRange = localPkg.peerDependencies?.['eslint'] ?? '^10.0.0';
   const peerMatch = peerRange.match(/(\d+)\.(\d+)\.(\d+)/);
-  const peerEslintMin = peerMatch ? [Number(peerMatch[1]), Number(peerMatch[2]), Number(peerMatch[3])] : [9, 0, 0];
+  const peerEslintMin = peerMatch ? [Number(peerMatch[1]), Number(peerMatch[2]), Number(peerMatch[3])] : [10, 0, 0];
 
   // Load repo list
-  // eslint-disable-next-line security/detect-non-literal-fs-filename
   const tiers = /** @type {Record<string, string[]>} */ (JSON.parse(readFileSync(`${projectRoot}/workflow-external.json`, 'utf8')));
   const repos = selectRepos(tiers, tierName, sampleN);
 
