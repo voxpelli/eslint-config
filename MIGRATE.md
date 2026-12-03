@@ -58,7 +58,6 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 * **`unicorn/prevent-abbreviations` was replaced by `unicorn/name-replacements`**, which stays deactivated. `unicorn/no-array-for-each` was removed upstream and is no longer enforced. Other deprecated rules were replaced: `no-hex-escape` (by `prefer-literal-ascii` and `prefer-unicode-code-point-escapes`), `no-instanceof-array` (by `no-instanceof-builtins`), `no-length-as-slice-end` (by `no-unnecessary-slice-end`), `no-array-push-push` (by `prefer-single-call`), `prefer-json-parse-buffer` (by `consistent-json-file-read`) and `prefer-dom-node-dataset` (by `dom-node-dataset`).
 * **Some `eslint-disable` comments become unused**, for example ones for `unicorn/no-hex-escape`, or ones for `unicorn/prefer-ternary` and `unicorn/import-style` whose behavior narrowed. `--report-unused-disable-directives` reports them.
 * **`eslint-plugin-mocha` removed rules**: `no-global-tests`, `no-hooks-for-single-case`, `no-return-and-callback`, `no-setup-in-describe`, `no-sibling-hooks` and `no-top-level-hooks`. Disable comments that name them now fail with "Definition for rule … was not found". New recommended rules such as `consistent-structure`, `no-async-and-done` and `no-top-level-tests` are enabled.
-* **`jsdoc/ts-ban-ts-comment`** warns on `// @ts-ignore` and on `// @ts-expect-error` without a description.
 * **`security/detect-invisible-characters`** warns on invisible Unicode characters in source code.
 * **`eslint-plugin-package-json`** adds `valid-*` rules for `browser`, `gypfile`, `libc` and `peerDependenciesMeta`.
 * **The `jsoncParser` export is now the ES module namespace** of `jsonc-eslint-parser` 3, which no longer has a default export. It has the same members (plus `tokenize`) and still works as `languageOptions.parser`.
@@ -76,8 +75,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint and type check again after fixing. If a fix breaks TypeScript narrowing, as `Boolean(…) && …` from `unicorn/prefer-logical-operator-over-ternary` can, write the condition out instead of reverting the fix.
 3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
-4. Replace `// @ts-ignore` with `// @ts-expect-error <reason>`, or keep it and accept the warning.
-5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
+4. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
 
 ### Updated neostandard and `@stylistic`
 

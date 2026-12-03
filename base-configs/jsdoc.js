@@ -19,6 +19,7 @@ export const jsdocRules = [
       'jsdoc/require-yields': 'off',
       'jsdoc/require-yields-description': 'off',
       'jsdoc/tag-lines': ['warn', 'never', { 'startLines': 1 }],
+      'jsdoc/ts-ban-ts-comment': 'off',
       'jsdoc/valid-types': 'off',
     },
   },
