@@ -75,7 +75,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
    ```
 
 2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint and type check again after fixing. If a fix breaks TypeScript narrowing, as `Boolean(…) && …` from `unicorn/prefer-logical-operator-over-ternary` can, write the condition out instead of reverting the fix.
-3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules. Rename the ones that name `unicorn/no-array-for-each` to `unicorn/no-for-each` instead of removing them, as the rule is still enforced.
+3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules. Rename the ones that name `unicorn/no-array-for-each` to `unicorn/no-for-each` instead of removing them, as the rule is still enforced. Rename it in your own config too, as an override that enables the old name stops ESLint with "Could not find".
 4. Add a description to each `// @ts-ignore`, `// @ts-expect-error` and `// @ts-nocheck` that lacks one, eg. `// @ts-expect-error -- the types lack the overload`.
 5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
 
@@ -87,7 +87,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 `neostandard` 0.14 also limits its configs to JavaScript and TypeScript files. This config registers every bundled plugin for all files, so rule overrides without `files`, eg. `{ rules: { '@stylistic/indent': ['error', 2] } }`, keep working.
 
-With the default `noJsx: true`, that scope leaves out `.jsx` and `.tsx` files, so ESLint now skips them without a warning. Before, `.tsx` files were linted with the TypeScript parser. To keep linting them, pass `filesTs: ['**/*.tsx']`, or `noJsx: false` if you also want the JSX rules.
+With the default `noJsx: true`, that scope leaves out `.jsx` and `.tsx` files, so ESLint now skips them without a warning. Before, `.tsx` files were linted with the TypeScript parser. To keep linting `.tsx` files, pass `filesTs: ['**/*.tsx']`. For `.jsx` files, or to also get the JSX rules, pass `noJsx: false`.
 
 `neostandard` 0.14 also brings `eslint-plugin-n` 18, which no longer enables `n/no-unpublished-bin`. Disable comments for it are reported as unused.
 
