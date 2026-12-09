@@ -82,7 +82,7 @@ export function voxpelli (options) {
   const ignores = [
     'coverage/**/*',
     ...resolveIgnoresFromGitignore(),
-    ...rawIgnores || [],
+    ...(rawIgnores || []),
   ];
 
   /** @type {Required<Omit<NeostandardOptions, keyof typeof neostandardOptions>> & typeof neostandardOptions} */
@@ -111,21 +111,20 @@ export function voxpelli (options) {
   } = filePatterns;
 
   const configWithFilePatterns = [
-    ...noStyle ? [] : modifiedNeostandardStyleRules,
+    ...(noStyle ? [] : modifiedNeostandardStyleRules),
     ...additionalRules,
-    ...noStyle ? [] : additionalStyleRules,
+    ...(noStyle ? [] : additionalStyleRules),
     ...jsdocRules,
     ...regexpRules,
     ...esmRules,
-    ...noStyle ? [] : perfectionistRules,
+    ...(noStyle ? [] : perfectionistRules),
   ].map(config => ({
     ...config,
     files: jsTsFiles,
     ignores: jsTsIgnores,
   }));
 
-  return [
-    { name: '@voxpelli/ignores', ignores },
+  const configs = [
     ...neostandard(resolvedNeostandardOptions),
 
     ...modifiedNeostandardRules(filePatterns),
@@ -138,17 +137,51 @@ export function voxpelli (options) {
     // `configWithFilePatterns` map that overwrites `files`/`ignores`.
     ...packageJsonRules,
 
-    ...noMocha ? [] : mochaRules,
+    ...(noMocha ? [] : mochaRules),
 
-    ...browserFiles?.length ? browserFilesConfig(browserFiles, jsTsIgnores) : [],
-    ...cliFiles?.length ? cliFilesConfig(cliFiles, jsTsIgnores) : [],
+    ...(browserFiles?.length ? browserFilesConfig(browserFiles, jsTsIgnores) : []),
+    ...(cliFiles?.length ? cliFilesConfig(cliFiles, jsTsIgnores) : []),
   ];
+
+  return [
+    { name: '@voxpelli/ignores', ignores },
+    { name: '@voxpelli/plugins', plugins: collectPlugins(configs) },
+    ...configs,
+  ];
+}
+
+/**
+ * Every config above is scoped with `files`, and so are the plugins they
+ * register. A consumer's own override without `files`, such as
+ * `{ rules: { '@stylistic/indent': ['error', 2] } }`, applies to every file,
+ * and ESLint refuses to run it where the plugin isn't registered. Registering
+ * each plugin once without `files` keeps such overrides working. It enables no
+ * rules by itself.
+ *
+ * @param {Linter.Config[]} configs
+ * @returns {NonNullable<Linter.Config['plugins']>}
+ */
+function collectPlugins (configs) {
+  /** @type {NonNullable<Linter.Config['plugins']>} */
+  const result = {};
+
+  for (const config of configs) {
+    const plugins = Object.entries(config.plugins || {});
+    for (const [name, plugin] of plugins) {
+      if (result[name] && result[name] !== plugin) {
+        throw new Error(`Plugin "${name}" is registered with two different objects`);
+      }
+      result[name] = plugin;
+    }
+  }
+
+  return result;
 }
 
 export { plugins } from 'neostandard';
 export { default as globals } from 'globals';
 export { default as packageJsonPlugin } from 'eslint-plugin-package-json';
-export { default as jsoncParser } from 'jsonc-eslint-parser';
+export * as jsoncParser from 'jsonc-eslint-parser';
 
 export { browserFilesConfig as browserFiles } from './profiles/browser.js';
 export { cliFilesConfig as cliFiles } from './profiles/cli.js';
