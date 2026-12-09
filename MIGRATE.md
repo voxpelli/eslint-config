@@ -55,7 +55,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 * **New `unicorn` rules are enabled**, mostly auto-fixable (eg. `prefer-array-from-async`, `no-useless-else`, `require-spread-parentheses`, `prefer-split-limit`, `consistent-conditional-object-spread`, `prefer-unicode-code-point-escapes`). Opinionated readability rules are enabled as warnings (eg. `no-unreadable-for-of-expression`, `prefer-early-return`, `require-array-sort-compare`). New rules that conflict with this config's conventions are deactivated, see the README.
 * **`unicorn/prefer-array-from-async` rewrites accumulation loops to `Array.fromAsync()`**, which requires Node.js 22. In projects that still support older Node.js versions or don't include `ESNext.Array` in their TypeScript `lib`, the autofix causes type errors and runtime failures on those versions.
-* **`unicorn/prevent-abbreviations` was replaced by `unicorn/name-replacements`**, which stays deactivated. `unicorn/no-array-for-each` was removed upstream and is no longer enforced. Other deprecated rules were replaced: `no-hex-escape` (by `prefer-literal-ascii` and `prefer-unicode-code-point-escapes`), `no-instanceof-array` (by `no-instanceof-builtins`), `no-length-as-slice-end` (by `no-unnecessary-slice-end`), `no-array-push-push` (by `prefer-single-call`), `prefer-json-parse-buffer` (by `consistent-json-file-read`) and `prefer-dom-node-dataset` (by `dom-node-dataset`).
+* **`unicorn/prevent-abbreviations` was replaced by `unicorn/name-replacements`**, which stays deactivated. `unicorn/no-array-for-each` was renamed to `unicorn/no-for-each` and is still enforced; disable comments that name the old rule now fail with "Definition for rule … was not found". Other deprecated rules were replaced: `no-hex-escape` (by `prefer-literal-ascii` and `prefer-unicode-code-point-escapes`), `no-instanceof-array` (by `no-instanceof-builtins`), `no-length-as-slice-end` (by `no-unnecessary-slice-end`), `no-array-push-push` (by `prefer-single-call`), `prefer-json-parse-buffer` (by `consistent-json-file-read`) and `prefer-dom-node-dataset` (by `dom-node-dataset`).
 * **Some `eslint-disable` comments become unused**, for example ones for `unicorn/no-hex-escape`, or ones for `unicorn/prefer-ternary` and `unicorn/import-style` whose behavior narrowed. `--report-unused-disable-directives` reports them.
 * **`eslint-plugin-mocha` removed rules**: `no-global-tests`, `no-hooks-for-single-case`, `no-return-and-callback`, `no-setup-in-describe`, `no-sibling-hooks` and `no-top-level-hooks`. Disable comments that name them now fail with "Definition for rule … was not found". New recommended rules such as `consistent-structure`, `no-async-and-done` and `no-top-level-tests` are enabled.
 * **`jsdoc/ts-ban-ts-comment`** warns on `// @ts-ignore`, `// @ts-expect-error` and `// @ts-nocheck` that don't say why they're needed.
@@ -75,7 +75,7 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
    ```
 
 2. Run `npx eslint --fix .` to apply the auto-fixable changes, then review the diff. Some fixes produce code that other rules then report, eg. `!!` coercions reported by `unicorn/no-useless-coercion`, so lint and type check again after fixing. If a fix breaks TypeScript narrowing, as `Boolean(…) && …` from `unicorn/prefer-logical-operator-over-ternary` can, write the condition out instead of reverting the fix.
-3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules.
+3. Remove the `eslint-disable` comments that are reported as unused, or that name the removed `mocha` rules. Rename the ones that name `unicorn/no-array-for-each` to `unicorn/no-for-each` instead of removing them, as the rule is still enforced.
 4. Add a description to each `// @ts-ignore`, `// @ts-expect-error` and `// @ts-nocheck` that lacks one, eg. `// @ts-expect-error -- the types lack the overload`.
 5. Rename any `unicorn/prevent-abbreviations` entries in your own config to `unicorn/name-replacements`.
 
@@ -90,6 +90,8 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 #### How to migrate
 
 Run `npx eslint --fix .` and review the diff. The `@stylistic` rules are auto-fixable.
+
+`@stylistic/func-call-spacing` was renamed to `@stylistic/function-call-spacing`. Disable comments that name the old rule now fail with "Definition for rule … was not found", and overrides that enable it stop ESLint with "Could not find", so rename both.
 
 ### Stay on TypeScript 6.0.x
 
