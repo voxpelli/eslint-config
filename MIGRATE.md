@@ -87,9 +87,13 @@ The bundled plugins moved to new major versions: `eslint-plugin-unicorn` 80, `es
 
 `neostandard` 0.14 also limits its configs to JavaScript and TypeScript files. This config registers every bundled plugin for all files, so rule overrides without `files`, eg. `{ rules: { '@stylistic/indent': ['error', 2] } }`, keep working.
 
+With the default `noJsx: true`, that scope leaves out `.jsx` and `.tsx` files, so ESLint now skips them without a warning. Before, `.tsx` files were linted with the TypeScript parser. To keep linting them, pass `filesTs: ['**/*.tsx']`, or `noJsx: false` if you also want the JSX rules.
+
+`neostandard` 0.14 also brings `eslint-plugin-n` 18, which no longer enables `n/no-unpublished-bin`. Disable comments for it are reported as unused.
+
 #### How to migrate
 
-Run `npx eslint --fix .` and review the diff. The `@stylistic` rules are auto-fixable.
+If your project has `.tsx` or `.jsx` files, add the option above. Then run `npx eslint --fix .` and review the diff. The `@stylistic` rules are auto-fixable.
 
 `@stylistic/func-call-spacing` was renamed to `@stylistic/function-call-spacing`. Disable comments that name the old rule now fail with "Definition for rule … was not found", and overrides that enable it stop ESLint with "Could not find", so rename both.
 
