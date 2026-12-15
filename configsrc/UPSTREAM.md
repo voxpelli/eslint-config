@@ -1,0 +1,132 @@
+# Upstream log
+
+Bugs and behaviours in other projects, found while building ConfigSrc. This file is the single
+record of them: their status, how to reproduce them, and whether they affect this repository.
+
+**Nothing in this log has been reported upstream.** Filing an issue or a PR in another project
+needs the maintainer's approval first (see the implementation handover's authorization rules).
+
+| # | Project | Summary | Affects this repo? | Latest release | Reported |
+|---|---|---|---|---|---|
+| [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | Yes (`^64.0.0`, via `unicorn.configs.recommended`) | **Does not reproduce** in 81.0.2 | No; probably not needed |
+| [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config) | **Reproduces** in 6.1.0 (rule deprecated) | No |
+
+Last verified: 2026-12-15, Node 22.23.5. Version used in this repo: ESLint 9.39.5. Latest-release
+check: ESLint 10.17.0, eslint-plugin-unicorn 81.0.2 (requires `eslint >=10.4`), and
+@stylistic/eslint-plugin 6.1.0, installed in an isolated scratch directory.
+
+---
+
+## U1: `unicorn/no-useless-undefined` autofix emits invalid syntax
+
+- **Found:** while dogfooding `@voxpelli/eslint-config` 25.1.0 on `configsrc/`
+- **Affected:** eslint-plugin-unicorn **64.0.0**, the version this repository installs
+- **Not reproducible:** 81.0.2 (with ESLint 10.17.0). The rule no longer reports this input.
+  The fixing release was not bisected.
+- **Reaches users through:** `base-configs/additional-rules.js` → `unicornPlugin.configs.recommended`
+
+### Reproduction
+
+```js
+// repro.js
+let a = /** @type {number|undefined} */ (undefined);
+export { a };
+```
+
+```js
+// repro.config.mjs
+import unicorn from 'eslint-plugin-unicorn';
+export default [{ plugins: { unicorn }, rules: { 'unicorn/no-useless-undefined': 'error' } }];
+```
+
+```bash
+npx eslint -c repro.config.mjs --fix-dry-run --format json repro.js
+```
+
+**Expected:** `let a;` or no fix.
+**Actual output:** `let a);`, a syntax error. The fixer removes `= /** … */ (undefined` but leaves
+the closing parenthesis of the type cast.
+
+### Impact and workaround
+
+`eslint --fix` breaks the file, and the next lint run reports a parse error. Workaround used in
+`configsrc/test/helpers/conformance.js`: declare the type on the binding instead,
+`/** @type {T|undefined} */ let a;`.
+
+### Recommendation
+
+Do **not** file upstream: the latest release does not reproduce it. It goes away here when the
+`eslint-plugin-unicorn` dependency moves past 64.x. That upgrade needs ESLint ≥ 10.4, so it is a
+major change for this package, and tracked here only as context.
+
+---
+
+## U2: `@stylistic/array-bracket-spacing` autofix deletes a JSDoc type cast
+
+- **Found:** while writing `configsrc/test/lsp/eslint-lsp.test.js`
+- **Affected:** @stylistic/eslint-plugin **5.10.0** (pinned by neostandard 0.14.0-next.1) and
+  **6.1.0** (latest). In 6.x the rule is deprecated in favour of `@stylistic/list-style`.
+- **Reaches users through:** neostandard `lib/configs/style.js` →
+  `'@stylistic/array-bracket-spacing': ['error', 'never']`
+
+### Reproduction
+
+```js
+// repro.js
+const b = 1;
+export const a = [/** @type {number} */ (b), 'x'];
+```
+
+```js
+// repro.config.mjs
+import stylistic from '@stylistic/eslint-plugin';
+export default [{
+  plugins: { '@stylistic': stylistic },
+  rules: { '@stylistic/array-bracket-spacing': ['error', 'never'] },
+}];
+```
+
+```bash
+npx eslint -c repro.config.mjs --fix-dry-run --format json repro.js
+```
+
+**Expected:** no change. There is no whitespace between `[` and the comment, and a comment should
+never be removed by a spacing fix.
+**Actual output:** `export const a = [(b), 'x'];`. The type cast is silently dropped. The result
+is valid syntax with lost type information, which surfaces later as a TypeScript error far from
+the lint run. The same happens with a space before the comment (`[ /** … */ (b), 2]`).
+
+Not reproduced with the replacement rule: `@stylistic/list-style` at its default options reports
+nothing for this input in 6.1.0. Whether its defaults check bracket spacing at all was not
+investigated.
+
+### Impact and workaround
+
+Silent loss of type information on `eslint --fix` for any `voxpelli()` user who writes JSDoc casts
+inside array literals. Workaround used here: avoid casts as array elements; narrow before
+building the array (`if (!serverBin) throw …` in `test/lsp/eslint-lsp.test.js`).
+
+### Recommendation
+
+The bug is still present in the latest release, so it is a candidate for a report to
+@stylistic/eslint-plugin. Before filing:
+
+1. Search their issues for an existing report (not done: no external searches without approval).
+2. Check whether the deprecated rule still receives fixes. If not, the useful upstream change may be
+   in neostandard: migrating its style config to `list-style`.
+
+---
+
+## Observations (not bugs)
+
+Native behaviours that ConfigSrc must design around. They are recorded in
+[STATUS.md](STATUS.md#findings-from-real-engine-testing), and nothing about them needs reporting.
+
+- **neostandard `resolveIgnoresFromGitignore`** locates `.gitignore` from `process.cwd()`, not
+  from the config file. Loading a dependency's config directly therefore differs from loading it
+  through a root config file.
+- **ESLint** ignores `node_modules/` by default but not other in-project dependency directories
+  such as `policy-deps/`.
+- **TOML parsers** smol-toml 1.9.1, go-toml v2.4.3 and toml 0.9.12 all accept TOML 1.1 syntax.
+  This is expected of them; it is an open question for the ConfigSrc spec
+  ([ADR 0004](docs/adr/0004-determinism-and-toml.md)).

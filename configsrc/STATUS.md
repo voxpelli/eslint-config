@@ -96,7 +96,7 @@ pull diagnostics (`textDocument/diagnostic`).
 | Item | Where |
 |---|---|
 | Add `.config-src` (and a `files` entry) to `@voxpelli/eslint-config` | 📝 [docs/proposals/eslint-config/](docs/proposals/eslint-config/README.md) |
-| Report two autofix bugs found while dogfooding (unicorn `no-useless-undefined`, `@stylistic/array-bracket-spacing`) | 📝 [docs/findings/autofix-findings.md](docs/findings/autofix-findings.md), **not reported**, needs approval |
+| Report the `@stylistic/array-bracket-spacing` autofix bug (still present in 6.1.0); the unicorn bug is fixed in the latest release | 📝 [UPSTREAM.md](UPSTREAM.md), **not reported**, needs approval |
 
 ## Findings from real-engine testing
 
@@ -108,7 +108,8 @@ pull diagnostics (`textDocument/diagnostic`).
    `policy-deps/`. A binding inside the project must be ignored (here, by `.gitignore`).
 3. **The stub is linted by the policy it loads.** Double-quoted output was rewritten by `--fix`.
    It is now single-quoted, and rewrites are caught as drift (ADR 0005).
-4. **Two upstream autofix bugs** produce invalid or lossy code (see the findings doc).
+4. **Two upstream autofix bugs** produce invalid or lossy code; see [UPSTREAM.md](UPSTREAM.md)
+   (U1 is fixed upstream in a release this repo can't use yet; U2 is still present).
 5. **All three TOML parsers accept TOML 1.1 syntax**, although RFC-C says TOML 1.0 (ADR 0004,
    open question).
 

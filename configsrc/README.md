@@ -42,7 +42,7 @@ configsrc check   # CI: exit 1 on drift, edits or stale outputs
 - [BRAND.md](BRAND.md): name, voice, visual identity
 - [docs/adr/](docs/adr): architecture decision records
 - [docs/sdk.md](docs/sdk.md): SDK contract and tool/LSP integration guide
-- [docs/findings/](docs/findings): upstream bugs found while dogfooding (not reported)
+- [UPSTREAM.md](UPSTREAM.md): log of upstream bugs found while dogfooding (none reported)
 - [docs/proposals/](docs/proposals): changes to other packages (not applied)
 
 ## CLI
