@@ -849,6 +849,17 @@
         "node_modules/@eslint-community/eslint-utils/index.js:2356"
       ],
       "status": "violations"
+    },
+    "curly": {
+      "after": 0,
+      "before": 2038,
+      "eslintOptions": [
+        2,
+        "multi-line"
+      ],
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
     }
   },
   "versions": {

@@ -103,19 +103,19 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 | Engine | neostandard-native owns | Evidence | Not owned, and why |
 |---|---|---|---|
 | ast-grep 0.51.4 | 85 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus | 10 more ports are approximate and stay with ESLint (`native/neostandard/candidates/`) |
-| dprint 0.67.1 | 31 of 47 @stylistic rules | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
+| dprint 0.67.1 | 32: 31 of 47 @stylistic rules, and `curly` ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
 | TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 3 rules exact, 4 covered, 8 partial | neostandard does not type-check |
-| Residual ESLint | 38 rules | `native/neostandard/eslint.config.js`, generated | — |
+| Residual ESLint | 37 rules | `native/neostandard/eslint.config.js`, generated | — |
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),
 [ADR 0014](docs/adr/0014-generic-layer-generator.md), [ADR 0018](docs/adr/0018-layer-over-a-layer.md))
-builds on neostandard-native, now through the no-style layer below, and moves 119 of
+builds on neostandard-native, now through the no-style layer below, and moves 120 of
 `@voxpelli/eslint-config`'s 615 rules to other engines, in `.js`, `.cjs` and `.mjs` files only:
 - **ast-grep, 81, all inherited:** 70 ports configured identically and measured on source, 10
   ports that check formatted code (from neostandard-native), and `object-shorthand` (from the
   no-style layer).
-- **dprint, 31:** its own dprint settings, which extend neostandard-native's.
+- **dprint, 32:** its own dprint settings, which extend neostandard-native's (`curly` included, ADR 0019).
 - **tsc, 7:** through the `tsconfig.json` it inherits from the no-style layer.
 
 **Correction (ADR 0014).** The previous push claimed 122. It turned the moved rules off in
@@ -185,7 +185,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project): 27 of 27 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 30 of 30 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

@@ -1,9 +1,9 @@
 {
   "counts": {
     "ast-grep": 81,
-    "dprint": 31,
+    "dprint": 32,
     "tsc": 7,
-    "eslint": 496
+    "eslint": 495
   },
   "entries": [
     {
@@ -275,8 +275,8 @@
       "rule": "constructor-super"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
+      "owner": "dprint",
       "rule": "curly"
     },
     {

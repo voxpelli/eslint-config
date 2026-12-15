@@ -2,8 +2,8 @@
   "counts": {
     "ast-grep": 85,
     "tsc": 0,
-    "dprint": 31,
-    "eslint": 38
+    "dprint": 32,
+    "eslint": 37
   },
   "entries": [
     {
@@ -763,11 +763,11 @@
           "status": "approximate"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "dprint output has 0 findings over 5110 files",
       "options": [
         "multi-line"
       ],
-      "owner": "eslint",
+      "owner": "dprint",
       "rule": "curly"
     },
     {

@@ -17,8 +17,8 @@ next to it. See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md) an
 |---|---|
 | ast-grep | 85 |
 | tsc | 0 |
-| dprint | 31 |
-| eslint | 38 |
+| dprint | 32 |
+| eslint | 37 |
 | **total** | **154** |
 
 | Rule | Owner | Evidence, or why ESLint keeps it | Notes and known gaps | Measured candidates |
@@ -74,7 +74,7 @@ next to it. See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md) an
 | `array-callback-return` | eslint |  |  |  |
 | `camelcase` | ast-grep | neostandard/rules/camelcase/camelcase.yml: exact on fixtures and real corpus | neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false, ignoreImports false, allow ["^UNSAFE_"]. Reported where ESLint reports, without scope analysis: every underscored identifier that is a binding (variable, function, class, parameter, catch parameter, import binding), a reference, a label, or an export name; never property names (member access, object keys, methods, class fields). References are skipped, like ESLint, when they are a call or new callee or direct argument, or the right side of a default value. Known gaps: a redeclaration of a variable in the same scope is skipped only for var after var among sibling statements; it is still reported for parameter plus var, function plus var, or a var in a nested block (ESLint reports only the first declaration); names declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters (\p{Ll}, \p{Lt}) for toUpperCase(). |  |
 | `constructor-super` | eslint |  |  | tsc: partial |
-| `curly` | eslint |  |  | ast-grep: approximate |
+| `curly` | dprint | dprint output has 0 findings over 5110 files |  | ast-grep: approximate |
 | `default-case-last` | ast-grep | neostandard/rules/default-case-last/default-case-last.yml: exact on fixtures and real corpus |  |  |
 | `eqeqeq` | ast-grep | neostandard/rules/eqeqeq/eqeqeq.yml: exact on fixtures and real corpus | neostandard configures eqeqeq "always" with { null: "ignore" }. |  |
 | `n/handle-callback-err` | ast-grep | neostandard/rules/n__handle-callback-err/n__handle-callback-err.yml: exact on fixtures and real corpus | Option fixed to ESLint's neostandard value "^(err\|error)$". Reports a function (declaration, expression, generator, object or class method, arrow) whose first parameter is a plain identifier named err or error that is never read or written in its body, reported at the function, like ESLint. Approximate: no scope analysis. The unused check looks for any identifier or shorthand property with the same name in the body, so a shadowing inner binding or nested function that uses the name hides a real miss; a first parameter that is destructured more deeply, or bound inside a rest or nested pattern, is not checked; and a parameter shadowed by a var declaration is not considered. The regex option is supported only for these two concrete names. |  |

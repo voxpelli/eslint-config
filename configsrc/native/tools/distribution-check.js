@@ -52,6 +52,8 @@ export const m = { 'm' () { return a; } };
 if (1 === n) process.stdout.write('one');
 n = 2;
 export const s = "s";
+if (n > 3)
+  process.stdout.write('many');
 `;
 
 // The layer moves rules out of ESLint only where the other engines run (ADR 0014):
@@ -168,6 +170,7 @@ try {
     ['base: ESLint has turned yoda and object-shorthand off', !base.eslint.includes('yoda') && !base.eslint.includes('object-shorthand')],
     ['base: ESLint still reports no-const-assign', base.eslint.includes('no-const-assign')],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
+    ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
     ['layer: object-shorthand, inherited from the no-style layer, reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],
@@ -193,6 +196,8 @@ try {
     ['nostyle: tsc reports the const assignment (TS2588)', noStyle.tsc.includes('TS2588')],
     ['nostyle: its own object-shorthand ports report the plain key and the quoted method', noStyle.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4' && noStyle.astGrepAt.includes('object-shorthand--literal-method:5')],
     ['nostyle: ESLint has turned object-shorthand off', !noStyle.eslint.includes('object-shorthand')],
+    ['nostyle: ESLint still reports curly, which no formatter enforces there', noStyle.eslint.includes('curly')],
+    ['layer: ESLint has turned curly off, and dprint braces the multi-line if', !layer.eslint.includes('curly') && /if \(n > 3\) \{/.test(layer.dprint)],
   ];
   for (const [label, ok] of checks) process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${label}\n`);
   if (process.env['DEBUG']) process.stdout.write(layer.tscOut);

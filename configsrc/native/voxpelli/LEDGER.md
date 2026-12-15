@@ -7,9 +7,9 @@ Rules leave ESLint only in `**/*.js`, `**/*.cjs`, `**/*.mjs`.
 | Owner | Rules |
 |---|---|
 | ast-grep | 81 |
-| dprint | 31 |
+| dprint | 32 |
 | tsc | 7 |
-| eslint | 496 |
+| eslint | 495 |
 | **total enabled** | **615** |
 
 Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ESLint:
@@ -62,6 +62,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `@stylistic/wrap-iife` | ast-grep | inherited: neostandard/rules/@stylistic__wrap-iife, exact on voxpelli's dprint output |
 | `accessor-pairs` | ast-grep | inherited: neostandard/rules/accessor-pairs |
 | `camelcase` | ast-grep | inherited: neostandard/rules/camelcase |
+| `curly` | dprint | voxpelli/dprint.json output has 0 findings over 5110 files |
 | `default-case-last` | ast-grep | inherited: neostandard/rules/default-case-last |
 | `eqeqeq` | ast-grep | inherited: neostandard/rules/eqeqeq |
 | `n/handle-callback-err` | ast-grep | inherited: neostandard/rules/n__handle-callback-err |

@@ -82,7 +82,8 @@ with its own mechanism.
 - **voxpelli-native is unchanged in effect.**
   - Every rule has the owner it had before.
   - The generated `eslint.config.js` is byte-identical.
-  - The counts are unchanged: 81 ast-grep, 31 dprint, 7 tsc, 496 ESLint, of 615.
+  - The counts are unchanged: 81 ast-grep, 31 dprint, 7 tsc, 496 ESLint, of 615 (before ADR 0019
+    moved `curly` to dprint).
   - Its `sgconfig.yml` loads the same 85 rule directories and the same utility, two of them
     from a new path.
 - **voxpelli-nostyle-native moves `object-shorthand` to ast-grep:** 71 ast-grep, 0 dprint, 7 tsc,

@@ -1,5 +1,5 @@
 // Does dprint, with neostandard-native's dprint.json, produce code that satisfies
-// neostandard's @stylistic rules? Measured, not assumed.
+// neostandard's @stylistic rules, and the core layout rules listed below? Measured, not assumed.
 //
 // The real corpus (see differential.js) is copied to native/.work/dprint, which gets a
 // project dprint.json that only "extends" neostandard/dprint.json (as the ConfigSrc dprint
@@ -41,8 +41,13 @@ const WORK = path.join(NATIVE_DIR, layer.name === 'neostandard' ? '.work/dprint'
 const PROJECT_CONFIG = path.join(WORK, 'dprint.json');
 
 const effective = { rules: await effectiveRules(layer) };
+// Core rules whose every finding is a layout choice dprint makes. curly ("multi-line") matches
+// @dprint/typescript's default useBraces ("whenNotSingleLine"); a lead from the engines research,
+// measured here before anything moves. unicode-bom is not listed: dprint strips a BOM, but the
+// real corpus has none, so 0 findings after formatting would prove nothing.
+const FORMATTER_CORE_RULES = new Set(['curly']);
 const stylistic = Object.entries(effective.rules)
-  .filter(([id, value]) => id.startsWith('@stylistic/') && severityOf(value) !== 0)
+  .filter(([id, value]) => (id.startsWith('@stylistic/') || FORMATTER_CORE_RULES.has(id)) && severityOf(value) !== 0)
   .map(([id]) => id)
   .toSorted();
 
