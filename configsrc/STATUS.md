@@ -102,17 +102,17 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 
 | Engine | neostandard-native owns | Evidence | Not owned, and why |
 |---|---|---|---|
-| ast-grep 0.51.4 | 85 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus | 10 more ports are approximate (`native/neostandard/candidates/`). Nine stay with ESLint; `curly` went to dprint instead (ADR 0019) |
+| ast-grep 0.51.4 | 89 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus, including the edge-case fixtures below | 6 ports are approximate (`native/neostandard/candidates/`). Five stay with ESLint (`no-dupe-keys`, `no-fallthrough`, `no-irregular-whitespace`, `no-unexpected-multiline`, `no-useless-escape`); `curly` went to dprint instead (ADR 0019) |
 | dprint 0.67.1 | 32: 31 of 47 @stylistic rules, and `curly` ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
 | TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 3 rules exact, 4 covered, 8 partial | neostandard does not type-check |
-| Residual ESLint | 37 rules | `native/neostandard/eslint.config.js`, generated | — |
+| Residual ESLint | 33 rules | `native/neostandard/eslint.config.js`, generated | — |
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),
 [ADR 0014](docs/adr/0014-generic-layer-generator.md), [ADR 0018](docs/adr/0018-layer-over-a-layer.md))
-builds on neostandard-native, now through the no-style layer below, and moves 120 of
+builds on neostandard-native, now through the no-style layer below, and moves 124 of
 `@voxpelli/eslint-config`'s 615 rules to other engines, in `.js`, `.cjs` and `.mjs` files only:
-- **ast-grep, 81, all inherited:** 70 ports configured identically and measured on source, 10
+- **ast-grep, 85, all inherited:** 74 ports configured identically and measured on source, 10
   ports that check formatted code (from neostandard-native), and `object-shorthand` (from the
   no-style layer).
 - **dprint, 32:** its own dprint settings, which extend neostandard-native's (`curly` included, ADR 0019).
@@ -137,7 +137,7 @@ unchanged lockfile still goes unseen. Re-measured that way, no ownership changed
 
 **voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
 ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 78 of its
-563 rules moved (71 to ast-grep, 7 to tsc), no dprint. It does not extend neostandard-native's
+563 rules moved (75 to ast-grep, 7 to tsc), no dprint. It had 78 (71 ast-grep) before the four promotions below. It does not extend neostandard-native's
 manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
 ports by path. Splitting the base into a core and a full manifest would also work today.
@@ -154,7 +154,7 @@ voxpelli-native is now a layer over voxpelli-nostyle-native:
   `dprint.json` still extends neostandard-native's, and its ESLint config still calls
   `voxpelli()`. It has two parents, and no `layers` key was needed.
 
-voxpelli-native's owners and its generated `eslint.config.js` are unchanged.
+voxpelli-native's owners and its generated `eslint.config.js` were unchanged by the restacking.
 
 Ports that check dprint output are inherited only on a measurement of this layer's own dprint
 output, under voxpelli's options (`differential.js --layer voxpelli --inherited`,
@@ -180,6 +180,36 @@ unknown `sgconfig.yml` keys ignored silently, overrides only on the command line
 with the CLI and the language server. The upstream additions that would simplify layering are
 logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
+**Edge-case fixtures, and "exact" made stronger.** The ast-grep research left 15 edge-case files
+(now `native/fixtures/edge-*.js`), with the lines each of its ports still missed. Added to the
+fixtures, they showed that five shipped ports counted as exact were not:
+`no-cond-assign` missed `||=`, `+=` and the other compound assignments in a test;
+`no-shadow-restricted-names` missed a parameter named `undefined` (tree-sitter gives it its own
+node kind); `accessor-pairs` did not pair `'x'` with `x`; `no-global-assign` treated
+`for (const X of ...)` as a write to the global; and `no-extra-boolean-cast` reported a locally
+shadowed `Boolean`. All five are fixed and exact again on fixtures and the real corpus. So
+"exact" was weaker than this table implied, and it still means exact on the measured corpus only:
+other ports list gaps in their notes that no fixture exercises yet (for example
+`no-array-constructor` and `n/no-path-concat`, which do not check shadowing).
+
+With the same fixtures, four candidates became exact and moved to `rules/`: `no-sparse-arrays`
+(one report per hole, from the comma tokens), `no-new-func` and `no-new-wrappers` (with the
+shadow guard) and `no-constant-condition` (ESLint's `isConstant` as two mutually recursive
+utilities). The shadow guard is written once, in `no-global-assign`, and copied into each port
+that needs it by `native/tools/shadow-guard.js`, checked by `npm run check:generated`: an
+ast-grep utility in `utilDirs` cannot see the calling rule's metavariables, and parameterized
+utilities, which can take the name as an argument, are experimental (UPSTREAM.md U12). The
+`curly`, `no-dupe-keys` and `no-unexpected-multiline` candidates improved but stay approximate,
+with their remaining misses in the fixtures.
+
+**Port performance.** A stress run (`npm run stress` in `native/`, `native/tools/stress.js`)
+scans each port alone over files of 5,000 to 10,000 siblings. Six shipped ports took 13 to 27 s on
+one such file, because `inside` with `field` and `nthChild` cost time per sibling and constraints
+are checked only after a rule has matched (read in ast-grep's source, UPSTREAM.md U10). With the
+cheap `kind` and name checks first, all 94 ports are under 2 s on every stress file, most under
+0.1 s. The one exception, recorded in the tool, is `no-duplicate-case` at about 7 s on a
+5,000-case `switch`. The stress run is not part of `npm test`: it takes about 90 s.
+
 `native/tools/distribution-check.js` syncs four projects with the real CLI (neostandard-native,
 voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) and checks ESLint,
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
@@ -198,6 +228,9 @@ engines in `test/unit/adapters.test.js`.
 | Add `.config-src` (and a `files` entry) to `@voxpelli/eslint-config` | 📝 [docs/proposals/eslint-config/](docs/proposals/eslint-config/README.md) |
 | Report the `@stylistic/array-bracket-spacing` autofix bug (still present in 6.1.0); the unicorn bug is fixed in the latest release | 📝 [UPSTREAM.md](UPSTREAM.md), **not reported**, needs approval |
 | Decide generator and yield star spacing: keep neostandard's `function *` and accept that dprint's output fails it, or let dprint win | 📝 [UPSTREAM.md U8](UPSTREAM.md#u8-dprint-has-no-option-for-generator-and-yield-star-spacing), maintainer's decision |
+| A `standard`-style runner for the native distributions: one command that runs dprint, ast-grep (with `--json=stream`), tsc and the residual ESLint and prints one report. It would also choose ast-grep's output, whose default report is slow on many findings in one long line (UPSTREAM.md U11). Not ConfigSrc's core, which has no task runner (RFC-C §01) | 📝 proposal, not built |
+| Share the shadow guard through a parameterized ast-grep utility instead of generated copies. Works on 0.51.4 (checked), but experimental upstream and turns off kind-based pruning | 📝 [UPSTREAM.md U12](UPSTREAM.md#u12-ast-grep-global-utilities-cannot-see-the-callers-metavariables) |
+| Audit the ports whose notes list gaps no fixture exercises (shadowing in `no-array-constructor`, `n/no-path-concat` and others) by adding those cases as fixtures | 📝 maintainer's call: each gap found moves a rule back to ESLint or needs a fix |
 | Engine leads for the residual rules, from the engines research (scratch measurements, **not** in our harness unless marked): `@stylistic/no-tabs` exact by a per-line text check (635/635 after formatting; needs a new engine); `unicode-bom` by dprint (verified behaviour, but no BOM in the corpus); tsc refinements (filter TS2300 by node kind, attribute TS7029 to the next case) that could turn "covers" rows exact for voxpelli but move no ownership | 📝 this table; `curly` → dprint was measured in the harness and applied ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) |
 
 ## Findings from real-engine testing
@@ -259,7 +292,7 @@ npm run demo                             # narrated end-to-end run in a temp dir
 (cd sdk/rust && cargo test && cargo clippy --all-targets -- -D warnings)
 ```
 
-Last run (2026-12-15): unit 86/86 · integration 9/9 · LSP 2/2 · Go ok · Rust ok · lint and tsc
+Last run (2026-12-15): `npm test` 162/162 (unit, native and conformance) · integration 9/9 · LSP 2/2 · `npm run stress` in `native/` passes · Go ok · Rust ok · lint and tsc
 clean · parent repository `npm test` clean.
 
 **Rollback:** the prototype is self-contained in `configsrc/`. Removing that directory and the two

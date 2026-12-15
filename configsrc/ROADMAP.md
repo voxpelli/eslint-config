@@ -83,6 +83,7 @@ key. Still open:
 | Should a managed output count as "managed" by content hash alone, without an ownership record? Matters for tools that read `.config-src` natively | SPEC §5.1, §11, ADR 0005 | No; an ownership record is the evidence that the bytes were generated |
 | Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007, ADR 0017 | Keep 2. Now pinned by `configsrc-check/1` (`status: "error"`); changing it needs a new contract version |
 | Manifest name and `version` key | RFC-C §02 | Unchanged until C6 |
+| Who runs the native distributions' engines and chooses their report format? ast-grep's default report is slow when many findings share one long line (UPSTREAM.md U11), and `sgconfig.yml` cannot change it | STATUS.md proposals | A `standard`-style runner package beside the distributions, not ConfigSrc core, which has no task runner |
 
 ## Not planned
 
