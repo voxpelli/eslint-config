@@ -26,6 +26,7 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
+import { digestFiles } from './digests.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
@@ -185,7 +186,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (values.corpus !== 'fixtures') corpora.push(await measure('real', await realCorpus()));
   const report = {
     corpora,
-    rules: Object.fromEntries(Object.entries(MAPPING).map(([rule, { codes, note }]) => [rule, { codes, note, status: statusFor(corpora, rule) }])),
+    // The options a project's tsconfig.json must set for a rule's evidence to hold: checking
+    // JavaScript at all, and the rule's own (tools/layer.js checks a layer's tsconfig.json).
+    requires: { allowJs: true, checkJs: true },
+    // The fixtures measured: a later edit makes this evidence stale (tools/layer.js refuses it).
+    inputs: values.corpus === 'real' ? {} : await digestFiles(await fixtureCorpus()),
+    rules: Object.fromEntries(Object.entries(MAPPING).map(([rule, { codes, compilerOptions = {}, note }]) => [rule, { codes, compilerOptions, note, status: statusFor(corpora, rule) }])),
     versions: {
       eslint: (await import('eslint')).ESLint.version,
       neostandard: JSON.parse(await readFile(path.join(REPO_ROOT, 'node_modules/neostandard/package.json'), 'utf8')).version,

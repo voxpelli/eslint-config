@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+import { planLayer, staleInputs } from '../../native/tools/layer-plan.js';
+
+/**
+ * @param {Partial<import('../../native/tools/layer-plan.js').Port> & { id: string }} port
+ * @returns {import('../../native/tools/layer-plan.js').Port}
+ */
+const port = (port) => ({ corpus: 'source', dir: `rules/${port.id}`, eslint: port.id, rebinds: [], scope: {}, ...port });
+
+/**
+ * A synthetic base distribution with one ast-grep port per rule ("fmt" checks formatted code),
+ * and a layer that starts out setting everything as the base does.
+ *
+ * @param {Partial<import('../../native/tools/layer-plan.js').PlanInput>} [overrides]
+ * @returns {import('../../native/tools/layer-plan.js').PlanInput}
+ */
+const input = (overrides = {}) => ({
+  base: 'root',
+  baseOwner: { 'eqeqeq': 'ast-grep', 'fmt': 'ast-grep', 'no-const-assign': 'tsc', 'semi': 'dprint' },
+  basePorts: [port({ id: 'eqeqeq' }), port({ corpus: 'formatted', id: 'fmt' })],
+  baseRules: { 'eqeqeq': ['error', 'always'], 'fmt': ['error'], 'no-const-assign': 'error', 'semi': ['error', 'never'] },
+  evidence: {
+    dprint: { rules: {} },
+    inherited: { rules: {} },
+    layerPorts: { rules: {} },
+    tsc: { rules: { 'no-const-assign': { codes: [2588], status: 'exact' } } },
+  },
+  layer: 'thin',
+  layerPorts: [],
+  shipsTsconfig: false,
+  variants: { 'probe.js': { 'eqeqeq': [2, 'always'], 'fmt': 2, 'no-const-assign': 2, 'semi': [2, 'never'] } },
+  ...overrides,
+});
+
+/**
+ * @param {ReturnType<typeof planLayer>} plan
+ * @param {string} rule
+ */
+const owner = (plan, rule) => plan.entries.find(entry => entry.rule === rule)?.owner;
+
+describe('planLayer', () => {
+  it('inherits a source port when the layer sets the rule as the base does ("error" and 2 alike)', () => {
+    const plan = planLayer(input());
+    assert.equal(owner(plan, 'eqeqeq'), 'ast-grep');
+    assert.deepEqual(plan.inheritedDirs, ['rules/eqeqeq']);
+  });
+
+  it('keeps a rule in ESLint, with a reason, when the layer configures it differently and has no port', () => {
+    const plan = planLayer(input({ variants: { 'probe.js': { eqeqeq: [2, 'smart'] } } }));
+    const entry = plan.entries.find(item => item.rule === 'eqeqeq');
+    assert.equal(entry?.owner, 'eslint');
+    assert.match(entry?.why ?? '', /configures it differently/);
+    assert.deepEqual(plan.inheritedDirs, []);
+  });
+
+  it('does not inherit a formatted port without a measurement on the layer\'s own formatting', () => {
+    assert.equal(owner(planLayer(input()), 'fmt'), 'eslint');
+  });
+
+  it('inherits a formatted port measured exact on the layer\'s formatting, under the layer\'s setting', () => {
+    const base = input();
+    const exact = { rules: { fmt: { eslintOptions: [2], status: 'exact' } } };
+    assert.equal(owner(planLayer({ ...base, evidence: { ...base.evidence, inherited: exact } }), 'fmt'), 'ast-grep');
+    const otherSetting = { rules: { fmt: { eslintOptions: [2, 'other'], status: 'exact' } } };
+    assert.equal(owner(planLayer({ ...base, evidence: { ...base.evidence, inherited: otherSetting } }), 'fmt'), 'eslint');
+  });
+
+  it('moves nothing that the layer sets differently in some covered file', () => {
+    const plan = planLayer(input({
+      variants: {
+        'probe.js': { eqeqeq: [2, 'always'] },
+        'test/probe.js': { eqeqeq: 'off' },
+      },
+    }));
+    const entry = plan.entries.find(item => item.rule === 'eqeqeq');
+    assert.equal(entry?.owner, 'eslint');
+    assert.match(entry?.why ?? '', /differently for test\/probe\.js/);
+  });
+
+  it('gives the rule to the layer\'s own port when it is exact under the layer\'s options', () => {
+    const base = input();
+    const plan = planLayer({
+      ...base,
+      evidence: { ...base.evidence, layerPorts: { rules: { eqeqeq: { eslintOptions: [2, 'smart'], status: 'exact' } } } },
+      layerPorts: [port({ id: 'eqeqeq', rebinds: ['eqeqeq'] })],
+      variants: { 'probe.js': { eqeqeq: ['error', 'smart'] } },
+    });
+    assert.equal(owner(plan, 'eqeqeq'), 'ast-grep');
+    assert.deepEqual(plan.ownDirs, ['rules/eqeqeq']);
+    assert.deepEqual(plan.reboundDirs, ['rules/eqeqeq']);
+    assert.deepEqual(plan.inheritedDirs, []);
+  });
+
+  it('refuses a rebinding port whose files or ignores differ from the base rule\'s', () => {
+    const base = input();
+    assert.throws(() => planLayer({
+      ...base,
+      basePorts: [port({ id: 'eqeqeq', scope: { files: ['**/*.cjs'] } })],
+      layerPorts: [port({ id: 'eqeqeq', rebinds: ['eqeqeq'] })],
+    }), /files differs from the base rule's/);
+  });
+
+  it('refuses a rebind of an id the base does not ship', () => {
+    assert.throws(() => planLayer(input({ layerPorts: [port({ id: 'x', rebinds: ['missing'] })] })), /not a shipped root port/);
+  });
+
+  it('refuses a directory that is both inherited and rebound', () => {
+    const base = input();
+    assert.throws(() => planLayer({
+      ...base,
+      basePorts: [port({ id: 'eqeqeq' }), port({ eslint: 'yoda', id: 'yoda' })],
+      baseOwner: { ...base.baseOwner, yoda: 'ast-grep' },
+      baseRules: { ...base.baseRules, yoda: 2 },
+      evidence: { ...base.evidence, layerPorts: { rules: { eqeqeq: { eslintOptions: [2, 'smart'], status: 'exact' } } } },
+      layerPorts: [port({ id: 'eqeqeq', rebinds: ['yoda'] })],
+      variants: { 'probe.js': { eqeqeq: [2, 'smart'], yoda: 2 } },
+    }), /inherited and rebound at once: rules\/yoda/);
+  });
+
+  it('moves a rule to dprint only under the setting the compliance was measured with', () => {
+    const base = input();
+    const dprint = { rules: { semi: { eslintOptions: [2, 'never'], files: 10, status: 'compliant' } } };
+    assert.equal(owner(planLayer({ ...base, evidence: { ...base.evidence, dprint } }), 'semi'), 'dprint');
+    const changed = planLayer({ ...base, evidence: { ...base.evidence, dprint }, variants: { 'probe.js': { semi: [2, 'always'] } } });
+    assert.equal(owner(changed, 'semi'), 'eslint');
+  });
+
+  it('gives a rule to tsc only when the layer ships a tsconfig.json', () => {
+    assert.equal(owner(planLayer(input()), 'no-const-assign'), 'eslint');
+    assert.equal(owner(planLayer(input({ shipsTsconfig: true })), 'no-const-assign'), 'tsc');
+  });
+
+  it('lists the rules owned elsewhere, and skips rules that are off', () => {
+    const plan = planLayer(input({ shipsTsconfig: true, variants: { 'probe.js': { 'eqeqeq': [2, 'always'], 'no-const-assign': 2, 'semi': 'off' } } }));
+    assert.deepEqual(plan.ownedElsewhere, ['eqeqeq', 'no-const-assign']);
+    assert.equal(owner(plan, 'semi'), undefined);
+  });
+});
+
+describe('staleInputs', () => {
+  it('names files that changed, were added or are gone', () => {
+    assert.deepEqual(staleInputs({ a: 'sha256:1', b: 'sha256:2', gone: 'sha256:3' }, { a: 'sha256:1', b: 'sha256:x', added: 'sha256:4' }), ['added', 'b', 'gone']);
+  });
+
+  it('treats evidence without recorded inputs as stale', () => {
+    assert.deepEqual(staleInputs(undefined, { a: 'sha256:1' }), ['a']);
+  });
+});

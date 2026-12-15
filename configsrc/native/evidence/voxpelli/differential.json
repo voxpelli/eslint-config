@@ -31,6 +31,28 @@
       }
     }
   ],
+  "inputs": {
+    "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
+    "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
+    "fixtures/batch-b.js": "sha256:1ca9fafe52bcf44ef889e2f7681622a647db95bfd12e446c980268cb67234a53",
+    "fixtures/batch-c.cjs": "sha256:13511153387dac59c6dc0f5e151118eb39feff5f5fac4d28200f362242c3eb58",
+    "fixtures/batch-c.js": "sha256:dc36f94acd4203717a1e8141fb24353deed2aaa093b26e7fc0f3ef9c28e132d0",
+    "fixtures/batch-e1.cjs": "sha256:262a79527505502ad8d0a878507f610a930f65a6e4492eb5df7159da7e5be801",
+    "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
+    "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
+    "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
+    "fixtures/formatted/batch-d1.js": "sha256:e3c7779ea6b56be3d76e9882449dcc69aea40cf0b0b17c7e2d686fca9809b424",
+    "fixtures/formatted/batch-d2.js": "sha256:932b0acba0380a4f4915b2b7b552683ed639ac8c78eeafb90d064d441c1b3c87",
+    "fixtures/layer-voxpelli.js": "sha256:1f23d784860155ca868dbf548877550ffa156a9530e6cd290bcc222855db7274",
+    "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
+    "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
+    "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
+    "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:e3e4803c00c8f3c6ff06bba020ab5e228959d27af1636f6601bb42bdf0e5073f",
+    "voxpelli/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:51b7cfd7fd6896d7219ee03c2a9833bf67955f31151cf15d10026134dbf66d32",
+    "voxpelli/rules/object-shorthand/object-shorthand.yml": "sha256:098ad7a80edb5ec9bf178d7c3fddc7bd5eda6ee080bdc3fc93c77d8875551329"
+  },
   "rules": {
     "object-shorthand": {
       "astGrepRule": "voxpelli/rules/object-shorthand/object-shorthand.yml",

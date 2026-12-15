@@ -3,7 +3,7 @@
     {
       "corpus": {
         "excludedUnparsable": 0,
-        "files": 7,
+        "files": 15,
         "name": "fixtures"
       },
       "perRule": {
@@ -26,8 +26,8 @@
           "tscOnlyLines": 0
         },
         "no-const-assign": {
-          "agree": 1,
-          "eslint": 1,
+          "agree": 16,
+          "eslint": 16,
           "eslintOnly": [],
           "eslintOnlyLines": 0,
           "tscOnly": [],
@@ -38,8 +38,11 @@
           "eslint": 1,
           "eslintOnly": [],
           "eslintOnlyLines": 0,
-          "tscOnly": [],
-          "tscOnlyLines": 0
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26"
+          ],
+          "tscOnlyLines": 2
         },
         "no-dupe-class-members": {
           "agree": 1,
@@ -47,21 +50,29 @@
           "eslintOnly": [],
           "eslintOnlyLines": 0,
           "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26",
             "configsrc/native/fixtures/scope.cjs:3"
           ],
-          "tscOnlyLines": 1
+          "tscOnlyLines": 3
         },
         "no-dupe-keys": {
-          "agree": 1,
-          "eslint": 1,
-          "eslintOnly": [],
-          "eslintOnlyLines": 0,
+          "agree": 9,
+          "eslint": 15,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-a.js:19",
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:22",
+            "configsrc/native/fixtures/batch-a.js:24",
+            "configsrc/native/fixtures/batch-a.js:26"
+          ],
+          "eslintOnlyLines": 5,
           "tscOnly": [],
           "tscOnlyLines": 0
         },
         "no-func-assign": {
-          "agree": 1,
-          "eslint": 1,
+          "agree": 2,
+          "eslint": 2,
           "eslintOnly": [],
           "eslintOnlyLines": 0,
           "tscOnly": [],
@@ -73,9 +84,10 @@
           "eslintOnly": [],
           "eslintOnlyLines": 0,
           "tscOnly": [
-            "configsrc/native/fixtures/batch-c.js:10"
+            "configsrc/native/fixtures/batch-c.js:10",
+            "configsrc/native/fixtures/batch-e1.js:275"
           ],
-          "tscOnlyLines": 1
+          "tscOnlyLines": 2
         },
         "no-obj-calls": {
           "agree": 4,
@@ -87,13 +99,21 @@
         },
         "no-redeclare": {
           "agree": 1,
-          "eslint": 2,
+          "eslint": 7,
           "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:44",
+            "configsrc/native/fixtures/batch-e1.cjs:45",
+            "configsrc/native/fixtures/batch-e1.cjs:46",
+            "configsrc/native/fixtures/batch-e1.js:141",
+            "configsrc/native/fixtures/batch-e1.js:241",
             "configsrc/native/fixtures/scope.js:15"
           ],
-          "eslintOnlyLines": 1,
-          "tscOnly": [],
-          "tscOnlyLines": 0
+          "eslintOnlyLines": 6,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26"
+          ],
+          "tscOnlyLines": 2
         },
         "no-this-before-super": {
           "agree": 1,
@@ -104,37 +124,71 @@
           "tscOnlyLines": 0
         },
         "no-undef": {
-          "agree": 6,
-          "eslint": 6,
+          "agree": 185,
+          "eslint": 185,
           "eslintOnly": [],
           "eslintOnlyLines": 0,
           "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.js:199",
             "configsrc/native/fixtures/expressions.js:133",
             "configsrc/native/fixtures/scope.js:27"
           ],
-          "tscOnlyLines": 2
+          "tscOnlyLines": 3
         },
         "no-unreachable": {
-          "agree": 3,
-          "eslint": 3,
-          "eslintOnly": [],
-          "eslintOnlyLines": 0,
-          "tscOnly": [],
-          "tscOnlyLines": 0
+          "agree": 13,
+          "eslint": 24,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.js:212",
+            "configsrc/native/fixtures/batch-e1.js:235",
+            "configsrc/native/fixtures/batch-e1.js:245",
+            "configsrc/native/fixtures/batch-e1.js:246",
+            "configsrc/native/fixtures/batch-e1.js:247",
+            "configsrc/native/fixtures/batch-e1.js:250",
+            "configsrc/native/fixtures/batch-e1.js:268",
+            "configsrc/native/fixtures/batch-e1.js:290",
+            "configsrc/native/fixtures/batch-e2.js:168",
+            "configsrc/native/fixtures/batch-e2.js:359",
+            "configsrc/native/fixtures/batch-e2.js:360"
+          ],
+          "eslintOnlyLines": 11,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.js:215",
+            "configsrc/native/fixtures/batch-e1.js:288",
+            "configsrc/native/fixtures/batch-e1.js:289"
+          ],
+          "tscOnlyLines": 3
         },
         "no-unused-vars": {
-          "agree": 45,
-          "eslint": 47,
+          "agree": 197,
+          "eslint": 204,
           "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:50",
+            "configsrc/native/fixtures/batch-e1.cjs:54",
+            "configsrc/native/fixtures/batch-e1.js:208",
+            "configsrc/native/fixtures/batch-e1.js:254",
+            "configsrc/native/fixtures/batch-e2.cjs:18",
             "configsrc/native/fixtures/scope.js:9",
             "configsrc/native/fixtures/script.cjs:13"
           ],
-          "eslintOnlyLines": 2,
+          "eslintOnlyLines": 7,
           "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:43",
+            "configsrc/native/fixtures/batch-e1.cjs:44",
+            "configsrc/native/fixtures/batch-e1.cjs:49",
+            "configsrc/native/fixtures/batch-e1.cjs:53",
+            "configsrc/native/fixtures/batch-e1.js:186",
+            "configsrc/native/fixtures/batch-e1.js:192",
+            "configsrc/native/fixtures/batch-e1.js:207",
+            "configsrc/native/fixtures/batch-e1.js:241",
+            "configsrc/native/fixtures/batch-e1.js:253",
+            "configsrc/native/fixtures/batch-e2.cjs:7",
+            "configsrc/native/fixtures/batch-e2.js:295",
+            "configsrc/native/fixtures/batch-e2.js:389",
             "configsrc/native/fixtures/scope.js:3",
             "configsrc/native/fixtures/script.cjs:3"
           ],
-          "tscOnlyLines": 2
+          "tscOnlyLines": 14
         },
         "no-use-before-define": {
           "agree": 1,
@@ -554,12 +608,34 @@
       }
     }
   ],
+  "requires": {
+    "allowJs": true,
+    "checkJs": true
+  },
+  "inputs": {
+    "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
+    "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
+    "fixtures/batch-b.js": "sha256:1ca9fafe52bcf44ef889e2f7681622a647db95bfd12e446c980268cb67234a53",
+    "fixtures/batch-c.cjs": "sha256:13511153387dac59c6dc0f5e151118eb39feff5f5fac4d28200f362242c3eb58",
+    "fixtures/batch-c.js": "sha256:dc36f94acd4203717a1e8141fb24353deed2aaa093b26e7fc0f3ef9c28e132d0",
+    "fixtures/batch-e1.cjs": "sha256:262a79527505502ad8d0a878507f610a930f65a6e4492eb5df7159da7e5be801",
+    "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
+    "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
+    "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
+    "fixtures/layer-voxpelli.js": "sha256:1f23d784860155ca868dbf548877550ffa156a9530e6cd290bcc222855db7274",
+    "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
+    "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
+    "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378"
+  },
   "rules": {
     "constructor-super": {
       "codes": [
         2377,
         17009
       ],
+      "compilerOptions": {},
       "note": "TS2377 derived constructor without super(); TS17009 this before super",
       "status": "partial"
     },
@@ -567,6 +643,7 @@
       "codes": [
         2629
       ],
+      "compilerOptions": {},
       "note": "TS2629 cannot assign to a class",
       "status": "covers"
     },
@@ -574,6 +651,7 @@
       "codes": [
         2588
       ],
+      "compilerOptions": {},
       "note": "TS2588 cannot assign to a constant",
       "status": "exact"
     },
@@ -581,6 +659,7 @@
       "codes": [
         2300
       ],
+      "compilerOptions": {},
       "note": "TS2300 duplicate identifier (parameters)",
       "status": "covers"
     },
@@ -589,6 +668,7 @@
         2393,
         2300
       ],
+      "compilerOptions": {},
       "note": "TS2393 duplicate function implementation, TS2300 duplicate identifier; TypeScript reports both declarations",
       "status": "covers"
     },
@@ -596,13 +676,15 @@
       "codes": [
         1117
       ],
+      "compilerOptions": {},
       "note": "TS1117 object literal with duplicate properties",
-      "status": "exact"
+      "status": "partial"
     },
     "no-func-assign": {
       "codes": [
         2630
       ],
+      "compilerOptions": {},
       "note": "TS2630 cannot assign to a function",
       "status": "partial"
     },
@@ -611,6 +693,7 @@
         2632,
         2540
       ],
+      "compilerOptions": {},
       "note": "TS2632 cannot assign to an import; TS2540 read-only property (namespace import member)",
       "status": "covers"
     },
@@ -619,6 +702,7 @@
         2349,
         2351
       ],
+      "compilerOptions": {},
       "note": "TS2349 not callable, TS2351 not constructable, restricted to the global non-callable objects",
       "status": "exact"
     },
@@ -627,6 +711,7 @@
         2451,
         2300
       ],
+      "compilerOptions": {},
       "note": "TS2451 cannot redeclare block-scoped variable; TypeScript allows var redeclaration",
       "status": "partial"
     },
@@ -635,6 +720,7 @@
         17009,
         17011
       ],
+      "compilerOptions": {},
       "note": "TS17009 this before super, TS17011 super property before super",
       "status": "exact"
     },
@@ -649,6 +735,7 @@
         2591,
         2662
       ],
+      "compilerOptions": {},
       "note": "TS2304 cannot find name, and its \"did you mean / install types\" variants",
       "status": "partial"
     },
@@ -656,8 +743,11 @@
       "codes": [
         7027
       ],
+      "compilerOptions": {
+        "allowUnreachableCode": false
+      },
       "note": "TS7027 unreachable code (allowUnreachableCode: false)",
-      "status": "covers"
+      "status": "partial"
     },
     "no-unused-vars": {
       "codes": [
@@ -667,6 +757,9 @@
         6199,
         6205
       ],
+      "compilerOptions": {
+        "noUnusedLocals": true
+      },
       "note": "noUnusedLocals; neostandard sets args: none, so noUnusedParameters stays off",
       "status": "partial"
     },
@@ -676,6 +769,7 @@
         2449,
         2450
       ],
+      "compilerOptions": {},
       "note": "TS2448/2449/2450 used before declaration (block-scoped, class, enum)",
       "status": "partial"
     }

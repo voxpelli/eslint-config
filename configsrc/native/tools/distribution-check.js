@@ -41,6 +41,8 @@ const BIN = {
 //   const m = { 'm' () {} }   object-shorthand--literal-method: only voxpelli (avoidQuotes)
 //   if (1 === n)              yoda: ast-grep in both layers
 //   n = 2 on a const          no-const-assign: ESLint in neostandard-native, tsc in voxpelli
+//   export const s = "s"      @stylistic/quotes: a "formatted" port, which voxpelli-native
+//                             inherits on a measurement of its own dprint output
 const SAMPLE = `const a = 1;
 const n = Number(process.argv[2]);
 export const q = { 'a': a };
@@ -48,7 +50,17 @@ export const r = { a: a };
 export const m = { 'm' () { return a; } };
 if (1 === n) process.stdout.write('one');
 n = 2;
+export const s = "s";
 `;
+
+// The layer moves rules out of ESLint only where the other engines run (ADR 0014):
+//   typed.ts             ast-grep never reads TypeScript, so ESLint must still report yoda
+//   test/unused.test.js  voxpelli configures no-unused-expressions differently in tests
+//                        (mocha), so the rule stays in ESLint and ast-grep must not report it
+const LAYER_FILES = {
+  'typed.ts': "const n = Number(process.argv[2]);\nif (1 === n) process.stdout.write('one');\nexport {};\n",
+  'test/unused.test.js': 'const a = { b: 1 };\na.b;\n',
+};
 
 /**
  * @param {string} file
@@ -86,7 +98,10 @@ async function project (root, name, manifest, files = {}) {
   await writeFile(path.join(dir, 'package.json'), `{ "name": "${name}", "private": true, "type": "module" }\n`);
   await writeFile(path.join(dir, '.config-src'), manifest);
   await writeFile(path.join(dir, 'sample.js'), SAMPLE);
-  for (const [file, content] of Object.entries(files)) await writeFile(path.join(dir, file), content);
+  for (const [file, content] of Object.entries(files)) {
+    await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+    await writeFile(path.join(dir, file), content);
+  }
   const sync = await exec(CLI, ['sync', '--allow-read', NATIVE_DIR], dir);
   assert.equal(sync.code, 0, `${name}: configsrc sync failed\n${sync.out}`);
   const check = await exec(CLI, ['check', '--allow-read', NATIVE_DIR], dir);
@@ -115,7 +130,8 @@ async function engines (dir) {
     astGrepAt: astGrepMatches.map(match => `${match.ruleId}:${match.range.start.line + 1}`).toSorted(),
     dprint: dprint.out,
     eslint: [...new Set(eslintRules)].toSorted(),
-    tsc: [...new Set(tsc.out.match(/TS\d+/g))].toSorted(),
+    // Only sample.js's diagnostics: the layer project has more files.
+    tsc: [...new Set(tsc.out.split('\n').filter(line => line.startsWith('sample.js')).join('\n').match(/TS\d+/g))].toSorted(),
     tscOut: tsc.out,
   };
 }
@@ -123,7 +139,11 @@ async function engines (dir) {
 const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'configsrc-native-')));
 try {
   const base = await engines(await project(root, 'base', 'version = 1\nroot = true\nextends = "./node_modules/native/neostandard/.config-src"\n'));
-  const layer = await engines(await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n'));
+  const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
+  const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
+  const tsRules = JSON.parse(tsEslint.out.slice(tsEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
+  const testAstGrep = await exec(BIN.astGrep, ['scan', '--json=stream', 'test/unused.test.js'], layerDir);
+  const layer = await engines(layerDir);
   const nestedDir = await project(root, 'nested', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n\n[sources]\n"eslint.config.js" = "./eslint.local.js"\n', {
     'eslint.local.js': "import config from './node_modules/native/voxpelli/eslint.config.js';\n\nexport default [...config, { rules: { 'id-denylist': ['error', 'q'] } }];\n",
   });
@@ -144,6 +164,10 @@ try {
     ['layer: ESLint does not report yoda or no-const-assign', !layer.eslint.includes('yoda') && !layer.eslint.includes('no-const-assign')],
     ['layer: tsc reports only the const assignment (TS2588)', JSON.stringify(layer.tsc) === '["TS2588"]'],
     ['layer: dprint keeps semicolons', layer.dprint.includes('const a = 1;')],
+    ['layer: ast-grep reports the double quotes (inherited formatted port)', layer.astGrepAt.includes('stylistic__quotes:8')],
+    ['layer: ESLint has turned @stylistic/quotes off in .js', !layer.eslint.includes('@stylistic/quotes')],
+    ['layer: ESLint still reports yoda in .ts, which ast-grep does not read', tsRules.includes('yoda')],
+    ['layer: ast-grep leaves no-unused-expressions to ESLint (set differently in tests)', !testAstGrep.out.includes('no-unused-expressions')],
     ['nested: the local eslint.config.js adds id-denylist', nested.eslint.includes('id-denylist') && !layer.eslint.includes('id-denylist')],
     ['nested: dprint, ast-grep and tsc behave as in layer', nested.dprint === layer.dprint && JSON.stringify(nested.astGrep) === JSON.stringify(layer.astGrep) && JSON.stringify(nested.tsc) === JSON.stringify(layer.tsc)],
     ['nested: explain traces dprint.json through both layers', explain.out.includes('voxpelli') && explain.out.includes('neostandard')],

@@ -28,6 +28,7 @@ import { ESLint } from 'eslint';
 import {
   NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
+import { digestFiles, dprintChain } from './digests.js';
 import { effectiveRules, layerNamed, severityOf } from './layers.js';
 
 const run = promisify(execFile);
@@ -107,6 +108,8 @@ const rules = Object.fromEntries(stylistic.map((id) => {
   return [id, {
     after: remaining,
     before: total(before.findings.get(id)),
+    // The setting measured: compliance under other options is not evidence.
+    eslintOptions: effective.rules[id],
     files: measured.length,
     samples: samples(after.findings.get(id)),
     status: remaining === 0 ? 'compliant' : 'violations',
@@ -118,6 +121,8 @@ const report = {
   layer: layer.name,
   corpus: { files: originals.length, measured: measured.length, unformattable: unformattable.map(file => origin.get(file)), unparsable: unparsable.size },
   changedByDprint: changed.length,
+  // The config chain dprint formatted with: a later edit makes this evidence stale.
+  inputs: await digestFiles(await dprintChain(CONFIG)),
   idempotent: second.ok,
   idempotenceFailures: second.ok ? [] : second.output.split('\n').filter(lineText => lineText.includes(WORK)).slice(0, 20).map(lineText => lineText.replace(WORK, '<work>')),
   rules,

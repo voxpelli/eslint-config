@@ -1,13 +1,13 @@
 {
   "counts": {
-    "ast-grep": 82,
+    "ast-grep": 81,
     "dprint": 31,
-    "tsc": 9,
-    "eslint": 493
+    "tsc": 7,
+    "eslint": 496
   },
   "entries": [
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__array-bracket-spacing, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__array-bracket-spacing, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/array-bracket-spacing"
     },
@@ -17,12 +17,12 @@
       "rule": "@stylistic/arrow-spacing"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__block-spacing--switch, neostandard/rules/@stylistic__block-spacing, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__block-spacing--switch, neostandard/rules/@stylistic__block-spacing, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/block-spacing"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__brace-style, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__brace-style, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/brace-style"
     },
@@ -87,7 +87,7 @@
       "rule": "@stylistic/lines-between-class-members"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__multiline-ternary, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__multiline-ternary, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/multiline-ternary"
     },
@@ -97,7 +97,7 @@
       "rule": "@stylistic/new-parens"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__no-extra-parens, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__no-extra-parens, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/no-extra-parens"
     },
@@ -112,7 +112,7 @@
       "rule": "@stylistic/no-floating-decimal"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__no-mixed-operators, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__no-mixed-operators, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/no-mixed-operators"
     },
@@ -179,12 +179,12 @@
       "why": "voxpelli configures it differently ([2,\"as-needed\",{\"keywords\":true,\"numbers\":true,\"unnecessary\":false}])"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__quotes, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__quotes, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/quotes"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__rest-spread-spacing, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__rest-spread-spacing, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/rest-spread-spacing"
     },
@@ -197,7 +197,7 @@
       "evidence": "",
       "owner": "eslint",
       "rule": "@stylistic/semi-spacing",
-      "why": "the ast-grep evidence was measured on neostandard-native's formatting, and is not exact on this layer's"
+      "why": "the ast-grep evidence was measured on neostandard's formatting, and is not exact on voxpelli's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -225,7 +225,7 @@
       "rule": "@stylistic/space-unary-ops"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__spaced-comment--end, neostandard/rules/@stylistic__spaced-comment, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__spaced-comment--end, neostandard/rules/@stylistic__spaced-comment, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/spaced-comment"
     },
@@ -240,7 +240,7 @@
       "rule": "@stylistic/template-tag-spacing"
     },
     {
-      "evidence": "inherited: neostandard/rules/@stylistic__wrap-iife, exact on this layer's dprint output",
+      "evidence": "inherited: neostandard/rules/@stylistic__wrap-iife, exact on voxpelli's dprint output",
       "owner": "ast-grep",
       "rule": "@stylistic/wrap-iife"
     },
@@ -625,8 +625,8 @@
       "rule": "no-dupe-class-members"
     },
     {
-      "evidence": "voxpelli/tsconfig.json: TS1117 (exact)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-dupe-keys"
     },
     {
@@ -860,8 +860,8 @@
       "rule": "no-unneeded-ternary"
     },
     {
-      "evidence": "voxpelli/tsconfig.json: TS7027 (covers)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-unreachable"
     },
     {
@@ -885,9 +885,10 @@
       "rule": "no-unsafe-optional-chaining"
     },
     {
-      "evidence": "inherited: neostandard/rules/no-unused-expressions",
-      "owner": "ast-grep",
-      "rule": "no-unused-expressions"
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unused-expressions",
+      "why": "voxpelli sets it differently for test/probe.cjs"
     },
     {
       "evidence": "",

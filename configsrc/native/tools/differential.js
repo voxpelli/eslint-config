@@ -43,6 +43,7 @@ import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
 import { parse as parseYaml } from 'yaml';
 
+import { digestFiles, dprintChain, filesUnder } from './digests.js';
 import { layerNamed } from './layers.js';
 
 const run = promisify(execFile);
@@ -186,6 +187,15 @@ export async function fixtureCorpus (kind = 'source', layer) {
   await writeFile(path.join(work, 'dprint.json'), `${JSON.stringify({ 'extends': path.relative(work, path.join(layer.dir, 'dprint.json')).split(path.sep).join('/'), includes: ['**/*.js'] })}\n`);
   await run(DPRINT, ['fmt'], { cwd: work });
   return files.map(file => path.join(work, path.basename(file)));
+}
+
+/**
+ * Every hand-written fixture, source and formatted: an input of every measurement that uses them.
+ *
+ * @returns {Promise<string[]>}
+ */
+export async function fixtureFiles () {
+  return [...(await fixtureCorpus('source')), ...(await fixtureCorpus('formatted'))];
 }
 
 /**
@@ -429,8 +439,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (values.corpus !== 'fixtures' && formattedRules.length) corpora.push(await compareCorpus('formatted', await formattedCorpus(layer?.name), formattedRules, measured));
 
   const astGrepVersion = (await run(AST_GREP, ['--version'])).stdout.trim();
+  // The files this measurement depends on, so a later edit makes the evidence stale
+  // (tools/layer.js refuses it): the fixtures, each measured port's directory, the base ports
+  // it rebinds, and the dprint config chain that formatted a layer's corpus. The real corpus is
+  // the lockfile's node_modules: its digest is in corpora[].digest, its versions in versions.
+  const portsDir = values.inherited ? DISTRIBUTION : layer?.dir ?? DISTRIBUTION;
+  const baseDirs = new Map((await loadPortedRules()).map(port => [port.id, path.dirname(path.join(DISTRIBUTION, port.file))]));
+  const inputFiles = [
+    ...(values.corpus === 'real' ? [] : await fixtureFiles()),
+    ...(await Promise.all(rules.map(rule => filesUnder(path.dirname(path.join(portsDir, rule.file)))))).flat(),
+    ...(await Promise.all(rules.flatMap(rule => rule.rebinds.filter(id => baseDirs.has(id)).map(id => filesUnder(/** @type {string} */ (baseDirs.get(id))))))).flat(),
+    ...(formattedRules.length && layer && layer.name !== 'neostandard' ? await dprintChain(path.join(layer.dir, 'dprint.json')) : []),
+  ];
   const report = {
     corpora: corpora.map(({ corpus, perRule }) => ({ ...corpus, perRule })),
+    inputs: await digestFiles(inputFiles),
     rules: Object.fromEntries(rules.map(rule => [rule.eslint, {
       astGrepRule: `${values.inherited ? 'neostandard' : layer?.name ?? 'neostandard'}/${rule.file}`,
       corpus: rule.corpus,
