@@ -110,6 +110,112 @@
   }
 }
 {
+  const a = b && c || d
+  const b2 = b || c && d
+  const c2 = b && c || d && e
+  const d3 = (b && c) || d
+  const e4 = b || (c && d)
+  const f5 = b && c && d
+  const g6 = b || c || d
+  const h7 = a == b < c
+  const i8 = a < b == c
+  const j9 = a === b !== c
+  const k10 = a < b > c
+  const l11 = a in b && c
+  const m12 = a instanceof b in c
+  const n13 = a + b * c
+  const o14 = a & b | c
+  const q16 = a ? b && c || d : e
+  const r17 = a == b && c
+  const s18 = a < b || c
+  const t19 = !a || b && c
+  const u20 = a &&
+      b ||
+    c
+  const v21 = a ||
+    b &&
+      c &&
+      d ||
+    e
+  function f () {
+    return a && b || c
+  }
+  if (a || b && c) f()
+  const w22 = (a || b && c) && d
+  const x23 = a == b < c > d
+}
+{
+  a ? (function () {}) : (() => {})
+  w = (a) => (b) => (() => {})
+  if ((function () {})) a()
+  if ((() => {})) a()
+  function g1 () {
+    return (function () {})
+  }
+  function g2 () {
+    return (() => {})
+  }
+  !(function () {})
+  !(function () {})()
+  void (function () {})
+  typeof (function () {})
+  typeof (() => {})
+  ;(function () {})()
+  ;(function () {}).call(this)
+  w = (function () {}).call(this)
+  w = (function () {})()
+  w = (() => {})()
+  w = (function () {}) || a
+  w = a || (function () {})
+  w = a || (() => {})
+  w = (function () {}).x
+  w = (() => {}).x
+  w = new (function () {})()
+  w = new (() => {})()
+  w = a`${(function () {})}`
+  w = `${(() => {})}`
+  w = [...(function () {})]
+  w = { ...(function () {}) }
+  w = async () => (function () {})
+  w = async () => (() => {})
+  class K extends (function () {}) {}
+  class K2 {
+    x = (function () {})
+
+    static y = (() => {})
+  }
+  switch ((function () {})) {
+    case (function () {}):
+  }
+  throw (function () {})
+  async function ga () {
+    w = await (function () {})
+  }
+  function* gg () {
+    yield (function () {})
+  }
+  for (const x of (function () {}));
+  for (const x in (function () {}));
+  while ((function () {}));
+  w = a ? 1 : (function () {})
+  w = (function () {}) ? 1 : 2
+  w = (() => {}) ? 1 : 2
+  w = `a${(function () {})}`
+  ;(() => {})
+  ;(() => {}), a
+  ;(function () {}), a
+  w = a, (function () {})
+  w = (function () {}) + 1
+  w = 1 + (() => {})
+  w = (function () {})[0]
+  w = (function () {}).length
+  w = /** @type {Fn} */ (function () {})
+  w = /* plain */ a ? (function () {}) : 1
+  w = a
+    ? /** @type {Fn} */ (() => {})
+    : (() => {})
+}
+{
   const a = x ? y : z
   const b = x ? y : function () {
     return 1

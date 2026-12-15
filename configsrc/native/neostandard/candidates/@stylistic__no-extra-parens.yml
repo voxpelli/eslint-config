@@ -1,0 +1,99 @@
+id: '@stylistic__no-extra-parens'
+language: JavaScript
+severity: error
+message: Unnecessary parentheses around expression.
+note: >-
+  Option "functions", checked on dprint output (metadata.corpus: formatted): only parenthesized
+  function expressions and arrow functions are reported, and dprint already removes the
+  parentheses in most places (assignments, arguments, array elements, object values, initializers).
+  What it leaves, and what is implemented: a parenthesized function in a conditional's
+  consequent or alternate, a class field value, an arrow body, a return/throw/yield/spread/
+  template/case/for-in/of operand, and so on (the contexts of ESLint's per-node handlers, with
+  their precedence limits: a function expression, precedence 20, is also reported as an operand
+  of a binary or unary operator, the test of a conditional, a member object, a `new` callee, and
+  after `extends`; an arrow function, precedence 1, only where an assignment expression may stand).
+  Never reported, as in ESLint: a function that is the callee of a call (the IIFE form), a function
+  expression that starts an expression statement or `export default`, and an arrow function in
+  operator operands. Two pairs of parentheses are always reported, at the inner one, which also
+  covers `if ((function () {}))` and the other statement heads. Gaps: only the contexts listed in
+  the rule are covered (not for/for-in heads other than the right side, import(), JSX); the
+  statement-start exception is a text test (the statement starts with `(function`), so a parenthesized
+  function elsewhere in such a statement is wrongly skipped in the operator and member contexts;
+  `return` followed by a parenthesized function on the next line; comments inside the parentheses;
+  a `@type` cast comment before one of two pairs of parentheses.
+url: https://eslint.org/docs/latest/rules/no-extra-parens
+metadata: { eslint: '@stylistic/no-extra-parens', corpus: formatted }
+utils:
+  fn-expr:
+    any: [{ kind: function_expression }, { kind: generator_function }]
+  fn-any:
+    any: [{ kind: function_expression }, { kind: generator_function }, { kind: arrow_function }]
+  # contexts where ESLint reports a parenthesized function expression and arrow function alike
+  any-fn-context:
+    any:
+      - inside: { kind: ternary_expression, field: consequence }
+      - inside: { kind: ternary_expression, field: alternative }
+      - inside: { kind: arrow_function, field: body }
+      - inside: { kind: return_statement }
+      - inside: { kind: throw_statement }
+      - inside: { kind: array }
+      - inside: { kind: arguments }
+      - inside: { kind: assignment_expression, field: right }
+      - inside: { kind: augmented_assignment_expression, field: right }
+      - inside: { kind: variable_declarator, field: value }
+      - inside: { kind: pair, field: value }
+      - inside: { kind: field_definition, field: value }
+      - inside: { kind: assignment_pattern, field: right }
+      - inside: { kind: spread_element }
+      - inside: { kind: template_substitution }
+      - inside: { kind: switch_case, field: value }
+      - inside: { kind: yield_expression }
+      - inside: { kind: for_in_statement, field: right }
+      - inside: { kind: subscript_expression, field: index }
+      - inside: { kind: computed_property_name }
+      - inside: { kind: sequence_expression }
+  # contexts for function expressions only (an arrow function needs its parentheses there)
+  fn-expr-context:
+    any:
+      - inside: { kind: ternary_expression, field: condition }
+      - inside: { kind: binary_expression }
+      - inside: { kind: unary_expression }
+      - inside: { kind: await_expression }
+      - inside: { kind: member_expression, field: object }
+      - inside: { kind: subscript_expression, field: object }
+      - inside: { kind: new_expression, field: constructor }
+      - inside: { kind: class_heritage }
+rule:
+  kind: parenthesized_expression
+  all:
+    - has: { matches: fn-any }
+    # a JSDoc `@type {...}` comment right before the parenthesis is a cast, which is allowed
+    - not:
+        follows:
+          kind: comment
+          regex: '^/\*\*[\s\S]*@type\s*\{[^}]+\}'
+    - any:
+        - all:
+            - matches: any-fn-context
+            # a function expression that starts the statement keeps its parentheses
+            - not:
+                all:
+                  - has: { matches: fn-expr }
+                  - inside:
+                      kind: sequence_expression
+                      inside:
+                        kind: expression_statement
+                        regex: '^\(+\s*(?:async\s+)?function\b'
+        - all:
+            - has: { matches: fn-expr }
+            - matches: fn-expr-context
+            - not:
+                inside:
+                  kind: expression_statement
+                  stopBy: end
+                  regex: '^\(+\s*(?:async\s+)?function\b'
+        - all:
+            - has: { kind: arrow_function }
+            - inside: { kind: expression_statement }
+        # two pairs of parentheses (also the head of if/while/switch/do-while)
+        - inside: { kind: parenthesized_expression }
