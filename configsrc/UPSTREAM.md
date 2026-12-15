@@ -3,13 +3,13 @@
 Bugs and behaviours in other projects, found while building ConfigSrc. This file is the single
 record of them: their status, how to reproduce them, and whether they affect this repository.
 
-**Nothing in this log has been reported upstream.** Filing an issue or a PR in another project
-needs the maintainer's approval first (see the implementation handover's authorization rules).
+**Nothing in this log is reported upstream, and nothing will be filed from this work.** Entries are
+logged here only, so the maintainer can decide whether and where to report them.
 
 | # | Project | Summary | Affects this repo? | Latest release | Reported |
 |---|---|---|---|---|---|
 | [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | Yes (`^64.0.0`, via `unicorn.configs.recommended`) | **Does not reproduce** in 81.0.2 | No; probably not needed |
-| [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config) | **Reproduces** in 6.1.0 (rule deprecated) | No |
+| [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config) | **Reproduces** in 6.1.0 (rule deprecated) | No; no existing report found; sibling of #1230 |
 
 Last verified: 2026-12-15, Node 22.23.5. Version used in this repo: ESLint 9.39.5. Latest-release
 check: ESLint 10.17.0, eslint-plugin-unicorn 81.0.2 (requires `eslint >=10.4`), and
@@ -108,12 +108,23 @@ building the array (`if (!serverBin) throw …` in `test/lsp/eslint-lsp.test.js`
 
 ### Recommendation
 
-The bug is still present in the latest release, so it is a candidate for a report to
-@stylistic/eslint-plugin. Before filing:
+**Policy for this repository: log only. Never file issues or PRs in other repositories from this
+work.** This entry exists so a maintainer can decide for themselves.
 
-1. Search their issues for an existing report (not done: no external searches without approval).
-2. Check whether the deprecated rule still receives fixes. If not, the useful upstream change may be
-   in neostandard: migrating its style config to `list-style`.
+### Existing upstream reports (searched 2026-12-15, read-only)
+
+GitHub issue search in `eslint-stylistic/eslint-stylistic` for `array-bracket-spacing`,
+`array-bracket-spacing comment`, `type cast comment fix`, `removes comment autofix` and
+`comment removed fix bracket`. **No existing report of U2 was found.** Closest related items:
+
+| Item | State | Relevance |
+|---|---|---|
+| [#1230](https://github.com/eslint-stylistic/eslint-stylistic/issues/1230) `rest-spread-spacing`: Autofix removes type-cast comment | Closed 2026-06-25 | **Same bug class in another rule.** Reported on 5.10.0 with a JSDoc cast after `...`; no other rules are mentioned. |
+| [#1231](https://github.com/eslint-stylistic/eslint-stylistic/pull/1231) fix(rest-spread-spacing): preserve comments in autofix | Merged 2026-06-25 | Fix pattern: measure spacing with `getTokenAfter(…, { includeComments: true })`. Sibling PRs fixed `keyword-spacing` (#1232) and `generator-star-spacing` (#1233). **`array-bracket-spacing` was not included.** |
+| [#1342](https://github.com/eslint-stylistic/eslint-stylistic/issues/1342) `list-style` can't express what deprecated `array-bracket-spacing` and `object-curly-spacing` could | Open (enhancement, has workaround) | Shows the deprecated rule is still in real use on 6.x, so the bug still matters. No maintainer statement on fixing deprecated rules. |
+
+So U2 looks like a missed sibling of the #1230 fix (the same comment-blind token lookup), still
+present in 6.1.0. `object-curly-spacing` may have the same pattern; that was not tested.
 
 ---
 
