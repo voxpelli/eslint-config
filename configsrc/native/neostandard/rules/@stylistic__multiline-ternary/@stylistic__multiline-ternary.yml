@@ -70,10 +70,14 @@ rule:
     - matches: multiline-simple-test
       regex: '^[^\n]* \? (?:[^\s/]|/[^/])'
     # Consequent and alternate on the same line: reported at the consequent.
-    - matches: operand
-      regex: '^[^\n]*$'
-      not: { regex: ' : ' }
-      inside:
-        field: consequence
-        matches: multiline-simple-test
-        regex: '^[^\n]*(?: |\r?\n[ \t]*)\? [^\n]*? : \S'
+    # `inside` with `field` costs time in proportion to the parent's children in ast-grep
+    # 0.51.4 (UPSTREAM.md U10), so the parent's kind is tested first, in an ordered `all`.
+    - all:
+        - matches: operand
+        - regex: '^[^\n]*$'
+        - not: { regex: ' : ' }
+        - inside: { kind: ternary_expression }
+        - inside:
+            field: consequence
+            matches: multiline-simple-test
+            regex: '^[^\n]*(?: |\r?\n[ \t]*)\? [^\n]*? : \S'

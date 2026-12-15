@@ -16,235 +16,247 @@ metadata:
   eslint: no-ex-assign
 rule:
   all:
-  - any:
-    - kind: identifier
-    - kind: shorthand_property_identifier_pattern
-  - pattern: $E
-  - any:
-    - inside:
-        kind: assignment_expression
-        field: left
-    - inside:
-        kind: augmented_assignment_expression
-        field: left
-    - inside:
-        kind: update_expression
-        field: argument
-    - inside:
-        kind: for_in_statement
-        field: left
-        not:
-          has:
-            field: kind
-            regex: ^(var|let|const)$
-    - inside:
-        kind: array_pattern
-        stopBy: end
-        inside:
-          kind: assignment_expression
-          field: left
-    - inside:
-        kind: array_pattern
-        stopBy: end
-        inside:
-          kind: for_in_statement
-          field: left
-          not:
-            has:
-              field: kind
-              regex: ^(var|let|const)$
-    - inside:
-        kind: object_pattern
-        stopBy: end
-        inside:
-          kind: assignment_expression
-          field: left
-    - inside:
-        kind: object_pattern
-        stopBy: end
-        inside:
-          kind: for_in_statement
-          field: left
-          not:
-            has:
-              field: kind
-              regex: ^(var|let|const)$
-  - inside:
-      kind: catch_clause
-      has:
-        field: parameter
-        any:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier_pattern
+    - pattern: $E
+    - any:
         - all:
-          - kind: identifier
-          - pattern: $E
-        - has:
-            stopBy: end
-            all:
-            - any:
-              - kind: identifier
-              - kind: shorthand_property_identifier_pattern
-            - pattern: $E
-      stopBy: end
-  - not:
-      inside:
-        any:
-        - kind: function_declaration
-          has:
-            field: parameters
-            has:
-              stopBy: end
-              all:
-              - any:
-                - kind: identifier
-                - kind: shorthand_property_identifier_pattern
-              - pattern: $E
-        - kind: function_expression
-          has:
-            field: parameters
-            has:
-              stopBy: end
-              all:
-              - any:
-                - kind: identifier
-                - kind: shorthand_property_identifier_pattern
-              - pattern: $E
-        - kind: generator_function
-          has:
-            field: parameters
-            has:
-              stopBy: end
-              all:
-              - any:
-                - kind: identifier
-                - kind: shorthand_property_identifier_pattern
-              - pattern: $E
-        - kind: generator_function_declaration
-          has:
-            field: parameters
-            has:
-              stopBy: end
-              all:
-              - any:
-                - kind: identifier
-                - kind: shorthand_property_identifier_pattern
-              - pattern: $E
-        - kind: method_definition
-          has:
-            field: parameters
-            has:
-              stopBy: end
-              all:
-              - any:
-                - kind: identifier
-                - kind: shorthand_property_identifier_pattern
-              - pattern: $E
-        - kind: arrow_function
-          any:
-          - has:
-              field: parameters
-              has:
-                stopBy: end
-                all:
-                - any:
-                  - kind: identifier
-                  - kind: shorthand_property_identifier_pattern
-                - pattern: $E
-          - has:
-              field: parameter
-              all:
-              - kind: identifier
-              - pattern: $E
-        - any:
-          - kind: function_declaration
-          - kind: function_expression
-          - kind: generator_function
-          - kind: generator_function_declaration
-          - kind: method_definition
-          - kind: arrow_function
-          has:
-            stopBy:
-              any:
-              - kind: function_declaration
-              - kind: function_expression
-              - kind: generator_function
-              - kind: generator_function_declaration
-              - kind: method_definition
-              - kind: arrow_function
-            kind: variable_declaration
-            has:
-              kind: variable_declarator
-              any:
-              - has:
-                  field: name
-                  all:
-                  - kind: identifier
-                  - pattern: $E
-              - has:
-                  field: name
+            - inside:
+                kind: assignment_expression
+            - inside:
+                kind: assignment_expression
+                field: left
+        - all:
+            - inside:
+                kind: augmented_assignment_expression
+            - inside:
+                kind: augmented_assignment_expression
+                field: left
+        - all:
+            - inside:
+                kind: update_expression
+            - inside:
+                kind: update_expression
+                field: argument
+        - all:
+            - inside:
+                kind: for_in_statement
+            - inside:
+                kind: for_in_statement
+                field: left
+                not:
                   has:
-                    stopBy: end
-                    all:
-                    - any:
-                      - kind: identifier
-                      - kind: shorthand_property_identifier_pattern
-                    - pattern: $E
-        - kind: statement_block
-          has:
-            any:
-            - kind: lexical_declaration
-              has:
-                kind: variable_declarator
-                any:
-                - has:
-                    field: name
-                    all:
-                    - kind: identifier
-                    - pattern: $E
-                - has:
-                    field: name
-                    has:
-                      stopBy: end
-                      all:
-                      - any:
-                        - kind: identifier
-                        - kind: shorthand_property_identifier_pattern
-                      - pattern: $E
-            - kind: function_declaration
-              has:
-                field: name
-                all:
-                - kind: identifier
-                - pattern: $E
-            - kind: class_declaration
-              has:
-                field: name
-                all:
-                - kind: identifier
-                - pattern: $E
-        - kind: class
-          has:
-            field: name
-            all:
-            - kind: identifier
-            - pattern: $E
-        - kind: function_expression
-          has:
-            field: name
-            all:
-            - kind: identifier
-            - pattern: $E
-        stopBy:
-          kind: catch_clause
-          has:
-            field: parameter
-            any:
+                    field: kind
+                    regex: ^(var|let|const)$
+        - inside:
+            kind: array_pattern
+            stopBy: end
+            inside:
+              kind: assignment_expression
+              field: left
+        - inside:
+            kind: array_pattern
+            stopBy: end
+            inside:
+              kind: for_in_statement
+              field: left
+              not:
+                has:
+                  field: kind
+                  regex: ^(var|let|const)$
+        - inside:
+            kind: object_pattern
+            stopBy: end
+            inside:
+              kind: assignment_expression
+              field: left
+        - inside:
+            kind: object_pattern
+            stopBy: end
+            inside:
+              kind: for_in_statement
+              field: left
+              not:
+                has:
+                  field: kind
+                  regex: ^(var|let|const)$
+    - inside:
+        kind: catch_clause
+        has:
+          field: parameter
+          any:
             - all:
-              - kind: identifier
-              - pattern: $E
+                - kind: identifier
+                - pattern: $E
             - has:
                 stopBy: end
                 all:
-                - any:
+                  - any:
+                      - kind: identifier
+                      - kind: shorthand_property_identifier_pattern
+                  - pattern: $E
+        stopBy: end
+    - not:
+        inside:
+          any:
+            - kind: function_declaration
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: function_expression
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: generator_function
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: generator_function_declaration
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: method_definition
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: arrow_function
+              any:
+                - has:
+                    field: parameters
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - pattern: $E
+                - has:
+                    field: parameter
+                    all:
+                      - kind: identifier
+                      - pattern: $E
+            - any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+              has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $E
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - pattern: $E
+            - kind: statement_block
+              has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - pattern: $E
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - pattern: $E
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $E
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $E
+            - kind: class
+              has:
+                field: name
+                all:
                   - kind: identifier
-                  - kind: shorthand_property_identifier_pattern
-                - pattern: $E
+                  - pattern: $E
+            - kind: function_expression
+              has:
+                field: name
+                all:
+                  - kind: identifier
+                  - pattern: $E
+          stopBy:
+            kind: catch_clause
+            has:
+              field: parameter
+              any:
+                - all:
+                    - kind: identifier
+                    - pattern: $E
+                - has:
+                    stopBy: end
+                    all:
+                      - any:
+                          - kind: identifier
+                          - kind: shorthand_property_identifier_pattern
+                      - pattern: $E

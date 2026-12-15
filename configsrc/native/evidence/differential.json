@@ -1,46 +1,42 @@
 {
   "corpora": [
     {
-      "digest": "sha256:a00b76ac4295d74e58607f57ff5dc23e023a786829426b8968891b847349be93",
+      "digest": "sha256:9e3781dd642428d478aa967eef91b52b03b7c53673df98b532214822604533ce",
       "excludedUnparsable": 0,
-      "files": 15,
+      "files": 31,
       "name": "fixtures",
       "perRule": {
         "curly": {
-          "agree": 7,
-          "astGrep": 7,
+          "agree": 20,
+          "astGrep": 20,
           "astGrepOnly": [],
-          "eslint": 7,
-          "eslintOnly": []
-        },
-        "no-constant-condition": {
-          "agree": 15,
-          "astGrep": 15,
-          "astGrepOnly": [],
-          "eslint": 16,
+          "eslint": 23,
           "eslintOnly": [
-            "configsrc/native/fixtures/batch-a.js:45"
+            "configsrc/native/fixtures/edge-curly2.js:2",
+            "configsrc/native/fixtures/edge-curly2.js:4",
+            "configsrc/native/fixtures/edge-curly2.js:6"
           ]
         },
         "no-dupe-keys": {
-          "agree": 11,
-          "astGrep": 11,
+          "agree": 33,
+          "astGrep": 33,
           "astGrepOnly": [],
-          "eslint": 15,
+          "eslint": 35,
           "eslintOnly": [
-            "configsrc/native/fixtures/batch-a.js:16",
-            "configsrc/native/fixtures/layer-voxpelli.js:4",
-            "configsrc/native/fixtures/layer-voxpelli.js:5",
-            "configsrc/native/fixtures/layer-voxpelli.js:5"
+            "configsrc/native/fixtures/edge-dupe-neg.js:9",
+            "configsrc/native/fixtures/edge-dupe.js:8"
           ]
         },
         "no-fallthrough": {
           "agree": 20,
           "astGrep": 20,
           "astGrepOnly": [],
-          "eslint": 21,
+          "eslint": 24,
           "eslintOnly": [
-            "configsrc/native/fixtures/batch-e2.js:235"
+            "configsrc/native/fixtures/batch-e2.js:235",
+            "configsrc/native/fixtures/edge-shapes.js:10",
+            "configsrc/native/fixtures/edge-shapes.js:13",
+            "configsrc/native/fixtures/edge-shapes.js:8"
           ]
         },
         "no-irregular-whitespace": {
@@ -60,38 +56,16 @@
             "configsrc/native/fixtures/batch-e2.cjs:54"
           ]
         },
-        "no-new-func": {
-          "agree": 2,
-          "astGrep": 2,
-          "astGrepOnly": [],
-          "eslint": 2,
-          "eslintOnly": []
-        },
-        "no-new-wrappers": {
-          "agree": 3,
-          "astGrep": 5,
-          "astGrepOnly": [
-            "configsrc/native/fixtures/module.js:23",
-            "configsrc/native/fixtures/script.cjs:14"
-          ],
-          "eslint": 3,
-          "eslintOnly": []
-        },
-        "no-sparse-arrays": {
-          "agree": 6,
-          "astGrep": 6,
-          "astGrepOnly": [],
-          "eslint": 7,
-          "eslintOnly": [
-            "configsrc/native/fixtures/batch-a.js:7"
-          ]
-        },
         "no-unexpected-multiline": {
-          "agree": 5,
-          "astGrep": 5,
+          "agree": 8,
+          "astGrep": 8,
           "astGrepOnly": [],
-          "eslint": 5,
-          "eslintOnly": []
+          "eslint": 11,
+          "eslintOnly": [
+            "configsrc/native/fixtures/edge-um2.js:12",
+            "configsrc/native/fixtures/edge-um2.js:5",
+            "configsrc/native/fixtures/edge-um2.js:8"
+          ]
         },
         "no-useless-escape": {
           "agree": 44,
@@ -105,10 +79,10 @@
           ]
         },
         "accessor-pairs": {
-          "agree": 14,
-          "astGrep": 14,
+          "agree": 21,
+          "astGrep": 21,
           "astGrepOnly": [],
-          "eslint": 14,
+          "eslint": 21,
           "eslintOnly": []
         },
         "camelcase": {
@@ -210,10 +184,17 @@
           "eslintOnly": []
         },
         "no-cond-assign": {
-          "agree": 6,
-          "astGrep": 6,
+          "agree": 12,
+          "astGrep": 12,
           "astGrepOnly": [],
-          "eslint": 6,
+          "eslint": 12,
+          "eslintOnly": []
+        },
+        "no-constant-condition": {
+          "agree": 51,
+          "astGrep": 51,
+          "astGrepOnly": [],
+          "eslint": 51,
           "eslintOnly": []
         },
         "no-control-regex": {
@@ -259,10 +240,10 @@
           "eslintOnly": []
         },
         "no-empty": {
-          "agree": 60,
-          "astGrep": 60,
+          "agree": 63,
+          "astGrep": 63,
           "astGrepOnly": [],
-          "eslint": 60,
+          "eslint": 63,
           "eslintOnly": []
         },
         "no-eval": {
@@ -294,17 +275,17 @@
           "eslintOnly": []
         },
         "no-extra-boolean-cast": {
-          "agree": 15,
-          "astGrep": 15,
+          "agree": 20,
+          "astGrep": 20,
           "astGrepOnly": [],
-          "eslint": 15,
+          "eslint": 20,
           "eslintOnly": []
         },
         "no-global-assign": {
-          "agree": 25,
-          "astGrep": 25,
+          "agree": 27,
+          "astGrep": 27,
           "astGrepOnly": [],
-          "eslint": 25,
+          "eslint": 27,
           "eslintOnly": []
         },
         "no-implied-eval": {
@@ -342,6 +323,13 @@
           "eslint": 2,
           "eslintOnly": []
         },
+        "no-new-func": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
         "no-new-native-nonconstructor": {
           "agree": 2,
           "astGrep": 2,
@@ -349,11 +337,18 @@
           "eslint": 2,
           "eslintOnly": []
         },
-        "no-new": {
-          "agree": 11,
-          "astGrep": 11,
+        "no-new-wrappers": {
+          "agree": 7,
+          "astGrep": 7,
           "astGrepOnly": [],
-          "eslint": 11,
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-new": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
           "eslintOnly": []
         },
         "no-object-constructor": {
@@ -427,10 +422,17 @@
           "eslintOnly": []
         },
         "no-shadow-restricted-names": {
-          "agree": 3,
-          "astGrep": 3,
+          "agree": 5,
+          "astGrep": 5,
           "astGrepOnly": [],
-          "eslint": 3,
+          "eslint": 5,
+          "eslintOnly": []
+        },
+        "no-sparse-arrays": {
+          "agree": 17,
+          "astGrep": 17,
+          "astGrepOnly": [],
+          "eslint": 17,
           "eslintOnly": []
         },
         "no-template-curly-in-string": {
@@ -483,17 +485,17 @@
           "eslintOnly": []
         },
         "no-unused-expressions": {
-          "agree": 89,
-          "astGrep": 89,
+          "agree": 93,
+          "astGrep": 93,
           "astGrepOnly": [],
-          "eslint": 89,
+          "eslint": 93,
           "eslintOnly": []
         },
         "no-useless-call": {
-          "agree": 6,
-          "astGrep": 6,
+          "agree": 7,
+          "astGrep": 7,
           "astGrepOnly": [],
-          "eslint": 6,
+          "eslint": 7,
           "eslintOnly": []
         },
         "no-useless-catch": {
@@ -504,10 +506,10 @@
           "eslintOnly": []
         },
         "no-useless-computed-key": {
-          "agree": 6,
-          "astGrep": 6,
+          "agree": 7,
+          "astGrep": 7,
           "astGrepOnly": [],
-          "eslint": 6,
+          "eslint": 7,
           "eslintOnly": []
         },
         "no-useless-constructor": {
@@ -532,17 +534,17 @@
           "eslintOnly": []
         },
         "no-var": {
-          "agree": 69,
-          "astGrep": 69,
+          "agree": 72,
+          "astGrep": 72,
           "astGrepOnly": [],
-          "eslint": 69,
+          "eslint": 72,
           "eslintOnly": []
         },
         "no-void": {
-          "agree": 4,
-          "astGrep": 4,
+          "agree": 7,
+          "astGrep": 7,
           "astGrepOnly": [],
-          "eslint": 4,
+          "eslint": 7,
           "eslintOnly": []
         },
         "no-with": {
@@ -716,19 +718,10 @@
       "name": "real",
       "perRule": {
         "curly": {
-          "agree": 2037,
-          "astGrep": 2037,
+          "agree": 2038,
+          "astGrep": 2038,
           "astGrepOnly": [],
           "eslint": 2038,
-          "eslintOnly": [
-            "node_modules/tsutils/util/util.js:732"
-          ]
-        },
-        "no-constant-condition": {
-          "agree": 2,
-          "astGrep": 2,
-          "astGrepOnly": [],
-          "eslint": 2,
           "eslintOnly": []
         },
         "no-dupe-keys": {
@@ -777,38 +770,12 @@
           "eslint": 0,
           "eslintOnly": []
         },
-        "no-new-func": {
-          "agree": 6,
-          "astGrep": 7,
-          "astGrepOnly": [
-            "node_modules/oxc-parser/src-js/generated/lazy/walk.js:2218"
-          ],
-          "eslint": 6,
-          "eslintOnly": []
-        },
-        "no-new-wrappers": {
-          "agree": 1,
-          "astGrep": 1,
-          "astGrepOnly": [],
-          "eslint": 1,
-          "eslintOnly": []
-        },
-        "no-sparse-arrays": {
-          "agree": 0,
-          "astGrep": 0,
-          "astGrepOnly": [],
-          "eslint": 0,
-          "eslintOnly": []
-        },
         "no-unexpected-multiline": {
-          "agree": 0,
-          "astGrep": 0,
+          "agree": 2,
+          "astGrep": 2,
           "astGrepOnly": [],
           "eslint": 2,
-          "eslintOnly": [
-            "node_modules/tslib/tslib.js:71",
-            "node_modules/tsutils/node_modules/tslib/tslib.js:63"
-          ]
+          "eslintOnly": []
         },
         "no-useless-escape": {
           "agree": 142,
@@ -955,6 +922,13 @@
           "eslint": 87,
           "eslintOnly": []
         },
+        "no-constant-condition": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
         "no-control-regex": {
           "agree": 29,
           "astGrep": 29,
@@ -1081,11 +1055,25 @@
           "eslint": 0,
           "eslintOnly": []
         },
+        "no-new-func": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
         "no-new-native-nonconstructor": {
           "agree": 0,
           "astGrep": 0,
           "astGrepOnly": [],
           "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-new-wrappers": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
           "eslintOnly": []
         },
         "no-new": {
@@ -1166,6 +1154,13 @@
           "eslintOnly": []
         },
         "no-shadow-restricted-names": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-sparse-arrays": {
           "agree": 0,
           "astGrep": 0,
           "astGrepOnly": [],
@@ -1459,6 +1454,22 @@
     "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
     "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
     "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/edge-accessor-keys.js": "sha256:85da64b66f4a19ffc862864eaf80dc6dbdb30423c59e6b4984a800915a1db1f6",
+    "fixtures/edge-curly.js": "sha256:0229b8d312de3cdf320eab3afa90b45713c6b4ca37a181815f042624d6fe3b30",
+    "fixtures/edge-curly2.js": "sha256:7249d44f9f6fb5d30f303133a27ee6bb1592e64cb94b35ec468529173d03d8e7",
+    "fixtures/edge-dupe-neg.js": "sha256:447ddf4a9848acd5edf2b6cd2ef3c139efc51755b2f6df3ade8daab30609f621",
+    "fixtures/edge-dupe.js": "sha256:35fa02602a91303c4dad58d35abf69e87eb33ce82a9cbfa0613ae05d46467215",
+    "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
+    "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
+    "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
+    "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
+    "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
+    "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
+    "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
+    "fixtures/edge-um.js": "sha256:4bcc231ce2f375cefaff40aeebea65d85cee5ed5a052d4b5805e48b46aab2137",
+    "fixtures/edge-um2.js": "sha256:2b7554544982c5e4f5f70fc9e548a9592a2d138bdfe3a254bb75d150248bec12",
     "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
     "fixtures/formatted/batch-d1.js": "sha256:e3c7779ea6b56be3d76e9882449dcc69aea40cf0b0b17c7e2d686fca9809b424",
     "fixtures/formatted/batch-d2.js": "sha256:932b0acba0380a4f4915b2b7b552683ed639ac8c78eeafb90d064d441c1b3c87",
@@ -1467,24 +1478,20 @@
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
-    "neostandard/candidates/curly.yml": "sha256:d7450a665cab1512e56d2bb5ca699fbb3f618946fbbc7011952c8e0c9679f677",
-    "neostandard/candidates/no-constant-condition.yml": "sha256:4e23bd92b5a6df021e2c8eae75124323dca17035961d054e2dd83abbbf59995b",
-    "neostandard/candidates/no-dupe-keys.yml": "sha256:b5a6f4f23edcd7cb3d555d9d07f7015bc05d6148c9f81a2eb59eb22b79970d94",
+    "neostandard/candidates/curly.yml": "sha256:1932defa3fe799e0b60498bf8bb6448781fc94b8a8c1cbf0ba5cd4225134ed72",
+    "neostandard/candidates/no-dupe-keys.yml": "sha256:f40e065c54795226c3a00f51a6fe7864a0edf2f5ed7c601d029a4abe6baab464",
     "neostandard/candidates/no-fallthrough.yml": "sha256:86dfe6ed24e43085ef64555ea589bd03d7c19cc1b6a95bb6c2f57fdf9c5f557b",
     "neostandard/candidates/no-irregular-whitespace.yml": "sha256:e2d6f9a0c8e62d6a2c4687a0cc818a37175e27548d49f8a0bc3a5effbced97af",
-    "neostandard/candidates/no-new-func.yml": "sha256:34b515d293839d937a1d49ad4ffbbcb7821a97f70f9a82e7f61860a2f5602987",
-    "neostandard/candidates/no-new-wrappers.yml": "sha256:6bf3ef89371f41c1146cf64d3c49b4f4c8f2380707cd27a1ec7dc0bb5cfa41d5",
-    "neostandard/candidates/no-sparse-arrays.yml": "sha256:814fbe027e7921affdecc092828699ed931ba073fde57bf1d146d428488b406c",
-    "neostandard/candidates/no-unexpected-multiline.yml": "sha256:1abd3ac9d8cc95bd326f14ce66d481dfaa46dabd2cc17abeb620502ca924cbd9",
+    "neostandard/candidates/no-unexpected-multiline.yml": "sha256:b8c9699bc17412ea6d6f2fcf1c0aff9bc7720cd4aab3524b5ba98698cf4555dc",
     "neostandard/candidates/no-useless-escape.yml": "sha256:86922bb3877b3fb23324c97e723a4d010a5296eae7e060d35358c090558cceb3",
     "neostandard/dprint.json": "sha256:34ae26e44abc4cafec570bb7ecc78cc3530d6f7fecad5a9968d4da01923c0e67",
     "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml": "sha256:b967a963cf6172e4a489f1b677095de39a1ca7dc1e14aad4bbfa7d093f8419ab",
     "neostandard/rules/@stylistic__block-spacing--switch/@stylistic__block-spacing--switch.yml": "sha256:21de48755c728112ac4d4b72988f7bbe24cd2fe454b19b94818410a85ddd24a6",
-    "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml": "sha256:4c4cbe4ed2c7754a2c110ccfeaaff135691d5f34bf33fe5813d6504f474e9851",
+    "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml": "sha256:6ac242047b51358a2526941c21a70845ec7d6d7c66cf305b04eb1d4da52a4f1e",
     "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml": "sha256:5ade8333c33246e3b2bb0fa7e5589b081fce2997bf3a9fd128f976488c6920ce",
-    "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml": "sha256:747834dbc47a82b551ee37f31c2ef171ad0311ff134e872e53b0d00fbca5732e",
+    "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml": "sha256:7fce27fb44b44baa4d08b3dbe0334baeb4b7e0f3f3ad5162744b4f51a0cae37f",
     "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml": "sha256:785f9c891570a56a112664e5caefe2d364f87c9d83e44d6ff06a8e2310601718",
-    "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml": "sha256:70aa4e9f9252effb3bfe624e8687321662b419a41e60e1d5d5b8190eab09c4a5",
+    "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml": "sha256:ef0174e399a1fed2906273e0bee2bbf5678e49c1c5b7b337652f908cb27326cb",
     "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml": "sha256:cc02cd187b057d827addf2ee5c6043acc83d48de993f10c2e947cac77ba27484",
     "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml": "sha256:35e7006c1f36805fe5a4aadd88d1d8008e1f773908d4e57d6639d55682a921cb",
     "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml": "sha256:86129620be73ba2c62b179c2c904536749f3ca510ef72fe7548390aeff6190c7",
@@ -1492,7 +1499,7 @@
     "neostandard/rules/@stylistic__spaced-comment--end/@stylistic__spaced-comment--end.yml": "sha256:a0345723824c0538b50946160685c90ac9437cc1b36cfdeef6c18e89148127ef",
     "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml": "sha256:2d0d24d8f4f0de51c305f9ea3f7f05a5c6e07c5125a4833e18832dace1db4bb6",
     "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml": "sha256:971e154b23e232fba90e7d3e8dddadb279c032b3e24c282139ccf4da83cfd47e",
-    "neostandard/rules/accessor-pairs/accessor-pairs.yml": "sha256:5e52ce1f5f0480b2175850fb386e7300a3826aee8585293ae28f72b1fdcec735",
+    "neostandard/rules/accessor-pairs/accessor-pairs.yml": "sha256:93d9ee843d60f988f19516709b94563dddbd0b48eee1500b3a5660f943ca2653",
     "neostandard/rules/camelcase/camelcase.yml": "sha256:6fe1133a2c4f28276ab8a8b43f04a4d916c3d50cfbada67415b72b00cd577d14",
     "neostandard/rules/default-case-last/default-case-last.yml": "sha256:17500e7e8601d35394a8f2a10fa84780640d4f4caf9ccacf7cfb5b488a45b209",
     "neostandard/rules/eqeqeq/eqeqeq.yml": "sha256:9bfb07d78c7a377ae774f00003cc6a51528b27816df5ba1c46601cc92eab020e",
@@ -1507,7 +1514,8 @@
     "neostandard/rules/no-caller/no-caller.yml": "sha256:846548fcf6262e8275d8693dd87407c25c2cc0d1d4bbbb6ade60863f64a15a7f",
     "neostandard/rules/no-case-declarations/no-case-declarations.yml": "sha256:c384fbbf730ac03271e34f0eba84fdef4d2904eb4a2e3847d450e9cb400191d7",
     "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml": "sha256:35b2f24053dc30af8ee0a20608e0224424ce29ae63bd4965594f66d0c0239426",
-    "neostandard/rules/no-cond-assign/no-cond-assign.yml": "sha256:7727ecf888791bbd9ce57ca0a0f6925f9f82b7b4bb2418a6ec705dc064c44ffb",
+    "neostandard/rules/no-cond-assign/no-cond-assign.yml": "sha256:4eea870cdf05437f8287fd21ffcf33d3566615f8ab826bebed6e5ab85ca51883",
+    "neostandard/rules/no-constant-condition/no-constant-condition.yml": "sha256:2a47c3c27e303310d577ccefa799e8c50168dc101523241b0c26591f9b8b2d14",
     "neostandard/rules/no-control-regex/no-control-regex.yml": "sha256:5bc9a3c3ec385c24b46fb39d856f1d508dfec333f7ca869644447d03ded9562f",
     "neostandard/rules/no-debugger/no-debugger.yml": "sha256:2184a4f9f14568e077854ad88ef7354cd59bd7f59807e2a05e812c039cdac28d",
     "neostandard/rules/no-delete-var/no-delete-var.yml": "sha256:80f21f36f4e5f91b819ef49284491e97b4a8398cac6841ea7dfbd09d04933612",
@@ -1516,18 +1524,20 @@
     "neostandard/rules/no-empty-pattern/no-empty-pattern.yml": "sha256:11ed82388b316e2bab9f404d7a8acd9a5df0e761e2262303b738f419ea2f72bf",
     "neostandard/rules/no-empty/no-empty.yml": "sha256:69d96f4dec505e592e52309f5db75567d5b582fb5e03e1fc98a18e10f19f7c7a",
     "neostandard/rules/no-eval/no-eval.yml": "sha256:dd6a13e55ada0e4fd4c53e80a9668b3d4a55ba5ac53b6c3718884e4af4be3093",
-    "neostandard/rules/no-ex-assign/no-ex-assign.yml": "sha256:2fd4b5bfae9a86dae4acec806510ffbf9a3cca5d987e6021b0ba65a429b7cff8",
+    "neostandard/rules/no-ex-assign/no-ex-assign.yml": "sha256:f6b3a9ead0232151b81dbcf30f93d2ff89a79ebb4255e1be758c4f17bdd5e424",
     "neostandard/rules/no-extend-native/no-extend-native.yml": "sha256:4fde6c174d6b631f50b5728efd4d14e4559d900181bc5d390b755bfe185c9521",
     "neostandard/rules/no-extra-bind/no-extra-bind.yml": "sha256:c25e7f0a9de96f0520edc676fb66c06affd54111bf63c4a639f5df2d444cd509",
-    "neostandard/rules/no-extra-boolean-cast/no-extra-boolean-cast.yml": "sha256:77757e1f405d476fa880f0cba9de40cdf4ddcc28d8f977fdb5604f2b2c1f2267",
-    "neostandard/rules/no-global-assign/no-global-assign.yml": "sha256:87390784d42269d9ba5ae5a901246d35aa8775df67255da186a8587d9c59b176",
+    "neostandard/rules/no-extra-boolean-cast/no-extra-boolean-cast.yml": "sha256:bb92b685a7de46fcda8f7f6c0c416af1a37c3d1ca97c8502ea6b7a07492aace8",
+    "neostandard/rules/no-global-assign/no-global-assign.yml": "sha256:2798facfb0809ffd6f367d466edaab77fe9d37ec7e35d3d7aedcdc92ad6b1fa1",
     "neostandard/rules/no-implied-eval/no-implied-eval.yml": "sha256:593326f7aa588ec23cc7acd07f631e1e3ee491629600355cab0554b269e8016f",
     "neostandard/rules/no-iterator/no-iterator.yml": "sha256:83e8b8e64d3cb037eb01b6d0a2794fc2e688c8433a8c7781c9ac2bddd1ece290",
     "neostandard/rules/no-labels/no-labels.yml": "sha256:d5ca6038600e51b0e77d4f931e6fa12408232f4b6788ed9a0e47150aae9c6e66",
     "neostandard/rules/no-lone-blocks--script/no-lone-blocks--script.yml": "sha256:bd579c2874bc73a97b9957f5460e64e679e0c2567a1d951380f6d4097de1b03a",
     "neostandard/rules/no-lone-blocks/no-lone-blocks.yml": "sha256:1023ff9c3d91cf1435fbe48ca697424acc909c48563468cba65f23db38c57a48",
     "neostandard/rules/no-multi-str/no-multi-str.yml": "sha256:5f10baf8790b5e7261b669ae5128ac2c689f9b82d7acacd4d072148dd066d75f",
+    "neostandard/rules/no-new-func/no-new-func.yml": "sha256:4eb39a2c263633bfaeacf877e6465d27d49dc894da667938f37d3d28cd8a10d8",
     "neostandard/rules/no-new-native-nonconstructor/no-new-native-nonconstructor.yml": "sha256:288aa7f72fb7422f5152aa05f7235f8d8a909c597851c9cc181644252c17d2a9",
+    "neostandard/rules/no-new-wrappers/no-new-wrappers.yml": "sha256:670fe7a6f357d3dafedd4adf1cb60817eebeb50ff3ee87803e21ce64d5b75a9c",
     "neostandard/rules/no-new/no-new.yml": "sha256:0f097502a2662a4793b016cfbeba3d9f5a9077eb6557033b007ad7141ea9c981",
     "neostandard/rules/no-object-constructor/no-object-constructor.yml": "sha256:cee98bd728842c1720a1c5ebbd3f8480c50fc82c9c2020588848f621129c43c7",
     "neostandard/rules/no-octal-escape/no-octal-escape.yml": "sha256:9b851b96bc18781b6d8cb2654b2f4f8a2da3abf6eeb6b916a347a524f3803234",
@@ -1539,7 +1549,8 @@
     "neostandard/rules/no-self-assign/no-self-assign.yml": "sha256:869a79898c4e2716ebc8b63aeee9cd5789931f1ffd433d7a51f1e4fa8b7bf8b7",
     "neostandard/rules/no-self-compare/no-self-compare.yml": "sha256:5ca4875f4bf64718672c835cb84102a415664005406bd1d84b430a3024308d5f",
     "neostandard/rules/no-sequences/no-sequences.yml": "sha256:cdd64669127efc59ec916c619d1d55c5ebd4406dfe73126aae111f13aed660b0",
-    "neostandard/rules/no-shadow-restricted-names/no-shadow-restricted-names.yml": "sha256:6e7fa375179da2e6205e356693513317dd6c8bef2d7cf22b9b280097bc857cff",
+    "neostandard/rules/no-shadow-restricted-names/no-shadow-restricted-names.yml": "sha256:f1f80d0f9615f7db452d15aff26b2799f16c662e14ed37bcfbab8277807c73f6",
+    "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml": "sha256:5704724eac2425fc9669ff983236df9a2ac63e1ca17928c840f7db8f421e85b1",
     "neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml": "sha256:1ae310b8895231bb29cb118fdf97c4e30aaa76c5b8e6bedbd6955def9bcfe25b",
     "neostandard/rules/no-throw-literal/no-throw-literal.yml": "sha256:8e9f5008086dbd7d76bd50c8e93c203073fc934c08ba008cf54fd5f5f24de712",
     "neostandard/rules/no-undef-init/no-undef-init.yml": "sha256:3e64021485c6c9090065792d70ad011bbd15a75c86ebc17493f1ff57d035947d",
@@ -1561,7 +1572,7 @@
     "neostandard/rules/one-var/one-var.yml": "sha256:11ebbf8c2a9e8dd3aa70413421c9300d84210df48f3ce7efc63fd8c1e506772c",
     "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml": "sha256:ae94e1666000b7f7a8556ce57a5f249cda4a6d8f298cb62701398d338a6c3919",
     "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml": "sha256:f696d65ff8394d9b7f81a04d5ab746a3f500bdd35c881e51592785d7a7fc5a7a",
-    "neostandard/rules/promise__param-names/promise__param-names.yml": "sha256:bca0ecca29e9e89a4ee18370caaa4878539fa24a448102dcfe049a340b88475d",
+    "neostandard/rules/promise__param-names/promise__param-names.yml": "sha256:ddb1c55097211f8fe703cbfbf2e3c4847ea53f3f1519be0b70d801ff9cf68424",
     "neostandard/rules/symbol-description/symbol-description.yml": "sha256:f0ac6251227795d3b7b16dc2c80b086d84d20b0b772c6ab1b7e78cddd84b491a",
     "neostandard/rules/use-isnan/use-isnan.yml": "sha256:181d92d455faf1ec539190684da6682a9dab97e85562828bc8765f5688859945",
     "neostandard/rules/valid-typeof/valid-typeof.yml": "sha256:a898d8a3dec56e8464f21e012425c3e4672ee115ea97b9fd4069eeae6a01d34c",
@@ -1576,17 +1587,6 @@
       "eslintOptions": [
         2,
         "multi-line"
-      ],
-      "status": "approximate"
-    },
-    "no-constant-condition": {
-      "astGrepRule": "neostandard/candidates/no-constant-condition.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "checkLoops": false
-        }
       ],
       "status": "approximate"
     },
@@ -1622,30 +1622,6 @@
           "skipStrings": true,
           "skipTemplates": false
         }
-      ],
-      "status": "approximate"
-    },
-    "no-new-func": {
-      "astGrepRule": "neostandard/candidates/no-new-func.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-new-wrappers": {
-      "astGrepRule": "neostandard/candidates/no-new-wrappers.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-sparse-arrays": {
-      "astGrepRule": "neostandard/candidates/no-sparse-arrays.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
       ],
       "status": "approximate"
     },
@@ -1993,6 +1969,17 @@
       ],
       "status": "exact"
     },
+    "no-constant-condition": {
+      "astGrepRule": "neostandard/rules/no-constant-condition/no-constant-condition.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "checkLoops": false
+        }
+      ],
+      "status": "exact"
+    },
     "no-control-regex": {
       "astGrepRule": "neostandard/rules/no-control-regex/no-control-regex.yml",
       "corpus": "source",
@@ -2157,8 +2144,24 @@
       ],
       "status": "exact"
     },
+    "no-new-func": {
+      "astGrepRule": "neostandard/rules/no-new-func/no-new-func.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
     "no-new-native-nonconstructor": {
       "astGrepRule": "neostandard/rules/no-new-native-nonconstructor/no-new-native-nonconstructor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-new-wrappers": {
+      "astGrepRule": "neostandard/rules/no-new-wrappers/no-new-wrappers.yml",
       "corpus": "source",
       "eslintOptions": [
         2
@@ -2268,6 +2271,14 @@
         {
           "reportGlobalThis": true
         }
+      ],
+      "status": "exact"
+    },
+    "no-sparse-arrays": {
+      "astGrepRule": "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
       ],
       "status": "exact"
     },

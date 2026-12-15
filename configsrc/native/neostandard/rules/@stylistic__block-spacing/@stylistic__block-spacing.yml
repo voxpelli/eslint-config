@@ -47,12 +47,14 @@ rule:
             - kind: export_statement
             - kind: switch_case
             - kind: switch_default
-        - nthChild: 1
+        # The parent first: nthChild costs time in proportion to the node's siblings, and
+        # `all` runs in order, so a statement of a long file or switch never computes it.
         - inside:
             any:
               - kind: statement_block
               - kind: switch_body
             regex: '^\{[^\s}]'
+        - nthChild: 1
     # Right side: report the block when its last token is directly followed by "}".
     - all:
         - pattern: $A

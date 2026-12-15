@@ -1,0 +1,97 @@
+// Stress test: times every shipped ast-grep port on files with very many siblings.
+//
+// ast-grep rules can turn quadratic in ways a normal corpus never shows: `inside` with `field`
+// and `nthChild` cost time in proportion to a node's siblings, and constraints are checked only
+// after the whole rule has matched (UPSTREAM.md U10). Each port is scanned alone (its distribution's sgconfig.yml, filtered to the port's rule ids) over generated
+// files of 5,000 to 10,000 siblings (array elements, arguments, object properties, statements,
+// switch cases, class members), one per line so the report's own cost stays out of the
+// measurement (UPSTREAM.md U11). A port over the budget fails the run.
+//
+//   node native/tools/stress.js [--budget 2000] [--rules id,id]
+
+import { execFile } from 'node:child_process';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs, promisify } from 'node:util';
+
+import { parse as parseYaml } from 'yaml';
+
+const run = promisify(execFile);
+const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
+const DISTRIBUTIONS = ['neostandard', 'voxpelli-nostyle', 'voxpelli'];
+const N = 5000;
+/**
+ * Known exceptions, each with its own budget and reason; a run over that budget still fails.
+ *
+ * @type {Record<string, { budget: number, reason: string }>}
+ */
+const EXCEPTIONS = {
+  'neostandard/no-duplicate-case on cases.js': {
+    budget: 15_000,
+    reason: 'compares each case with every earlier case (`follows` to the start of the switch); quadratic in the number of cases, which ESLint avoids with a hash set',
+  },
+};
+
+/** @param {(index: number) => string} item */
+const many = item => Array.from({ length: N }, (_, index) => item(index));
+
+/** @type {Record<string, string>} */
+const FILES = {
+  'args.js': `f(\n${many(index => `!x${index}`).join(',\n')}\n)\n`,
+  'array-binary.js': `export default [\n${many(index => `a${index} + b && c || d`).join(',\n')}\n]\n`,
+  'array-calls.js': `export default [\n${many(index => `f(x${index})`).join(',\n')}\n]\n`,
+  'array-ids.js': `export default [\n${many(index => `a${index}`).join(',\n')}\n]\n`,
+  'array-numbers.js': `export default [\n${many(String).join(',\n')}\n]\n`,
+  'array-ternaries.js': `export default [\n${many(index => `a ? b${index} : c`).join(',\n')}\n]\n`,
+  'cases.js': `switch (x) {\n${many(index => `  case ${index}: f()`).join('\n')}\n}\n`,
+  'members.js': `export class A {\n${many(index => `  m${index} () { return this }`).join('\n')}\n}\n`,
+  'object.js': `export default {\n${many(index => `  k${index}: v${index}`).join(',\n')}\n}\n`,
+  'statements.js': `${many(index => `x${index} = y${index}\nif (a) b()`).join('\n')}\n`,
+};
+
+const { values } = parseArgs({ options: { budget: { 'default': '2000', type: 'string' }, rules: { type: 'string' } } });
+const budget = Number(values.budget);
+const only = values.rules?.split(',').map(id => id.trim().replaceAll('/', '__'));
+
+const work = await mkdtemp(path.join(os.tmpdir(), 'stress-'));
+try {
+  for (const [name, content] of Object.entries(FILES)) await writeFile(path.join(work, name), content);
+  /** @type {string[]} */
+  const slow = [];
+  let ports = 0;
+  for (const distribution of DISTRIBUTIONS) {
+    const rulesDir = path.join(NATIVE_DIR, distribution, 'rules');
+    // voxpelli has no ports of its own: it runs its ancestors' ports, timed with them.
+    for (const port of await readdir(rulesDir).catch(() => [])) {
+      if (only && !only.includes(port)) continue;
+      // The distribution's own sgconfig.yml, so a layer port that rebinds a base port finds it.
+      const ids = [];
+      for (const file of await readdir(path.join(rulesDir, port))) {
+        if (file.endsWith('.yml')) ids.push(parseYaml(await readFile(path.join(rulesDir, port, file), 'utf8')).id);
+      }
+      const scan = ['scan', '--config', path.join(NATIVE_DIR, distribution, 'sgconfig.yml'), '--filter', `^(?:${ids.join('|')})$`, '--json=compact'];
+      ports++;
+      for (const name of Object.keys(FILES)) {
+        const started = performance.now();
+        await run(AST_GREP, [...scan, path.join(work, name)], { maxBuffer: 256 * 1024 * 1024 })
+          .catch((/** @type {{ code?: number }} */ err) => { if (err.code !== 1) throw err; });
+        const ms = Math.round(performance.now() - started);
+        const key = `${distribution}/${port} on ${name}`;
+        const allowed = EXCEPTIONS[key]?.budget ?? budget;
+        if (ms > allowed) slow.push(`${key}: ${ms} ms (budget ${allowed} ms)`);
+        else if (EXCEPTIONS[key]) process.stdout.write(`stress: exception ${key}: ${ms} ms, ${EXCEPTIONS[key].reason}\n`);
+      }
+    }
+  }
+  if (slow.length > 0) {
+    process.stderr.write(`stress: over the ${budget} ms budget:\n  ${slow.join('\n  ')}\n`);
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(`stress: ${ports} ports x ${Object.keys(FILES).length} files, each under ${budget} ms\n`);
+  }
+} finally {
+  await rm(work, { force: true, recursive: true });
+}

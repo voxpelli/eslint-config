@@ -1,9 +1,9 @@
 {
   "corpora": [
     {
-      "digest": "sha256:a00b76ac4295d74e58607f57ff5dc23e023a786829426b8968891b847349be93",
+      "digest": "sha256:9e3781dd642428d478aa967eef91b52b03b7c53673df98b532214822604533ce",
       "excludedUnparsable": 0,
-      "files": 15,
+      "files": 31,
       "name": "fixtures",
       "perRule": {
         "object-shorthand": {
@@ -41,6 +41,22 @@
     "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
     "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
     "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/edge-accessor-keys.js": "sha256:85da64b66f4a19ffc862864eaf80dc6dbdb30423c59e6b4984a800915a1db1f6",
+    "fixtures/edge-curly.js": "sha256:0229b8d312de3cdf320eab3afa90b45713c6b4ca37a181815f042624d6fe3b30",
+    "fixtures/edge-curly2.js": "sha256:7249d44f9f6fb5d30f303133a27ee6bb1592e64cb94b35ec468529173d03d8e7",
+    "fixtures/edge-dupe-neg.js": "sha256:447ddf4a9848acd5edf2b6cd2ef3c139efc51755b2f6df3ade8daab30609f621",
+    "fixtures/edge-dupe.js": "sha256:35fa02602a91303c4dad58d35abf69e87eb33ce82a9cbfa0613ae05d46467215",
+    "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
+    "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
+    "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
+    "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
+    "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
+    "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
+    "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
+    "fixtures/edge-um.js": "sha256:4bcc231ce2f375cefaff40aeebea65d85cee5ed5a052d4b5805e48b46aab2137",
+    "fixtures/edge-um2.js": "sha256:2b7554544982c5e4f5f70fc9e548a9592a2d138bdfe3a254bb75d150248bec12",
     "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
     "fixtures/formatted/batch-d1.js": "sha256:e3c7779ea6b56be3d76e9882449dcc69aea40cf0b0b17c7e2d686fca9809b424",
     "fixtures/formatted/batch-d2.js": "sha256:932b0acba0380a4f4915b2b7b552683ed639ac8c78eeafb90d064d441c1b3c87",

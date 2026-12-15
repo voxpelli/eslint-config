@@ -6,10 +6,10 @@ Rules leave ESLint only in `**/*.js`, `**/*.cjs`, `**/*.mjs`.
 
 | Owner | Rules |
 |---|---|
-| ast-grep | 81 |
+| ast-grep | 85 |
 | dprint | 32 |
 | tsc | 7 |
-| eslint | 495 |
+| eslint | 491 |
 | **total enabled** | **615** |
 
 Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ESLint:
@@ -79,6 +79,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-compare-neg-zero` | ast-grep | inherited: neostandard/rules/no-compare-neg-zero |
 | `no-cond-assign` | ast-grep | inherited: neostandard/rules/no-cond-assign |
 | `no-const-assign` | tsc | voxpelli/tsconfig.json: TS2588 (exact) |
+| `no-constant-condition` | ast-grep | inherited: neostandard/rules/no-constant-condition |
 | `no-control-regex` | ast-grep | inherited: neostandard/rules/no-control-regex |
 | `no-debugger` | ast-grep | inherited: neostandard/rules/no-debugger |
 | `no-delete-var` | ast-grep | inherited: neostandard/rules/no-delete-var |
@@ -100,7 +101,9 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-lone-blocks` | ast-grep | inherited: neostandard/rules/no-lone-blocks--script, neostandard/rules/no-lone-blocks |
 | `no-multi-str` | ast-grep | inherited: neostandard/rules/no-multi-str |
 | `no-new` | ast-grep | inherited: neostandard/rules/no-new |
+| `no-new-func` | ast-grep | inherited: neostandard/rules/no-new-func |
 | `no-new-native-nonconstructor` | ast-grep | inherited: neostandard/rules/no-new-native-nonconstructor |
+| `no-new-wrappers` | ast-grep | inherited: neostandard/rules/no-new-wrappers |
 | `no-obj-calls` | tsc | voxpelli/tsconfig.json: TS2349/TS2351 (exact) |
 | `no-object-constructor` | ast-grep | inherited: neostandard/rules/no-object-constructor |
 | `no-octal` | ast-grep | inherited: neostandard/rules/no-octal |
@@ -113,6 +116,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-self-compare` | ast-grep | inherited: neostandard/rules/no-self-compare |
 | `no-sequences` | ast-grep | inherited: neostandard/rules/no-sequences |
 | `no-shadow-restricted-names` | ast-grep | inherited: neostandard/rules/no-shadow-restricted-names |
+| `no-sparse-arrays` | ast-grep | inherited: neostandard/rules/no-sparse-arrays |
 | `no-template-curly-in-string` | ast-grep | inherited: neostandard/rules/no-template-curly-in-string |
 | `no-this-before-super` | tsc | voxpelli/tsconfig.json: TS17009/TS17011 (exact) |
 | `no-throw-literal` | ast-grep | inherited: neostandard/rules/no-throw-literal |

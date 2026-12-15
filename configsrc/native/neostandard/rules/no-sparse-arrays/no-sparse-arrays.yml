@@ -1,0 +1,14 @@
+id: no-sparse-arrays
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected comma in middle of array.
+metadata: { eslint: no-sparse-arrays }
+rule:
+  pattern: ','
+  inside: { kind: array, stopBy: neighbor }
+  follows:
+    stopBy: { not: { kind: comment } }
+    any:
+      - pattern: ','
+      - regex: '^\[$'

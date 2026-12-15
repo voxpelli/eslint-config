@@ -35,6 +35,7 @@ ruleDirs:
   - ../neostandard/rules/no-case-declarations
   - ../neostandard/rules/no-compare-neg-zero
   - ../neostandard/rules/no-cond-assign
+  - ../neostandard/rules/no-constant-condition
   - ../neostandard/rules/no-control-regex
   - ../neostandard/rules/no-debugger
   - ../neostandard/rules/no-delete-var
@@ -54,7 +55,9 @@ ruleDirs:
   - ../neostandard/rules/no-lone-blocks--script
   - ../neostandard/rules/no-multi-str
   - ../neostandard/rules/no-new
+  - ../neostandard/rules/no-new-func
   - ../neostandard/rules/no-new-native-nonconstructor
+  - ../neostandard/rules/no-new-wrappers
   - ../neostandard/rules/no-object-constructor
   - ../neostandard/rules/no-octal
   - ../neostandard/rules/no-octal-escape
@@ -66,6 +69,7 @@ ruleDirs:
   - ../neostandard/rules/no-self-compare
   - ../neostandard/rules/no-sequences
   - ../neostandard/rules/no-shadow-restricted-names
+  - ../neostandard/rules/no-sparse-arrays
   - ../neostandard/rules/no-template-curly-in-string
   - ../neostandard/rules/no-throw-literal
   - ../neostandard/rules/no-undef-init

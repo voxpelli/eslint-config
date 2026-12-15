@@ -118,7 +118,12 @@ rule:
     - all:
         - matches: operand
         - pattern: $L
+        # The parent's kind first: `inside` with `field` costs time in proportion to the
+        # parent's children in ast-grep 0.51.4 (UPSTREAM.md U10).
+        - inside: { kind: binary_expression }
         - inside:
             field: right
-            matches: inner
-            inside: { field: left, matches: both-mixed }
+            all:
+              - matches: inner
+              - inside: { kind: binary_expression }
+              - inside: { field: left, matches: both-mixed }

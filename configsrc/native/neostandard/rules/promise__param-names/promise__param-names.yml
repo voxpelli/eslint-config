@@ -19,23 +19,27 @@ utils:
       - any:
           - kind: arrow_function
           - kind: function_expression
-      - nthChild: 1
       - inside:
           kind: arguments
           not: { has: { nthChild: 2 } }
           inside:
             kind: new_expression
             has: { field: constructor, regex: '^Promise$' }
+      - nthChild: 1
 rule:
   kind: identifier
+  # `all` runs in order: the cheap ancestor checks first, nthChild (which costs time in
+  # proportion to the node's siblings) last.
   any:
     - all:
-        - nthChild: 1
         - not: { regex: '^_?resolve$' }
         - any:
             - inside: { kind: formal_parameters, inside: { matches: executor } }
-            - inside: { field: parameter, matches: executor }
+            - all:
+                - inside: { kind: arrow_function }
+                - inside: { field: parameter, matches: executor }
+        - nthChild: 1
     - all:
-        - nthChild: 2
         - not: { regex: '^_?reject$' }
         - inside: { kind: formal_parameters, inside: { matches: executor } }
+        - nthChild: 2

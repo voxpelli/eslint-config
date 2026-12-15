@@ -9,12 +9,12 @@ note: >-
   division whose left operand is followed by a newline. Reported at the token after the
   newline (approximated by the argument, index, template or right operand start). The
   newline test is a regular expression over the expression's text, which assumes the
-  object or callee text is on one line or ends with ')' or ']' before the newline. Gaps:
-  a multi-line callee or object followed by a newline and '(' or '[' when the newline
-  falls after its last line (for example an IIFE: `(function () {\n})` newline `(...)`,
-  seen in tslib); the newline test only sees the call's own text, and a newline inside a
-  nested argument is not told apart from the callee boundary. Optional chains (?.) are
-  not checked, as in ESLint. CRLF is handled by the \n tests.
+  object or callee text is on one line or ends with ')' or ']' before the newline. Gaps (in
+  fixtures/edge-um*.js): a parenthesized callee spanning several lines (an IIFE such as
+  `(function () {\n})` newline `(...)`, seen in tslib) is handled by a balanced-parenthesis
+  match, but a multi-line callee or object without parentheses (`foo(\n)` newline `(b)`, or a
+  function expression assigned and then followed by `(y)`) is missed. Optional chains (?.)
+  are not checked, as in ESLint. CRLF is handled by the \n tests.
 url: https://eslint.org/docs/latest/rules/no-unexpected-multiline
 metadata: { eslint: no-unexpected-multiline, reportAt: X.start }
 rule:
@@ -45,3 +45,9 @@ rule:
               - has: { field: operator, regex: '^/$' }
               - has: { field: right, regex: '^[dgimsuvy]+(?:[^\w$]|$)' }
         - regex: '^[^\n]*\n\s*/'
+    - all:
+        - kind: call_expression
+        - has: { field: function, kind: parenthesized_expression }
+        - has: { field: arguments, kind: arguments, pattern: $X }
+        - not: { has: { field: arguments, regex: '^\(\s*\)$' } }
+        - regex: "^\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/)*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\)(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)[\\s\\S]*$"

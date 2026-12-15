@@ -9,8 +9,8 @@ note: >-
   the same key in the same object literal or class body (static and instance grouped
   separately), and a property-descriptor object (second argument of Object.defineProperty or
   Reflect.defineProperty, the third argument (index 2), or a value of the map passed to
-  Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Gaps: keys are compared as
-  source text, so 'a' and a do not pair; computed keys and string-literal descriptor keys
+  Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Accessor keys are compared
+  by name, so 'a', "a" and a pair (a key with an escape in it is compared as written). Gaps: computed keys and string-literal descriptor keys
   are only partly handled; the descriptor check is limited to the documented call shapes.
 url: https://eslint.org/docs/latest/rules/accessor-pairs
 metadata: { eslint: accessor-pairs }
@@ -62,35 +62,35 @@ rule:
         - kind: method_definition
         - regex: '^set\s+[^\s(]'
         - inside: { kind: object }
-        - has: { field: name, pattern: $K }
+        - has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
         - not:
             inside:
               kind: object
               has:
                 kind: method_definition
                 regex: '^get\s+[^\s(]'
-                has: { field: name, pattern: $K }
+                has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
     - all:
         - kind: method_definition
         - regex: '^set\s+[^\s(]'
         - inside: { kind: class_body }
-        - has: { field: name, pattern: $K }
+        - has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
         - not:
             inside:
               kind: class_body
               has:
                 kind: method_definition
                 regex: '^get\s+[^\s(]'
-                has: { field: name, pattern: $K }
+                has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
     - all:
         - kind: method_definition
         - regex: '^static\s+set\s+[^\s(]'
         - inside: { kind: class_body }
-        - has: { field: name, pattern: $K }
+        - has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
         - not:
             inside:
               kind: class_body
               has:
                 kind: method_definition
                 regex: '^static\s+get\s+[^\s(]'
-                has: { field: name, pattern: $K }
+                has: { field: name, any: [{ kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }

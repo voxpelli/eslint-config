@@ -15,8 +15,11 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U5](#u5-ast-grep-per-rule-severity-only-on-the-command-line) | ast-grep | Per-rule severity overrides (`--off`, `--error`) exist only on the command line | Yes: the language server cannot see a layer's overrides | Missing in 0.51.4 (latest) | No; feature request, no existing issue found |
 | [U6](#u6-ast-grep-a-rule-file-is-accepted-as-a-utility-undocumented) | ast-grep | A rule file listed in `utilDirs` is accepted as a utility, but this is not documented | Yes: rebinding depends on it | Behaves so in 0.51.4 (latest) | No; documentation request |
 | [U7](#u7-ast-grep-unknown-sgconfigyml-keys-are-ignored-silently) | ast-grep | Unknown `sgconfig.yml` keys are ignored silently, while rule files reject them | Indirectly: a misspelt key fails open | Behaves so in 0.51.4 (latest) | No; no existing issue found |
-| [U8](#u8-dprint-has-no-option-for-generator-and-yield-star-spacing) | @dprint/typescript | No option for the spacing around `*` in `function *` and `yield *`; it always writes `function*` and `yield*` | Yes: neostandard-native's residual ESLint reports `generator-star-spacing` and `yield-star-spacing` on dprint's own output | 0.104.2 | No; an open issue exists (dprint/dprint-plugin-typescript#572, "star spacing"), not read: outside this session's access |
+| [U8](#u8-dprint-has-no-option-for-generator-and-yield-star-spacing) | @dprint/typescript | No option for the spacing around `*` in `function *` and `yield *`; it always writes `function*` and `yield*` | Yes: neostandard-native's residual ESLint reports `generator-star-spacing` and `yield-star-spacing` on dprint's own output | 0.104.2 | No; an open feature request exists: dprint/dprint-plugin-typescript#572, "star spacing" |
 | [U9](#u9-n-process-exit-as-throw-is-inert-on-eslint-10) | eslint-plugin-n | `n/process-exit-as-throw` is `meta.supported: false` with an empty visitor on ESLint 10, so it never reports | Yes: neostandard enables it; it counts in the residual ESLint rules but enforces nothing | As installed via neostandard 0.14.1 | No; no existing issue found by title search |
+| [U10](#u10-ast-grep-inside-with-field-and-nthchild-cost-time-per-sibling) | ast-grep | `inside` with `field` and `nthChild` each cost time in proportion to the node's siblings, so a rule can turn quadratic on a long array, argument list, file or `switch` | Yes: six shipped ports were (13 to 27 s on one stress file); rewritten, now under 0.2 s | Behaves so in 0.51.4 (latest) | No; performance report or documentation request |
+| [U11](#u11-ast-grep-the-default-report-reprints-the-source-line-per-finding) | ast-grep | The default (rich) report reprints the source line for every finding, so many findings on one long line (minified code) are slow to print | Only through the default reporter; a runner can choose another ([STATUS proposals](STATUS.md#proposals-not-applied)) | Behaves so in 0.51.4 (latest) | No; related open request: ast-grep/ast-grep#2800 (per-rule timing) |
+| [U12](#u12-ast-grep-global-utilities-cannot-see-the-callers-metavariables) | ast-grep | A global utility cannot see the calling rule's metavariables; parameterized utilities (0.42) are the designed answer but are marked experimental | Yes: the shadow guard is copied into each port by `native/tools/shadow-guard.js` | Behaves so in 0.51.4 (latest) | No; by design (ast-grep/ast-grep#1994) |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -260,6 +263,11 @@ Measured over the real corpus (research, scratch harness): 92 → 441 and 73 →
 after formatting. So no file with a generator satisfies both engines in neostandard-native.
 Which side should win is a policy decision for the maintainer.
 
+dprint/dprint-plugin-typescript#572 ("star spacing", open) asks for this option. Read through a
+public page fetch: it asks for the configurability ESLint's two rules have, and notes that dprint
+itself is not consistent (`function*` and `yield*`, but `private *whatever()` in classes). The
+decision stays open here (STATUS proposals).
+
 ## U9: `n/process-exit-as-throw` is inert on ESLint 10
 
 On this branch (ESLint 10.16.0, eslint-plugin-n via neostandard 0.14.1), the rule's
@@ -274,6 +282,56 @@ node --input-type=module -e 'const n = (await import("eslint-plugin-n")).default
 prints `false []`. neostandard still enables it, so it counts among neostandard-native's residual
 ESLint rules without enforcing anything. It is not reclassified: the ledger reports what
 neostandard enables.
+
+---
+
+## U10: ast-grep `inside` with `field`, and `nthChild`, cost time per sibling
+
+Read in the source (ast-grep main, 0.51.3; behaviour measured on 0.51.4):
+
+- `inside` with `field` (`crates/config/src/rule/relational_rule.rs`, `Inside::match_node_with_env`)
+  asks each candidate parent for its field child with tree-sitter's `child_by_field_id`, *before*
+  matching the parent rule. That lookup walks the parent's children (`lib/src/node.c`), so every
+  element of an 8,000-element array pays for 8,000 siblings.
+- `nthChild` (`crates/config/src/rule/nth_child.rs`, `find_index`) collects the parent's children
+  into a vector on every evaluation.
+- `constraints` are checked only after the whole rule has matched (`crates/config/src/rule_core.rs`),
+  so a constraint never prunes expensive sub-rules.
+- Within one rule object the order is fixed whatever the YAML order: `pattern`, `kind`, `regex`,
+  `nthChild`, `range`, then `all`, `any`, `not`, `matches`, then `inside`, `has`, `precedes`,
+  `follows` (`crates/config/src/rule/mod.rs`, "relational_rule should always come at last").
+  `all` runs its items in order.
+
+The workaround, applied to every port that showed it: an `inside` with only `kind` placed before
+an `inside` with `field`, inside an ordered `all`; `nthChild` last in an `all`; and the name a
+`constraint` tests repeated as a `regex` early in the rule. Measured on stress files of 5,000 to
+10,000 siblings (`@stylistic/block-spacing`, `@stylistic/multiline-ternary`,
+`@stylistic/no-mixed-operators`, `no-ex-assign`, `no-global-assign`, `promise/param-names`):
+13 to 27 s before, under 0.2 s after, with the differential unchanged.
+`no-duplicate-case` stays at about 6 s on a 5,000-case `switch`: it compares each case with every
+earlier one, which `follows` cannot avoid.
+
+A fix upstream could match the parent rule's `kind` before the field lookup, or compare the
+field through a tree cursor.
+
+## U11: ast-grep: the default report reprints the source line per finding
+
+`ast-grep scan` with the default rich report prints the source line of every finding. On a file of
+5,000 expressions on one 200 KB line, a rule that matches each of them (15,000 findings) takes
+37 s with the rich report, 3.3 s with `--json` (which also carries each line), 0.4 s with
+`--report-style=short`, and 68 ms when the same expressions are one per line. The matching is
+fast; the printing is not. This mostly matters for minified files, which are usually ignored.
+
+## U12: ast-grep: global utilities cannot see the caller's metavariables
+
+A utility in `utilDirs` is matched in its own metavariable scope: checked on 0.51.4, a global
+utility testing `pattern: $G` binds a fresh `$G` instead of the caller's. The maintainer describes
+this as intended (ast-grep/ast-grep#1994). Parameterized utilities (ast-grep 0.42) take rules as
+arguments (`matches: { shadowed-name: { name-rule: { regex: ^String$ } } }`), and that call worked
+on 0.51.4, but the release notes mark them experimental ("may change, break, or even be removed
+entirely") and a parameter disables kind-based pruning. This repository therefore copies its
+shadow guard into each port that needs it, from one source, with `native/tools/shadow-guard.js`
+and a `--check` in `npm run check:generated`.
 
 ---
 

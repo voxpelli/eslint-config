@@ -15,7 +15,8 @@ url: https://eslint.org/docs/latest/rules/no-shadow-restricted-names
 metadata: { eslint: no-shadow-restricted-names }
 rule:
   all:
-    - kind: identifier
+    # tree-sitter parses `undefined` as its own node kind, not as an identifier.
+    - any: [{ kind: identifier }, { kind: undefined }]
     - regex: '^(?:undefined|NaN|Infinity|arguments|eval|globalThis)$'
     - any:
         - inside: { kind: variable_declarator, field: name }

@@ -1,9 +1,9 @@
 {
   "counts": {
-    "ast-grep": 85,
+    "ast-grep": 89,
     "tsc": 0,
     "dprint": 32,
-    "eslint": 37
+    "eslint": 33
   },
   "entries": [
     {
@@ -709,7 +709,7 @@
       ],
       "owner": "ast-grep",
       "rule": "accessor-pairs",
-      "knownGaps": "Options fixed to ESLint's neostandard values: only setWithoutGet is checked (getWithoutSet false), class members enforced, TS types not applicable. Reports a setter with no getter of the same key in the same object literal or class body (static and instance grouped separately), and a property-descriptor object (second argument of Object.defineProperty or Reflect.defineProperty, the third argument (index 2), or a value of the map passed to Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Gaps: keys are compared as source text, so 'a' and a do not pair; computed keys and string-literal descriptor keys are only partly handled; the descriptor check is limited to the documented call shapes."
+      "knownGaps": "Options fixed to ESLint's neostandard values: only setWithoutGet is checked (getWithoutSet false), class members enforced, TS types not applicable. Reports a setter with no getter of the same key in the same object literal or class body (static and instance grouped separately), and a property-descriptor object (second argument of Object.defineProperty or Reflect.defineProperty, the third argument (index 2), or a value of the map passed to Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Accessor keys are compared by name, so 'a', \"a\" and a pair (a key with an escape in it is compared as written). Gaps: computed keys and string-literal descriptor keys are only partly handled; the descriptor check is limited to the documented call shapes."
     },
     {
       "candidates": [],
@@ -935,21 +935,16 @@
       "rule": "no-const-assign"
     },
     {
-      "candidates": [
-        {
-          "detail": "neostandard/candidates/no-constant-condition.yml",
-          "engine": "ast-grep",
-          "status": "approximate"
-        }
-      ],
-      "evidence": "no verified replacement",
+      "candidates": [],
+      "evidence": "neostandard/rules/no-constant-condition/no-constant-condition.yml: exact on fixtures and real corpus",
       "options": [
         {
           "checkLoops": false
         }
       ],
-      "owner": "eslint",
-      "rule": "no-constant-condition"
+      "owner": "ast-grep",
+      "rule": "no-constant-condition",
+      "knownGaps": "checkLoops: false, as neostandard configures it: the test of an if statement or a ternary is checked, loops are not. ESLint's isConstant() is ported as two mutually recursive utils, cb (in a boolean position) and cv (not), with its logical-expression identities (`x || true`, `x && false`) in id-or and id-and; undefined and Boolean count as globals only when the shadow guard (tools/shadow-guard.js) finds no local binding. Each recursive util is evaluated once per tree level: evaluating it twice blows up exponentially on long `||` chains. Gaps: those of the guard."
     },
     {
       "candidates": [],
@@ -1103,7 +1098,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-extra-boolean-cast",
-      "knownGaps": "Configured as neostandard does: [{}], so enforceForLogicalOperands and enforceForInnerExpressions are both off. Reports (a) Boolean(x) and (b) !!x, where the target sits in a boolean context: the test of if, while, do-while or for, or of a ternary; the operand of a `!`; or the first argument of Boolean(...) or new Boolean(...). Reported at the start of the Boolean call, or of the outer `!`. Parentheses around the target are transparent, as in ESLint. Gap: the global Boolean check is textual; a locally shadowed Boolean is reported here but not by ESLint."
+      "knownGaps": "Configured as neostandard does: [{}], so enforceForLogicalOperands and enforceForInnerExpressions are both off. Reports (a) Boolean(x) and (b) !!x, where the target sits in a boolean context: the test of if, while, do-while or for, or of a ternary; the operand of a `!`; or the first argument of Boolean(...) or new Boolean(...). Reported at the start of the Boolean call, or of the outer `!`. Parentheses around the target are transparent, as in ESLint. Boolean means the global only when the shadow guard (tools/shadow-guard.js) finds no local binding; gaps are those of the guard."
     },
     {
       "candidates": [
@@ -1146,7 +1141,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-global-assign",
-      "knownGaps": "Read-only globals are neostandard's languageOptions.globals with value false/readonly (ES builtins, Node.js, browser subset: navigator, document, window, Web API classes); `exports` is writable and not listed. Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to such a name at the written identifier. Scope is approximated syntactically: any enclosing function whose parameters or var declarations bind the name, block declaring it with let/const/class/function, catch parameter, named function/class expression, or a file that declares it at top level (var/let/const/function/class/import) counts as shadowing (ESLint sees module/commonjs top-level declarations as local). Gaps: `for (const X of ...)` headers and /* global */ comments are not modelled; destructuring targets also match identifiers that are only default values or computed keys; exceptions option is [] and therefore not modelled."
+      "knownGaps": "Read-only globals are neostandard's languageOptions.globals with value false/readonly (ES builtins, Node.js, browser subset: navigator, document, window, Web API classes); `exports` is writable and not listed. Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to such a name at the written identifier. Scope is approximated syntactically: any enclosing function whose parameters or var declarations bind the name, block declaring it with let/const/class/function, catch parameter, named function/class expression, or a file that declares it at top level (var/let/const/function/class/import) counts as shadowing (ESLint sees module/commonjs top-level declarations as local). for-in/of headers that declare it (let/const for the loop, var for the enclosing function or file) count too. Gaps: /* global */ comments are not modelled; destructuring targets also match identifiers that are only default values or computed keys; exceptions option is [] and therefore not modelled."
     },
     {
       "candidates": [],
@@ -1258,17 +1253,12 @@
       "rule": "no-new"
     },
     {
-      "candidates": [
-        {
-          "detail": "neostandard/candidates/no-new-func.yml",
-          "engine": "ast-grep",
-          "status": "approximate"
-        }
-      ],
-      "evidence": "no verified replacement",
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new-func/no-new-func.yml: exact on fixtures and real corpus",
       "options": [],
-      "owner": "eslint",
-      "rule": "no-new-func"
+      "owner": "ast-grep",
+      "rule": "no-new-func",
+      "knownGaps": "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard."
     },
     {
       "candidates": [],
@@ -1279,17 +1269,12 @@
       "knownGaps": "Unlike ESLint, this does not check whether the name is shadowed by a local binding."
     },
     {
-      "candidates": [
-        {
-          "detail": "neostandard/candidates/no-new-wrappers.yml",
-          "engine": "ast-grep",
-          "status": "approximate"
-        }
-      ],
-      "evidence": "no verified replacement",
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new-wrappers/no-new-wrappers.yml: exact on fixtures and real corpus",
       "options": [],
-      "owner": "eslint",
-      "rule": "no-new-wrappers"
+      "owner": "ast-grep",
+      "rule": "no-new-wrappers",
+      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [
@@ -1418,16 +1403,10 @@
       "knownGaps": "reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable, parameter, function or class name, catch parameter, single-parameter arrow) whose name is undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Gaps: destructuring patterns (`const { eval } = x`), and `let undefined;` followed by a write to undefined (ESLint reports that; this rule does not track writes), are not covered. Import bindings are not covered."
     },
     {
-      "candidates": [
-        {
-          "detail": "neostandard/candidates/no-sparse-arrays.yml",
-          "engine": "ast-grep",
-          "status": "approximate"
-        }
-      ],
-      "evidence": "no verified replacement",
+      "candidates": [],
+      "evidence": "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml: exact on fixtures and real corpus",
       "options": [],
-      "owner": "eslint",
+      "owner": "ast-grep",
       "rule": "no-sparse-arrays"
     },
     {

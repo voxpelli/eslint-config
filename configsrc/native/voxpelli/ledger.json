@@ -1,9 +1,9 @@
 {
   "counts": {
-    "ast-grep": 81,
+    "ast-grep": 85,
     "dprint": 32,
     "tsc": 7,
-    "eslint": 495
+    "eslint": 491
   },
   "entries": [
     {
@@ -595,8 +595,8 @@
       "rule": "no-constant-binary-expression"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-constant-condition",
+      "owner": "ast-grep",
       "rule": "no-constant-condition"
     },
     {
@@ -735,8 +735,8 @@
       "rule": "no-new"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-new-func",
+      "owner": "ast-grep",
       "rule": "no-new-func"
     },
     {
@@ -745,8 +745,8 @@
       "rule": "no-new-native-nonconstructor"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-new-wrappers",
+      "owner": "ast-grep",
       "rule": "no-new-wrappers"
     },
     {
@@ -815,8 +815,8 @@
       "rule": "no-shadow-restricted-names"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-sparse-arrays",
+      "owner": "ast-grep",
       "rule": "no-sparse-arrays"
     },
     {
