@@ -52,3 +52,6 @@ real-corpus runs disproved several of them:
   any dependency update.
 - Line-grain comparison can hide a same-line difference in column or count, which the
   fixtures guard against by keeping one construct per line.
+
+**Note (2026-12-15):** "exact" means exact on the measured fixtures and corpus. Edge-case fixtures later
+showed five ports counted as exact had gaps; see ADR 0020.

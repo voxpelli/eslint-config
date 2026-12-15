@@ -136,7 +136,7 @@ packages the real corpus is read from, makes it stale. A `node_modules` that dri
 unchanged lockfile still goes unseen. Re-measured that way, no ownership changed.
 
 **voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
-ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 78 of its
+ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 82 of its
 563 rules moved (75 to ast-grep, 7 to tsc), no dprint. It had 78 (71 ast-grep) before the four promotions below. It does not extend neostandard-native's
 manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
@@ -180,8 +180,8 @@ unknown `sgconfig.yml` keys ignored silently, overrides only on the command line
 with the CLI and the language server. The upstream additions that would simplify layering are
 logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
-**Edge-case fixtures, and "exact" made stronger.** The ast-grep research left 16 edge-case files
-(now `native/fixtures/edge-*.js`), with the lines each of its ports still missed. Added to the
+**Edge-case fixtures, and "exact" made stronger.** Sixteen edge-case files, most from the ast-grep research
+(`native/fixtures/edge-*.js`), with the lines its ports still missed. Added to the
 fixtures, they showed that five shipped ports counted as exact were not:
 `no-cond-assign` missed `||=`, `+=` and the other compound assignments in a test;
 `no-shadow-restricted-names` missed a parameter named `undefined` (tree-sitter gives it its own

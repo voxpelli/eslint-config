@@ -1,0 +1,43 @@
+# ADR 0020: One shadow guard copied by a generator; port performance held by a stress budget
+
+**Status:** Accepted (experiment) · **Date:** 2026-12-15
+
+## Context
+
+Edge-case fixtures (`native/fixtures/edge-*.js`) showed that five ports shipped as exact under
+ADR 0010 had gaps. Two of them, and four candidates that could then become exact, need the same
+check: is a global name (`undefined`, `Boolean`, `Function`, `Object` and so on) shadowed by a local
+binding at this point? That check is about 100 lines of ast-grep YAML.
+
+There are two ways to share it in ast-grep 0.51.4:
+
+- A utility in `utilDirs`. These do not see the calling rule's metavariables (tested, and by
+  design upstream), so one utility cannot ask about "the name matched here".
+- A parameterized utility (`arguments:`, since 0.42). It works on 0.51.4 (tested), but upstream
+  marks it experimental and it turns off kind-based pruning. UPSTREAM.md U12.
+
+Separately, a stress run found six shipped ports taking 13 to 27 s on one file with thousands of
+siblings. ast-grep checks constraints only after a rule matches, and `inside` with `field` and
+`nthChild` cost time per sibling (read in ast-grep's source; UPSTREAM.md U10).
+
+## Decision
+
+1. **The guard is written once**, in `no-global-assign`'s `utils.shadowed`. `native/tools/
+   shadow-guard.js` copies it into a local utility of every port that marks a block with
+   `# shadow-guard: begin NAME` / `# shadow-guard: end`, binding the name by `regex`.
+   `npm run check:generated` fails if a copy is stale.
+2. **Port authoring order:** cheap `kind` and name `regex` checks come first; a kind-only
+   `inside` precedes an `inside` with `field`; `nthChild` comes last in an `all`.
+3. **`npm run stress`** in `native/` scans each port alone over generated files of thousands of
+   siblings with a 2 s budget per port and file. Exceptions are named in the tool with a reason
+   (`no-duplicate-case`, inherently quadratic, 15 s). It is not part of `npm test`: it takes about
+   90 s and CI does not install `native/`.
+4. **"Exact" (ADR 0010) means exact on the measured corpus.** A gap a port's note documents but no
+   fixture exercises is not measured. Each newly found gap adds a fixture.
+
+## Consequences
+
+- Generated copies duplicate bytes in the shipped rules; the generator check keeps them equal.
+  Switch to parameterized utilities once upstream calls them stable and pruning is measured.
+- The performance rules are enforced by the stress budget only when someone runs it, locally.
+- Other ports document unmeasured gaps; auditing them is a scope decision for the maintainer.
