@@ -3,7 +3,7 @@ import { voxpelli } from '../index.js';
 
 export default [
   ...voxpelli({
-    cliFiles: ['bin/**/*.js', 'native/tools/**/*.js', 'test/helpers/crash-sync.js', 'test/integration/helpers/*.js', 'examples/**/*.js'],
+    cliFiles: ['bin/**/*.js', 'tools/build-spec-page.js', 'native/tools/**/*.js', 'test/helpers/crash-sync.js', 'test/integration/helpers/*.js', 'examples/**/*.js'],
     ignores: ['conformance/**', 'native/fixtures/**', 'sdk/**', 'site/**'],
   }),
   {

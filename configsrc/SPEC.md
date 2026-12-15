@@ -1,17 +1,70 @@
 # ConfigSrc manifest and resolution: draft specification (C0 subset)
 
-**Draft 0.1 · experimental · 15 December 2026 · not a stable format**
+**Draft 0.2 · experimental · 15 December 2026 · not a stable format**
+
+## Status of this document
 
 This document specifies what the prototype in this directory implements. It is derived from
 RFC-C Alternative 2, Revision 3 (embedded in the implementation handover). Where the RFC left a
 detail open, the choice made here is marked **[prototype decision]** and linked to its ADR.
-Executable truth is the [conformance corpus](conformance/README.md). Where this text and a fixture
-disagree, the fixture wins and this text has a bug.
+
+The executable truth is the [conformance corpus](conformance/README.md): 49 fixtures that three
+independent implementations (JavaScript, Go, Rust) pass. Where this text and a fixture disagree,
+the fixture wins and this text has a bug.
 
 Version 1 of the format is **not frozen**. The manifest name `.config-src` and `version = 1` are
-provisional (RFC-C §02).
+provisional (RFC-C §02). Nothing here has been proposed to, or adopted by, any tool.
 
-The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+The key words MUST, MUST NOT, REQUIRED, SHOULD and MAY are used as in RFC 2119 when they appear
+in capitals.
+
+## Overview
+
+A tool that reads a conventional configuration file, such as `eslint.config.js`, looks for it by
+walking up from a directory. A `.config-src` manifest in the same directory can **delegate** that
+filename to a native configuration file elsewhere: in a shared policy package, or in another
+manifest's sources. ConfigSrc defines only that indirection. It never reads, merges or runs the
+native configuration itself.
+
+```toml
+# ./.config-src
+version = 1
+root = true
+extends = "./node_modules/@acme/policy/.config-src"
+
+[sources]
+"eslint.config.js" = "./eslint.local.js"
+```
+
+```toml
+# ./node_modules/@acme/policy/.config-src
+version = 1
+
+[sources]
+"eslint.config.js" = "./eslint.config.js"
+"dprint.json" = "./dprint.json"
+```
+
+Resolving the project manifest yields one plan entry per filename. `dprint.json` resolves to the
+policy's `dprint.json`. `eslint.config.js` resolves to `./eslint.local.js`, because a manifest's
+own sources are applied after everything it extends. The policy's `eslint.config.js` stays in the
+plan as an earlier, replaced operation, so `explain` can show where each choice came from.
+
+### Terms
+
+| Term | Meaning |
+|---|---|
+| **manifest** | A `.config-src` file (§2, §3). |
+| **reference** | A relative path in a manifest, to another manifest (`extends`) or to an artifact (`sources`) (§3.2). |
+| **artifact** | A native configuration file a reference points to. ConfigSrc checks that it exists; it never reads or runs it. |
+| **filename key** | A conventional filename a tool looks for, such as `eslint.config.js` (§3.1). |
+| **logical path** | A path as reached by following references, before symlinks are resolved. Used for resolution and reporting. |
+| **canonical path** | The real path after symlinks are resolved. Used for identity (cycles) and access checks. |
+| **read root** | A canonical directory that manifests and artifacts must lie within (§4.3). |
+| **binding** | A directory outside the project root that the user explicitly trusts as a read root, typically an installed policy package. |
+| **operation** | One `REPLACE` contributed by one manifest for one filename (§4.1). |
+| **plan** | The result of expansion: the ordered operations, folded per filename, plus the inputs read (§4.5). |
+| **candidates** | The filenames one native tool accepts in one directory, in the tool's own order (§5). |
 
 ## 1. Scope
 
@@ -53,11 +106,14 @@ new LSP methods.
 Validation order: `version` → unknown fields (`PARSE_ERROR`) → deferred fields
 (`UNSUPPORTED_FEATURE`) → `root` → `extends` → `sources`. The first failure is reported.
 
+All three `extends` forms normalize to the same list of `{ source }` entries, in declared order.
+
 ### 3.1 Filename keys
 
-A key in `sources` MUST be an exact, case-sensitive basename. It MUST NOT be empty, `.` or `..`, a URI,
-or contain `/`, `\` or a control character. Violations: `INVALID_PATH`. Any other name is accepted, including
-names no adapter knows (`.eslintrc.json`): the core does not know tool families.
+A key in `sources` MUST be an exact, case-sensitive basename. It MUST NOT be empty, `.` or `..`, a
+URI, or contain `/`, `\` or a control character. Violations: `INVALID_PATH`. Any other name is
+accepted, including names no adapter knows (`.eslintrc.json`): the core does not know tool
+families. A filename containing a dot must be quoted in TOML (`"eslint.config.js" = …`).
 
 ### 3.2 References
 
@@ -86,7 +142,9 @@ policy's job (§4.3).
 5. Pop `M` from the active stack.
 
 Imports are expanded **before** the declaring manifest's own sources, so a manifest overrides what
-it extends. Diamonds expand once per path. Operations are **not** de-duplicated (RFC-C §03).
+it extends. A manifest reached along two paths (a diamond) is expanded once per path, and its
+operations appear once per path: operations are **not** de-duplicated (RFC-C §03). Only a manifest
+that is already on the active stack is a cycle.
 
 ### 4.2 Folding
 
@@ -105,7 +163,24 @@ by the core.
 
 Every map iteration uses Unicode code point order. `inputs` lists every manifest and artifact in
 first-use order; manifests carry `sha256:<hex>` of their bytes. Equal filesystem input MUST give
-byte-identical serialized plans in every conforming implementation.
+an equal plan: the same operations in the same order, the same folded files and the same inputs
+in the same order. The conformance corpus checks this by comparing the three implementations'
+results as data. A canonical **byte** serialization of a plan is not specified in this draft.
+
+### 4.5 Plan
+
+The plan is the data model that `resolve`, `explain` and the conformance corpus expose. Paths are
+absolute logical paths unless noted.
+
+| Object | Fields |
+|---|---|
+| plan | `manifestPath`; `root` (the root manifest's flag); `operations` (the complete ordered stream); `files` (filename → file plan); `inputs` |
+| operation | `op` (`"REPLACE"`); `filename`; `artifact`; `canonicalArtifact` (for audit and access checks only); `declaredIn`; `importChain` (manifest paths, root first, declaring manifest last); `set` (`null` before C2) |
+| file plan | `filename`; `source` (the operation in effect, or `null`); `layers` (empty before C2); `operations` (every operation for this filename, in order, replaced ones included) |
+| input | `kind` (`"manifest"` or `"artifact"`); `path`; `canonicalPath`; `sha256` (manifests only) |
+
+A tool or ponyfill MAY render paths relative to the project root for display or storage, as the
+reference CLI does.
 
 ## 5. Discovery
 
@@ -127,8 +202,13 @@ byte-identical serialized plans in every conforming implementation.
    keep looking for physical candidates.
 5. If the walk ends with nothing: `absent`.
 
-Absent and error are distinct outcomes. A trace (`directory`, `physical`, `configSrc` ∈
-{`not-consulted`, `absent`, `no-mapping`, `mapped`}, `root`) is returned for every visited directory.
+The nearest decision wins: a directory with a native file or a delegation ends the walk, and
+nothing is merged across directories. Absent and error are distinct outcomes. A trace
+(`directory`, `physical`, `configSrc` ∈ {`not-consulted`, `absent`, `no-mapping`, `mapped`},
+`root`) is returned for every visited directory.
+
+A `native` result adds `path` and `directory`. A `resolved` result adds `filename`, `directory`,
+`declaredIn`, `source`, `layers`, `operations` and `managedOutputs`.
 
 ## 6. Limits
 
@@ -139,14 +219,84 @@ Limits are implementation settings, not semantics. The defaults are: depth 64 (r
 ## 7. Errors
 
 Every error carries a `code`, a message, and where applicable the logical `path`, the import
-`chain` (outermost first) and remediation text. Codes used by C0: `PARSE_ERROR`,
-`UNSUPPORTED_VERSION`, `UNSUPPORTED_FEATURE`, `INVALID_PATH`, `ACCESS_DENIED`, `MISSING_REFERENCE`,
-`CYCLE`, `LIMIT_EXCEEDED`, `CONFIG_CONFLICT`, `IO_ERROR`. The ponyfill adds
-`UNSUPPORTED_COMPOSITION`, `INVALID_STATE`, `UNMANAGED_OUTPUT`, `DIRTY_OUTPUT`, `STALE_PLAN` and
-`RECOVERY_REQUIRED`. `UNKNOWN_SET`, `INVALID_SELECTION` and `SET_CONSTRAINT` are reserved for C2.
+`chain` (outermost first) and remediation text. Codes are stable: fixtures depend on them, so a
+change needs an ADR and a fixture update.
+
+| Code | Raised by | Meaning |
+|---|---|---|
+| `PARSE_ERROR` | core | Not UTF-8, not TOML, an unknown field or a wrong type |
+| `UNSUPPORTED_VERSION` | core | `version` is missing or is not the integer `1` |
+| `UNSUPPORTED_FEATURE` | core | A field deferred to C2 is present |
+| `INVALID_PATH` | core | A filename key, reference or lookup directory violates §3.1, §3.2 or §5 |
+| `ACCESS_DENIED` | core | A manifest or artifact lies outside every read root |
+| `MISSING_REFERENCE` | core | A referenced manifest or artifact does not exist |
+| `CYCLE` | core | A manifest imports itself, directly or not, or a symlink loops |
+| `LIMIT_EXCEEDED` | core | A limit in §6 was exceeded |
+| `CONFIG_CONFLICT` | core | One directory gives a tool two answers (§5) |
+| `IO_ERROR` | core, ponyfill | Any other filesystem failure; in the ponyfill also a lock held by another process |
+| `UNSUPPORTED_COMPOSITION` | ponyfill | An adapter cannot render this plan (for example layers, or an unsupported artifact type) |
+| `INVALID_STATE` | ponyfill | The state file is invalid, or a path the ponyfill manages holds something it will not replace |
+| `UNMANAGED_OUTPUT` | ponyfill | An output path holds a file the ponyfill does not own (a conflict, never overwritten) |
+| `DIRTY_OUTPUT` | ponyfill | An owned output was edited by hand, so it is kept |
+| `STALE_PLAN` | ponyfill | `check`: the outputs on disk do not match the current plan (something to create, update or retire) |
+| `RECOVERY_REQUIRED` | ponyfill | An interrupted write left a state that cannot be rolled forward safely |
+| `UNKNOWN_SET`, `INVALID_SELECTION`, `SET_CONSTRAINT` | reserved | For C2 sets |
 
 ## 8. Ponyfill (informative)
 
 The materialization contract (commands, state file, journal and exit codes) belongs to the
 reference ponyfill, not to the format. It is described in [README.md](README.md) and ADRs
 [0005](docs/adr/0005-eslint-adapter-stub.md)–[0007](docs/adr/0007-exit-codes-and-check.md).
+
+Until tools read `.config-src` themselves, the ponyfill writes a small generated file that the
+unmodified tool finds. Each adapter claims a family of filenames and renders one output:
+
+| Adapter | Claims | Writes | Renders | Decision |
+|---|---|---|---|---|
+| ESLint (flat) | `eslint.config.{js,mjs,cjs,ts,mts,cts}` | `eslint.config.mjs` | A re-export of the artifact | [ADR 0005](docs/adr/0005-eslint-adapter-stub.md) |
+| dprint | `dprint.json`, `dprint.jsonc`, `.dprint.json`, `.dprint.jsonc` | `dprint.json` | `{ "extends": … }` | [ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md) |
+| TypeScript | `tsconfig.json` | `tsconfig.json` | `{ "extends": … }` | [ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md) |
+| ast-grep | `sgconfig.yml`, `sgconfig.yaml` | `sgconfig.yml` | The artifact's `ruleDirs` and `utilDirs`, rebased; any other key is refused | [ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md) |
+
+An adapter's output depends only on the plan and, for ast-grep, on the artifact's content; no
+adapter executes the artifact. Every adapter rejects layers in C0 (`UNSUPPORTED_COMPOSITION`).
+
+## 9. Conformance
+
+An implementation of the read-only core conforms to this draft when it passes every fixture in
+the [conformance corpus](conformance/README.md) that its platform can run. A fixture that requires
+a capability the platform lacks (currently only symlinks) MUST be reported as skipped, not passed.
+The JavaScript, Go and Rust implementations in this directory each pass all 49 fixtures.
+
+Conformance includes §4.3: artifact contents are never read or executed. In addition, resolution
+in all three implementations neither accesses the network nor writes to the filesystem.
+
+## 10. Security considerations
+
+- **No code execution.** Resolution reads manifests only; artifacts are checked for existence
+  and type. A fixture asserts that a malicious artifact is never run.
+- **Explicit trust.** Nothing outside the project root is read unless the user names it as a
+  binding. Containment is checked on canonical paths, so symlinks cannot escape a read root.
+- **Bounded work.** Depth, operation count and bytes are limited (§6), and cycles are detected on
+  canonical identity, so a hostile manifest graph cannot exhaust resources.
+- **Fail closed.** A broken manifest fails discovery instead of being skipped, so an error never
+  silently changes which configuration a tool uses (ADR 0008).
+- **Writes are the ponyfill's.** The core never writes. The ponyfill writes only outputs it can
+  prove it owns, never follows a symlinked destination and recovers interrupted writes
+  (ADRs 0005–0007).
+
+## 11. Open issues
+
+- TOML 1.1-only syntax: accept or reject (§2).
+- A canonical byte serialization of plans, if tools need to exchange them (§4.4).
+- Semantics of `layers`, `defaults`, `sets` and the `[[extends]]` fields `include`, `add` and
+  `remove` (C2).
+- The final manifest name and version (RFC-C §02).
+
+## Appendix A. Changes
+
+- **0.2 (15 December 2026):** added the overview, example, terms, the plan data model (§4.5),
+  conformance (§9), security considerations (§10), open issues (§11) and the error and adapter
+  tables. §4.4 now requires equal plans rather than byte-identical serializations, which no
+  test checked. No normative rule changed.
+- **0.1:** first draft, C0 subset.

@@ -23,7 +23,8 @@
     "test": "run-s check test:*",
     "test:integration": "node --test --test-reporter=spec --test-concurrency=1 'test/integration/**/*.test.js'",
     "test:lsp": "node --test --test-reporter=spec --test-concurrency=1 'test/lsp/**/*.test.js'",
-    "test:unit": "node --test --test-reporter=spec 'test/unit/**/*.test.js' 'test/filesystem/**/*.test.js' test/conformance.test.js"
+    "test:unit": "node --test --test-reporter=spec 'test/unit/**/*.test.js' 'test/filesystem/**/*.test.js' test/conformance.test.js",
+    "build:site": "node tools/build-spec-page.js"
   },
   "dependencies": {
     "smol-toml": "1.9.1",

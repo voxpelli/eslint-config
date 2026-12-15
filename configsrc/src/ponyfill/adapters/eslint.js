@@ -6,7 +6,7 @@ import { ConfigSrcError } from '../../core/errors.js';
  * @import { Adapter } from './index.js'
  */
 
-/** ESLint 9 flat config candidates, in ESLint's own lookup order (verified against eslint 9.39.5). */
+/** ESLint flat config candidates, in ESLint's own lookup order (verified against eslint 10.16.0; unchanged from 9.x). */
 export const ESLINT_CANDIDATES = Object.freeze([
   'eslint.config.js',
   'eslint.config.mjs',

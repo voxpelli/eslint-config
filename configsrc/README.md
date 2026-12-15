@@ -30,7 +30,7 @@ configsrc check   # CI: exit 1 on drift, edits or stale outputs
 | [`conformance/`](conformance) | 49 language-neutral fixtures, run by all three cores |
 | [`test/`](test) | Filesystem safety, crash recovery, real ESLint parity, real vscode-eslint LSP |
 | [`examples/eslint-config-ponyfill/`](examples/eslint-config-ponyfill) | `npm run demo`: an end-to-end run against this repository's real config |
-| [`site/`](site) | Landing page (static, no build) |
+| [`site/`](site) | Landing page (static) and `spec.html`, generated from `SPEC.md` by `npm run build:site`; a unit test fails if it drifts |
 
 ## Documents
 
