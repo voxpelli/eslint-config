@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": "^22.13.0 || >=24.0.0"
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
   },
   "exports": {
     ".": "./src/index.js",
@@ -27,6 +27,8 @@
     "build:site": "node tools/build-spec-page.js"
   },
   "dependencies": {
+    "peowly": "2.0.1",
+    "peowly-commands": "2.0.0",
     "smol-toml": "1.9.1",
     "yaml": "2.9.0"
   },

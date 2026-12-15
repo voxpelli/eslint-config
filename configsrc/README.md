@@ -56,8 +56,13 @@ configsrc check                   Verify outputs, ownership and inputs (read-onl
 configsrc clean <output...>|--all Remove unchanged, owned outputs only
 
 --root <dir>  --allow-read <dir>  --family <name>  --from <dir>
---adopt  --prune  --dry-run  --json
+--adopt  --prune  --dry-run  --json  --help  --version
 ```
+
+Each command takes only its own flags; `configsrc <command> --help` lists them. Built on
+[peowly](https://github.com/voxpelli/peowly) and
+[peowly-commands](https://github.com/voxpelli/peowly-commands) ([ADR 0015](docs/adr/0015-cli-on-peowly.md)).
+Requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`.
 
 Exit codes: `0` converged · `1` drift or ownership conflict (nothing destructive done) · `2` error
 or unsupported composition.
