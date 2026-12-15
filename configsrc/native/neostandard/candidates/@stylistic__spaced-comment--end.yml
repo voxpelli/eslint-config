@@ -1,0 +1,22 @@
+id: stylistic__spaced-comment--end
+language: JavaScript
+severity: error
+message: Expected space or tab before '*/' in comment.
+note: >-
+  END check, half 2 of 2 (the START check is @stylistic__spaced-comment.yml; both belong to
+  ESLint's @stylistic/spaced-comment, so the coordinator must move them together).
+  spaced-comment ["always", {line: {markers: [*package ! / , =]}, block: {balanced: true,
+  markers: [*package ! , : :: flow-include], exceptions: ["*"]}}] (ESLint appends "*" to both marker lists),
+  checked on dprint output. The port is split in two files because ESLint reports the start and the end
+  of one block comment separately (two reports on one line, such as /*@__PURE__*/) while ast-grep reports
+  one match per node: this file reports the end. A block comment (balanced: true) that is not empty and not exactly a
+  marker must end with whitespace or "*" before "*/". Line comments have no end check.
+url: https://eslint.style/rules/spaced-comment
+metadata: { eslint: "@stylistic/spaced-comment", corpus: formatted }
+rule:
+  kind: comment
+  regex: '^/\*'
+  not:
+    any:
+      - regex: '^/\*(?:\*package|!|,|::|:|flow-include|\*)?\*/$'
+      - regex: '(?:[\t\n\x{0B}\x{0C}\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]|\*)\*/$'

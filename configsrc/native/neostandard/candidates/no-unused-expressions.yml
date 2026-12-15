@@ -1,0 +1,85 @@
+id: no-unused-expressions
+language: JavaScript
+severity: error
+message: Expected an assignment or function call and instead saw an expression.
+note: >-
+  neostandard options: allowShortCircuit, allowTernary and allowTaggedTemplates are true,
+  enforceForJSX and ignoreDirectives are false. Parentheses are transparent, as in ESLint.
+  A bare string statement is exempt when it is part of a directive prologue (the leading
+  run of bare string statements of the program or of a function body; not class static
+  blocks, not parenthesized strings). Logical expressions are judged by their right operand,
+  ternaries by either branch. TypeScript wrappers are not handled (JavaScript only).
+url: https://eslint.org/docs/latest/rules/no-unused-expressions
+metadata: { eslint: no-unused-expressions }
+utils:
+  # An expression that has no side effect (ESLint's Checker.isDisallowed).
+  useless:
+    any:
+      - kind: array
+      - kind: arrow_function
+      - kind: class
+      - kind: function_expression
+      - kind: generator_function
+      - kind: identifier
+      - kind: number
+      - kind: string
+      - kind: regex
+      - kind: 'true'
+      - kind: 'false'
+      - kind: 'null'
+      - kind: undefined
+      - kind: template_string
+      - kind: member_expression
+      - kind: subscript_expression
+      - kind: meta_property
+      - kind: object
+      - kind: sequence_expression
+      - kind: this
+      - kind: unary_expression
+        not:
+          has: { field: operator, regex: '^(void|delete)$' }
+      - kind: binary_expression
+        not:
+          has: { field: operator, regex: '^(&&|\|\||\?\?)$' }
+      # allowShortCircuit: only the right operand matters.
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(&&|\|\||\?\?)$' }
+          - has: { field: right, matches: useless }
+      # allowTernary: either branch.
+      - kind: ternary_expression
+        any:
+          - has: { field: consequence, matches: useless }
+          - has: { field: alternative, matches: useless }
+      - kind: parenthesized_expression
+        has: { matches: useless }
+  # Statements ESLint exempts as directives: bare strings in the leading run of statements.
+  prologue-statement:
+    kind: expression_statement
+    has: { kind: string, nthChild: 1 }
+rule:
+  kind: expression_statement
+  has: { matches: useless }
+  not:
+    all:
+      - matches: prologue-statement
+      - inside:
+          any:
+            - kind: program
+            - kind: statement_block
+              inside:
+                any:
+                  - { kind: function_declaration }
+                  - { kind: function_expression }
+                  - { kind: generator_function }
+                  - { kind: generator_function_declaration }
+                  - { kind: arrow_function }
+                  - { kind: method_definition }
+      - not:
+          follows:
+            stopBy: end
+            all:
+              - not: { kind: comment }
+              - not: { kind: hash_bang_line }
+              - not: { matches: prologue-statement }
+              - regex: '^[^{]'

@@ -1,0 +1,113 @@
+id: camelcase
+language: JavaScript
+severity: error
+message: Identifier is not in camel case.
+note: >-
+  neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false,
+  ignoreImports false, allow ["^UNSAFE_"]. Reported where ESLint reports, without scope
+  analysis: every underscored identifier that is a binding (variable, function, class,
+  parameter, catch parameter, import binding), a reference, a label, or an export name;
+  never property names (member access, object keys, methods, class fields). References are
+  skipped, like ESLint, when they are a call or new callee or direct argument, or the right
+  side of a default value. Known gaps: a redeclaration of a variable in the same scope is
+  skipped only for var after var among sibling statements; it is still reported for
+  parameter plus var, function plus var, or a var in a nested block (ESLint reports only the
+  first declaration); names
+  declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters
+  (\p{Ll}, \p{Lt}) for toUpperCase().
+url: https://eslint.org/docs/latest/rules/camelcase
+metadata: { eslint: camelcase }
+utils:
+  # ESLint's isUnderscored(): the name without leading/trailing underscores contains an
+  # underscore and is not all upper case.
+  bad-name:
+    all:
+      - regex: '^_*[^_].*_.*[^_]_*$'
+      - regex: '[\p{Ll}\p{Lt}]'
+      - not: { regex: '^UNSAFE_' }
+  # reportReferenceId() skips call and new parents ("for backward compatibility").
+  call-parent:
+    any:
+      - inside:
+          kind: call_expression
+          field: function
+          has: { field: arguments, kind: arguments }
+      - inside: { kind: new_expression, field: constructor }
+      # parenthesized callee: (a_b)()
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            kind: call_expression
+            field: function
+            has: { field: arguments, kind: arguments }
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside: { kind: new_expression, field: constructor }
+      - inside:
+          kind: arguments
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            any:
+              - kind: new_expression
+              - kind: call_expression
+                not: { has: { field: function, kind: import } }
+  # ... and the right side of a default value.
+  default-value:
+    any:
+      - inside:
+          field: right
+          any: [{ kind: assignment_pattern }, { kind: object_assignment_pattern }]
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            field: right
+            any: [{ kind: assignment_pattern }, { kind: object_assignment_pattern }]
+  # `import { a_b as c }` and `export { a_b as c } from "x"` do not bind or reference a_b.
+  not-a-local-name:
+    any:
+      - inside:
+          kind: import_specifier
+          field: name
+          has: { field: alias, any: [{ kind: identifier }, { kind: string }] }
+      - inside:
+          kind: export_specifier
+          field: name
+          all:
+            - has: { field: alias, any: [{ kind: identifier }, { kind: string }] }
+            - inside:
+                kind: export_statement
+                stopBy: end
+                has: { field: source, kind: string }
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier
+        - kind: shorthand_property_identifier_pattern
+        - kind: statement_identifier
+    - matches: bad-name
+    - not: { matches: call-parent }
+    - not: { matches: default-value }
+    - not: { matches: not-a-local-name }
+    # A var redeclared next to its earlier declaration is the same variable: ESLint reports
+    # only the first declaration (variable.identifiers[0]).
+    - not:
+        all:
+          - pattern: $N
+          - inside:
+              kind: variable_declarator
+              field: name
+              any:
+                - follows:
+                    stopBy: end
+                    kind: variable_declarator
+                    has: { field: name, pattern: $N }
+                - inside:
+                    kind: variable_declaration
+                    follows:
+                      stopBy: end
+                      kind: variable_declaration
+                      has: { kind: variable_declarator, has: { field: name, pattern: $N } }

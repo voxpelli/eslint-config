@@ -17,3 +17,4 @@ prototype**, not an approved change to RFC-C. Status values: *Accepted (prototyp
 | [0009](0009-three-independent-cores.md) | JS, Go and Rust cores share one conformance corpus | Accepted (prototype) |
 | [0010](0010-evidence-based-rule-ownership.md) | Post-ESLint distributions: a rule changes engine only on exact measured agreement; tsc owns nothing in neostandard-native | Accepted (experiment) |
 | [0011](0011-adapters-for-non-eslint-engines.md) | dprint and tsconfig adapters extend; the ast-grep adapter reads and rebases `sgconfig.yml` | Accepted (experiment) |
+| [0012](0012-layered-native-distributions.md) | Layers inherit ownership only with identical configuration; one directory per ast-grep port; tsc owns exact/covers rules in type-checking layers | Accepted (experiment) |

@@ -1,0 +1,23 @@
+id: stylistic__quote-props
+language: JavaScript
+severity: error
+message: Unnecessarily quoted property.
+note: >-
+  quote-props "as-needed" with ESLint's defaults (keywords false, unnecessary true, numbers false),
+  on dprint output. A quoted key is reported when its value is a single identifier name, reserved
+  word, null/true/false, or a canonical decimal number (String(+value) === value, which ESLint
+  reports because numbers is false). Gaps: keys written with escape sequences (for example
+  '\u0061') are not matched; canonical numbers are recognised up to 15 significant digits (longer
+  numbers are not reported); ES5-only tokenizer differences for exotic Unicode identifiers; import
+  attribute keys are not covered. Method, computed and shorthand keys and class members are never
+  Property nodes with string keys, so they never match.
+url: https://eslint.style/rules/quote-props
+metadata: { eslint: "@stylistic/quote-props", corpus: formatted }
+rule:
+  any:
+    - kind: pair
+    - kind: pair_pattern
+  has:
+    field: key
+    kind: string
+    regex: '^(?:''(?:[\p{XID_Start}$_][\p{XID_Continue}$\u200c\u200d]*|0|[1-9]\d{0,14}|[1-9]\d{0}\.\d{0,13}[1-9]|[1-9]\d{1}\.\d{0,12}[1-9]|[1-9]\d{2}\.\d{0,11}[1-9]|[1-9]\d{3}\.\d{0,10}[1-9]|[1-9]\d{4}\.\d{0,9}[1-9]|[1-9]\d{5}\.\d{0,8}[1-9]|[1-9]\d{6}\.\d{0,7}[1-9]|[1-9]\d{7}\.\d{0,6}[1-9]|[1-9]\d{8}\.\d{0,5}[1-9]|[1-9]\d{9}\.\d{0,4}[1-9]|[1-9]\d{10}\.\d{0,3}[1-9]|[1-9]\d{11}\.\d{0,2}[1-9]|[1-9]\d{12}\.\d{0,1}[1-9]|[1-9]\d{13}\.\d{0,0}[1-9]|0\.0{0,5}(?:[1-9]\d{0,13}[1-9]|[1-9]))''|"(?:[\p{XID_Start}$_][\p{XID_Continue}$\u200c\u200d]*|0|[1-9]\d{0,14}|[1-9]\d{0}\.\d{0,13}[1-9]|[1-9]\d{1}\.\d{0,12}[1-9]|[1-9]\d{2}\.\d{0,11}[1-9]|[1-9]\d{3}\.\d{0,10}[1-9]|[1-9]\d{4}\.\d{0,9}[1-9]|[1-9]\d{5}\.\d{0,8}[1-9]|[1-9]\d{6}\.\d{0,7}[1-9]|[1-9]\d{7}\.\d{0,6}[1-9]|[1-9]\d{8}\.\d{0,5}[1-9]|[1-9]\d{9}\.\d{0,4}[1-9]|[1-9]\d{10}\.\d{0,3}[1-9]|[1-9]\d{11}\.\d{0,2}[1-9]|[1-9]\d{12}\.\d{0,1}[1-9]|[1-9]\d{13}\.\d{0,0}[1-9]|0\.0{0,5}(?:[1-9]\d{0,13}[1-9]|[1-9]))")$'
