@@ -1,7 +1,7 @@
 {
   "name": "@configsrc/native-experiment",
   "private": true,
-  "description": "Experimental post-ESLint distributions (neostandard-native, and the voxpelli and voxpelli-nostyle layers over it) and the differential harness that grades them. ESLint and neostandard come from the parent repository. Not published.",
+  "description": "Experimental post-ESLint distributions (neostandard-native, voxpelli-nostyle over it and voxpelli over that) and the differential harness that grades them. ESLint and neostandard come from the parent repository. Not published.",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

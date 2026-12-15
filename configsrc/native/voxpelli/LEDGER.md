@@ -120,6 +120,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-unreachable-loop` | ast-grep | inherited: neostandard/rules/no-unreachable-loop |
 | `no-unsafe-finally` | ast-grep | inherited: neostandard/rules/no-unsafe-finally |
 | `no-unsafe-negation` | ast-grep | inherited: neostandard/rules/no-unsafe-negation |
+| `no-unused-expressions` | eslint | voxpelli sets it differently for test/probe.cjs |
 | `no-useless-call` | ast-grep | inherited: neostandard/rules/no-useless-call |
 | `no-useless-catch` | ast-grep | inherited: neostandard/rules/no-useless-catch |
 | `no-useless-computed-key` | ast-grep | inherited: neostandard/rules/no-useless-computed-key |

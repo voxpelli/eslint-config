@@ -173,6 +173,32 @@ describe('planLayer', () => {
       assert.deepEqual(plan.inheritedDirs, ['mid/rules/eqeqeq', 'root/rules/fmt']);
     });
 
+    it('records why a rule the governing layer keeps in ESLint stays there, though the root moved it', () => {
+      const plan = planLayer(chain({
+        baseOwner: { yoda: 'eslint' },
+        basePorts: [],
+        governors: { yoda: 'mid' },
+        movedBy: { yoda: 'root' },
+        rulesOf: { mid: { yoda: 2 }, root: { yoda: 2 } },
+        variants: { 'probe.js': { yoda: 2 } },
+      }));
+      const entry = plan.entries.find(item => item.rule === 'yoda');
+      assert.equal(entry?.owner, 'eslint');
+      assert.match(entry?.why ?? '', /mid enables it and keeps it in ESLint, so root's ownership is not inherited/);
+    });
+
+    it('records a varying setting for a rule the root moved and the governing layer keeps', () => {
+      const plan = planLayer(chain({
+        baseOwner: { yoda: 'eslint' },
+        basePorts: [],
+        governors: { yoda: 'mid' },
+        movedBy: { yoda: 'root' },
+        rulesOf: { mid: { yoda: 2 }, root: { yoda: 2 } },
+        variants: { 'probe.js': { yoda: 2 }, 'test/probe.js': { yoda: 'off' } },
+      }));
+      assert.match(plan.entries.find(item => item.rule === 'yoda')?.why ?? '', /differently for test\/probe\.js/);
+    });
+
     it('refuses an inherited rebinding port whose rebound ports were not resolved', () => {
       const base = chain();
       assert.throws(() => planLayer({ ...base, basePorts: [port({ dir: 'rules/eqeqeq', home: 'mid', id: 'eqeqeq', rebinds: ['eqeqeq'] })] }), /where those ports live was not given/);

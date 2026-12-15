@@ -44,15 +44,16 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
 
 The native distributions already compose across four engines, each with its own native mechanism
 and no ConfigSrc grammar: ESLint's flat-config cascade, dprint `extends`, tsconfig `extends`, and
-ast-grep rule rebinding through `utilDirs` (ADR 0013). The voxpelli layer inherits, alters and
-adds rules in all four, and `native/tools/distribution-check.js` runs each engine on the result.
+ast-grep rule rebinding through `utilDirs` (ADR 0013). The two voxpelli layers inherit, alter and
+add rules in all four, and `native/tools/distribution-check.js` runs each engine on the result.
 That satisfies the "at least two engines" condition for layering as a mechanism.
 
 The layer is now produced by a generic generator, `native/tools/layer.js` (ADR 0014): a layer
 descriptor and its evidence in; per-engine configs and a ledger out. All the layering lives on the
-producer side, and consumers need nothing beyond `extends`. A second, sibling layer,
+producer side, and consumers need nothing beyond `extends`. A second layer,
 voxpelli-nostyle-native, came out of the same generator with one new descriptor field, the
-upstream's arguments (ADR 0016). That is two layers' evidence against a `layers` key.
+upstream's arguments (ADR 0016), and voxpelli-native now layers over it (ADR 0018). That is three
+distributions' evidence against a `layers` key.
 
 **Reading against the C2 entry criteria.** The first criterion asks for a real derived
 distribution that *needs selection*. voxpelli-nostyle-native is that "no style" variant, and it
@@ -63,8 +64,8 @@ by path. Splitting the base into a core manifest plus a full one would also work
 grammar (ADR 0016). So far, the evidence does not justify starting C2.
 
 **A layer over a layer, done ([ADR 0018](docs/adr/0018-layer-over-a-layer.md)).** voxpelli-native
-is now a layer over voxpelli-nostyle-native: `voxpelli()` is `voxpelli({ noStyle: true })` plus 52
-style rules, with nothing set differently. One copy of the `object-shorthand` ports serves both,
+is now a layer over voxpelli-nostyle-native: in every sampled `.js`, `.cjs` and `.mjs` path,
+`voxpelli()` is `voxpelli({ noStyle: true })` plus 52 style rules, with nothing set differently. One copy of the `object-shorthand` ports serves both,
 which answers the port-sharing question by restacking. The generator lets the nearest ancestor
 that enables a rule govern its ports, and voxpelli ends with two parents (ConfigSrc and tsc
 through the no-style layer, dprint through neostandard-native). None of it needed a `layers`

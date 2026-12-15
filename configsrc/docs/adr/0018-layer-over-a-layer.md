@@ -12,9 +12,10 @@ ROADMAP left two layering questions open, and both pointed at the same pair of d
   both layers over neostandard-native. voxpelli-native's two `object-shorthand` ports could not
   reach the no-style layer without a copy, so ESLint kept `object-shorthand` there (ADR 0016).
 
-A measurement settled which way the two are related. On a `.js` file, `voxpelli()` enables every
-one of the 563 rules `voxpelli({ noStyle: true })` enables, each set the same way, plus 52 more
-(48 `@stylistic` rules and 4 `perfectionist` sorting rules). Nothing is turned off and nothing is
+A measurement settled which way the two are related. In every one of the 27 `.js`, `.cjs` and
+`.mjs` paths sampled from either config's `files` and `ignores` patterns, `voxpelli()` enables
+every rule that `voxpelli({ noStyle: true })` enables, each set the same way. On `probe.js` that
+is all 563, plus 52 more (48 `@stylistic` rules and 4 `perfectionist` sorting rules). Nothing is turned off and nothing is
 set differently. So voxpelli is no-style plus style: a real layer over a layer, not a synthetic
 one.
 
@@ -39,13 +40,20 @@ one.
 4. **An inherited port that rebinds brings its utility.** The no-style layer's `object-shorthand`
    port rebinds neostandard-native's (ADR 0013). voxpelli inherits the rebinding port, and its
    `utilDirs` list the rebound port, resolved in the rebinding port's own ancestry.
-5. **New guards, each with a unit test and a mutation check:**
+5. **New guards in the planner (`layer-plan.js`), each with a unit test and a mutation check:**
    - two inheritable ports with one id are refused (ast-grep would load both);
    - an own port that shares an id with an inherited port is refused;
    - a port that rebinds a port which itself rebinds is refused;
    - an inherited rebinding port whose rebound ports were not resolved is refused;
-   - the generator refuses formatted ports, or rebinds by the layer's own ports, outside the
-     root, because `differential.js` measures only those.
+   - a rule the governing ancestor keeps in ESLint, though an ancestor further up moved it,
+     records why (`movedBy`), so no ownership disappears from the ledger without a reason.
+
+   **Guards in the generator (`layer.js`), not unit-tested:** a cycle in the bases, a
+   distribution outside `native/<name>`, and formatted ports or own-port rebinds outside the
+   root (`differential.js` measures only those). The ancestor walk itself (which ports each
+   ancestor runs, which ancestor governs each rule) is also in the generator. It is verified by
+   the three real distributions only: voxpelli's owners came out identical, and the generated
+   files are `--check`ed.
 6. **The manifest extends the no-style layer's.** `voxpelli/.config-src` extends
    `../voxpelli-nostyle/.config-src`, delivers its own `dprint.json`, `eslint.config.js` and
    `sgconfig.yml`, and **inherits** `tsconfig.json`. The two files differed only in a comment, so
@@ -96,6 +104,9 @@ with its own mechanism.
   unchanged: the no-style layer still cannot extend neostandard-native's manifest.
 - **Limits.**
   - Three levels have been exercised.
+  - The nearest ancestor that enables a rule governs it even when it keeps the rule in ESLint.
+    A layer that set such a rule as the root does would not fall through to the root's port; it
+    keeps the rule in ESLint and the ledger says why. No rule is in that position today.
   - Chained rebinds are refused.
   - Formatted ports and own-port rebinds come only from the root.
   - Each is a refusal, not a guess.

@@ -887,7 +887,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-unused-expressions"
+      "rule": "no-unused-expressions",
+      "why": "voxpelli sets it differently for test/probe.cjs"
     },
     {
       "evidence": "",

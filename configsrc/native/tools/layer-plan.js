@@ -63,6 +63,9 @@ export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
  *   ancestor that enables it
  * @property {Record<string, string>} [governors] ESLint rule -> that ancestor's name (the base
  *   when omitted)
+ * @property {Record<string, string>} [movedBy] ESLint rule -> the nearest ancestor that moved it
+ *   out of ESLint, when that is not its governor: so a rule the governor keeps in ESLint still
+ *   records why the layer does too
  * @property {Port[]} basePorts the ports the layer can inherit: for each rule, the ports its
  *   governing ancestor runs
  * @property {Port[]} layerPorts the layer's own ports (rules/)
@@ -204,7 +207,8 @@ export function planLayer (input) {
     // Compliance was measured under one setting: it is not evidence for another.
     const formatter = measuredFormatter && settingOf(measuredFormatter.eslintOptions) === settingOf(rules[rule]) ? measuredFormatter : undefined;
     const checker = evidence.tsc.rules[rule];
-    const baseMoved = baseOwner[rule] && baseOwner[rule] !== 'eslint';
+    const movedFurtherUp = input.movedBy?.[rule];
+    const baseMoved = (baseOwner[rule] && baseOwner[rule] !== 'eslint') || movedFurtherUp !== undefined;
     if (varies) {
       if (baseMoved || own || formatter?.status === 'compliant') entry.why = `${layer} sets it differently for ${varies}`;
     } else if (inherited) {
@@ -221,6 +225,8 @@ export function planLayer (input) {
     } else if (shipsTsconfig && (checker?.status === 'exact' || checker?.status === 'covers') && sameAsBase(rule)) {
       entry.owner = 'tsc';
       entry.evidence = `${layer}/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
+    } else if (movedFurtherUp && (!baseOwner[rule] || baseOwner[rule] === 'eslint')) {
+      entry.why = `${governor(rule)} enables it and keeps it in ESLint, so ${movedFurtherUp}'s ownership is not inherited (ADR 0018)`;
     } else if (baseMoved) {
       entry.why = settingOf(rules[rule]) === settingOf((rulesOf[governor(rule)] ?? baseRules)[rule])
         ? `the ${baseOwner[rule]} evidence was measured on ${governor(rule)}'s formatting, and is not exact on ${layer}'s`

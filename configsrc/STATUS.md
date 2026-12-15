@@ -109,13 +109,14 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),
-[ADR 0014](docs/adr/0014-generic-layer-generator.md)) extends neostandard-native through
-`.config-src` and moves 119 of `@voxpelli/eslint-config`'s 615 rules to other engines, in
-`.js`, `.cjs` and `.mjs` files only:
-- **ast-grep, 81:** 70 inherited ports that are configured identically and measured on source,
-  10 inherited ports that check formatted code, and `object-shorthand`.
-- **dprint, 31:** its own dprint settings.
-- **tsc, 7:** through its `tsconfig.json`.
+[ADR 0014](docs/adr/0014-generic-layer-generator.md), [ADR 0018](docs/adr/0018-layer-over-a-layer.md))
+builds on neostandard-native, now through the no-style layer below, and moves 119 of
+`@voxpelli/eslint-config`'s 615 rules to other engines, in `.js`, `.cjs` and `.mjs` files only:
+- **ast-grep, 81, all inherited:** 70 ports configured identically and measured on source, 10
+  ports that check formatted code (from neostandard-native), and `object-shorthand` (from the
+  no-style layer).
+- **dprint, 31:** its own dprint settings, which extend neostandard-native's.
+- **tsc, 7:** through the `tsconfig.json` it inherits from the no-style layer.
 
 **Correction (ADR 0014).** The previous push claimed 122. It turned the moved rules off in
 `.ts` files too, which ast-grep never reads; it moved `no-unused-expressions`, which voxpelli sets
@@ -141,8 +142,9 @@ manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
 ports by path. Splitting the base into a core and a full manifest would also work today.
 
-**A layer over a layer** ([ADR 0018](docs/adr/0018-layer-over-a-layer.md)). `voxpelli()` enables
-every rule `voxpelli({ noStyle: true })` does, set the same way, plus 52 style rules, so
+**A layer over a layer** ([ADR 0018](docs/adr/0018-layer-over-a-layer.md)). In every sampled
+`.js`, `.cjs` and `.mjs` path, `voxpelli()` enables every rule `voxpelli({ noStyle: true })` does,
+set the same way, plus 52 style rules, so
 voxpelli-native is now a layer over voxpelli-nostyle-native:
 - the `object-shorthand` ports live in the no-style layer (exact under its options: 9/9 and
   1,051/1,051), which moves that rule out of ESLint there; voxpelli-native inherits them;
@@ -163,7 +165,7 @@ A layer port that rebinds a base port must restate the base port's `files` and `
 ignores both on a utility, so the generator throws when they differ.
 
 **Altering an inherited rule** ([ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md)):
-voxpelli sets `object-shorthand` with `avoidQuotes`. Its layer port **rebinds** neostandard-native's
+voxpelli sets `object-shorthand` with `avoidQuotes`. A layer port (in the no-style layer since ADR 0018) **rebinds** neostandard-native's
 port:
 - the base port's directory is loaded through `utilDirs`, where ast-grep reads a rule file as a
   utility;

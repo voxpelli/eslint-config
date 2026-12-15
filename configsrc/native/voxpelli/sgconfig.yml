@@ -3,8 +3,8 @@
 # ast-grep project configs have no "extends" and cannot switch an inherited rule off, so this
 # layer lists the ports it inherits, from voxpelli-nostyle-native and neostandard-native, one directory per rule: those whose
 # evidence transfers to this layer's settings. Each rule's ports come from the nearest ancestor
-# that enables the rule (ADR 0018). Rules it configures differently are its own
-# ports (rules/); a port that rebinds a base rule loads that rule's directory under utilDirs,
+# that enables the rule (ADR 0018). Rules a layer configures differently are its own ports
+# (rules/); a port that rebinds a base rule loads that rule's directory under utilDirs,
 # where ast-grep reads it as a utility, not a rule (ADR 0013).
 ruleDirs:
   - ../neostandard/rules/@stylistic__array-bracket-spacing
