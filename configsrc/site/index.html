@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConfigSrc</title>
+<meta name="claude:search" content="Landing page for ConfigSrc, an experimental tool that tells linters, formatters and language servers where their configuration file lives through one small .config-src TOML file. It shows a diagram of the redirect, the plan, sync and check workflow, verified test results, safety guarantees, and JavaScript, Go and Rust libraries. Clean engineering look in cobalt blue and white, similar to a developer tool homepage or project README.">
+<meta name="description" content="ConfigSrc: configuration by reference. One .config-src file tells native tools where their configuration lives. Experimental prototype.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231240e0' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 4h6l2 2v6H3z'/%3E%3Cpath d='M13 12h8v8h-8z' fill='%231240e0'/%3E%3Cpath d='M7 12v5h4' stroke-linecap='round'/%3E%3Cpath d='M9.5 15l2 2-2 2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--soft:light-dark(#3b4253,#b6bdd3);
+  --blue:light-dark(#1240e0,#2a4ff0);--link:light-dark(#1240e0,#7d97ff);--zone:light-dark(#eef2ff,#141a2e);
+  --line:light-dark(#d5dcf5,#2a3352);--coral:light-dark(#e8452c,#ff6a4d);
+  --display:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+code,pre{font-family:var(--mono);font-size:14px}
+code{overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0;padding:16px 18px;background:var(--zone);border-radius:10px;line-height:1.55}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.01em;margin-bottom:12px}
+h3{font-size:20px;line-height:1.2;margin-bottom:6px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.lede{font-size:18px;color:var(--soft);max-width:62ch}
+
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff}
+header .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:20px;color:#fff;text-decoration:none}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto}
+nav a{color:#fff;text-decoration:none;font-size:15px;opacity:.92}
+nav a:hover{opacity:1;text-decoration:underline}
+
+/* hero */
+.hero{background:var(--blue);color:#fff;padding-top:clamp(24px,4vw,56px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .lede{color:#e6ebff}
+.hero h1{margin-bottom:18px}
+.flag{display:inline-block;margin-bottom:18px;padding:4px 12px;border:1px solid #ffffff80;border-radius:99px;font-size:14px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.solid{background:#fff;color:#0b1a66}
+.btn.ghost{color:#fff;border:1px solid #ffffffa0}
+.diagram{width:100%;height:auto;display:block}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.step{display:flex;flex-direction:column;gap:10px}
+.step .n{font-family:var(--display);font-size:15px;color:var(--link)}
+.step p{color:var(--soft)}
+.step pre{flex:1}
+
+/* evidence */
+.evidence{background:var(--zone)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:28px 0}
+.fig b{display:block;font-family:var(--display);font-size:clamp(40px,5vw,60px);line-height:1;color:var(--ink)}
+.fig.hot b{color:var(--coral)}
+.fig span{color:var(--soft);font-size:15px}
+.surfaces{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.row .bar{height:10px;border-radius:5px;background:var(--blue)}
+.row .bar.todo{background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.row em{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+
+/* safety */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}
+.item{padding-top:16px;border-top:2px solid var(--ink)}
+.item p{color:var(--soft)}
+.item.alert{border-color:var(--coral)}
+
+/* sdks */
+.sdks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.sdk h3 small{font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:14px;color:var(--soft)}
+
+/* not */
+.not{background:var(--blue);color:#fff}
+.not a{color:#fff}
+.not ul{columns:2;column-gap:48px;padding-left:20px;margin:20px 0 0}
+.not li{margin-bottom:8px;break-inside:avoid}
+
+footer{padding:32px max(5vw,16px);font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
+
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .steps,.sdks{grid-template-columns:minmax(0,1fr)}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .not ul{columns:1}
+  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row .bar{grid-column:1/-1;order:3}
+  nav{margin-left:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pulse{animation:dash 2.4s linear infinite}
+  @keyframes dash{to{stroke-dashoffset:-28}}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="ConfigSrc home">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h6l2 2v6H3z"/><path d="M13 12h8v8h-8z" fill="#fff"/><path d="M7 12v5h4" stroke-linecap="round"/><path d="M9.5 15l2 2-2 2" stroke-linecap="round"/></svg>
+      ConfigSrc
+    </a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#evidence">Evidence</a>
+      <a href="#safety">Safety</a>
+      <a href="#sdks">Libraries</a>
+      <a href="https://github.com/voxpelli/eslint-config/tree/claude/blissful-hopper-4yf5c5/configsrc">Source</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero" aria-labelledby="title">
+  <div class="wrap">
+    <div>
+      <span class="flag">Experimental prototype · not published</span>
+      <h1 id="title">Configuration by reference</h1>
+      <p class="lede">One <code>.config-src</code> file tells your linter, formatter and language server where their configuration lives. The tools still decide what it means.</p>
+      <div class="cta">
+        <a class="btn solid" href="#how">See how it works</a>
+        <a class="btn ghost" href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/SPEC.md">Read the draft spec</a>
+      </div>
+    </div>
+
+    <svg class="diagram" viewBox="0 0 640 420" role="img" aria-labelledby="dg-t dg-d">
+      <title id="dg-t">How ConfigSrc redirects a config filename</title>
+      <desc id="dg-d">A project's .config-src extends a policy package's .config-src, which maps eslint.config.js to index.js. configsrc sync writes a one-line eslint.config.mjs that re-exports it, and the ESLint CLI, Node API and editor all read the same policy.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+        <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9eeff"/></linearGradient>
+      </defs>
+      <!-- project panel -->
+      <rect x="10" y="18" width="300" height="384" rx="16" fill="#0b1a66" opacity=".35"/>
+      <text x="30" y="50" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="14">your project</text>
+      <!-- .config-src card -->
+      <rect x="28" y="66" width="264" height="104" rx="10" fill="url(#card)"/>
+      <rect x="28" y="66" width="264" height="104" rx="10" fill="none" stroke="#e8452c" stroke-width="2.5"/>
+      <g font-family="JetBrains Mono,ui-monospace,monospace" font-size="13" fill="#0b0d12">
+        <text x="44" y="92" font-weight="700">.config-src</text>
+        <text x="44" y="116">version = 1</text>
+        <text x="44" y="134">root = true</text>
+        <text x="44" y="152">extends = "./policy-deps/…"</text>
+      </g>
+      <!-- generated stub -->
+      <rect x="28" y="214" width="264" height="74" rx="10" fill="#ffffff"/>
+      <g font-family="JetBrains Mono,ui-monospace,monospace" font-size="13" fill="#0b0d12">
+        <text x="44" y="240" font-weight="700">eslint.config.mjs</text>
+        <text x="44" y="264" fill="#3b4253">export { default } from …</text>
+      </g>
+      <text x="70" y="200" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">written by configsrc sync</text>
+      <path d="M58 172v24" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
+      <!-- consumers -->
+      <g font-family="Inter,system-ui,sans-serif" font-size="14" fill="#fff">
+        <rect x="28" y="318" width="80" height="62" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
+        <text x="68" y="345" text-anchor="middle">ESLint</text><text x="68" y="364" text-anchor="middle" font-size="12" fill="#c9d4ff">CLI</text>
+        <rect x="120" y="318" width="80" height="62" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
+        <text x="160" y="345" text-anchor="middle">Node</text><text x="160" y="364" text-anchor="middle" font-size="12" fill="#c9d4ff">API</text>
+        <rect x="212" y="318" width="80" height="62" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
+        <text x="252" y="345" text-anchor="middle">Editor</text><text x="252" y="364" text-anchor="middle" font-size="12" fill="#c9d4ff">LSP</text>
+      </g>
+      <path d="M68 316v-24M160 316v-24M252 316v-24" stroke="#fff" stroke-width="2" marker-start="url(#ah)"/>
+      <!-- policy package -->
+      <rect x="350" y="18" width="280" height="384" rx="16" fill="#ffffff14" stroke="#ffffff40"/>
+      <text x="370" y="50" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="14">installed policy package</text>
+      <rect x="368" y="66" width="244" height="104" rx="10" fill="url(#card)"/>
+      <g font-family="JetBrains Mono,ui-monospace,monospace" font-size="13" fill="#0b0d12">
+        <text x="384" y="92" font-weight="700">.config-src</text>
+        <text x="384" y="116">version = 1</text>
+        <text x="384" y="134">[sources]</text>
+        <text x="384" y="152">"eslint.config.js" = …</text>
+      </g>
+      <rect x="368" y="214" width="244" height="74" rx="10" fill="#ffffff"/>
+      <g font-family="JetBrains Mono,ui-monospace,monospace" font-size="13" fill="#0b0d12">
+        <text x="384" y="240" font-weight="700">index.js</text>
+        <text x="384" y="264" fill="#3b4253">the real flat config</text>
+      </g>
+      <path d="M440 172v38" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
+      <text x="452" y="196" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">maps to</text>
+      <!-- extends and re-export arrows -->
+      <path d="M294 118H364" stroke="#fff" stroke-width="2.5" marker-end="url(#ah)"/>
+      <text x="300" y="108" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">extends</text>
+      <path class="pulse" d="M294 251H364" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+      <text x="298" y="276" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">imports</text>
+      <text x="368" y="330" fill="#e6ebff" font-family="Inter,system-ui,sans-serif" font-size="13">
+        <tspan x="368" dy="0">Not copied, not merged,</tspan>
+        <tspan x="368" dy="20">not executed by configsrc.</tspan>
+        <tspan x="368" dy="20">ESLint loads it natively.</tspan>
+      </text>
+    </svg>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-t">
+  <div class="wrap">
+    <h2 id="how-t">Declare once, materialize safely, check in CI</h2>
+    <p class="lede">Tools that cannot read <code>.config-src</code> yet get a generated native stub. Tools that adopt ConfigSrc can call a library in their own discovery loop, and the stub retires itself.</p>
+    <div class="steps">
+      <div class="step">
+        <span class="n">Declare</span>
+        <h3>Point a filename at a file</h3>
+        <p>Keys are the filenames tools already look for. Values are local relative paths. There are no package lookups and no downloads.</p>
+<pre><code># .config-src
+version = 1
+root = true
+extends = "./policy-deps/eslint-config/.config-src"</code></pre>
+      </div>
+      <div class="step">
+        <span class="n">Sync</span>
+        <h3>Write only what it owns</h3>
+        <p>A one-line re-export that the unmodified tool finds. A re-run changes nothing, not even the file's timestamp.</p>
+<pre><code>$ configsrc sync
+create  eslint.config.mjs
+        &lt;- policy-deps/eslint-config/index.js
+status: synced</code></pre>
+      </div>
+      <div class="step">
+        <span class="n">Check</span>
+        <h3>Catch drift, never overwrite it</h3>
+        <p>Hand edits, stale outputs and changed inputs fail CI with stable codes. Nothing is destroyed to fix them.</p>
+<pre><code>$ configsrc check
+DIRTY_OUTPUT  eslint.config.mjs: owned
+  output was edited since it was generated
+status: drift        (exit 1)</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band evidence" id="evidence" aria-labelledby="ev-t">
+  <div class="wrap">
+    <h2 id="ev-t">Same policy in the CLI, the API and the editor</h2>
+    <p class="lede">Tested against the real, unmodified <code>@voxpelli/eslint-config</code> 25.1.0 with ESLint 9.39.5. A handwritten config is the baseline. Linux only so far.</p>
+    <div class="figs">
+      <div class="fig"><b>49</b><span>conformance fixtures, shared by all cores</span></div>
+      <div class="fig"><b>3</b><span>independent cores: JS, Go and Rust, each passing every fixture</span></div>
+      <div class="fig hot"><b>0</b><span>user files overwritten across 28 filesystem and crash tests</span></div>
+      <div class="fig"><b>6</b><span>crash scenarios recovered, or stopped safely, by the journal</span></div>
+    </div>
+    <div class="surfaces" role="list">
+      <div class="row" role="listitem"><strong>ESLint Node API</strong><div class="bar" style="width:100%"></div><em>identical, verified</em></div>
+      <div class="row" role="listitem"><strong>ESLint CLI</strong><div class="bar" style="width:100%"></div><em>identical, verified</em></div>
+      <div class="row" role="listitem"><strong>vscode-eslint server</strong><div class="bar" style="width:100%"></div><em>identical, verified (headless)</em></div>
+      <div class="row" role="listitem"><strong>VS Code GUI</strong><div class="bar todo" style="width:100%"></div><em>not yet tested</em></div>
+      <div class="row" role="listitem"><strong>macOS, Windows</strong><div class="bar todo" style="width:100%"></div><em>not yet tested</em></div>
+    </div>
+    <p style="margin-top:20px"><a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/STATUS.md">Full status: versions, findings and limitations</a></p>
+  </div>
+</section>
+
+<section class="band" id="safety" aria-labelledby="sf-t">
+  <div class="wrap">
+    <h2 id="sf-t">Fails closed, and shows its work</h2>
+    <div class="grid2">
+      <div class="item"><h3>Never executes policy</h3><p>The resolver reads manifests and checks that artifacts exist. A sentinel test proves no artifact runs during resolve, plan, sync or check.</p></div>
+      <div class="item"><h3>Explicit trust boundaries</h3><p>Every path is canonicalized and checked against read roots. A binding outside the project must be granted with <code>--allow-read</code>. Symlink escapes and loops are errors.</p></div>
+      <div class="item alert"><h3>Your bytes are yours</h3><p>Unmanaged and edited files are reported, never replaced. Symlinked destinations are refused, and deleting requires <code>--prune</code>.</p></div>
+      <div class="item"><h3>Crash-consistent</h3><p>A lock that is never stolen, plus a roll-forward journal that compares before every change. An unexpected state stops with <code>RECOVERY_REQUIRED</code>.</p></div>
+      <div class="item"><h3>Explainable</h3><p><code>configsrc explain eslint.config.js</code> prints the lookup trace, the import chain and every replaced contribution.</p></div>
+      <div class="item"><h3>Read-only means read-only</h3><p><code>resolve</code>, <code>explain</code>, <code>plan</code> and <code>check</code> pass with filesystem writes denied by Node's permission model.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band evidence" id="sdks" aria-labelledby="sdk-t">
+  <div class="wrap">
+    <h2 id="sdk-t">Libraries for tools and language servers</h2>
+    <p class="lede">Call ConfigSrc where you already look for your config file, with your own candidate names and boundary. Load the returned path natively and watch the returned inputs. No new LSP methods.</p>
+    <div class="sdks">
+      <div class="sdk"><h3>JavaScript <small>core + ponyfill</small></h3>
+<pre><code>const r = await resolveConfigSource({
+  directory, boundary,
+  filename: 'eslint.config.js',
+  accessPolicy: { readRoots: [root] },
+});</code></pre></div>
+      <div class="sdk"><h3>Go <small>read-only core</small></h3>
+<pre><code>r, err := configsrc.ResolveConfigSource(
+  configsrc.LookupOptions{
+    Directory: dir, Boundary: root,
+    Filename:  "ruff.toml",
+    AccessPolicy: policy,
+  })</code></pre></div>
+      <div class="sdk"><h3>Rust <small>read-only core</small></h3>
+<pre><code>let r = resolve_config_source(&amp;LookupOptions {
+    directory, boundary,
+    filename: "dprint.json".into(),
+    access_policy,
+    // candidates, limits, …
+})?;</code></pre></div>
+    </div>
+    <p style="margin-top:20px">The snippets are abbreviated. <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/docs/sdk.md">Read the integration guide</a>. None of the libraries is published.</p>
+  </div>
+</section>
+
+<section class="band not" aria-labelledby="not-t">
+  <div class="wrap">
+    <h2 id="not-t">Deliberately small</h2>
+    <p class="lede" style="color:#e6ebff">ConfigSrc owns discovery, explicit indirection and provenance. Everything else stays where it already lives.</p>
+    <ul>
+      <li>No config merging or rule format: engines interpret their own files</li>
+      <li>No package resolution or downloads: bindings are explicit local paths</li>
+      <li>No executable providers, conditionals or parameters</li>
+      <li>No new LSP methods, editor plugins or task runner</li>
+      <li>Not endorsed by, or built into, any tool today</li>
+      <li>Named sets, defaults and layers come later (milestone C2), and are rejected explicitly until then</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ConfigSrc is an experimental prototype of RFC-C Alternative 2. The format is not frozen. MIT licensed.</span>
+    <span><a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/ROADMAP.md">Roadmap</a> · <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/DESIGN.md">Design doc</a> · <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/BRAND.md">Brand</a></span>
+  </div>
+</footer>
+</body>
+</html>
