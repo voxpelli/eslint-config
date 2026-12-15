@@ -5,6 +5,7 @@
 # @voxpelli/eslint-config configures exactly as neostandard does.
 ruleDirs:
   - ../neostandard/rules/accessor-pairs
+  - ../neostandard/rules/camelcase
   - ../neostandard/rules/default-case-last
   - ../neostandard/rules/eqeqeq
   - ../neostandard/rules/n__handle-callback-err
@@ -26,9 +27,11 @@ ruleDirs:
   - ../neostandard/rules/no-empty
   - ../neostandard/rules/no-empty-pattern
   - ../neostandard/rules/no-eval
+  - ../neostandard/rules/no-ex-assign
   - ../neostandard/rules/no-extend-native
   - ../neostandard/rules/no-extra-bind
   - ../neostandard/rules/no-extra-boolean-cast
+  - ../neostandard/rules/no-global-assign
   - ../neostandard/rules/no-implied-eval
   - ../neostandard/rules/no-iterator
   - ../neostandard/rules/no-labels
@@ -52,13 +55,16 @@ ruleDirs:
   - ../neostandard/rules/no-throw-literal
   - ../neostandard/rules/no-undef-init
   - ../neostandard/rules/no-unneeded-ternary
+  - ../neostandard/rules/no-unreachable-loop
   - ../neostandard/rules/no-unsafe-finally
   - ../neostandard/rules/no-unsafe-negation
+  - ../neostandard/rules/no-unused-expressions
   - ../neostandard/rules/no-useless-call
   - ../neostandard/rules/no-useless-catch
   - ../neostandard/rules/no-useless-computed-key
   - ../neostandard/rules/no-useless-constructor
   - ../neostandard/rules/no-useless-rename
+  - ../neostandard/rules/no-useless-return
   - ../neostandard/rules/no-var
   - ../neostandard/rules/no-void
   - ../neostandard/rules/no-with

@@ -91,23 +91,31 @@ pull diagnostics (`textDocument/diagnostic`).
 | Rust read-only core | 🧪 | `cargo test` runs 49/49 fixtures + doctest; `clippy -D warnings` and `fmt --check` clean |
 | Mutation check | ✅ | Corrupting `cycle-indirect`'s expected code failed all three runners (then reverted) |
 
-## Post-ESLint experiment: neostandard-native (🧪)
+## Post-ESLint experiment: neostandard-native and voxpelli-native (🧪)
 
 Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real files
 (policy in [ADR 0010](docs/adr/0010-evidence-based-rule-ownership.md), per-rule table in
 [native/LEDGER.md](native/LEDGER.md)).
 
-| Engine | Owns | Evidence | Not owned, and why |
+| Engine | neostandard-native owns | Evidence | Not owned, and why |
 |---|---|---|---|
-| ast-grep 0.51.4 | 67 of 154 rules | `native/evidence/differential.json`: every finding agrees in both corpora | 7 more ports are approximate (shadowing, syntactic gaps) and stay with ESLint |
-| dprint 0.67.1 | 31 of 47 @stylistic rules | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | 16 rules still report after formatting; generator/yield star spacing is a true conflict (dprint has no option) |
-| TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 4 rules exact, 5 covered, 6 partial | neostandard does not type-check; recorded as candidates for layers that do |
-| Residual ESLint | 56 rules | `native/neostandard/eslint.config.js`, generated | — |
+| ast-grep 0.51.4 | 85 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus | 10 more ports are approximate and stay with ESLint (`native/neostandard/candidates/`) |
+| dprint 0.67.1 | 31 of 47 @stylistic rules | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
+| TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 4 rules exact, 5 covered, 6 partial | neostandard does not type-check |
+| Residual ESLint | 38 rules | `native/neostandard/eslint.config.js`, generated | — |
 
-The dprint, ast-grep and tsconfig ponyfill adapters ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md))
-are tested against the real engines in `test/unit/adapters.test.js`. Not yet done: the
-distribution's own `.config-src`, and the thin `@voxpelli/eslint-config` layer that checks
-nested extends.
+**voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
+[ADR 0012](docs/adr/0012-layered-native-distributions.md)) extends neostandard-native through
+`.config-src` and moves 111 of `@voxpelli/eslint-config`'s 615 rules: 71 inherited ast-grep
+ports (configured identically, measured on source), 31 to its own dprint settings and 9 to
+`tsc` through its `tsconfig.json`. Ports that check dprint output are not inherited, because
+this layer formats differently; they need a measurement on its own output.
+
+`native/tools/distribution-check.js` syncs three projects with the real CLI (neostandard-native,
+voxpelli-native, and a project two `extends` levels deep) and checks ESLint, ast-grep, dprint
+and tsc findings: 11 of 11 pass. The dprint, ast-grep and tsconfig ponyfill adapters
+([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real
+engines in `test/unit/adapters.test.js`.
 
 ## Proposals (not applied)
 

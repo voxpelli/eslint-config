@@ -319,17 +319,17 @@ status: drift        (exit 1)</code></pre>
     <p class="lede">An experiment, in progress: neostandard rebuilt from ast-grep rules, dprint and the TypeScript checker, with ESLint only for what remains. Every ported rule is graded against the ESLint rule it replaces, line by line, over the same files.</p>
     <div class="figs">
       <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>
-      <div class="fig"><b><!--n:ported-->74<!--/n--></b><span>ported to ast-grep so far</span></div>
-      <div class="fig hot"><b><!--n:exact-->67<!--/n--></b><span>of them agree exactly with ESLint 10.16.0, on fixtures and on <!--n:files-->5,110<!--/n--> real files</span></div>
-      <div class="fig"><b><!--n:approx-->7<!--/n--></b><span>approximate, documented, and left to ESLint: shadowing and a few syntactic gaps</span></div>
+      <div class="fig"><b><!--n:ported-->95<!--/n--></b><span>ported to ast-grep so far</span></div>
+      <div class="fig hot"><b><!--n:exact-->85<!--/n--></b><span>of them agree exactly with ESLint 10.16.0, on fixtures and on <!--n:files-->5,110<!--/n--> real files</span></div>
+      <div class="fig"><b><!--n:approx-->10<!--/n--></b><span>approximate, documented, and left to ESLint: shadowing and a few syntactic gaps</span></div>
     </div>
     <div class="surfaces" role="list">
-      <div class="row" role="listitem"><strong>ast-grep</strong><div class="bar" style="width:43.5%"></div><em><!--t:astgrep-->74 rules ported, 67 exact and owned<!--/t--></em></div>
+      <div class="row" role="listitem"><strong>ast-grep</strong><div class="bar" style="width:55.2%"></div><em><!--t:astgrep-->95 rules ported, 85 exact and owned (12 check dprint output)<!--/t--></em></div>
       <div class="row" role="listitem"><strong>TypeScript checker</strong><div class="bar todo" style="width:100%"></div><em><!--t:tsc-->measured, owns nothing: 4 exact candidates, neostandard does not type-check<!--/t--></em></div>
       <div class="row" role="listitem"><strong>dprint</strong><div class="bar" style="width:20.1%"></div><em><!--t:dprint-->owns 31 of 47 @stylistic rules; 2 are true conflicts (generator and yield star spacing)<!--/t--></em></div>
-      <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar" style="width:36.4%"></div><em><!--t:residual-->56 rules ESLint still enforces<!--/t--></em></div>
+      <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar" style="width:24.7%"></div><em><!--t:residual-->38 rules ESLint still enforces<!--/t--></em></div>
     </div>
-    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer will extend it through <code>.config-src</code>, to prove that nested extends work end to end. Nothing here is published.</p>
+    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer, voxpelli-native, extends it through <code>.config-src</code> and moves 111 of its 615 rules: 71 inherited ast-grep ports, 31 to its own dprint settings, 9 to the TypeScript checker. A check syncs projects one and two <code>extends</code> levels deep with the real CLI and runs all four engines: 11 of 11 pass. Nothing here is published.</p>
   </div>
 </section>
 

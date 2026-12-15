@@ -2,7 +2,8 @@
 //
 // For every rule @voxpelli/eslint-config enables, the owner is decided from evidence:
 //
-//   ast-grep  neostandard-native's port is exact AND voxpelli sets the rule exactly as
+//   ast-grep  neostandard-native's port is exact, measured on source code (not on dprint
+//             output, which differs in this layer), AND voxpelli sets the rule exactly as
 //             neostandard does (severity and options): the measurement transfers, so the
 //             layer's sgconfig.yml lists that port's directory in ../neostandard/rules.
 //   dprint    voxpelli/dprint.json's output has 0 findings for voxpelli's options
@@ -43,7 +44,9 @@ const baseOwner = new Map(baseLedger.entries.map((/** @type {{ rule: string, own
 /** ESLint rule -> shipped port directories (a rule can have several, e.g. a script variant). */
 const portDirs = new Map();
 for (const port of await loadPortedRules()) {
-  if (!port.file.startsWith('rules/')) continue;
+  // Ports of "formatted" checks were measured on neostandard-native's dprint output; this
+  // layer formats differently, so their evidence does not transfer and ESLint keeps them.
+  if (!port.file.startsWith('rules/') || port.corpus === 'formatted') continue;
   const dir = path.posix.dirname(port.file);
   portDirs.set(port.eslint, [...(portDirs.get(port.eslint) ?? []), dir]);
 }
@@ -78,7 +81,7 @@ for (const rule of Object.keys(vox).toSorted()) {
     entry.owner = 'tsc';
     entry.evidence = `voxpelli/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
   } else if (base && base !== 'eslint') {
-    entry.why = sameAsBase(rule) ? `the ${base} evidence does not hold for voxpelli's formatting` : `voxpelli configures it differently (${JSON.stringify(vox[rule]).slice(0, 120)})`;
+    entry.why = sameAsBase(rule) ? `the ${base} evidence was measured on neostandard-native's formatting, not this layer's` : `voxpelli configures it differently (${JSON.stringify(vox[rule]).slice(0, 120)})`;
   }
   entries.push(entry);
 }

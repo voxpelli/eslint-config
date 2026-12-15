@@ -1,15 +1,16 @@
 {
   "counts": {
-    "ast-grep": 65,
+    "ast-grep": 71,
     "dprint": 31,
     "tsc": 9,
-    "eslint": 510
+    "eslint": 504
   },
   "entries": [
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/array-bracket-spacing"
+      "rule": "@stylistic/array-bracket-spacing",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -19,12 +20,14 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/block-spacing"
+      "rule": "@stylistic/block-spacing",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/brace-style"
+      "rule": "@stylistic/brace-style",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -89,7 +92,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/multiline-ternary"
+      "rule": "@stylistic/multiline-ternary",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -99,7 +103,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/no-extra-parens"
+      "rule": "@stylistic/no-extra-parens",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -114,7 +119,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/no-mixed-operators"
+      "rule": "@stylistic/no-mixed-operators",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -175,17 +181,20 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/quote-props"
+      "rule": "@stylistic/quote-props",
+      "why": "voxpelli configures it differently ([2,\"as-needed\",{\"keywords\":true,\"numbers\":true,\"unnecessary\":false}])"
     },
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/quotes"
+      "rule": "@stylistic/quotes",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/rest-spread-spacing"
+      "rule": "@stylistic/rest-spread-spacing",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -195,7 +204,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/semi-spacing"
+      "rule": "@stylistic/semi-spacing",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -225,7 +235,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/spaced-comment"
+      "rule": "@stylistic/spaced-comment",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "voxpelli/dprint.json output has 0 findings over 5110 files",
@@ -240,7 +251,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "@stylistic/wrap-iife"
+      "rule": "@stylistic/wrap-iife",
+      "why": "the ast-grep evidence was measured on neostandard-native's formatting, not this layer's"
     },
     {
       "evidence": "",
@@ -263,8 +275,8 @@
       "rule": "arrow-body-style"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/camelcase",
+      "owner": "ast-grep",
       "rule": "camelcase"
     },
     {
@@ -648,8 +660,8 @@
       "rule": "no-eval"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-ex-assign",
+      "owner": "ast-grep",
       "rule": "no-ex-assign"
     },
     {
@@ -678,8 +690,8 @@
       "rule": "no-func-assign"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-global-assign",
+      "owner": "ast-grep",
       "rule": "no-global-assign"
     },
     {
@@ -863,8 +875,8 @@
       "rule": "no-unreachable"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-unreachable-loop",
+      "owner": "ast-grep",
       "rule": "no-unreachable-loop"
     },
     {
@@ -883,8 +895,8 @@
       "rule": "no-unsafe-optional-chaining"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-unused-expressions",
+      "owner": "ast-grep",
       "rule": "no-unused-expressions"
     },
     {
@@ -928,8 +940,8 @@
       "rule": "no-useless-rename"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
+      "evidence": "inherited: neostandard/rules/no-useless-return",
+      "owner": "ast-grep",
       "rule": "no-useless-return"
     },
     {
