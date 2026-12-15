@@ -1,0 +1,165 @@
+# ConfigSrc: implementation status
+
+**Last verified: 2026-12-15** · branch `claude/blissful-hopper-4yf5c5` · base commit `c3dd1a6`
+(`@voxpelli/eslint-config` 25.1.0).
+
+Everything here is an **unreleased, experimental prototype**. Nothing has been published, no
+upstream project has been contacted, and no upstream support for `.config-src` exists. The format
+(`.config-src`, `version = 1`) is provisional ([SPEC.md](SPEC.md)).
+
+Legend: ✅ verified by an automated test listed below · 🧪 implemented, experimental · 📝 proposal
+only, not applied · ⛔ blocked or not supported · ⬜ not started
+
+## Milestones
+
+| Milestone | State | Gate (handover §16) | Result |
+|---|---|---|---|
+| **C0** core resolver | ✅ | Deterministic resolution; missing/cycles/boundaries/security fail closed; no engine semantics | Met for the C0 subset. 49 fixtures pass in 3 independent implementations. |
+| **C1** ESLint ponyfill | ✅ / partial | Real flat-config equivalence; no unwanted writes; native CLI and editor/LSP smoke | Equivalence, no-write and LSP gates met on Linux. The real-editor GUI is untested (see below). |
+| C2 sets, defaults, layers | ⬜ | | Rejected explicitly today (`UNSUPPORTED_FEATURE`) |
+| C3–C7 | ⬜ | | See [ROADMAP.md](ROADMAP.md) |
+
+## Capabilities
+
+### Core (format, resolution, discovery)
+
+| Capability | State | Evidence |
+|---|---|---|
+| Manifest parsing: `version`, `root`, `extends` (3 forms), `sources`; unknown fields rejected | ✅ | `syntax/*` fixtures |
+| Deferred vocabulary (`layers`, `defaults`, `sets`, `include`/`add`/`remove`) rejected as `UNSUPPORTED_FEATURE` | ✅ | `syntax/deferred-features` |
+| Portable reference rules, filename keys, invalid UTF-8, BOM | ✅ | `syntax/*`, `paths/*` |
+| Ordered expansion, REPLACE folding, provenance, replaced operations kept | ✅ | `resolution/*` |
+| Cycle detection by canonical identity (including symlink aliases and loops) | ✅ | `security/cycle-*`, `security/symlink-loop` |
+| Access policy on canonical paths, trusted bindings | ✅ | `security/outside-read-root`, `symlink-escape`, `trusted-binding-outside-root` |
+| Resource limits (depth 64, 10,000 operations, 1 MiB per manifest, 16 MiB total) | ✅ | `security/*-limit` |
+| No artifact execution | ✅ | `security/no-code-execution` (sentinel) + boundaries test (no `vm`, `child_process`, `worker_threads` or network imports; no writes in core) |
+| Discovery: nearest wins, no merge, `root` semantics, conflicts, alias families, managed stubs, fail closed | ✅ | `discovery/*` |
+| Deterministic, implementation-independent ordering | ✅ | `resolution/source-key-order` in JS, Go and Rust |
+
+### Ponyfill (JS, `configsrc` CLI)
+
+| Capability | State | Evidence (`test/filesystem/ponyfill.test.js` unless noted) |
+|---|---|---|
+| `resolve`, `explain`, `plan`, `sync`, `check`, `clean` | ✅ | whole suite; `npm run demo` |
+| Idempotent sync: bytes, inode and mtime unchanged on re-run | ✅ | *creates the stub and state, then a second sync changes nothing* |
+| Generated stub is a working native config, not a copy | ✅ | *imported by Node*; integration *generates a reference stub* |
+| Specifier escaping (spaces, `#`, `%`, quotes, Unicode) | ✅ | *escapes import specifiers*; unit specifier cases |
+| Ownership: unmanaged and handwritten files are never overwritten; `--adopt` only for identical bytes | ✅ | *sync: ownership and conflicts never destroy bytes* (9 tests) |
+| Dirty-output detection, input-change detection (`STALE_PLAN`) | ✅ | *refuses a manually edited owned output*, *detects changed inputs* |
+| Symlinked destinations are never written through | ✅ | *never writes through a symlinked destination* |
+| Hostile or invalid state cannot authorize writes or deletes outside allowlisted outputs | ✅ | *state safety* (3 tests) |
+| Retirement only with `--prune`; `clean` keeps edited files | ✅ | *retirement and clean* |
+| Read-only commands write nothing | ✅ | Run under `node --permission` without write grants, plus a control test showing `sync` is refused there |
+| Lock never stolen; parallel syncs converge | ✅ | *locking and crash recovery* |
+| Crash recovery at 4 injection points + interrupted delete + third-party change | ✅ | 6 crash tests (subprocess `process.exit` at hook points) |
+| Adapters other than ESLint | ⬜ | Mapped filenames without an adapter are warnings, never written |
+| ESLint TypeScript configs (`eslint.config.ts`), layers | ⛔ | `UNSUPPORTED_COMPOSITION`, exit 2 (ADR 0005) |
+
+### Real-engine parity (`test/integration/eslint-parity.test.js`)
+
+Real ESLint, real unmodified `@voxpelli/eslint-config` `index.js` (through a symlinked
+`policy-deps/` binding with `--allow-read`), compared against a baseline project with a handwritten
+`eslint.config.js` that imports the same file.
+
+| Check | State |
+|---|---|
+| Binding outside the project is refused without `--allow-read` | ✅ |
+| Node API, cwd = project root: same config file choice, ignore results, effective config per file (`calculateConfigForFile`), findings and fix output | ✅ |
+| Node API, cwd = nested directory: same | ✅ |
+| CLI binary: same exit code and diagnostics | ✅ |
+| Linting does not modify the materialized project; `check` stays clean | ✅ |
+| `eslint --fix` rewriting the stub is detected (`DIRTY_OUTPUT`) and never overwritten | ✅ |
+
+### Editor / language server (`test/lsp/eslint-lsp.test.js`)
+
+Headless LSP client against the real `vscode-eslint` server (from vscode-langservers-extracted),
+pull diagnostics (`textDocument/diagnostic`).
+
+| Check | State |
+|---|---|
+| Same diagnostics for the same saved bytes: materialized project vs baseline vs CLI | ✅ |
+| Unsaved buffer content linted with the materialized policy | ✅ |
+| Real VS Code (or another editor) GUI, extension activation, workspace trust prompt | ⬜ untested |
+| Reload when `.config-src` changes (requires `sync`, then server config reload) | ⬜ untested |
+
+### SDKs
+
+| SDK | State | Evidence |
+|---|---|---|
+| JavaScript core + ponyfill | 🧪 | All suites above |
+| Go read-only core | 🧪 | `go vet`; `go test` runs 49/49 fixtures + `ExampleResolveConfigSource` |
+| Rust read-only core | 🧪 | `cargo test` runs 49/49 fixtures + doctest; `clippy -D warnings` and `fmt --check` clean |
+| Mutation check | ✅ | Corrupting `cycle-indirect`'s expected code failed all three runners (then reverted) |
+
+## Proposals (not applied)
+
+| Item | Where |
+|---|---|
+| Add `.config-src` (and a `files` entry) to `@voxpelli/eslint-config` | 📝 [docs/proposals/eslint-config/](docs/proposals/eslint-config/README.md) |
+| Report two autofix bugs found while dogfooding (unicorn `no-useless-undefined`, `@stylistic/array-bracket-spacing`) | 📝 [docs/findings/autofix-findings.md](docs/findings/autofix-findings.md), **not reported**, needs approval |
+
+## Findings from real-engine testing
+
+1. **Loading the dependency config directly is not equivalent.** neostandard's
+   `resolveIgnoresFromGitignore` locates `.gitignore` relative to `process.cwd()`. A generated root
+   stub preserves native behaviour; any "load the package config directly" shortcut does not.
+   (integration test *finding: loading the dependency path directly…*)
+2. **An in-project binding directory is linted.** ESLint ignores `node_modules/` by default, but not
+   `policy-deps/`. A binding inside the project must be ignored (here, by `.gitignore`).
+3. **The stub is linted by the policy it loads.** Double-quoted output was rewritten by `--fix`.
+   It is now single-quoted, and rewrites are caught as drift (ADR 0005).
+4. **Two upstream autofix bugs** produce invalid or lossy code (see the findings doc).
+5. **All three TOML parsers accept TOML 1.1 syntax**, although RFC-C says TOML 1.0 (ADR 0004,
+   open question).
+
+## Known limitations and residual risks
+
+- **Platforms:** verified only on Linux (kernel 6.18, local filesystem, container). macOS, Windows and network
+  filesystems are untested. Windows drive and UNC rejection is covered by syntax fixtures only.
+  `link()`/`rename()` semantics and symlink permissions on Windows have not been exercised.
+- **Race window:** between the compare and the `rename()` that replaces an owned output, a third
+  party can still write. No portable compare-and-swap exists; the window is one syscall.
+- **Stale locks** need manual removal by design (ADR 0006).
+- **Bindings:** only explicit relative paths (`policy-deps/` symlink). npm, pnpm and Yarn bindings
+  are not built (C3).
+- **Reload:** tools must re-run `configsrc sync`; there is no watch mode.
+- **Offline:** network independence is shown by static import analysis, not by a network-namespace
+  sandbox.
+- **Scale:** limits are tested at their boundaries. Performance on large graphs has not been
+  measured.
+
+## Reproduce
+
+Tool versions used for this report:
+
+| Tool | Version |
+|---|---|
+| Node.js / npm | 22.23.5 / 10.9.9 |
+| ESLint | 9.39.5 |
+| neostandard | 0.14.0-next.1 |
+| eslint-plugin-unicorn / @stylistic/eslint-plugin | 64.0.0 / 5.10.0 |
+| smol-toml | 1.9.1 |
+| vscode-langservers-extracted | 4.10.0 |
+| TypeScript | 6.0.3 |
+| Go / go-toml | 1.24.7 / v2.4.3 |
+| Rust / toml crate | 1.97.0 / 0.9.12 |
+
+```bash
+npm ci                                   # repository root
+cd configsrc && npm ci
+npm run check                            # eslint + tsc
+npm run test:unit                        # 86 tests: conformance, filesystem, boundaries
+npm run test:integration                 # 9 tests: real ESLint parity
+npm run test:lsp                         # 2 tests: real vscode-eslint server
+npm run demo                             # narrated end-to-end run in a temp directory
+(cd sdk/go && go vet ./... && go test ./...)
+(cd sdk/rust && cargo test && cargo clippy --all-targets -- -D warnings)
+```
+
+Last run (2026-12-15): unit 86/86 · integration 9/9 · LSP 2/2 · Go ok · Rust ok · lint and tsc
+clean · parent repository `npm test` clean.
+
+**Rollback:** the prototype is self-contained in `configsrc/`. Removing that directory and the two
+`configsrc/**` ignore entries (root `eslint.config.js`, `.knip.jsonc`) restores the repository. In a
+consumer project: `configsrc clean --all` (removes unchanged owned outputs, and the state file once
+nothing is owned), then delete `.config-src`. Edited outputs are kept and reported (exit 1).

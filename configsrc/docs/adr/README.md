@@ -1,0 +1,17 @@
+# Architecture decision records
+
+Decisions made while implementing C0 and C1. Each one is a **bootstrap choice for an experimental
+prototype**, not an approved change to RFC-C. Status values: *Accepted (prototype)*, *Proposed*,
+*Superseded*.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-isolated-prototype-package.md) | Isolated `configsrc/` prototype package in this repository | Accepted (prototype) |
+| [0002](0002-c0-feature-gate.md) | C0 rejects deferred vocabulary as `UNSUPPORTED_FEATURE` | Accepted (prototype) |
+| [0003](0003-path-reference-rules.md) | References must start with `./` or `../` | Accepted (prototype) |
+| [0004](0004-determinism-and-toml.md) | Code-point key order, explicit BOM handling, TOML 1.1 acceptance recorded | Accepted (prototype), open question |
+| [0005](0005-eslint-adapter-stub.md) | ESLint adapter emits a policy-linted `eslint.config.mjs` re-export | Accepted (prototype) |
+| [0006](0006-lock-and-journal.md) | Never-stolen lock, roll-forward journal, compare-before-mutate | Accepted (prototype) |
+| [0007](0007-exit-codes-and-check.md) | Exit codes, `check` semantics, unknown filenames are warnings | Accepted (prototype) |
+| [0008](0008-discovery-fails-closed.md) | Discovery expands the whole encountered manifest | Accepted (prototype) |
+| [0009](0009-three-independent-cores.md) | JS, Go and Rust cores share one conformance corpus | Accepted (prototype) |

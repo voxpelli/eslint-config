@@ -1,0 +1,53 @@
+# ConfigSrc roadmap
+
+Follows handover §16 / RFC-C §11: **prove value before standardizing.** Each milestone has a gate.
+A milestone is done when its gate is met with reproducible evidence in [STATUS.md](STATUS.md), not
+when its code exists. Effort figures in RFC-C are rough guesses, not commitments.
+
+| | Milestone | Gate | State |
+|---|---|---|---|
+| **C0** | Manifest parser, read-only resolver, `extends`, `sources`, traces and errors, golden fixtures | Deterministic; missing, cycles, boundaries and security fail closed; no engine semantics | ✅ Done (Linux) |
+| **C1** | ESLint adapter; safe plan/sync/check/clean; state and recovery; real `@voxpelli/eslint-config` proof | Real flat-config equivalence; no unwanted writes; CLI + LSP smoke | ✅ Done, except a real editor GUI |
+| **C1.5** | Hardening found during C0/C1 (below) | macOS + Windows CI green; editor GUI smoke | ⬜ Next |
+| **C2** | `defaults`, `sets`, edge selection, nested set imports, `layers`; a derived ESLint case | Full core corpus; `noStyle` removes upstream and downstream style; explicit unsupported options; real native composition proof | ⬜ |
+| **C3** | dprint, then additive ast-grep and TypeScript base adapters; npm/pnpm bindings; `@voxpelli/toolconfig` | Portable installs, explicit runtime and topology, verified owner ledger, no unsafe fixes, rollback | ⬜ |
+| **C4** | Canary, full LSP/editor and non-JS tool tests, compatibility modes | CLI, API and LSP report the same effective policy; reproducible setup; selective materialization | ⬜ |
+| **C5** | Optional native-discovery pilot in a **willing** upstream | Same conformance and outputs; safely retire one managed family and roll back | ⬜ Needs approval and an upstream partner |
+| **C6** | Second independent core, community proposal, shared test corpus | Evidence-backed minimal ask; grammar decisions settled with implementers | 🟡 Early: Go and Rust cores already pass the corpus |
+| **C7** | Native execution profile and release policy | Residual gaps resolved; semver; maintainers approve | ⬜ |
+
+## Next: C1.5 hardening (proposed)
+
+1. CI matrix on macOS and Windows for the JS suites, and on macOS for Go and Rust. Windows needs
+   symlink privileges for 5 fixtures; the runner reports them as skipped.
+2. Editor GUI smoke: VS Code with the ESLint extension, opened on the demo project, under workspace
+   trust. Record what is manual.
+3. A `configsrc check --json` contract for CI annotations.
+4. Decide the open questions below with at least one other implementer.
+
+## C2 entry criteria
+
+- At least one real derived distribution needs selection: a "no style" variant of
+  `@voxpelli/eslint-config`, built with today's factory options. Without that need, C2 is not
+  started.
+- An ESLint layering strategy (an ordered flat-config array import) proven against the real
+  engine: plugin identity, `files`/`ignores` scoping and working directory, before the grammar is
+  extended.
+- If layers cannot be supported reliably in at least two engines, freeze the direct-source core and
+  incubate layers separately (handover §16).
+
+## Open questions
+
+| Question | Where | Proposed default |
+|---|---|---|
+| TOML 1.0 only, or 1.1 allowed? | ADR 0004 | "1.1-only syntax unspecified in v1" |
+| Allow bare relative references (`policy/x.json`)? | ADR 0003 | No; loosen later if needed |
+| Should a ponyfill-managed stub count as "managed" by content hash alone, without state? | SPEC §5, ADR 0005 | No; state is the ownership record |
+| Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007 | Keep 2 |
+| Manifest name and `version` key | RFC-C §02 | Unchanged until C6 |
+
+## Not planned
+
+Package resolution in the core, downloads, executable providers, conditionals, parameters, globs,
+merging native configuration, a universal rule format, new LSP methods, editor-specific plugins,
+and a task runner (RFC-C §01).
