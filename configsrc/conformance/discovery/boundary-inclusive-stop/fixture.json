@@ -1,0 +1,30 @@
+{
+  "fixtureVersion": 1,
+  "description": "Lookup never passes the explicit boundary (which is itself consulted)",
+  "request": {
+    "kind": "lookup",
+    "directory": "ws/project/src",
+    "boundary": "ws/project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "ws"
+    ]
+  },
+  "expected": {
+    "status": "absent",
+    "trace": [
+      {
+        "directory": "ws/project/src",
+        "physical": [],
+        "configSrc": "absent",
+        "root": false
+      },
+      {
+        "directory": "ws/project",
+        "physical": [],
+        "configSrc": "absent",
+        "root": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "extends": "@voxpelli/tsconfig/node22.json",
+  "include": ["src/**/*.js", "bin/**/*.js", "test/**/*.js", "examples/**/*.js"],
+  "exclude": ["conformance/**", "test/fixtures/**"],
+  "compilerOptions": {
+    "types": ["node"]
+  }
+}

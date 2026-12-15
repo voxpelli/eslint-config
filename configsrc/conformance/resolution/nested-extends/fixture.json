@@ -1,0 +1,33 @@
+{
+  "fixtureVersion": 1,
+  "description": "Nested imports resolve each reference relative to its own declaring manifest",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "tsconfig.json": {
+        "source": "project/shared/l2/bases/node22.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/shared/l2/bases/node22.json",
+            "declaredIn": "project/shared/l2/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/l1/.config-src",
+              "project/shared/l2/.config-src"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "fixtureVersion": 1,
+  "description": "A diamond expands as written: the shared manifest contributes twice and is not deduplicated",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "x.json": {
+        "source": "project/d/x.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/d/x.json",
+            "declaredIn": "project/d/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/b/.config-src",
+              "project/d/.config-src"
+            ]
+          },
+          {
+            "op": "REPLACE",
+            "artifact": "project/d/x.json",
+            "declaredIn": "project/d/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/c/.config-src",
+              "project/d/.config-src"
+            ]
+          }
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "kind": "manifest",
+        "path": "project/.config-src"
+      },
+      {
+        "kind": "manifest",
+        "path": "project/b/.config-src"
+      },
+      {
+        "kind": "manifest",
+        "path": "project/d/.config-src"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/d/x.json"
+      },
+      {
+        "kind": "manifest",
+        "path": "project/c/.config-src"
+      }
+    ]
+  }
+}

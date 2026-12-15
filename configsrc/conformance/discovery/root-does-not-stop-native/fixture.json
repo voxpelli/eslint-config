@@ -1,0 +1,17 @@
+{
+  "fixtureVersion": 1,
+  "description": "\"root = true\" does not stop the native physical lookup",
+  "request": {
+    "kind": "lookup",
+    "directory": "ws/project",
+    "boundary": "ws",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "ws"
+    ]
+  },
+  "expected": {
+    "status": "native",
+    "path": "ws/eslint.config.js"
+  }
+}

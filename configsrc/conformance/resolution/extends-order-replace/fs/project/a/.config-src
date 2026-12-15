@@ -1,0 +1,4 @@
+version = 1
+[sources]
+"tool.json" = "./a.json"
+"only-a.json" = "./a.json"

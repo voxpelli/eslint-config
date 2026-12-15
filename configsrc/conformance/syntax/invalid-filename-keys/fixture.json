@@ -1,0 +1,105 @@
+{
+  "fixtureVersion": 1,
+  "description": "Filename keys are exact basenames",
+  "cases": [
+    {
+      "name": "empty",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "slash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"dir/eslint.config.js\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "backslash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"dir\\\\x\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "dot",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\".\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "dotdot",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"..\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "NUL",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a\\u0000b\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "URI",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"https://x\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "dotfile key is valid",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\".eslintrc.json\" = \"./a\"\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "sources": {
+            ".eslintrc.json": "./a"
+          }
+        }
+      }
+    }
+  ]
+}

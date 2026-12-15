@@ -1,0 +1,61 @@
+{
+  "fixtureVersion": 1,
+  "description": "Direct sources map exact basenames to artifacts; non-JS filenames need no npm knowledge",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "root": true,
+    "files": {
+      "eslint.config.js": {
+        "source": "project/policy/eslint.config.js",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/policy/eslint.config.js",
+            "declaredIn": "project/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src"
+            ]
+          }
+        ]
+      },
+      "ruff.toml": {
+        "source": "project/policy/python/ruff.toml",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/policy/python/ruff.toml",
+            "declaredIn": "project/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src"
+            ]
+          }
+        ]
+      }
+    },
+    "inputs": [
+      {
+        "kind": "manifest",
+        "path": "project/.config-src"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/policy/eslint.config.js"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/policy/python/ruff.toml"
+      }
+    ]
+  }
+}

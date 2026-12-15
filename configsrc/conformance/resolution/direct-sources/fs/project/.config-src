@@ -1,0 +1,6 @@
+version = 1
+root = true
+
+[sources]
+"eslint.config.js" = "./policy/eslint.config.js"
+"ruff.toml" = "./policy/python/ruff.toml"

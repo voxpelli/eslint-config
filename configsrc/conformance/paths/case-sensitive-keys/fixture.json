@@ -1,0 +1,24 @@
+{
+  "fixtureVersion": 1,
+  "description": "Filename keys are exact and case-sensitive: distinct keys stay distinct",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "Tool.json": {
+        "source": "project/a.json",
+        "layers": []
+      },
+      "tool.json": {
+        "source": "project/b.json",
+        "layers": []
+      }
+    }
+  }
+}

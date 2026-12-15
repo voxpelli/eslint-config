@@ -1,0 +1,23 @@
+{
+  "fixtureVersion": 1,
+  "description": "Resolution never executes a referenced JS artifact",
+  "assertAbsent": [
+    "project/SENTINEL"
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "eslint.config.js": {
+        "source": "project/evil.js",
+        "layers": []
+      }
+    }
+  }
+}

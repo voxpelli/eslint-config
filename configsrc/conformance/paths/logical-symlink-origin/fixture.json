@@ -1,0 +1,42 @@
+{
+  "fixtureVersion": 1,
+  "description": "References resolve against the logical manifest path (through a symlinked binding), not its canonical target",
+  "requires": [
+    "symlinks"
+  ],
+  "symlinks": [
+    {
+      "path": "project/policy-deps/dist",
+      "target": "../../store/dist-1.0.0"
+    }
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project",
+      "store"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "x.json": {
+        "source": "project/policy-deps/dist/x.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/policy-deps/dist/x.json",
+            "declaredIn": "project/policy-deps/dist/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/policy-deps/dist/.config-src"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

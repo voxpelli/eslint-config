@@ -1,0 +1,32 @@
+{
+  "fixtureVersion": 1,
+  "description": "A verified managed stub is the materialized representation of the mapping, not a conflict",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ],
+    "candidates": [
+      "eslint.config.js",
+      "eslint.config.mjs",
+      "eslint.config.cjs",
+      "eslint.config.ts",
+      "eslint.config.mts",
+      "eslint.config.cts"
+    ],
+    "managedOutputs": [
+      "project/eslint.config.mjs"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "filename": "eslint.config.js",
+    "source": "project/policy.js",
+    "managedOutputs": [
+      "project/eslint.config.mjs"
+    ]
+  }
+}

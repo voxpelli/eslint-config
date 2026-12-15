@@ -1,0 +1,30 @@
+{
+  "fixtureVersion": 1,
+  "description": "No physical candidate and no .config-src is \"absent\", not an error",
+  "request": {
+    "kind": "lookup",
+    "directory": "project/src",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "absent",
+    "trace": [
+      {
+        "directory": "project/src",
+        "physical": [],
+        "configSrc": "absent",
+        "root": false
+      },
+      {
+        "directory": "project",
+        "physical": [],
+        "configSrc": "absent",
+        "root": false
+      }
+    ]
+  }
+}

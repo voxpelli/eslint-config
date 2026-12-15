@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": 1,
+  "description": "\"root = true\" in an imported manifest does not stop import expansion",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "root": false,
+    "files": {
+      "a.json": {
+        "source": "project/dist/base/a.json",
+        "layers": []
+      }
+    }
+  }
+}

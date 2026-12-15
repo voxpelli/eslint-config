@@ -1,0 +1,67 @@
+{
+  "fixtureVersion": 1,
+  "description": "Imports expand in declared order, then root sources; later REPLACE wins and replaced operations stay in the trace",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "only-a.json": {
+        "source": "project/a/a.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/a/a.json",
+            "declaredIn": "project/a/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/a/.config-src"
+            ]
+          }
+        ]
+      },
+      "tool.json": {
+        "source": "project/local.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/a/a.json",
+            "declaredIn": "project/a/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/a/.config-src"
+            ]
+          },
+          {
+            "op": "REPLACE",
+            "artifact": "project/b/b.json",
+            "declaredIn": "project/b/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/b/.config-src"
+            ]
+          },
+          {
+            "op": "REPLACE",
+            "artifact": "project/local.json",
+            "declaredIn": "project/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

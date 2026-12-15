@@ -1,0 +1,17 @@
+{
+  "fixtureVersion": 1,
+  "description": "Artifacts must be regular files",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "MISSING_REFERENCE",
+      "path": "project/dir"
+    }
+  }
+}

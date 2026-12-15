@@ -1,0 +1,24 @@
+{
+  "fixtureVersion": 1,
+  "description": "A manifest without a mapping for the filename does not claim it",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "absent",
+    "trace": [
+      {
+        "directory": "project",
+        "physical": [],
+        "configSrc": "no-mapping",
+        "root": false
+      }
+    ]
+  }
+}

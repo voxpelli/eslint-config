@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": 1,
+  "description": "A physical config and a delegated primary in the same directory conflict",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ],
+    "candidates": [
+      "eslint.config.js",
+      "eslint.config.mjs",
+      "eslint.config.cjs",
+      "eslint.config.ts",
+      "eslint.config.mts",
+      "eslint.config.cts"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "CONFIG_CONFLICT",
+      "path": "project/eslint.config.js"
+    }
+  }
+}

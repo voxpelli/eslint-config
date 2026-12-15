@@ -1,0 +1,5 @@
+version = 1
+[sources]
+"a" = "./f"
+"b" = "./f"
+"c" = "./f"

@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"dprint.json" = "./d.json"

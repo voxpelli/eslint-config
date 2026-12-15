@@ -1,0 +1,36 @@
+{
+  "fixtureVersion": 1,
+  "description": "\"root = true\" without a mapping stops ancestor ConfigSrc lookup",
+  "request": {
+    "kind": "lookup",
+    "directory": "ws/project/src",
+    "boundary": "ws",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "ws"
+    ]
+  },
+  "expected": {
+    "status": "absent",
+    "trace": [
+      {
+        "directory": "ws/project/src",
+        "physical": [],
+        "configSrc": "absent",
+        "root": false
+      },
+      {
+        "directory": "ws/project",
+        "physical": [],
+        "configSrc": "no-mapping",
+        "root": true
+      },
+      {
+        "directory": "ws",
+        "physical": [],
+        "configSrc": "not-consulted",
+        "root": false
+      }
+    ]
+  }
+}

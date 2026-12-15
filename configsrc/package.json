@@ -1,0 +1,38 @@
+{
+  "name": "configsrc",
+  "version": "0.0.0-experimental",
+  "private": true,
+  "description": "Experimental prototype: ConfigSrc reference resolver and ponyfill (RFC-C Alternative 2, Revision 3). Not published.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core/index.js"
+  },
+  "bin": {
+    "configsrc": "bin/configsrc.js"
+  },
+  "scripts": {
+    "check": "run-p check:*",
+    "check:lint": "eslint --report-unused-disable-directives .",
+    "check:tsc": "tsc",
+    "demo": "node examples/eslint-config-ponyfill/demo.js",
+    "test": "run-s check test:*",
+    "test:integration": "node --test --test-reporter=spec --test-concurrency=1 'test/integration/**/*.test.js'",
+    "test:lsp": "node --test --test-reporter=spec --test-concurrency=1 'test/lsp/**/*.test.js'",
+    "test:unit": "node --test --test-reporter=spec 'test/unit/**/*.test.js' 'test/filesystem/**/*.test.js' test/conformance.test.js"
+  },
+  "dependencies": {
+    "smol-toml": "1.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "@voxpelli/tsconfig": "^17.0.0",
+    "npm-run-all2": "^8.0.4",
+    "typescript": "~6.0.3",
+    "vscode-langservers-extracted": "^4.10.0"
+  }
+}
