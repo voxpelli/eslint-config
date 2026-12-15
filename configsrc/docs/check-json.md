@@ -15,7 +15,7 @@ It is part of the reference ponyfill, not of the ConfigSrc format (SPEC §8). De
 | 0 | result | `ok` | Converged: nothing to create, update or retire, no conflicts |
 | 1 | result | `drift` | At least one finding; `sync` would change something, or a conflict needs a person |
 | 2 | result | `error` | A finding has code `UNSUPPORTED_COMPOSITION`: no `sync` can materialize this plan |
-| 2 | error envelope | `error` | A ConfigSrc error stopped the check (a broken manifest, a denied read, a held lock) |
+| 2 | error envelope | `error` | A ConfigSrc error stopped the check (a broken manifest, a denied read, an invalid state file) |
 | 2 | **empty** | — | A usage error (an unknown flag, a missing argument) or an unexpected failure; the message is on stderr |
 
 `status` and the exit code always agree, so a consumer can read either one.

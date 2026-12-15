@@ -252,6 +252,9 @@ Every result has a `status` and a `trace`, with one step per visited directory, 
 | `native` | `path` (absolute), `directory` | The tool's own file wins. With several present, the first in candidate order. |
 | `resolved` | `filename` (the mapped candidate), `directory`, `declaredIn` (the manifest's absolute path), `source`, `layers`, `operations` (§4.5), `managedOutputs` (absolute paths) | A `.config-src` delegates this family |
 
+These tables are the data model. A binding may group the fields differently: the JavaScript
+core, for example, returns `source`, `layers` and `operations` inside a `plan` object.
+
 ### 5.1 Managed outputs
 
 `isManagedOutput` lets a writer of generated files, such as the ponyfill (§8), tell discovery
@@ -263,7 +266,8 @@ mapping it was generated from. The core:
 - never infers the answer itself.
 
 A predicate MUST return true only for a file whose current bytes it can show it wrote, and that
-has not been changed since. Otherwise a hand-written file would be silently overridden by the
+has not been changed since. [prototype decision, [ADR 0005](docs/adr/0005-eslint-adapter-stub.md)]
+Otherwise a hand-written file would be silently overridden by the
 delegation. The reference ponyfill keeps an ownership record (`.config-src.state.json`): a file
 is managed when it lies in the project root, the record lists it, and its SHA-256 matches the
 recorded one ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
@@ -331,7 +335,7 @@ between engines:
 
 | Engine | Relative paths inside the artifact | The tool's base directory | Evidence |
 |---|---|---|---|
-| ESLint (flat) | Imports resolve from the artifact (ES modules) | The directory of the generated `eslint.config.mjs`: `files`, `ignores` and `basePath` apply there, not at the artifact | `test/integration/eslint-parity.test.js`: 9/9, cwd at the root and nested, Node API and CLI; `test/lsp/` 2/2 |
+| ESLint (flat) | Imports resolve from the artifact (ES modules) | The directory of the generated `eslint.config.mjs`: `files` and `ignores` apply there, not at the artifact | `test/integration/eslint-parity.test.js`: 9/9, cwd at the root and nested, Node API and CLI; `test/lsp/` 2/2 |
 | dprint | `plugins` and `extends` resolve from the artifact | Not measured: how `includes` and `excludes` in an extended config apply | `native/tools/distribution-check.js` (plugins loaded from the distribution's own `node_modules`) |
 | TypeScript | `include`, `files`, `exclude` and `extends` resolve from the file that sets them, so the artifact's `include` would point into the artifact's directory | The generated `tsconfig.json`'s directory, when the artifact sets no `include` | `native/tools/distribution-check.js` (the voxpelli-native `tsconfig.json` sets no `include` for this reason) |
 | ast-grep | `ruleDirs` and `utilDirs` are rebased by the adapter to stay relative to the artifact | The generated `sgconfig.yml`'s directory | `test/unit/adapters.test.js`, `native/tools/distribution-check.js` |
@@ -397,7 +401,9 @@ this text alone. Draft 0.3 closes one and narrows two; one stays open:
   relative or unresolvable read root cannot be expressed as a fixture; they were checked in each
   implementation's source. One behaviour
   changed: the JavaScript core rejected an empty `candidates` list with `INVALID_PATH`, while Go
-  and Rust treated it as `[filename]`. All three now do the latter. No other rule changed.
+  and Rust treated it as `[filename]`. All three now do the latter. One rule is new: §5.1's
+  requirement on a managed-output predicate, a prototype decision that states what the reference
+  ponyfill already did. No other rule changed.
 
 - **0.2.2 (15 December 2026):** fixtures for the total-bytes limit (§6) and for validation
   order (§3), each with a mutation check; §9's no-network, no-write claim is now tested in all

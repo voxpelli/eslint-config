@@ -30,7 +30,7 @@ export function human (command, result) {
       if (result['status']) lines.push(`status: ${result['status']}`);
       break;
     case 'check':
-      for (const finding of findings) lines.push(`${finding.code.padEnd(18)} ${finding.output}: ${finding.reason}`);
+      for (const finding of findings) lines.push(`${finding.code.padEnd(18)} ${finding.output}: ${finding.action}${finding.reason ? ` (${finding.reason})` : ''}`);
       lines.push(`status: ${result['status']}`);
       break;
     case 'clean':

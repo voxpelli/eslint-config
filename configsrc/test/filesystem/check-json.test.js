@@ -155,3 +155,13 @@ describe('check --json schema', () => {
     });
   }
 });
+
+describe('check without --json', () => {
+  it('names the action of each finding', async () => {
+    const dir = await project(basicProject());
+    const { code, stdout } = await runCli(['check', '--root', dir]);
+    assert.equal(code, 1);
+    assert.match(stdout, /^STALE_PLAN\s+eslint\.config\.mjs: create \(new output\)$/m);
+    assert.match(stdout, /^status: drift$/m);
+  });
+});

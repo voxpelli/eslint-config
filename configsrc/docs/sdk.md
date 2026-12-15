@@ -4,7 +4,7 @@
 
 | Language | Location | Scope | Evidence |
 |---|---|---|---|
-| JavaScript (ESM, Node ≥ 22.13) | `configsrc/src/core` (`configsrc/core` export) | Read-only core | 58/58 fixtures · `node --test test/conformance.test.js` |
+| JavaScript (ESM, Node ^22.22.2 \|\| ^24.15.0 \|\| >=26.0.0) | `configsrc/src/core` (`configsrc/core` export) | Read-only core | 58/58 fixtures · `node --test test/conformance.test.js` |
 | JavaScript | `configsrc/src/ponyfill` (`configsrc` export, `configsrc` bin) | Core + materialization (ESLint adapter) | Filesystem, crash, ESLint parity and LSP suites |
 | Go (go.mod: 1.24.7) | `configsrc/sdk/go` | Read-only core | 58/58 fixtures + example · `go test ./...` |
 | Rust (edition 2024) | `configsrc/sdk/rust` | Read-only core | 58/58 fixtures + doctest · `cargo test` |
