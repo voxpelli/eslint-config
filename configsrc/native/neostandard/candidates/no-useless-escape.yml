@@ -1,0 +1,48 @@
+id: no-useless-escape
+language: JavaScript
+severity: error
+message: Unnecessary escape character.
+note: >-
+  Strings and template literals are exact: an escape_sequence whose character is not one
+  of \ n r t b f v u x, a digit or a line terminator is reported, except an escaped quote
+  that matches the string's own delimiter, an escaped backtick in a template, `\$` before
+  `{` and `\{` after `$` in a template; tagged template literals and JSX attribute values
+  are skipped. Regular expression literals are checked by one text pattern over the
+  literal's pattern that tokenizes character classes (ESLint's allowed escape sets, `\^`
+  only first in a class, `\-` only inside a class and not at its edges), and the literal
+  is reported once. GAP: ESLint reports every useless escape, ast-grep once per literal,
+  so a literal with two or more useless escapes disagrees. The `v` flag (unicodeSets) is
+  not checked. Reported at the escape (strings, templates) or at the pattern (regex),
+  which is the literal's line.
+url: https://eslint.org/docs/latest/rules/no-useless-escape
+metadata: { eslint: no-useless-escape }
+rule:
+  any:
+    - matches: useless-string-escape
+    - matches: useless-regex
+utils:
+  useless-string-escape:
+    kind: escape_sequence
+    regex: '^\\[^\\nrvtbfux0-9\n\r\x{2028}\x{2029}]'
+    any:
+      - all:
+          - inside: { kind: string }
+          - not: { regex: '^\\''', inside: { kind: string, regex: "^'" } }
+          - not: { regex: '^\\"', inside: { kind: string, regex: '^"' } }
+      - all:
+          - inside:
+              kind: template_string
+              not: { inside: { kind: call_expression, field: arguments } }
+          - not: { regex: '^\\`' }
+          - not:
+              regex: '^\\\$'
+              precedes: { regex: '^\{', stopBy: neighbor }
+          - not:
+              regex: '^\\\{'
+              follows: { regex: '\$$', stopBy: neighbor }
+  # Escapes ESLint allows (REGEX_NON_CHARCLASS_ESCAPES), inside a class (REGEX_GENERAL_ESCAPES).
+  useless-regex:
+    kind: regex_pattern
+    not: { inside: { kind: regex, has: { kind: regex_flags, regex: v } } }
+    regex: >-
+      ^(?:[^\\\[]|\\[\\bcdDfnpPrsStvwWxu0-9\]\^/.$*+?\[{}|()Bk]|\[(?:(?:[^\\\]]|\\[\\bcdDfnpPrsStvwWxu0-9\]])|\\\^)(?:(?:[^\\\]]|\\[\\bcdDfnpPrsStvwWxu0-9\]]|\\-)*(?:[^\\\]]|\\[\\bcdDfnpPrsStvwWxu0-9\]]))?\]|\[\])*(?:\\[^\\bcdDfnpPrsStvwWxu0-9\]\^/.$*+?\[{}|()Bk]|\[(?:(?:[^\\\]]|\\.)*\\[^\\bcdDfnpPrsStvwWxu0-9\]\-\^]|\\-|(?:[^\\\]]|\\.)*\\-\]|(?:[^\\\]]|\\.)+\\\^))
