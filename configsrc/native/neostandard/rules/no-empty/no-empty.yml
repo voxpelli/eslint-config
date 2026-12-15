@@ -3,13 +3,15 @@ language: JavaScript
 severity: error
 message: Empty block statement.
 note: >-
-  neostandard sets allowEmptyCatch. Blocks that contain a comment are not empty.
+  neostandard sets allowEmptyCatch. Blocks that contain a comment are not empty. tree-sitter
+  can include a comment that follows the closing brace in a loop body's text, so trailing
+  comments after "}" are allowed by the regex.
 url: https://eslint.org/docs/latest/rules/no-empty
 metadata: { eslint: no-empty }
 rule:
   any:
     - kind: statement_block
-      regex: '^\{\s*\}$'
+      regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[\s\S]*?\*/))*\s*$'
       not:
         any:
           - inside: { kind: function_declaration }
@@ -21,4 +23,4 @@ rule:
           - inside: { kind: catch_clause }
           - inside: { kind: class_static_block }
     - kind: switch_statement
-      has: { field: body, regex: '^\{\s*\}$' }
+      has: { field: body, regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[\s\S]*?\*/))*\s*$' }

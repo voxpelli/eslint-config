@@ -1,0 +1,27 @@
+id: stylistic__block-spacing--switch
+language: JavaScript
+severity: error
+message: Requires a space after '{'.
+note: >-
+  Variant of @stylistic/block-spacing for switch statements. ESLint takes the first "{" token
+  anywhere in the switch statement as the block's opening brace, so in
+  `switch ((function () {}))` it checks the empty function body and reports "{}" (no space after
+  "{"). In dprint output an empty pair is always "{}" and a non-empty single-line pair has inner
+  spaces, so this reports an empty brace pair inside the switch's discriminant. Gap: when an
+  earlier, non-empty brace pair precedes it in the discriminant, ESLint checks that one instead and
+  reports nothing.
+url: https://eslint.style/rules/block-spacing
+metadata: { eslint: "@stylistic/block-spacing", corpus: formatted }
+rule:
+  any:
+    - kind: statement_block
+    - kind: object
+    - kind: object_pattern
+    - kind: class_body
+  regex: '^\{\}$'
+  # The discriminant is the parenthesized_expression that is a direct child of the switch.
+  inside:
+    kind: parenthesized_expression
+    stopBy: end
+    inside:
+      kind: switch_statement

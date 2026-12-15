@@ -8,8 +8,8 @@ note: >-
   declaration does not count as block-scoped, so it does not protect its block. Reports a block that stands alone in a statement
   list (directly in a block, a program, or a switch case), unless it declares a block-scoped binding
   directly (let, const or class). A block whose parent block holds only that block is reported even when it declares a
-  binding, as ESLint does. Sole statements are found by first and last named-child position, so
-  comments count as statements. Gaps: (1) strictness is taken from the file type (.cjs is a script here); real projects
+  binding, as ESLint does. Sole statements are found by first and last named-child position, not
+  counting comments (ESLint counts statements only). Gaps: (1) strictness is taken from the file type (.cjs is a script here); real projects
   decide it from package.json "type" and from "use strict" directives, which this rule does not
   read; a
   case clause whose value is the first named child is handled by position, which matches ESLint for the
@@ -26,14 +26,14 @@ rule:
             - inside: { kind: switch_case }
             - not:
                 all:
-                  - nthChild: 2
-                  - nthChild: { position: 1, reverse: true }
+                  - nthChild: { position: 2, ofRule: { not: { kind: comment } } }
+                  - nthChild: { position: 1, reverse: true, ofRule: { not: { kind: comment } } }
         - all:
             - inside: { kind: switch_default }
             - not:
                 all:
-                  - nthChild: 1
-                  - nthChild: { position: 1, reverse: true }
+                  - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+                  - nthChild: { position: 1, reverse: true, ofRule: { not: { kind: comment } } }
     - any:
         - not:
             has:
@@ -42,5 +42,5 @@ rule:
                 - kind: class_declaration
         - all:
             - inside: { kind: statement_block }
-            - nthChild: 1
-            - nthChild: { position: 1, reverse: true }
+            - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+            - nthChild: { position: 1, reverse: true, ofRule: { not: { kind: comment } } }
