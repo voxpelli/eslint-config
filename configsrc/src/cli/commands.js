@@ -82,7 +82,7 @@ export const cliCommands = {
         description: this.description,
         examples: ['eslint.config.mjs', '--all'],
         flags: {
-          ...projectFlags,
+          root: projectFlags.root,
           ...outputFlags,
           all: { 'default': false, description: 'Every owned output', type: 'boolean' },
         },
@@ -90,7 +90,7 @@ export const cliCommands = {
         usage: '<output...> | --all',
       }, argv, meta);
       if (!flags.all && input.length === 0) throw new InputError('clean needs the outputs to remove, or --all');
-      await report('clean', flags.json, () => cleanCommand({ all: flags.all, outputs: input, root: project(flags).root }));
+      await report('clean', flags.json, () => cleanCommand({ all: flags.all, outputs: input, root: flags.root ?? process.cwd() }));
     },
   },
   explain: {

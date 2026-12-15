@@ -33,6 +33,9 @@ dispatch), laid out as in
 ## Consequences
 
 - A flag a command does not take is now an error (exit 2) instead of being silently ignored.
+  (`clean` takes `--root` but not `--allow-read`, which it never used.)
+- Flags go after the command. `configsrc --json check` used to work and now exits 2 with the
+  help. No documentation, script or workflow used that form.
 - `--version` works. `<command> --help` lists that command's flags.
 - peowly calls `process.exit` for help and version, so `main` can no longer be called in-process.
   Nothing did: the tests and the demo already ran the binary as a subprocess.
