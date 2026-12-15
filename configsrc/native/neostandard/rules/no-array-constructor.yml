@@ -1,0 +1,25 @@
+id: no-array-constructor
+language: JavaScript
+severity: error
+message: The array literal notation [] is preferable.
+note: >-
+  Unlike ESLint, this does not check whether Array is shadowed by a local binding.
+url: https://eslint.org/docs/latest/rules/no-array-constructor
+metadata: { eslint: no-array-constructor }
+utils:
+  # ESLint allows exactly one non-spread argument (the length form).
+  not-length-form:
+    any:
+      - not: { has: { field: arguments, has: { nthChild: 1 } } }
+      - has: { field: arguments, has: { nthChild: 2 } }
+      - has: { field: arguments, has: { nthChild: 1, kind: spread_element } }
+rule:
+  any:
+    - kind: new_expression
+      all:
+        - has: { field: constructor, kind: identifier, regex: '^Array$' }
+        - matches: not-length-form
+    - kind: call_expression
+      all:
+        - has: { field: function, kind: identifier, regex: '^Array$' }
+        - matches: not-length-form

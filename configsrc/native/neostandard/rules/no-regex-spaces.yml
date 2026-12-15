@@ -1,0 +1,13 @@
+id: no-regex-spaces
+language: JavaScript
+severity: error
+message: Spaces are hard to count. Use {N}.
+note: >-
+  Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap.
+url: https://eslint.org/docs/latest/rules/no-regex-spaces
+metadata: { eslint: no-regex-spaces }
+rule:
+  kind: regex
+  has:
+    field: pattern
+    regex: '^(?:[^\[\\]|\\.|\[(?:[^\]\\]|\\.)*\])*?(?:[^\[\\ ]|^)  +(?:[^*+?{]|$)'

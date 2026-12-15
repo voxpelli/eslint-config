@@ -1,0 +1,20 @@
+id: no-unneeded-ternary
+language: JavaScript
+severity: error
+message: Unnecessary use of conditional expression.
+note: >-
+  neostandard sets defaultAssignment to false, so `x ? x : y` is reported too.
+url: https://eslint.org/docs/latest/rules/no-unneeded-ternary
+metadata: { eslint: no-unneeded-ternary }
+rule:
+  kind: ternary_expression
+  any:
+    - all:
+        - has: { field: consequence, kind: 'true' }
+        - has: { field: alternative, any: [{ kind: 'true' }, { kind: 'false' }] }
+    - all:
+        - has: { field: consequence, kind: 'false' }
+        - has: { field: alternative, any: [{ kind: 'true' }, { kind: 'false' }] }
+    - all:
+        - has: { field: condition, kind: identifier, pattern: $X }
+        - has: { field: consequence, kind: identifier, pattern: $X }

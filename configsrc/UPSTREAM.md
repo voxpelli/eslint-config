@@ -10,6 +10,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 |---|---|---|---|---|---|
 | [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | Yes (`^64.0.0`, via `unicorn.configs.recommended`) | **Does not reproduce** in 81.0.2 | No; probably not needed |
 | [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config) | **Reproduces** in 6.1.0 (rule deprecated) | No; no existing report found; sibling of #1230 |
+| [U3](#u3-eslint-9-new-cap-treats-objectprototype-names-as-exceptions) | eslint | `new-cap` never reports `new x.constructor()`, `new toString()` or any other `Object.prototype` name | Yes (ESLint 9.39.5; neostandard enables `new-cap`) | **Fixed** in 10.17.0 | No; already fixed upstream |
 
 Last verified: 2026-12-15, Node 22.23.5. Version used in this repo: ESLint 9.39.5. Latest-release
 check: ESLint 10.17.0, eslint-plugin-unicorn 81.0.2 (requires `eslint >=10.4`), and
@@ -125,6 +126,44 @@ GitHub issue search in `eslint-stylistic/eslint-stylistic` for `array-bracket-sp
 
 So U2 looks like a missed sibling of the #1230 fix (the same comment-blind token lookup), still
 present in 6.1.0. `object-curly-spacing` may have the same pattern; that was not tested.
+
+---
+
+## U3: ESLint 9 `new-cap` treats `Object.prototype` names as exceptions
+
+Found while porting `new-cap` to ast-grep (the differential test flagged 5 extra ast-grep
+findings, all `new this.constructor(...)` or `new x.constructor(...)`).
+
+### Reproduction
+
+```js
+// new-cap: ['error', { newIsCap: true, capIsNew: false, properties: true }]  (neostandard's options)
+new a.constructor(); new a.toString(); new a.valueOf(); new a.foo(); new constructor(); new hasOwnProperty()
+```
+
+| ESLint | Reported columns |
+|---|---|
+| 9.39.5 (this repo) | `63` only (`new a.foo()`) |
+| 10.17.0 (latest) | `7, 28, 46, 63, 74, 93` (all six) |
+
+In 9.39.5, `lib/rules/new-cap.js` builds the exception map with `newIsCapExceptions.reduce(invert, {})`
+and checks `allowedMap[calleeName]`. On a plain object, `allowedMap['constructor']` finds
+`Object.prototype.constructor`, so every `Object.prototype` member name counts as an exception.
+10.17.0 uses `new Set(config.newIsCapExceptions)`, which does not have the problem.
+
+### Impact and workaround
+
+- Under ESLint 9, `new x.constructor()` (a common pattern) is never reported, nor is any
+  other `Object.prototype` name.
+- The ast-grep port of `new-cap` mirrors the 9.x behaviour on purpose, so that the
+  differential test measures parity with the ESLint this repository uses. When the
+  repository moves to ESLint 10, drop the exclusion list in
+  `native/neostandard/rules/new-cap.yml`. The differential test will then show which
+  findings appear.
+
+### Recommendation
+
+Already fixed upstream; nothing to report.
 
 ---
 

@@ -1,0 +1,12 @@
+id: no-empty-pattern
+language: JavaScript
+severity: error
+message: Unexpected empty pattern.
+url: https://eslint.org/docs/latest/rules/no-empty-pattern
+metadata: { eslint: no-empty-pattern }
+rule:
+  any:
+    - kind: object_pattern
+      regex: '^\{\s*\}$'
+    - kind: array_pattern
+      regex: '^\[\s*\]$'

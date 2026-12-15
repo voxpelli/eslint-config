@@ -1,0 +1,30 @@
+id: prefer-regex-literals
+language: JavaScript
+severity: error
+message: Use a regular expression literal instead of the RegExp constructor.
+note: >-
+  Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping
+  (new RegExp(/x/)) is ported too. Unlike ESLint, a shadowed RegExp is not excluded.
+url: https://eslint.org/docs/latest/rules/prefer-regex-literals
+metadata: { eslint: prefer-regex-literals }
+utils:
+  static-string:
+    any:
+      - kind: string
+      - kind: template_string
+        not: { has: { kind: template_substitution, stopBy: end } }
+  static-args:
+    all:
+      - has: { nthChild: 1, any: [{ matches: static-string }, { kind: regex }] }
+      - not: { has: { nthChild: 2, not: { matches: static-string } } }
+      - not: { has: { nthChild: 3 } }
+rule:
+  any:
+    - kind: new_expression
+      all:
+        - has: { field: constructor, kind: identifier, regex: '^RegExp$' }
+        - has: { field: arguments, matches: static-args }
+    - kind: call_expression
+      all:
+        - has: { field: function, kind: identifier, regex: '^RegExp$' }
+        - has: { field: arguments, matches: static-args }

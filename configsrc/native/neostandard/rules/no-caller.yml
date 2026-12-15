@@ -1,0 +1,11 @@
+id: no-caller
+language: JavaScript
+severity: error
+message: Avoid arguments.callee and arguments.caller.
+url: https://eslint.org/docs/latest/rules/no-caller
+metadata: { eslint: no-caller }
+rule:
+  kind: member_expression
+  all:
+    - has: { field: object, kind: identifier, regex: '^arguments$' }
+    - has: { field: property, regex: '^(callee|caller)$' }

@@ -1,0 +1,5 @@
+# ast-grep project config for the neostandard-native distribution (experimental).
+# Rules are ports of neostandard ESLint rules; each records its source rule in
+# metadata.eslint and is graded by tools/differential.js (see LEDGER.md).
+ruleDirs:
+  - rules

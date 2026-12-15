@@ -1,0 +1,14 @@
+id: no-object-constructor
+language: JavaScript
+severity: error
+message: The object literal notation {} is preferable.
+url: https://eslint.org/docs/latest/rules/no-object-constructor
+metadata: { eslint: no-object-constructor }
+rule:
+  any:
+    - pattern: new Object()
+    - kind: new_expression
+      all:
+        - has: { field: constructor, kind: identifier, regex: '^Object$' }
+        - not: { has: { field: arguments, kind: arguments } }
+    - pattern: Object()

@@ -1,0 +1,29 @@
+id: yoda
+language: JavaScript
+severity: error
+message: Expected literal to be on the right side of the comparison.
+note: >-
+  neostandard configures yoda "never" (exceptRange false, onlyEquality false).
+url: https://eslint.org/docs/latest/rules/yoda
+metadata: { eslint: yoda }
+utils:
+  literal-like:
+    any:
+      - kind: string
+      - kind: number
+      - kind: 'true'
+      - kind: 'false'
+      - kind: 'null'
+      - kind: regex
+      - kind: template_string
+        not: { has: { kind: template_substitution, stopBy: end } }
+      - kind: unary_expression
+        all:
+          - has: { field: operator, regex: '^-$' }
+          - has: { field: argument, kind: number }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(===|==|!==|!=|<|<=|>|>=)$' }
+    - has: { field: left, matches: literal-like }
+    - not: { has: { field: right, matches: literal-like } }

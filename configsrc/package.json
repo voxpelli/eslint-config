@@ -26,11 +26,17 @@
     "test:unit": "node --test --test-reporter=spec 'test/unit/**/*.test.js' 'test/filesystem/**/*.test.js' test/conformance.test.js"
   },
   "dependencies": {
-    "smol-toml": "1.9.1"
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.0"
   },
   "devDependencies": {
+    "@ast-grep/cli": "0.51.4",
+    "@dprint/json": "0.28.3",
+    "@dprint/typescript": "0.104.2",
     "@types/node": "^22.19.3",
+    "@voxpelli/ast-grep-rules": "0.1.0",
     "@voxpelli/tsconfig": "^17.0.0",
+    "dprint": "0.67.1",
     "npm-run-all2": "^8.0.4",
     "typescript": "~6.0.3",
     "vscode-langservers-extracted": "^4.10.0"

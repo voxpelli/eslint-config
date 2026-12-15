@@ -1,0 +1,20 @@
+id: no-eval
+language: JavaScript
+severity: error
+message: eval can be harmful.
+note: >-
+  Unlike ESLint, this does not check whether eval is shadowed.
+url: https://eslint.org/docs/latest/rules/no-eval
+metadata: { eslint: no-eval }
+rule:
+  kind: call_expression
+  has:
+    field: function
+    any:
+      - { kind: identifier, regex: '^eval$' }
+      - kind: member_expression
+        all:
+          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global|self)$' }
+          - has: { field: property, regex: '^eval$' }
+      - kind: parenthesized_expression
+        has: { kind: sequence_expression, has: { kind: identifier, regex: '^eval$', nthChild: { position: 1, reverse: true } } }

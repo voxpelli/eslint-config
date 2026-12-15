@@ -1,0 +1,24 @@
+id: no-empty
+language: JavaScript
+severity: error
+message: Empty block statement.
+note: >-
+  neostandard sets allowEmptyCatch. Blocks that contain a comment are not empty.
+url: https://eslint.org/docs/latest/rules/no-empty
+metadata: { eslint: no-empty }
+rule:
+  any:
+    - kind: statement_block
+      regex: '^\{\s*\}$'
+      not:
+        any:
+          - inside: { kind: function_declaration }
+          - inside: { kind: function_expression }
+          - inside: { kind: generator_function_declaration }
+          - inside: { kind: generator_function }
+          - inside: { kind: arrow_function }
+          - inside: { kind: method_definition }
+          - inside: { kind: catch_clause }
+          - inside: { kind: class_static_block }
+    - kind: switch_statement
+      has: { field: body, regex: '^\{\s*\}$' }

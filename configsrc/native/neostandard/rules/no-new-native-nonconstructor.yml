@@ -1,0 +1,11 @@
+id: no-new-native-nonconstructor
+language: JavaScript
+severity: error
+message: Symbol and BigInt cannot be called with new.
+note: >-
+  Unlike ESLint, this does not check whether the name is shadowed by a local binding.
+url: https://eslint.org/docs/latest/rules/no-new-native-nonconstructor
+metadata: { eslint: no-new-native-nonconstructor }
+rule:
+  kind: new_expression
+  has: { field: constructor, kind: identifier, regex: '^(Symbol|BigInt)$' }

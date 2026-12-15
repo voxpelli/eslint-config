@@ -1,0 +1,34 @@
+id: use-isnan
+language: JavaScript
+severity: error
+message: Use the isNaN function to compare with NaN.
+note: >-
+  neostandard enables enforceForSwitchCase and enforceForIndexOf.
+url: https://eslint.org/docs/latest/rules/use-isnan
+metadata: { eslint: use-isnan }
+utils:
+  nan:
+    any:
+      - { kind: identifier, regex: '^NaN$' }
+      - pattern: Number.NaN
+rule:
+  any:
+    - kind: binary_expression
+      all:
+        - has: { field: operator, regex: '^(===|==|!==|!=|>|<|>=|<=)$' }
+        - any:
+            - has: { field: left, matches: nan }
+            - has: { field: right, matches: nan }
+    - kind: switch_statement
+      has: { field: value, has: { matches: nan } }
+    - kind: switch_case
+      has: { field: value, matches: nan }
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            kind: member_expression
+            has: { field: property, regex: '^(indexOf|lastIndexOf)$' }
+        - has:
+            field: arguments
+            has: { nthChild: 1, matches: nan }

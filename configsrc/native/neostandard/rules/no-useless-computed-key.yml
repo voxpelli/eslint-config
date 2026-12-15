@@ -1,0 +1,24 @@
+id: no-useless-computed-key
+language: JavaScript
+severity: error
+message: Unnecessarily computed property key.
+url: https://eslint.org/docs/latest/rules/no-useless-computed-key
+metadata: { eslint: no-useless-computed-key }
+utils:
+  literal-key:
+    kind: computed_property_name
+    has: { any: [{ kind: string }, { kind: number }] }
+rule:
+  any:
+    - kind: pair_pattern
+      has: { field: key, matches: literal-key, not: { regex: "^\\[\\s*['\"]__proto__['\"]\\s*\\]$" } }
+    - kind: pair
+      has: { field: key, matches: literal-key, not: { regex: "^\\[\\s*['\"]__proto__['\"]\\s*\\]$" } }
+    - kind: method_definition
+      inside: { kind: object }
+      has: { field: name, matches: literal-key }
+    - kind: method_definition
+      inside: { kind: class_body }
+      has: { field: name, matches: literal-key, not: { regex: "^\\[\\s*['\"]constructor['\"]\\s*\\]$" } }
+    - kind: field_definition
+      has: { field: property, matches: literal-key, not: { regex: "^\\[\\s*['\"](constructor|prototype)['\"]\\s*\\]$" } }

@@ -1,0 +1,25 @@
+id: no-undef-init
+language: JavaScript
+severity: error
+message: It's not necessary to initialize a variable to undefined.
+note: >-
+  Unlike ESLint, this does not check whether undefined is shadowed. Destructuring
+  declarators are reported too, as ESLint does (without a fix).
+url: https://eslint.org/docs/latest/rules/no-undef-init
+metadata: { eslint: no-undef-init }
+rule:
+  kind: variable_declarator
+  all:
+    - has:
+        field: value
+        any:
+          - kind: undefined
+          # (undefined), e.g. a JSDoc cast: ESLint sees through parentheses.
+          - kind: parenthesized_expression
+            has: { kind: undefined }
+            not: { has: { nthChild: 2 } }
+    - inside:
+        any:
+          - kind: variable_declaration
+          - kind: lexical_declaration
+            has: { field: kind, regex: '^let$' }

@@ -1,0 +1,11 @@
+id: no-delete-var
+language: JavaScript
+severity: error
+message: Variables should not be deleted.
+url: https://eslint.org/docs/latest/rules/no-delete-var
+metadata: { eslint: no-delete-var }
+rule:
+  kind: unary_expression
+  all:
+    - has: { field: operator, regex: '^delete$' }
+    - has: { field: argument, kind: identifier }

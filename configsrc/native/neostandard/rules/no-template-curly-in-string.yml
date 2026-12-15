@@ -1,0 +1,9 @@
+id: no-template-curly-in-string
+language: JavaScript
+severity: error
+message: Unexpected template string expression.
+url: https://eslint.org/docs/latest/rules/no-template-curly-in-string
+metadata: { eslint: no-template-curly-in-string }
+rule:
+  kind: string
+  regex: '\$\{[^}]+\}'

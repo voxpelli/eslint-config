@@ -1,0 +1,12 @@
+id: no-self-assign
+language: JavaScript
+severity: error
+message: Variable is assigned to itself.
+url: https://eslint.org/docs/latest/rules/no-self-assign
+metadata: { eslint: no-self-assign }
+rule:
+  any:
+    - pattern: $A = $A
+    - pattern: $A &&= $A
+    - pattern: $A ||= $A
+    - pattern: $A ??= $A

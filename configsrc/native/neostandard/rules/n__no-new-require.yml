@@ -1,0 +1,9 @@
+id: n/no-new-require
+language: JavaScript
+severity: error
+message: Unexpected use of new with require.
+url: https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules/no-new-require.md
+metadata: { eslint: n/no-new-require }
+rule:
+  kind: new_expression
+  has: { field: constructor, kind: identifier, regex: '^require$' }

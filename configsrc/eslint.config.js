@@ -3,8 +3,8 @@ import { voxpelli } from '../index.js';
 
 export default [
   ...voxpelli({
-    cliFiles: ['bin/**/*.js', 'test/helpers/crash-sync.js', 'test/integration/helpers/*.js', 'examples/**/*.js'],
-    ignores: ['conformance/**', 'sdk/**', 'site/**'],
+    cliFiles: ['bin/**/*.js', 'native/tools/**/*.js', 'test/helpers/crash-sync.js', 'test/integration/helpers/*.js', 'examples/**/*.js'],
+    ignores: ['conformance/**', 'native/fixtures/**', 'sdk/**', 'site/**'],
   }),
   {
     // JSON state, journals, fixtures and the LSP wire protocol distinguish null from

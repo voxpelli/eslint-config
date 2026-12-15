@@ -1,0 +1,8 @@
+id: symbol-description
+language: JavaScript
+severity: error
+message: Expected Symbol to have a description.
+url: https://eslint.org/docs/latest/rules/symbol-description
+metadata: { eslint: symbol-description }
+rule:
+  pattern: Symbol()

@@ -1,0 +1,23 @@
+id: no-throw-literal
+language: JavaScript
+severity: error
+message: Expected an error object to be thrown.
+url: https://eslint.org/docs/latest/rules/no-throw-literal
+metadata: { eslint: no-throw-literal }
+rule:
+  kind: throw_statement
+  has:
+    any:
+      - kind: string
+      - kind: number
+      - kind: 'true'
+      - kind: 'false'
+      - kind: 'null'
+      - kind: undefined
+      - kind: regex
+      - kind: template_string
+      - kind: object
+      - kind: array
+      - kind: binary_expression
+        not: { has: { field: operator, regex: '^(&&|\|\||\?\?)$' } }
+      - kind: unary_expression

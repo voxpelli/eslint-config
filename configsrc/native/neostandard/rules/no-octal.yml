@@ -1,0 +1,9 @@
+id: no-octal
+language: JavaScript
+severity: error
+message: Octal literals should not be used.
+url: https://eslint.org/docs/latest/rules/no-octal
+metadata: { eslint: no-octal }
+rule:
+  kind: number
+  regex: '^0[0-9]'

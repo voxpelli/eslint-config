@@ -1,0 +1,13 @@
+id: no-duplicate-case
+language: JavaScript
+severity: error
+message: Duplicate case label.
+url: https://eslint.org/docs/latest/rules/no-duplicate-case
+metadata: { eslint: no-duplicate-case }
+rule:
+  kind: switch_case
+  has: { field: value, pattern: $V }
+  follows:
+    stopBy: end
+    kind: switch_case
+    has: { field: value, pattern: $V }

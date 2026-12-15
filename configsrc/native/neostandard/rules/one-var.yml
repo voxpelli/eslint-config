@@ -1,0 +1,18 @@
+id: one-var
+language: JavaScript
+severity: error
+message: Split initialized declarations into multiple statements.
+note: >-
+  neostandard configures one-var { initialized: "never" }: like ESLint, a declaration with
+  more than one declarator and at least one initializer is reported, except in a for
+  statement's init.
+url: https://eslint.org/docs/latest/rules/one-var
+metadata: { eslint: one-var }
+rule:
+  any:
+    - kind: variable_declaration
+    - kind: lexical_declaration
+  all:
+    - has: { kind: variable_declarator, has: { field: value, regex: '[\s\S]' } }
+    - has: { kind: variable_declarator, precedes: { kind: variable_declarator, stopBy: end } }
+  not: { inside: { kind: for_statement, field: initializer } }

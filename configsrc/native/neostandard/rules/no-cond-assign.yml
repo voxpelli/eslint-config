@@ -1,0 +1,25 @@
+id: no-cond-assign
+language: JavaScript
+severity: error
+message: Expected a conditional expression and instead saw an assignment.
+note: >-
+  "except-parens", as ESLint implements it: in if/while/do-while/ternary tests the
+  assignment must be wrapped in a second pair of parentheses; in a for test, one pair.
+url: https://eslint.org/docs/latest/rules/no-cond-assign
+metadata: { eslint: no-cond-assign }
+rule:
+  kind: assignment_expression
+  any:
+    # if/while/do-while: the statement's own parentheses are the only ones.
+    - inside:
+        kind: parenthesized_expression
+        inside:
+          field: condition
+          any: [{ kind: if_statement }, { kind: while_statement }, { kind: do_statement }]
+    # for: an unparenthesized test.
+    - inside: { field: condition, kind: for_statement }
+    # ternary: unparenthesized, or parenthesized only once.
+    - inside: { field: condition, kind: ternary_expression }
+    - inside:
+        kind: parenthesized_expression
+        inside: { field: condition, kind: ternary_expression }

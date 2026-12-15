@@ -1,0 +1,14 @@
+id: no-unsafe-negation
+language: JavaScript
+severity: error
+message: Unexpected negating the left operand of a relational operator.
+url: https://eslint.org/docs/latest/rules/no-unsafe-negation
+metadata: { eslint: no-unsafe-negation }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(in|instanceof)$' }
+    - has:
+        field: left
+        kind: unary_expression
+        has: { field: operator, regex: '^!$' }

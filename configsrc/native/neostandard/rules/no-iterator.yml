@@ -1,0 +1,16 @@
+id: no-iterator
+language: JavaScript
+severity: error
+message: The '__iterator__' property is deprecated.
+url: https://eslint.org/docs/latest/rules/no-iterator
+metadata: { eslint: no-iterator }
+rule:
+  any:
+    - kind: member_expression
+      has: { field: property, regex: '^__iterator__$' }
+    - kind: subscript_expression
+      has:
+        field: index
+        any:
+          - { kind: string, regex: '^.__iterator__.$' }
+          - { kind: template_string, regex: '^.__iterator__.$' }

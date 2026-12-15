@@ -1,0 +1,22 @@
+id: object-shorthand
+language: JavaScript
+severity: warning
+message: Expected property shorthand.
+note: >-
+  neostandard configures object-shorthand ["warn", "properties"]. A string key naming the
+  same identifier ('a': a) and undefined: undefined are reported too, as ESLint does.
+url: https://eslint.org/docs/latest/rules/object-shorthand
+metadata: { eslint: object-shorthand }
+rule:
+  kind: pair
+  any:
+    - all:
+        - has:
+            field: key
+            any:
+              - { kind: property_identifier, pattern: $K }
+              - { kind: string, has: { kind: string_fragment, pattern: $K } }
+        - has: { field: value, kind: identifier, pattern: $K }
+    - all:
+        - has: { field: key, regex: "^(undefined|'undefined'|\"undefined\")$" }
+        - has: { field: value, kind: undefined }

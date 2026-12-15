@@ -1,0 +1,33 @@
+id: valid-typeof
+language: JavaScript
+severity: error
+message: Invalid typeof comparison value.
+note: >-
+  neostandard sets requireStringLiterals, so typeof may only be compared with valid
+  type-name string literals or another typeof expression.
+url: https://eslint.org/docs/latest/rules/valid-typeof
+metadata: { eslint: valid-typeof }
+utils:
+  typeof:
+    kind: unary_expression
+    has: { field: operator, regex: '^typeof$' }
+  valid-other:
+    any:
+      - kind: string
+        regex: "^['\"](symbol|undefined|object|boolean|number|string|function|bigint)['\"]$"
+      - kind: template_string
+        regex: "^`(symbol|undefined|object|boolean|number|string|function|bigint)`$"
+      - matches: typeof
+rule:
+  any:
+    - kind: binary_expression
+      all:
+        - has: { field: operator, regex: '^(===|==|!==|!=)$' }
+        - has: { field: left, matches: typeof }
+        - not: { has: { field: right, matches: valid-other } }
+      not: { has: { field: right, matches: typeof } }
+    - kind: binary_expression
+      all:
+        - has: { field: operator, regex: '^(===|==|!==|!=)$' }
+        - has: { field: right, matches: typeof }
+        - not: { has: { field: left, matches: valid-other } }

@@ -1,0 +1,19 @@
+id: no-compare-neg-zero
+language: JavaScript
+severity: error
+message: Do not compare against -0.
+url: https://eslint.org/docs/latest/rules/no-compare-neg-zero
+metadata: { eslint: no-compare-neg-zero }
+utils:
+  neg-zero:
+    kind: unary_expression
+    all:
+      - has: { field: operator, regex: '^-$' }
+      - has: { field: argument, kind: number, regex: '^(0+(\.0*)?|\.0+|0[xXoObB]0+)$' }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(>|>=|<|<=|==|===|!=|!==)$' }
+    - any:
+        - has: { field: left, matches: neg-zero }
+        - has: { field: right, matches: neg-zero }

@@ -1,0 +1,34 @@
+id: no-useless-constructor
+language: JavaScript
+severity: error
+message: Useless constructor.
+note: >-
+  An empty constructor in a base class, or a derived-class constructor whose only
+  statement passes its simple parameters (or a rest parameter, or arguments) to super
+  unchanged.
+url: https://eslint.org/docs/latest/rules/no-useless-constructor
+metadata: { eslint: no-useless-constructor }
+utils:
+  base-class-member:
+    inside: { kind: class_body, inside: { not: { has: { kind: class_heritage } } } }
+  derived-class-member:
+    inside: { kind: class_body, inside: { has: { kind: class_heritage } } }
+rule:
+  kind: method_definition
+  has: { field: name, regex: '^constructor$' }
+  any:
+    - all:
+        - matches: base-class-member
+        - has: { field: body, regex: '^\{\s*\}$' }
+    - all:
+        - matches: derived-class-member
+        - any:
+            - pattern:
+                context: 'class X extends Y { constructor ($$$P) { super($$$P) } }'
+                selector: method_definition
+            - pattern:
+                context: 'class X extends Y { constructor (...$R) { super(...$R) } }'
+                selector: method_definition
+            - pattern:
+                context: 'class X extends Y { constructor ($$$P) { super(...arguments) } }'
+                selector: method_definition

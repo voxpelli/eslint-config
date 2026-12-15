@@ -1,0 +1,8 @@
+id: no-with
+language: JavaScript
+severity: error
+message: Unexpected use of 'with' statement.
+url: https://eslint.org/docs/latest/rules/no-with
+metadata: { eslint: no-with }
+rule:
+  kind: with_statement

@@ -1,0 +1,14 @@
+id: eqeqeq
+language: JavaScript
+severity: error
+message: Expected '===' and instead saw '=='.
+note: >-
+  neostandard configures eqeqeq "always" with { null: "ignore" }.
+url: https://eslint.org/docs/latest/rules/eqeqeq
+metadata: { eslint: eqeqeq }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(==|!=)$' }
+    - not: { has: { field: left, kind: 'null' } }
+    - not: { has: { field: right, kind: 'null' } }

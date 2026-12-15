@@ -1,0 +1,12 @@
+id: no-self-compare
+language: JavaScript
+severity: error
+message: Comparing to itself is potentially pointless.
+url: https://eslint.org/docs/latest/rules/no-self-compare
+metadata: { eslint: no-self-compare }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(===|==|!==|!=|>|<|>=|<=)$' }
+    - has: { field: left, pattern: $A }
+    - has: { field: right, pattern: $A }

@@ -1,0 +1,20 @@
+id: no-useless-rename
+language: JavaScript
+severity: error
+message: Unnecessarily renamed binding.
+url: https://eslint.org/docs/latest/rules/no-useless-rename
+metadata: { eslint: no-useless-rename }
+rule:
+  any:
+    - kind: import_specifier
+      all:
+        - has: { field: name, pattern: $N }
+        - has: { field: alias, pattern: $N }
+    - kind: export_specifier
+      all:
+        - has: { field: name, pattern: $N }
+        - has: { field: alias, pattern: $N }
+    - kind: pair_pattern
+      all:
+        - has: { field: key, kind: property_identifier, pattern: $K }
+        - has: { field: value, kind: identifier, pattern: $K }
