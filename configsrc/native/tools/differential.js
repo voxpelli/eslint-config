@@ -11,15 +11,20 @@
 // native/package.json. The real corpus is the parent repository's node_modules: files
 // only, never executed.
 //
-//   node native/tools/differential.js [--corpus fixtures|real|all] [--out evidence/differential.json]
+//   node native/tools/differential.js [--corpus fixtures|real|all] [--rules id,id] [--out evidence/differential.json]
+//
+// --rules limits the run to the named ESLint rule ids (rule files are named after the id,
+// with "/" as "__"). Only those rule files are read and scanned, so a run is not affected
+// by other rule files being edited at the same time. --out is for full runs only.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 import {
-  readdir, readFile, stat, writeFile,
+  copyFile, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile,
 } from 'node:fs/promises';
 
 import { ESLint } from 'eslint';
@@ -46,13 +51,17 @@ const JS_FILE = /\.(?:c|m)?js$/;
  *   operand; no-return-assign reports the enclosing return or arrow function.
  */
 
-/** @returns {Promise<PortedRule[]>} */
-export async function loadPortedRules () {
+/**
+ * @param {string[]} [only] ESLint rule ids to load; all rule files when omitted
+ * @returns {Promise<PortedRule[]>}
+ */
+export async function loadPortedRules (only) {
+  const wanted = only && new Set(only.map(id => `${id.replaceAll('/', '__')}.yml`));
   const dir = path.join(DISTRIBUTION, 'rules');
   /** @type {PortedRule[]} */
   const rules = [];
   for (const name of (await readdir(dir)).toSorted()) {
-    if (!name.endsWith('.yml')) continue;
+    if (!name.endsWith('.yml') || (wanted && !wanted.has(name))) continue;
     const rule = parseYaml(await readFile(path.join(dir, name), 'utf8'));
     rules.push({ eslint: rule.metadata?.eslint ?? rule.id, file: name, id: rule.id, reportAt: rule.metadata?.reportAt });
   }
@@ -176,26 +185,36 @@ export async function runEslint (files, enabled) {
 export async function runAstGrep (files, byId) {
   /** @type {Findings} */
   const findings = new Map();
-  for (let index = 0; index < files.length; index += 500) {
-    const chunk = files.slice(index, index + 500);
-    let stdout;
-    try {
-      ({ stdout } = await run(AST_GREP, ['scan', '--config', path.join(DISTRIBUTION, 'sgconfig.yml'), '--json=stream', ...chunk], { cwd: REPO_ROOT, maxBuffer: 256 * 1024 * 1024 }));
-    } catch (err) {
+  // Scan with exactly the rules under test: a private copy of their files, so concurrent
+  // edits to other rule files cannot break or change this run.
+  const workDir = await mkdtemp(path.join(os.tmpdir(), 'differential-'));
+  await mkdir(path.join(workDir, 'rules'));
+  for (const rule of byId.values()) await copyFile(path.join(DISTRIBUTION, 'rules', rule.file), path.join(workDir, 'rules', rule.file));
+  await writeFile(path.join(workDir, 'sgconfig.yml'), 'ruleDirs:\n  - rules\n');
+  try {
+    for (let index = 0; index < files.length; index += 500) {
+      const chunk = files.slice(index, index + 500);
+      let stdout;
+      try {
+        ({ stdout } = await run(AST_GREP, ['scan', '--config', path.join(workDir, 'sgconfig.yml'), '--json=stream', ...chunk], { cwd: REPO_ROOT, maxBuffer: 256 * 1024 * 1024 }));
+      } catch (err) {
       // ast-grep exits 1 when it reports error-severity findings; stdout is still complete.
-      const failure = /** @type {{ code?: number, stdout?: string, stderr?: string }} */ (err);
-      if (failure.code !== 1 || failure.stdout === undefined) throw err;
-      stdout = failure.stdout;
+        const failure = /** @type {{ code?: number, stdout?: string, stderr?: string }} */ (err);
+        if (failure.code !== 1 || failure.stdout === undefined) throw err;
+        stdout = failure.stdout;
+      }
+      for (const line of stdout.split('\n')) {
+        if (!line) continue;
+        const match = JSON.parse(line);
+        const rule = byId.get(match.ruleId);
+        const anchor = rule?.reportAt?.match(/^([A-Z_]+)\.(start|end)$/);
+        const range = anchor?.[1] ? match.metaVariables.single[anchor[1]].range : match.range;
+        const reportLine = anchor?.[2] === 'end' ? range.end.line : range.start.line;
+        add(findings, rule?.eslint ?? match.ruleId, `${path.relative(REPO_ROOT, path.resolve(REPO_ROOT, match.file))}:${reportLine + 1}`);
+      }
     }
-    for (const line of stdout.split('\n')) {
-      if (!line) continue;
-      const match = JSON.parse(line);
-      const rule = byId.get(match.ruleId);
-      const anchor = rule?.reportAt?.match(/^([A-Z_]+)\.(start|end)$/);
-      const range = anchor?.[1] ? match.metaVariables.single[anchor[1]].range : match.range;
-      const reportLine = anchor?.[2] === 'end' ? range.end.line : range.start.line;
-      add(findings, rule?.eslint ?? match.ruleId, `${path.relative(REPO_ROOT, path.resolve(REPO_ROOT, match.file))}:${reportLine + 1}`);
-    }
+  } finally {
+    await rm(workDir, { force: true, recursive: true });
   }
   return findings;
 }
@@ -273,8 +292,12 @@ export function statusFor (corpora, id) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, out: { type: 'string' } } });
-  const rules = await loadPortedRules();
+  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, out: { type: 'string' }, rules: { type: 'string' } } });
+  const only = values.rules?.split(',').map(id => id.trim()).filter(Boolean);
+  if (only && values.out) throw new Error('--out is for full runs; do not combine it with --rules');
+  const rules = await loadPortedRules(only);
+  const missing = only?.filter(id => rules.every(rule => rule.eslint !== id)) ?? [];
+  if (missing.length > 0) throw new Error(`no rule file for: ${missing.join(', ')}`);
   /** @type {Array<Awaited<ReturnType<typeof compareCorpus>>>} */
   const corpora = [];
   if (values.corpus !== 'real') corpora.push(await compareCorpus('fixtures', await fixtureCorpus(), rules));
