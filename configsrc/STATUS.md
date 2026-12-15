@@ -128,15 +128,16 @@ ast-grep port now sets `files` to those kinds, dprint excludes the rest through
 refuse a port or a dprint config that reads more. So `.jsx`, `.ts` and every other kind are
 exactly the upstream ESLint config, with no ast-grep findings and no formatting. Before this,
 neostandard-native handed `.jsx` to ast-grep and dprint unmeasured. Every evidence file also
-records the digests of both lockfiles, so an ESLint plugin update or a changed real corpus makes
-it stale. Re-measured that way, no ownership changed.
+records the digests of both lockfiles, so an ESLint plugin update, or a lockfile change to the
+packages the real corpus is read from, makes it stale. A `node_modules` that drifts from an
+unchanged lockfile still goes unseen. Re-measured that way, no ownership changed.
 
 **voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
 ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 77 of its
-563 rules moved (70 to ast-grep, 7 to tsc), no dprint. It cannot extend neostandard-native's
+563 rules moved (70 to ast-grep, 7 to tsc), no dprint. It does not extend neostandard-native's
 manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
-ports by path.
+ports by path. Splitting the base into a core and a full manifest would also work today.
 
 Ports that check dprint output are inherited only on a measurement of this layer's own dprint
 output, under voxpelli's options (`differential.js --layer voxpelli --inherited`,

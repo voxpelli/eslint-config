@@ -123,15 +123,20 @@ export async function freshEvidence (sources) {
  * @returns {Promise<void>}
  */
 export async function assertHandOff (distribution, ports, dprintFiles) {
-  /** @type {unknown[][]|undefined} */
+  // dprint replaces an inherited typescript.associations rather than merging it (measured on
+  // 0.67.1), so the list in effect is the nearest one along the chain, the distribution's own first.
+  /** @type {unknown[]|undefined} */
   let associations;
   if (dprintFiles.length) {
     associations = [];
     for (const file of dprintFiles) {
       const { config } = ts.parseConfigFileTextToJson(file, await readFile(file, 'utf8'));
-      associations.push(config?.typescript?.associations ?? []);
+      if (Array.isArray(config?.typescript?.associations)) {
+        associations = config.typescript.associations;
+        break;
+      }
     }
   }
-  const problems = handOffProblems(ports, associations?.flat());
+  const problems = handOffProblems(ports, associations);
   if (problems.length) throw new Error(`${distribution} hands off more file kinds than were measured:\n  ${problems.join('\n  ')}`);
 }

@@ -2,8 +2,9 @@
 # leave formatting to a tool of their own. A sibling of voxpelli-native over neostandard-native.
 #
 # It does not extend ../neostandard/.config-src: that would inherit dprint.json, and a manifest
-# cannot drop an inherited output before C2's `remove` (ADR 0016). It reuses the base's ast-grep
-# ports anyway, by path, from its generated sgconfig.yml.
+# cannot drop an inherited output before C2's `remove`. Splitting the base into a core manifest
+# would also work, but this layer replaces both core outputs anyway (ADR 0016). It runs the
+# base's ast-grep ports by path, from its generated sgconfig.yml.
 version = 1
 
 [sources]

@@ -50,14 +50,20 @@ producer side, and consumers need nothing beyond `extends`. A second, sibling la
 voxpelli-nostyle-native, came out of the same generator with one new descriptor field, the
 upstream's arguments (ADR 0016). That is two layers' evidence against a `layers` key.
 
-It also found the first concrete demand for **`remove`** (deferred to C2). A no-style layer must not
-inherit the base's `dprint.json`, and a manifest cannot drop an inherited output. So
-voxpelli-nostyle-native does not extend the base's manifest; it lists its own outputs and runs
-the base's ast-grep ports by path. Still open before deciding C2:
+**Reading against the C2 entry criteria.** The first criterion asks for a real derived
+distribution that *needs selection*. voxpelli-nostyle-native is that "no style" variant, and it
+needed none: it is a separate distribution, chosen by which manifest a project extends. It did
+show weak demand for **`remove`**. It must not inherit the base's `dprint.json`, and a manifest
+cannot drop an inherited output, so it lists its own outputs and runs the base's ast-grep ports
+by path. Splitting the base into a core manifest plus a full one would also work with today's
+grammar (ADR 0016). So far, the evidence does not justify starting C2. Still open:
 - whether a layer over a layer is needed (the generator refuses it today);
 - whether sibling layers should share their own ports (voxpelli-nostyle-native would need a copy
   of voxpelli-native's two `object-shorthand` ports, so ESLint keeps that rule there);
-- measuring `.jsx`, so that file kind can be handed off at all (ADR 0016 keeps it in ESLint).
+- measuring `.jsx`, so that file kind can be handed off at all (ADR 0016 keeps it in ESLint);
+- whether voxpelli-native should become a layer over voxpelli-nostyle-native (style on top of
+  no-style). That would be real demand for a layer over a layer, and would let the two share
+  their `object-shorthand` ports.
 
 ## Open questions
 

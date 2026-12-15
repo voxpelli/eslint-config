@@ -30,13 +30,15 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
      `!**/*.cts`). A layer that extends it inherits the exclusions.
    - Both generators assert the invariant (`assertHandOff` in `tools/evidence.js`). A port
      without `files`, a glob that selects another kind, or a dprint config that formats another
-     kind fails generation.
+     kind fails generation. A layer's own `typescript.associations` replaces the base's in
+     dprint (measured on 0.67.1), so the check reads the nearest list along the chain.
 
    `.jsx`, `.ts` and every other kind keep every rule in ESLint and get no ast-grep findings and
    no formatting. To hand off `.jsx`, add `.jsx` fixtures and measure them; no rule is moved
    there before that.
 2. **The lockfiles are inputs of every measurement.** `package-lock.json` at the repository root
-   pins ESLint, neostandard, their plugins and the real corpus. `native/package-lock.json` pins
+   pins ESLint, neostandard, their plugins and the packages the real corpus is read from. A
+   `node_modules` that drifts from an unchanged lockfile is still not detected. `native/package-lock.json` pins
    ast-grep, dprint and its plugins. Both are digested into every evidence file's `inputs`. Any
    dependency change makes all evidence stale, including changes that do not matter; re-measuring
    is the price of knowing.
@@ -58,11 +60,18 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
    "formatted" ports (measured on dprint output), so the planner inherits none of them. It ships
    voxpelli-native's `tsconfig.json`, so tsc owns the same rules as there. It has no ports of its
    own.
-5. **Its manifest does not extend neostandard-native's.** Extending would inherit `dprint.json`,
-   and a manifest cannot drop an inherited output: `remove` is deferred to C2, and a manifest
-   using it is rejected. So `voxpelli-nostyle/.config-src` lists its own three outputs. Its
-   generated `sgconfig.yml` runs the base's ast-grep ports by relative path, which needs no
-   manifest inheritance.
+5. **Its manifest does not extend neostandard-native's.** Extending it would inherit
+   `dprint.json`, and a manifest cannot drop an inherited output: `remove` is deferred to C2,
+   and a manifest using it is rejected. So `voxpelli-nostyle/.config-src` lists its own three
+   outputs. Its generated `sgconfig.yml` runs the base's ast-grep ports by relative path, which
+   needs no manifest inheritance.
+
+   Today's grammar has an alternative: split the base into a core manifest without
+   `dprint.json`, and a full manifest that extends the core and adds `dprint.json`. A no-style
+   sibling then extends the core. Verified with `configsrc resolve` on a scratch project: the
+   sibling resolves to the core's outputs only, and the full manifest to all three. It is not
+   applied here, because this layer replaces both of the core's outputs anyway, so extending the
+   core would add only provenance.
 
 ## Consequences
 
@@ -80,13 +89,14 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
   - neither engine reports `@stylistic/quotes`;
   - ESLint reports `yoda` in `.ts` only;
   - tsc reports the `const` assignment.
-- **Evidence for C2 (`remove`).** The first layer that turns a policy dimension off cannot be
-  expressed with `extends` alone. It either duplicates the base's other mappings, as here, or
-  needs `remove`. That is concrete demand for `remove`, which the spec defers. The duplication
-  here is three lines; for a base with many outputs, or one that adds outputs later, it would
-  drift.
+- **Evidence for C2 (`remove`), weak.** A layer that turns a policy dimension off cannot inherit
+  the whole base. It has three options: list its own outputs, as here; extend a core manifest
+  that the base is split into; or use `remove`, which C2 would add. The first two work today. So
+  this is demand for `remove` only where the base's author will not split it.
 - **Evidence for C2 (`layers`/`sets`).** The generator needed no change in kind for a second
-  layer, only the upstream's arguments, so a format-level `layers` key is still not needed.
+  layer, only the upstream's arguments, so a format-level `layers` key is still not needed. The
+  no-style variant also needed no **selection** (`sets`, `defaults`): it is a separate
+  distribution, chosen by which manifest a project extends.
   Sharing ports between sibling layers is not supported. voxpelli-native's two `object-shorthand`
   ports would have to be copied to voxpelli-nostyle-native. The layer ships without them, and
   ESLint keeps `object-shorthand`.

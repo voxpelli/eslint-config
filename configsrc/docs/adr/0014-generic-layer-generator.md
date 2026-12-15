@@ -1,6 +1,6 @@
 # ADR 0014: A generic layer generator, scoped hand-offs and evidence that can go stale
 
-**Status:** Accepted (experiment) · **Date:** 2026-12-15
+**Status:** Accepted (experiment), the open `.jsx` and lockfile gaps closed by [ADR 0016](0016-measured-file-kinds.md) · **Date:** 2026-12-15
 
 ## Context
 
