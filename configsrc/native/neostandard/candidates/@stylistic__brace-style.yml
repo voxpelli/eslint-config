@@ -1,0 +1,49 @@
+id: '@stylistic__brace-style'
+language: JavaScript
+severity: error
+message: Closing curly brace does not appear on the same line as the subsequent block.
+note: >-
+  "1tbs" with allowSingleLine, checked on dprint output (metadata.corpus: formatted). dprint
+  already fixes almost everything this rule reports; it leaves three shapes, which are the ones
+  implemented (everything else relies on dprint's output, see gaps).
+  (1) `}` and the next `else`/`catch`/`finally` on different lines because a line comment (or a
+  block comment with a newline) sits between them: reported at the comment, which dprint always
+  moves onto the `}` line. (2) An `if` whose consequence is a single-line `{ ... }` block (dprint
+  keeps these braces around for/while/if bodies) followed by `else` on the next line: found by
+  looking at the first line of the `if` text, so a condition spanning several lines is not seen,
+  nor is an `else` inside the single-line block. (3) `{` of a class body on a line of its own
+  after a multi-line class header, found with a regular expression on the text before the first
+  `{` of the class (a `{` earlier in the header hides it). Gaps: a block comment followed by a
+  newline before `else`; `{` on its own line for anything but classes; `{` followed by a
+  statement and `}` preceded by one on the same line (dprint always splits those). Both
+  comments in a gap are not considered, only the first.
+url: https://eslint.org/docs/latest/rules/brace-style
+metadata: { eslint: '@stylistic/brace-style', corpus: formatted }
+rule:
+  any:
+    # (1) a line comment (or multi-line block comment) between the closing brace and the keyword
+    - kind: comment
+      any:
+        - regex: '^//'
+        - regex: '\n'
+      follows:
+        any: [{ kind: statement_block }, { kind: catch_clause }]
+      precedes:
+        any: [{ kind: else_clause }, { kind: catch_clause }, { kind: finally_clause }]
+        stopBy: { not: { kind: comment } }
+      inside:
+        any: [{ kind: if_statement }, { kind: try_statement }]
+    # (2) single-line consequence block followed by `else` on the next line
+    - kind: statement_block
+      regex: '^\{[^\n]*\}$'
+      precedes: { kind: else_clause }
+      inside:
+        field: consequence
+        kind: if_statement
+        regex: '^[^\n]*\}[ \t]*\r?\n[ \t]*else\b'
+        not: { regex: '^[^\n]*\}[ \t]*else\b' }
+    # (3) class body brace on its own line
+    - kind: class_body
+      inside:
+        any: [{ kind: class_declaration }, { kind: class }]
+        regex: '^[^{]*\r?\n[ \t]*\{'

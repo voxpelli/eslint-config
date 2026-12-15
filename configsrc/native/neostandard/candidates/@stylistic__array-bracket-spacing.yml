@@ -1,0 +1,22 @@
+id: '@stylistic__array-bracket-spacing'
+language: JavaScript
+severity: error
+message: There should be no space after '[' or before ']'.
+note: >-
+  "never", checked on dprint output (metadata.corpus: formatted). dprint already removes spaces
+  next to brackets; what it leaves are spaces next to a block comment, as in `[/* c */ 1]` and
+  `[1 /* c */]`, which ESLint counts as space between the bracket and the first or last token.
+  Only the same-line rule applies: a newline between bracket and token is never reported. Gaps:
+  an array with both an opening and a closing violation is one finding here and two in ESLint;
+  a last element that is a regular expression ending in `*/` (such as /a*/) before a comment;
+  the report is at the array's first line, so a multi-line array whose closing bracket has a
+  violation would be reported on the wrong line (dprint puts the bracket of a multi-line array
+  on its own line, so none was found).
+url: https://eslint.org/docs/latest/rules/array-bracket-spacing
+metadata: { eslint: '@stylistic/array-bracket-spacing', corpus: formatted }
+rule:
+  all:
+    - any: [{ kind: array }, { kind: array_pattern }]
+    - any:
+      - regex: '^\[(?:/\*(?:[^*\n]|\*+[^*/\n])*\*+/)*[ \t]+(?:/\*(?:[^*\n]|\*+[^*/\n])*\*+/[ \t]*)*(?:[^ \t\r\n/]|/[^*/])'
+      - regex: '(?:[^ \t\r\n/]|[^*\s]/)(?:[ \t]|/\*(?:[^*\n]|\*+[^*/\n])*\*+/)*[ \t](?:[ \t]|/\*(?:[^*\n]|\*+[^*/\n])*\*+/)*\]$'
