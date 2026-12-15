@@ -364,7 +364,7 @@ status: drift        (exit 1)</code></pre>
       <div class="row" role="listitem"><strong>dprint</strong><div class="bar" style="width:20.1%"></div><em><!--t:dprint-->owns 31 of 47 @stylistic rules; 2 are true conflicts (generator and yield star spacing)<!--/t--></em></div>
       <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar" style="width:24.7%"></div><em><!--t:residual-->38 rules ESLint still enforces<!--/t--></em></div>
     </div>
-    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer, voxpelli-native, extends it through <code>.config-src</code> and moves 112 of its 615 rules: 72 to ast-grep (71 inherited ports, plus one it configures differently, which rebinds the base port without copying it), 31 to its own dprint settings, 9 to the TypeScript checker. A check syncs projects one and two <code>extends</code> levels deep with the real CLI and runs all four engines: 15 of 15 pass. Nothing here is published.</p>
+    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer, voxpelli-native, extends it through <code>.config-src</code> and moves 122 of its 615 rules: 82 to ast-grep (81 inherited ports, ten of them measured again on its own formatting, plus one it configures differently, which rebinds the base port without copying it), 31 to its own dprint settings, 9 to the TypeScript checker. A check syncs projects one and two <code>extends</code> levels deep with the real CLI and runs all four engines: 15 of 15 pass. Nothing here is published.</p>
   </div>
 </section>
 

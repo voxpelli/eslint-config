@@ -1,0 +1,459 @@
+{
+  "corpora": [
+    {
+      "digest": "sha256:f9efad5bc39e1e3b0272382243273be067696993ee716f2985c3d024798ae296",
+      "excludedUnparsable": 0,
+      "files": 2,
+      "name": "fixtures-formatted",
+      "perRule": {
+        "@stylistic/array-bracket-spacing": {
+          "agree": 10,
+          "astGrep": 10,
+          "astGrepOnly": [],
+          "eslint": 10,
+          "eslintOnly": []
+        },
+        "@stylistic/block-spacing": {
+          "agree": 15,
+          "astGrep": 15,
+          "astGrepOnly": [],
+          "eslint": 15,
+          "eslintOnly": []
+        },
+        "@stylistic/brace-style": {
+          "agree": 13,
+          "astGrep": 13,
+          "astGrepOnly": [],
+          "eslint": 13,
+          "eslintOnly": []
+        },
+        "@stylistic/multiline-ternary": {
+          "agree": 16,
+          "astGrep": 16,
+          "astGrepOnly": [],
+          "eslint": 16,
+          "eslintOnly": []
+        },
+        "@stylistic/no-extra-parens": {
+          "agree": 44,
+          "astGrep": 44,
+          "astGrepOnly": [],
+          "eslint": 44,
+          "eslintOnly": []
+        },
+        "@stylistic/no-mixed-operators": {
+          "agree": 28,
+          "astGrep": 28,
+          "astGrepOnly": [],
+          "eslint": 28,
+          "eslintOnly": []
+        },
+        "@stylistic/quote-props": {
+          "agree": 0,
+          "astGrep": 5,
+          "astGrepOnly": [
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:25",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:4",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:5",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:6",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:7"
+          ],
+          "eslint": 4,
+          "eslintOnly": [
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:2",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:2",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:2",
+            "configsrc/native/.work/fixtures-formatted-voxpelli/batch-d1.js:31"
+          ]
+        },
+        "@stylistic/quotes": {
+          "agree": 16,
+          "astGrep": 16,
+          "astGrepOnly": [],
+          "eslint": 16,
+          "eslintOnly": []
+        },
+        "@stylistic/rest-spread-spacing": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "@stylistic/semi-spacing": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "@stylistic/spaced-comment": {
+          "agree": 27,
+          "astGrep": 27,
+          "astGrepOnly": [],
+          "eslint": 27,
+          "eslintOnly": []
+        },
+        "@stylistic/wrap-iife": {
+          "agree": 18,
+          "astGrep": 18,
+          "astGrepOnly": [],
+          "eslint": 18,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:1b78c859cee4d026f8f036c699c811ccc4bba9442c7da43a91e9781dc4e923ca",
+      "excludedUnparsable": 0,
+      "files": 5110,
+      "name": "formatted",
+      "perRule": {
+        "@stylistic/array-bracket-spacing": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "@stylistic/block-spacing": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "@stylistic/brace-style": {
+          "agree": 52,
+          "astGrep": 52,
+          "astGrepOnly": [],
+          "eslint": 52,
+          "eslintOnly": []
+        },
+        "@stylistic/multiline-ternary": {
+          "agree": 132,
+          "astGrep": 132,
+          "astGrepOnly": [],
+          "eslint": 132,
+          "eslintOnly": []
+        },
+        "@stylistic/no-extra-parens": {
+          "agree": 240,
+          "astGrep": 240,
+          "astGrepOnly": [],
+          "eslint": 240,
+          "eslintOnly": []
+        },
+        "@stylistic/no-mixed-operators": {
+          "agree": 618,
+          "astGrep": 618,
+          "astGrepOnly": [],
+          "eslint": 618,
+          "eslintOnly": []
+        },
+        "@stylistic/quote-props": {
+          "agree": 0,
+          "astGrep": 931,
+          "astGrepOnly": [
+            "configsrc/native/.work/dprint-voxpelli/00008-applyDecs2203.js:35",
+            "configsrc/native/.work/dprint-voxpelli/00008-applyDecs2203.js:36",
+            "configsrc/native/.work/dprint-voxpelli/00009-applyDecs2203R.js:37",
+            "configsrc/native/.work/dprint-voxpelli/00009-applyDecs2203R.js:38",
+            "configsrc/native/.work/dprint-voxpelli/00010-applyDecs2301.js:41",
+            "configsrc/native/.work/dprint-voxpelli/00010-applyDecs2301.js:42",
+            "configsrc/native/.work/dprint-voxpelli/00019-asyncIterator.js:33",
+            "configsrc/native/.work/dprint-voxpelli/00019-asyncIterator.js:42",
+            "configsrc/native/.work/dprint-voxpelli/00057-decorate.js:54",
+            "configsrc/native/.work/dprint-voxpelli/00067-applyDecs2203.js:35",
+            "configsrc/native/.work/dprint-voxpelli/00067-applyDecs2203.js:36",
+            "configsrc/native/.work/dprint-voxpelli/00068-applyDecs2203R.js:37",
+            "configsrc/native/.work/dprint-voxpelli/00068-applyDecs2203R.js:38",
+            "configsrc/native/.work/dprint-voxpelli/00069-applyDecs2301.js:41",
+            "configsrc/native/.work/dprint-voxpelli/00069-applyDecs2301.js:42",
+            "configsrc/native/.work/dprint-voxpelli/00078-asyncIterator.js:33",
+            "configsrc/native/.work/dprint-voxpelli/00078-asyncIterator.js:42",
+            "configsrc/native/.work/dprint-voxpelli/00116-decorate.js:54",
+            "configsrc/native/.work/dprint-voxpelli/00132-interopRequireDefault.js:3",
+            "configsrc/native/.work/dprint-voxpelli/00133-interopRequireWildcard.js:9",
+            "configsrc/native/.work/dprint-voxpelli/00157-regeneratorRuntime.js:19",
+            "configsrc/native/.work/dprint-voxpelli/00157-regeneratorRuntime.js:20",
+            "configsrc/native/.work/dprint-voxpelli/00157-regeneratorRuntime.js:21",
+            "configsrc/native/.work/dprint-voxpelli/00157-regeneratorRuntime.js:22",
+            "configsrc/native/.work/dprint-voxpelli/00157-regeneratorRuntime.js:31"
+          ],
+          "eslint": 1629,
+          "eslintOnly": [
+            "configsrc/native/.work/dprint-voxpelli/00262-index.js:2218",
+            "configsrc/native/.work/dprint-voxpelli/00262-index.js:2219",
+            "configsrc/native/.work/dprint-voxpelli/00263-index.mjs:2214",
+            "configsrc/native/.work/dprint-voxpelli/00263-index.mjs:2215",
+            "configsrc/native/.work/dprint-voxpelli/00290-match-graph.cjs:31",
+            "configsrc/native/.work/dprint-voxpelli/00305-index.cjs:17",
+            "configsrc/native/.work/dprint-voxpelli/00316-parser-selector.cjs:9",
+            "configsrc/native/.work/dprint-voxpelli/00317-parser.cjs:29",
+            "configsrc/native/.work/dprint-voxpelli/00343-GeneralEnclosed.cjs:52",
+            "configsrc/native/.work/dprint-voxpelli/00343-GeneralEnclosed.cjs:8",
+            "configsrc/native/.work/dprint-voxpelli/00402-create.cjs:199",
+            "configsrc/native/.work/dprint-voxpelli/00402-create.cjs:210",
+            "configsrc/native/.work/dprint-voxpelli/00426-match-graph.js:29",
+            "configsrc/native/.work/dprint-voxpelli/00441-index.js:15",
+            "configsrc/native/.work/dprint-voxpelli/00452-parser-selector.js:7",
+            "configsrc/native/.work/dprint-voxpelli/00453-parser.js:26",
+            "configsrc/native/.work/dprint-voxpelli/00479-GeneralEnclosed.js:50",
+            "configsrc/native/.work/dprint-voxpelli/00479-GeneralEnclosed.js:6",
+            "configsrc/native/.work/dprint-voxpelli/00538-create.js:197",
+            "configsrc/native/.work/dprint-voxpelli/00538-create.js:208",
+            "configsrc/native/.work/dprint-voxpelli/00593-is-default-value.js:10",
+            "configsrc/native/.work/dprint-voxpelli/00593-is-default-value.js:10",
+            "configsrc/native/.work/dprint-voxpelli/00594-limit-long-syntax.js:16",
+            "configsrc/native/.work/dprint-voxpelli/00596-no-repeated-options.js:12",
+            "configsrc/native/.work/dprint-voxpelli/00596-no-repeated-options.js:13"
+          ]
+        },
+        "@stylistic/quotes": {
+          "agree": 288,
+          "astGrep": 288,
+          "astGrepOnly": [],
+          "eslint": 288,
+          "eslintOnly": []
+        },
+        "@stylistic/rest-spread-spacing": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "@stylistic/semi-spacing": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 123,
+          "eslintOnly": [
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:143",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:170",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:171",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:185",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:313",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:46",
+            "configsrc/native/.work/dprint-voxpelli/04562-index.js:471",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1382",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1384",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1387",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1390",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1398",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1400",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1464",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1501",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1505",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1508",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1515",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1519",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1521",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1525",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1529",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1548",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1556",
+            "configsrc/native/.work/dprint-voxpelli/04843-index.cjs:1558"
+          ]
+        },
+        "@stylistic/spaced-comment": {
+          "agree": 738,
+          "astGrep": 738,
+          "astGrepOnly": [],
+          "eslint": 738,
+          "eslintOnly": []
+        },
+        "@stylistic/wrap-iife": {
+          "agree": 78,
+          "astGrep": 78,
+          "astGrepOnly": [],
+          "eslint": 78,
+          "eslintOnly": []
+        }
+      }
+    }
+  ],
+  "rules": {
+    "@stylistic/array-bracket-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "never"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/block-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/brace-style": {
+      "astGrepRule": "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "1tbs",
+        {
+          "allowSingleLine": true
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/multiline-ternary": {
+      "astGrepRule": "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always-multiline"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/no-extra-parens": {
+      "astGrepRule": "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "functions"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/no-mixed-operators": {
+      "astGrepRule": "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        {
+          "groups": [
+            [
+              "==",
+              "!=",
+              "===",
+              "!==",
+              ">",
+              ">=",
+              "<",
+              "<="
+            ],
+            [
+              "&&",
+              "||"
+            ],
+            [
+              "in",
+              "instanceof"
+            ]
+          ],
+          "allowSamePrecedence": true
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/quote-props": {
+      "astGrepRule": "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "as-needed",
+        {
+          "keywords": true,
+          "numbers": true,
+          "unnecessary": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "@stylistic/quotes": {
+      "astGrepRule": "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "single",
+        {
+          "allowTemplateLiterals": "never",
+          "avoidEscape": true,
+          "ignoreStringLiterals": false
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/rest-spread-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "never"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/semi-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        {
+          "before": false,
+          "after": true
+        }
+      ],
+      "status": "approximate"
+    },
+    "@stylistic/spaced-comment": {
+      "astGrepRule": "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always",
+        {
+          "line": {
+            "markers": [
+              "*package",
+              "!",
+              "/",
+              ",",
+              "="
+            ]
+          },
+          "block": {
+            "balanced": true,
+            "markers": [
+              "*package",
+              "!",
+              ",",
+              ":",
+              "::",
+              "flow-include"
+            ],
+            "exceptions": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/wrap-iife": {
+      "astGrepRule": "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "any",
+        {
+          "functionPrototypeMethods": true
+        }
+      ],
+      "status": "exact"
+    }
+  },
+  "versions": {
+    "astGrep": "ast-grep 0.51.4",
+    "eslint": "10.16.0",
+    "voxpelliEslintConfig": "25.1.0",
+    "neostandard": "0.14.1"
+  }
+}

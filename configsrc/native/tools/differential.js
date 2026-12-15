@@ -23,6 +23,11 @@
 // --layer measures a layer's own ports (e.g. voxpelli/rules) against ESLint configured with
 // that layer's upstream config. A layer port may rebind a base port (ADR 0013): its rule
 // `matches` the base rule's id, and the base port's directory is loaded through utilDirs.
+//
+// --layer voxpelli --inherited measures the base's own "formatted" ports for the layer: on the
+// layer's dprint output (`dprint-compliance.js --layer voxpelli --keep`, and the formatted
+// fixtures reformatted with the layer's dprint.json), against ESLint with the layer's options.
+// Their base evidence was measured on the base's formatting, so it does not transfer.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -46,6 +51,7 @@ export const NATIVE_DIR = path.resolve(here, '..');
 export const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
 const DISTRIBUTION = path.join(NATIVE_DIR, 'neostandard');
 const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
+const DPRINT = path.join(NATIVE_DIR, 'node_modules/.bin/dprint');
 /** Shipped ports (sgconfig.yml's ruleDirs) and candidates ESLint keeps owning. */
 export const PORT_DIRS = /** @type {const} */ (['rules', 'candidates']);
 export const FORMATTED_DIR = path.join(NATIVE_DIR, '.work/dprint');
@@ -162,30 +168,42 @@ export async function realCorpus () {
  * dprint output already (`dprint check` passes), like the code those ports will see.
  *
  * @param {'source'|'formatted'} [kind]
+ * @param {{ name: string, dir: string }} [layer] reformat the formatted fixtures with this layer's dprint.json
  * @returns {Promise<string[]>}
  */
-export async function fixtureCorpus (kind = 'source') {
+export async function fixtureCorpus (kind = 'source', layer) {
   const dir = path.join(NATIVE_DIR, 'fixtures', ...(kind === 'formatted' ? ['formatted'] : []));
-  return (await readdir(dir, { withFileTypes: true }))
+  const files = (await readdir(dir, { withFileTypes: true }))
     .filter(entry => entry.isFile() && JS_FILE.test(entry.name))
     .map(entry => path.join(dir, entry.name))
     .toSorted();
+  if (kind !== 'formatted' || !layer || layer.name === 'neostandard') return files;
+  // The formatted fixtures are neostandard-native's output: reformat copies with the layer's dprint.json.
+  const work = path.join(NATIVE_DIR, `.work/fixtures-formatted-${layer.name}`);
+  await rm(work, { force: true, recursive: true });
+  await mkdir(work, { recursive: true });
+  for (const file of files) await copyFile(file, path.join(work, path.basename(file)));
+  await writeFile(path.join(work, 'dprint.json'), `${JSON.stringify({ 'extends': path.relative(work, path.join(layer.dir, 'dprint.json')).split(path.sep).join('/'), includes: ['**/*.js'] })}\n`);
+  await run(DPRINT, ['fmt'], { cwd: work });
+  return files.map(file => path.join(work, path.basename(file)));
 }
 
 /**
  * The dprint-formatted copy of the real corpus, as left by `dprint-compliance.js --keep`:
  * only the files that were parsable and formattable.
  *
+ * @param {string} [layerName] whose formatting; neostandard-native's by default
  * @returns {Promise<string[]>}
  */
-export async function formattedCorpus () {
+export async function formattedCorpus (layerName = 'neostandard') {
+  const dir = layerName === 'neostandard' ? FORMATTED_DIR : path.join(NATIVE_DIR, `.work/dprint-${layerName}`);
   let list;
   try {
-    list = await readFile(path.join(FORMATTED_DIR, 'measured.txt'), 'utf8');
+    list = await readFile(path.join(dir, 'measured.txt'), 'utf8');
   } catch {
-    throw new Error('No formatted corpus: run `node tools/dprint-compliance.js --keep` first');
+    throw new Error(`No formatted corpus: run \`node tools/dprint-compliance.js --layer ${layerName} --keep\` first`);
   }
-  return list.split('\n').filter(Boolean).map(name => path.join(FORMATTED_DIR, name));
+  return list.split('\n').filter(Boolean).map(name => path.join(dir, name));
 }
 
 /**
@@ -339,7 +357,7 @@ function diff (a = new Map(), b = new Map()) {
  * @param {string} name
  * @param {string[]} files
  * @param {PortedRule[]} rules
- * @param {{ dir: string, config: () => import('eslint').Linter.Config[] }} [layer] measure a layer's ports under its own ESLint config
+ * @param {{ dir: string|undefined, config: () => import('eslint').Linter.Config[] }} [layer] measure under a layer's ESLint config; ports from `dir` (the base when undefined)
  */
 export async function compareCorpus (name, files, rules, layer) {
   const enabled = [...new Set(rules.map(rule => rule.eslint))];
@@ -388,27 +406,33 @@ export function statusFor (corpora, id) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, layer: { type: 'string' }, out: { type: 'string' }, rules: { type: 'string' } } });
+  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, inherited: { type: 'boolean' }, layer: { type: 'string' }, out: { type: 'string' }, rules: { type: 'string' } } });
   const only = values.rules?.split(',').map(id => id.trim()).filter(Boolean);
   if (only && values.out) throw new Error('--out is for full runs; do not combine it with --rules');
   const layer = values.layer ? layerNamed(values.layer) : undefined;
-  const rules = await loadPortedRules(only, layer?.dir);
+  if (values.inherited && !layer) throw new Error('--inherited needs --layer');
+  // --inherited: the base's shipped "formatted" ports, run from the base distribution.
+  const rules = values.inherited
+    ? (await loadPortedRules(only)).filter(rule => rule.file.startsWith('rules/') && rule.corpus === 'formatted')
+    : await loadPortedRules(only, layer?.dir);
+  const measuredIn = values.inherited ? undefined : layer?.dir;
+  const measured = layer && { config: layer.config, dir: measuredIn };
   const missing = only?.filter(id => rules.every(rule => rule.eslint !== id)) ?? [];
   if (missing.length > 0) throw new Error(`no rule file for: ${missing.join(', ')}`);
   /** @type {Array<Awaited<ReturnType<typeof compareCorpus>>>} */
   const corpora = [];
   const sourceRules = rules.filter(rule => rule.corpus === 'source');
   const formattedRules = rules.filter(rule => rule.corpus === 'formatted');
-  if (values.corpus !== 'real' && sourceRules.length) corpora.push(await compareCorpus('fixtures', await fixtureCorpus(), sourceRules, layer));
-  if (values.corpus !== 'real' && formattedRules.length) corpora.push(await compareCorpus('fixtures-formatted', await fixtureCorpus('formatted'), formattedRules, layer));
-  if (values.corpus !== 'fixtures' && sourceRules.length) corpora.push(await compareCorpus('real', await realCorpus(), sourceRules, layer));
-  if (values.corpus !== 'fixtures' && formattedRules.length) corpora.push(await compareCorpus('formatted', await formattedCorpus(), formattedRules, layer));
+  if (values.corpus !== 'real' && sourceRules.length) corpora.push(await compareCorpus('fixtures', await fixtureCorpus(), sourceRules, measured));
+  if (values.corpus !== 'real' && formattedRules.length) corpora.push(await compareCorpus('fixtures-formatted', await fixtureCorpus('formatted', layer), formattedRules, measured));
+  if (values.corpus !== 'fixtures' && sourceRules.length) corpora.push(await compareCorpus('real', await realCorpus(), sourceRules, measured));
+  if (values.corpus !== 'fixtures' && formattedRules.length) corpora.push(await compareCorpus('formatted', await formattedCorpus(layer?.name), formattedRules, measured));
 
   const astGrepVersion = (await run(AST_GREP, ['--version'])).stdout.trim();
   const report = {
     corpora: corpora.map(({ corpus, perRule }) => ({ ...corpus, perRule })),
     rules: Object.fromEntries(rules.map(rule => [rule.eslint, {
-      astGrepRule: `${layer?.name ?? 'neostandard'}/${rule.file}`,
+      astGrepRule: `${values.inherited ? 'neostandard' : layer?.name ?? 'neostandard'}/${rule.file}`,
       corpus: rule.corpus,
       eslintOptions: corpora.find(corpus => rule.eslint in corpus.options)?.options[rule.eslint] ?? null,
       status: statusFor(corpora, rule.eslint),

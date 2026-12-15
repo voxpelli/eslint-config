@@ -28,6 +28,8 @@
 import path from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
 
+import { parse as parseYaml } from 'yaml';
+
 import { loadPortedRules, NATIVE_DIR } from './differential.js';
 import {
   effectiveRules, LAYERS, optionsOf, severityOf,
@@ -44,15 +46,25 @@ const baseLedger = await readJson('ledger.json');
 const tsc = await readJson('evidence/tsc-coverage.json');
 const dprint = await readJson('evidence/voxpelli/dprint-compliance.json');
 const layerEvidence = await readJson('evidence/voxpelli/differential.json');
+/** neostandard-native's "formatted" ports, measured on this layer's dprint output (--inherited). */
+const inheritedEvidence = await readJson('evidence/voxpelli/inherited-formatted.json');
 /** @type {Map<string, string>} ESLint rule -> owner in neostandard-native */
 const baseOwner = new Map(baseLedger.entries.map((/** @type {{ rule: string, owner: string }} */ entry) => [entry.rule, entry.owner]));
 
 /** ESLint rule -> shipped port directories (a rule can have several, e.g. a script variant). */
 const portDirs = new Map();
+/**
+ * A rule's evidence for this layer is exact, and was recorded for the options voxpelli sets.
+ *
+ * @param {{ rules: Record<string, { status: string, eslintOptions: unknown }> }} evidence
+ * @param {string} rule
+ */
+const exactFor = (evidence, rule) => evidence.rules[rule]?.status === 'exact' && JSON.stringify(evidence.rules[rule]?.eslintOptions) === JSON.stringify(vox[rule]);
 for (const port of await loadPortedRules()) {
   // Ports of "formatted" checks were measured on neostandard-native's dprint output; this
-  // layer formats differently, so their evidence does not transfer and ESLint keeps them.
-  if (!port.file.startsWith('rules/') || port.corpus === 'formatted') continue;
+  // layer formats differently, so they are inherited only on a measurement of this layer's
+  // output (evidence/voxpelli/inherited-formatted.json).
+  if (!port.file.startsWith('rules/') || (port.corpus === 'formatted' && !exactFor(inheritedEvidence, port.eslint))) continue;
   const dir = path.posix.dirname(port.file);
   portDirs.set(port.eslint, [...(portDirs.get(port.eslint) ?? []), dir]);
 }
@@ -61,8 +73,20 @@ for (const port of await loadPortedRules()) {
 const baseDirOf = new Map((await loadPortedRules()).filter(port => port.file.startsWith('rules/')).map(port => [port.id, path.posix.dirname(port.file)]));
 /** ESLint rule -> the layer's own ports. */
 const layerPorts = Map.groupBy((await loadPortedRules(undefined, LAYERS.voxpelli.dir)).filter(port => port.file.startsWith('rules/')), port => port.eslint);
+/** @param {string} file */
+const readRule = async (file) => parseYaml(await readFile(file, 'utf8'));
 for (const port of layerPorts.values().toArray().flat()) {
-  for (const id of port.rebinds) if (!baseDirOf.has(id)) throw new Error(`voxpelli/${port.file} matches "${id}", which is not a shipped neostandard-native port`);
+  const own = await readRule(path.join(LAYERS.voxpelli.dir, port.file));
+  for (const id of port.rebinds) {
+    const baseDir = baseDirOf.get(id);
+    if (!baseDir) throw new Error(`voxpelli/${port.file} matches "${id}", which is not a shipped neostandard-native port`);
+    // Read as a utility, the base rule loses its files/ignores scope (ADR 0013): the layer
+    // rule must state the same scope, or it would silently apply to more files.
+    const base = await readRule(path.join(LAYERS.neostandard.dir, baseDir, `${path.posix.basename(baseDir)}.yml`));
+    for (const key of ['files', 'ignores']) {
+      if (JSON.stringify(own[key]) !== JSON.stringify(base[key])) throw new Error(`voxpelli/${port.file} rebinds "${id}" but its ${key} differs from the base rule's: restate the base scope`);
+    }
+  }
 }
 
 /**
@@ -71,10 +95,7 @@ for (const port of layerPorts.values().toArray().flat()) {
  *
  * @param {string} rule
  */
-const layerPortsExact = (rule) => {
-  const measured = layerEvidence.rules[rule];
-  return layerPorts.has(rule) && measured?.status === 'exact' && JSON.stringify(measured.eslintOptions) === JSON.stringify(vox[rule]);
-};
+const layerPortsExact = (rule) => layerPorts.has(rule) && exactFor(layerEvidence, rule);
 
 /** @param {string} rule */
 const sameAsBase = (rule) => severityOf(vox[rule]) === severityOf(neo[rule]) && JSON.stringify(optionsOf(vox[rule])) === JSON.stringify(optionsOf(neo[rule]));
@@ -96,9 +117,9 @@ for (const rule of Object.keys(vox).toSorted()) {
   const entry = { evidence: '', owner: 'eslint', rule };
   const formatter = dprint.rules[rule];
   const checker = tsc.rules[rule];
-  if (base === 'ast-grep' && sameAsBase(rule) && portDirs.has(rule)) {
+  if (base === 'ast-grep' && portDirs.has(rule) && (exactFor(inheritedEvidence, rule) || sameAsBase(rule))) {
     entry.owner = 'ast-grep';
-    entry.evidence = `inherited: ${portDirs.get(rule).map((/** @type {string} */ dir) => `neostandard/${dir}`).join(', ')}`;
+    entry.evidence = `inherited: ${portDirs.get(rule).map((/** @type {string} */ dir) => `neostandard/${dir}`).join(', ')}${exactFor(inheritedEvidence, rule) ? ', exact on this layer\'s dprint output' : ''}`;
   } else if (layerPortsExact(rule)) {
     const ports = layerPorts.get(rule) ?? [];
     const rebound = [...new Set(ports.flatMap(port => port.rebinds))].map(id => `neostandard/${baseDirOf.get(id)}`);
@@ -111,7 +132,7 @@ for (const rule of Object.keys(vox).toSorted()) {
     entry.owner = 'tsc';
     entry.evidence = `voxpelli/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
   } else if (base && base !== 'eslint') {
-    entry.why = sameAsBase(rule) ? `the ${base} evidence was measured on neostandard-native's formatting, not this layer's` : `voxpelli configures it differently (${JSON.stringify(vox[rule]).slice(0, 120)})`;
+    entry.why = sameAsBase(rule) ? `the ${base} evidence was measured on neostandard-native's formatting, and is not exact on this layer's` : `voxpelli configures it differently (${JSON.stringify(vox[rule]).slice(0, 120)})`;
   }
   entries.push(entry);
 }

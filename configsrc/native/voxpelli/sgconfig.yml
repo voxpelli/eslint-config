@@ -6,6 +6,18 @@
 # differently are its own ports (rules/); a port that rebinds a base rule loads that rule's
 # directory under utilDirs, where ast-grep reads it as a utility, not a rule (ADR 0013).
 ruleDirs:
+  - ../neostandard/rules/@stylistic__array-bracket-spacing
+  - ../neostandard/rules/@stylistic__block-spacing
+  - ../neostandard/rules/@stylistic__block-spacing--switch
+  - ../neostandard/rules/@stylistic__brace-style
+  - ../neostandard/rules/@stylistic__multiline-ternary
+  - ../neostandard/rules/@stylistic__no-extra-parens
+  - ../neostandard/rules/@stylistic__no-mixed-operators
+  - ../neostandard/rules/@stylistic__quotes
+  - ../neostandard/rules/@stylistic__rest-spread-spacing
+  - ../neostandard/rules/@stylistic__spaced-comment
+  - ../neostandard/rules/@stylistic__spaced-comment--end
+  - ../neostandard/rules/@stylistic__wrap-iife
   - ../neostandard/rules/accessor-pairs
   - ../neostandard/rules/camelcase
   - ../neostandard/rules/default-case-last

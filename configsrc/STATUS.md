@@ -106,14 +106,19 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md)) extends neostandard-native through
-`.config-src` and moves 112 of `@voxpelli/eslint-config`'s 615 rules to other engines:
-- **ast-grep, 72:** 71 inherited ports (configured identically, measured on source) and
-  `object-shorthand`.
+`.config-src` and moves 122 of `@voxpelli/eslint-config`'s 615 rules to other engines:
+- **ast-grep, 82:** 71 inherited ports that are configured identically and measured on source,
+  10 inherited ports that check formatted code, and `object-shorthand`.
 - **dprint, 31:** its own dprint settings.
 - **tsc, 9:** through its `tsconfig.json`.
 
-Ports that check dprint output are not inherited, because this layer formats differently; they
-need a measurement on its own output.
+Ports that check dprint output are inherited only on a measurement of this layer's own dprint
+output, under voxpelli's options (`differential.js --layer voxpelli --inherited`,
+[evidence](native/evidence/voxpelli/inherited-formatted.json)). Ten of the twelve are exact there.
+`@stylistic/semi-spacing` and `@stylistic/quote-props` are not exact, so ESLint keeps them.
+
+A layer port that rebinds a base port must restate the base port's `files` and `ignores`. ast-grep
+ignores both on a utility, so the generator throws when they differ.
 
 **Altering an inherited rule** ([ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md)):
 voxpelli sets `object-shorthand` with `avoidQuotes`. Its layer port **rebinds** neostandard-native's
