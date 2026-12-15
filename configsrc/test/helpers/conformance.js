@@ -1,11 +1,11 @@
-import {
-  cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, symlink, writeFile
-} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import {
+  cp, mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, symlink, writeFile,
+} from 'node:fs/promises';
 
 import {
-  expandManifest, isConfigSrcError, parseManifest, resolveConfigSource
+  expandManifest, isConfigSrcError, parseManifest, resolveConfigSource,
 } from '../../src/core/index.js';
 
 /**
@@ -61,23 +61,31 @@ export async function loadFixtures () {
   return fixtures.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** @type {boolean|undefined} */
-let symlinkSupport;
-
 /** @returns {Promise<boolean>} */
-export async function supportsSymlinks () {
-  if (symlinkSupport !== undefined) return symlinkSupport;
+async function probeSymlinks () {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'configsrc-symlink-'));
   try {
     await writeFile(path.join(dir, 'a'), '');
     await symlink('a', path.join(dir, 'b'));
-    symlinkSupport = true;
+    return true;
   } catch {
-    symlinkSupport = false;
+    return false;
   } finally {
     await rm(dir, { force: true, recursive: true });
   }
-  return symlinkSupport;
+}
+
+/** @type {Map<'symlinks', Promise<boolean>>} Probed once per process, on first use. */
+const probes = new Map();
+
+/** @returns {Promise<boolean>} */
+export function supportsSymlinks () {
+  let probe = probes.get('symlinks');
+  if (!probe) {
+    probe = probeSymlinks();
+    probes.set('symlinks', probe);
+  }
+  return probe;
 }
 
 /**
@@ -122,8 +130,7 @@ const fromToken = (root, token) => path.join(root, ...token.split('/'));
  */
 const toToken = (root, absolute) => {
   const relative = path.relative(root, absolute);
-  if (relative.startsWith('..') || path.isAbsolute(relative)) return `<outside>/${path.basename(absolute)}`;
-  return relative.split(path.sep).join('/');
+  return relative.startsWith('..') || path.isAbsolute(relative) ? `<outside>/${path.basename(absolute)}` : relative.split(path.sep).join('/');
 };
 
 /**
@@ -240,7 +247,7 @@ export async function runCase (root, request) {
       error: {
         chain: err.chain.map(item => toToken(root, item)),
         code: err.code,
-        ...err.path === undefined ? {} : { path: toToken(root, err.path) },
+        ...(err.path !== undefined && { path: toToken(root, err.path) }),
       },
     };
   }
@@ -255,12 +262,11 @@ export async function runCase (root, request) {
  * @returns {unknown}
  */
 export function project (actual, expected) {
-  if (Array.isArray(expected) || expected === null || typeof expected !== 'object') return actual;
-  if (actual === null || typeof actual !== 'object' || Array.isArray(actual)) return actual;
+  if (Array.isArray(expected) || expected === null || typeof expected !== 'object' || actual === null || typeof actual !== 'object' || Array.isArray(actual)) return actual;
   /** @type {Record<string, unknown>} */
   const result = {};
-  for (const key of Object.keys(expected)) {
-    result[key] = project(/** @type {Record<string, unknown>} */ (actual)[key], /** @type {Record<string, unknown>} */ (expected)[key]);
+  for (const [key, value] of Object.entries(expected)) {
+    result[key] = project(/** @type {Record<string, unknown>} */ (actual)[key], /** @type {Record<string, unknown>} */ value);
   }
   return result;
 }

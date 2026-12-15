@@ -86,7 +86,7 @@ describe('sync: creation and idempotence', () => {
     });
     assert.equal((await sync(dir)).code, 0);
     const stub = await readFile(path.join(dir, 'eslint.config.mjs'), 'utf8');
-    assert.equal(stub.split('\n')[2], "export { default } from './pol%20icy%20%231%20%2525%20%22q%22%20%C3%B6/config.js';");
+    assert.equal(stub.split('\n', 3)[2], "export { default } from './pol%20icy%20%231%20%2525%20%22q%22%20%C3%B6/config.js';");
     const mod = await import(pathToFileURL(path.join(dir, 'eslint.config.mjs')).href);
     assert.deepEqual(mod.default, ['weird-ok']);
   });
@@ -341,7 +341,7 @@ describe('locking and crash recovery', () => {
       assert.equal(recovered.code, 0, recovered.stderr);
       assert.equal(await readFile(path.join(dir, 'eslint.config.mjs'), 'utf8'), expected);
       assert.equal((await check(dir)).code, 0);
-      assert.ok(!Object.keys(await snapshot(dir)).some(file => file.startsWith('.config-src.txn')));
+      assert.ok(Object.keys(await snapshot(dir)).every(file => !file.startsWith('.config-src.txn')));
     });
   }
 

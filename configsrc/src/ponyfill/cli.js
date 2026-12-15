@@ -116,7 +116,7 @@ export async function main (argv, io) {
     allowRead,
     prune: values.prune ?? false,
     root,
-    ...values.family ? { families: values.family } : {},
+    ...(values.family && { families: values.family }),
   };
 
   try {
@@ -132,7 +132,7 @@ export async function main (argv, io) {
           io.stderr('explain requires a filename');
           return EXIT.ERROR;
         }
-        outcome = await explainCommand({ allowRead, filename, root, ...values.from ? { from: values.from } : {} });
+        outcome = await explainCommand({ allowRead, filename, root, ...(values.from && { from: values.from }) });
         break;
       }
       case 'plan':
@@ -142,7 +142,7 @@ export async function main (argv, io) {
         outcome = await syncCommand({ ...planOptions, dryRun: values['dry-run'] ?? false });
         break;
       case 'check':
-        outcome = await checkCommand({ allowRead, root, ...values.family ? { families: values.family } : {} });
+        outcome = await checkCommand({ allowRead, root, ...(values.family && { families: values.family }) });
         break;
       case 'clean':
         outcome = await cleanCommand({ all: values.all ?? false, outputs: rest, root });

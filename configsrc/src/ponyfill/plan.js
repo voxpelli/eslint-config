@@ -108,7 +108,7 @@ export async function computeProjectPlan (options) {
   }
   const families = options.families ?? ADAPTERS.map(adapter => adapter.family);
   for (const family of families) {
-    if (!ADAPTERS.some(adapter => adapter.family === family)) {
+    if (ADAPTERS.every(adapter => adapter.family !== family)) {
       throw new ConfigSrcError('UNSUPPORTED_COMPOSITION', `No adapter for requested family "${family}"`);
     }
   }
@@ -141,7 +141,7 @@ export async function computeProjectPlan (options) {
     } else if (!families.includes(adapter.family)) {
       notMaterialized.push({ filename: filePlan.filename, reason: 'family-not-selected' });
     } else {
-      claimed.set(adapter, [...claimed.get(adapter) ?? [], filePlan]);
+      claimed.set(adapter, [...(claimed.get(adapter) ?? []), filePlan]);
     }
   }
 
@@ -213,11 +213,7 @@ export async function computeProjectPlan (options) {
         });
       }
     } else if (observation.hash !== owned.bytesHash) {
-      if (observation.hash === record.bytesHash) {
-        Object.assign(entry, { action: 'refresh', reason: 'owned output already has the expected bytes; state is refreshed' });
-      } else {
-        Object.assign(entry, { action: 'conflict', code: 'DIRTY_OUTPUT', reason: 'owned output was edited since it was generated' });
-      }
+      Object.assign(entry, observation.hash === record.bytesHash ? { action: 'refresh', reason: 'owned output already has the expected bytes; state is refreshed' } : { action: 'conflict', code: 'DIRTY_OUTPUT', reason: 'owned output was edited since it was generated' });
     } else if (observation.hash !== record.bytesHash) {
       Object.assign(entry, { action: 'update', reason: 'plan changed' });
     } else if (!sameRecord(owned, record)) {

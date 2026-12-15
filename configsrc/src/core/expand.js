@@ -242,7 +242,7 @@ export async function expandManifest ({ accessPolicy, limits, manifestPath }) {
 
   return {
     files: fold(state.operations),
-    inputs: [...state.inputs.values()],
+    inputs: state.inputs.values().toArray(),
     manifestPath: logicalPath,
     operations: state.operations,
     root: state.rootFlag,

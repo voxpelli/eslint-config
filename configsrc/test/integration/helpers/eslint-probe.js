@@ -54,7 +54,7 @@ function normalizeConfig (config) {
   };
 }
 
-const eslint = new ESLint({ cwd: process.cwd(), fix: true, ...overrideConfigFile ? { overrideConfigFile } : {} });
+const eslint = new ESLint({ cwd: process.cwd(), fix: true, ...(overrideConfigFile && { overrideConfigFile }) });
 /** @type {any[]} */
 const fixing = await eslint.lintFiles(['.']);
 

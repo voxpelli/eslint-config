@@ -132,9 +132,9 @@ export function parseManifest (text) {
   try {
     // Integers as BigInt so `version = 1.0` (a float) is distinguishable from `version = 1`.
     // A leading BOM is ignored explicitly rather than left to the TOML library.
-    data = parseToml(text.replace(/^\uFEFF/, ''), { integersAsBigInt: true });
+    data = parseToml(text.replace(/^\u{FEFF}/u, ''), { integersAsBigInt: true });
   } catch (err) {
-    const firstLine = err instanceof Error ? err.message.split('\n')[0] : String(err);
+    const firstLine = err instanceof Error ? err.message.split('\n', 1)[0] : String(err);
     throw new ConfigSrcError('PARSE_ERROR', `Invalid TOML: ${firstLine}`, { cause: err });
   }
   if (!isPlainTable(data)) throw schemaError('Manifest must be a TOML table');

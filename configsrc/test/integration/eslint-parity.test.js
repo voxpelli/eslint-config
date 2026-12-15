@@ -56,7 +56,7 @@ const PROBED = Object.keys(FILES).filter(file => file !== '.gitignore');
  * @returns {Promise<any>}
  */
 async function probe (root, cwd, overrideConfigFile) {
-  const { stdout } = await execFileAsync(process.execPath, [PROBE, ESLINT_CONFIG_DIR, root, JSON.stringify(PROBED), ...overrideConfigFile ? [overrideConfigFile] : []], { cwd, maxBuffer: 64 * 1024 * 1024 });
+  const { stdout } = await execFileAsync(process.execPath, [PROBE, ESLINT_CONFIG_DIR, root, JSON.stringify(PROBED), ...(overrideConfigFile ? [overrideConfigFile] : [])], { cwd, maxBuffer: 64 * 1024 * 1024 });
   return JSON.parse(stdout);
 }
 

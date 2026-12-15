@@ -130,3 +130,7 @@ const { ['k']: kk } = o
 let u6 = (undefined)
 let u7 = /** @type {number|undefined} */ (undefined)
 let w1, w2 = 1
+c = new constructor()
+export function ra5 () { return f(c = a) }
+export function ra6 () { return f(c = a, b) }
+export function ra7 () { return new Map(c = a) }

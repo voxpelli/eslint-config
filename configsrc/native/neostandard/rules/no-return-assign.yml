@@ -33,7 +33,12 @@ rule:
   any:
     - kind: assignment_expression
     - kind: augmented_assignment_expression
-  not: { inside: { kind: parenthesized_expression } }
+  not:
+    any:
+      - inside: { kind: parenthesized_expression }
+      # ESLint's isParenthesised only looks at the surrounding tokens, so a call's own
+      # parentheses count when the assignment is its only argument: f(a = b).
+      - inside: { kind: arguments, not: { has: { nthChild: 2 } } }
   inside:
     stopBy: { matches: sentinel }
     pattern: $SENTINEL

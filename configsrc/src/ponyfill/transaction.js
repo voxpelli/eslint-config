@@ -170,7 +170,7 @@ async function applyOperations (projectRoot, journal, hooks) {
           if (code === 'EEXIST') {
             throw new ConfigSrcError('RECOVERY_REQUIRED', 'Destination appeared concurrently', { path: destination });
           }
-          if (code !== 'EPERM' && code !== 'ENOTSUP' && code !== 'EXDEV' && code !== 'ENOSYS') throw ioError(err, destination, 'create file');
+          if (!['EPERM', 'ENOTSUP', 'EXDEV', 'ENOSYS'].includes(String(code))) throw ioError(err, destination, 'create file');
           await copyFile(staged, destination, constants.COPYFILE_EXCL);
         }
       } else {

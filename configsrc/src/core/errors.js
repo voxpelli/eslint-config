@@ -57,9 +57,9 @@ export class ConfigSrcError extends Error {
     return {
       code: this.code,
       message: this.message,
-      ...this.path === undefined ? {} : { path: this.path },
-      ...this.chain.length ? { chain: this.chain } : {},
-      ...this.remediation === undefined ? {} : { remediation: this.remediation },
+      ...(this.path !== undefined && { path: this.path }),
+      ...(this.chain.length && { chain: this.chain }),
+      ...(this.remediation !== undefined && { remediation: this.remediation }),
     };
   }
 }

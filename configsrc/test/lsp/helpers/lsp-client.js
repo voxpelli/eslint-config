@@ -106,11 +106,13 @@ export class LspClient {
     return new Promise((resolve, reject) => {
       const check = () => {
         const found = this.notifications.find(item => predicate(item));
-        if (found) {
-          clearTimeout(timer);
-          this.listeners.delete(check);
-          resolve(found);
+        if (!found) {
+          return;
         }
+
+        clearTimeout(timer);
+        this.listeners.delete(check);
+        resolve(found);
       };
       const timer = setTimeout(() => {
         this.listeners.delete(check);

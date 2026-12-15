@@ -5,7 +5,7 @@ import { ConfigSrcError, ioError } from './errors.js';
 
 // Control characters, including NUL. See ADR-0003 for why all C0 controls are rejected.
 // eslint-disable-next-line no-control-regex
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
+const CONTROL_CHARS = /[\u{0000}-\u{001F}\u{007F}]/u;
 const URI_SCHEME = /^[A-Z][\d+.A-Z-]*:/i;
 const DRIVE_PREFIX = /^[A-Z]:/i;
 
@@ -144,7 +144,7 @@ export async function canonicalize (logicalPath, policy, { chain = [], what }) {
     }
     throw ioError(err, logicalPath, `resolve ${what}`);
   }
-  if (!policy.canonicalRoots.some(root => isWithin(root, canonical))) {
+  if (policy.canonicalRoots.every(root => !isWithin(root, canonical))) {
     throw new ConfigSrcError('ACCESS_DENIED', `Referenced ${what} resolves outside the approved read roots`, {
       chain,
       path: logicalPath,

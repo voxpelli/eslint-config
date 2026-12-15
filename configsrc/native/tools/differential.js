@@ -7,14 +7,20 @@
 // (file, 1-based line). Report columns differ by design between the engines (ESLint
 // often reports an operator token, ast-grep a node), so lines are the comparison grain.
 //
+// ESLint and neostandard are the parent repository's (lockfile-pinned); ast-grep comes from
+// native/package.json. The real corpus is the parent repository's node_modules: files
+// only, never executed.
+//
 //   node native/tools/differential.js [--corpus fixtures|real|all] [--out evidence/differential.json]
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
+import {
+  readdir, readFile, stat, writeFile,
+} from 'node:fs/promises';
 
 import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
@@ -25,7 +31,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const NATIVE_DIR = path.resolve(here, '..');
 export const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
 const DISTRIBUTION = path.join(NATIVE_DIR, 'neostandard');
-const AST_GREP = path.resolve(NATIVE_DIR, '../node_modules/.bin/ast-grep');
+const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
 const JS_FILE = /\.(?:c|m)?js$/;
 
 /**
@@ -92,6 +98,7 @@ export async function eslintFor (enabled) {
   const config = neostandard();
   const probe = new ESLint({ cwd: REPO_ROOT, ignore: false, overrideConfig: config, overrideConfigFile: true });
   const effective = await probe.calculateConfigForFile(path.join(REPO_ROOT, 'probe.js'));
+  if (!effective?.rules) throw new Error('neostandard produced no effective config for probe.js');
   /** @type {Record<string, unknown>} */
   const rules = Object.fromEntries(Object.keys(effective.rules).map(id => [id, 'off']));
   /** @type {Record<string, unknown>} */
@@ -101,14 +108,14 @@ export async function eslintFor (enabled) {
     rules[id] = effective.rules[id];
     options[id] = effective.rules[id];
   }
-  const lintingObjects = config.filter(item => !Object.keys(item).every(key => key === 'ignores' || key === 'name'));
+  const lintingObjects = config.filter(item => Object.keys(item).some(key => !(key === 'ignores' || key === 'name')));
   /** @param {object} [extra] */
   const make = (extra) => new ESLint({
     allowInlineConfig: false,
     cwd: REPO_ROOT,
     // The corpus lives in node_modules, which flat config always ignores by default (even with
     // `ignore: false`). Drop neostandard's .gitignore-derived global ignores and un-ignore it.
-    overrideConfig: [...lintingObjects, { rules }, ...extra ? [extra] : [], { ignores: ['!**/node_modules/'] }],
+    overrideConfig: [...lintingObjects, { rules }, ...(extra ? [extra] : []), { ignores: ['!**/node_modules/'] }],
     overrideConfigFile: true,
   });
   return {

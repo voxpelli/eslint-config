@@ -4,16 +4,13 @@ severity: error
 message: A constructor name should not start with a lowercase letter.
 note: >-
   Ports the parts neostandard enables: newIsCap true, capIsNew false, properties true.
-  Mirrors an ESLint quirk (UPSTREAM.md U3): its exception map is a plain object, so
-  names inherited from Object.prototype (constructor, toString, ...) are never reported.
-  Fixed in ESLint 10: drop the exclusion when this repository upgrades.
+  Matches ESLint 10; ESLint 9 skipped Object.prototype names such as constructor
+  (UPSTREAM.md U3).
 url: https://eslint.org/docs/latest/rules/new-cap
 metadata: { eslint: new-cap }
 utils:
   lower-name:
-    all:
-      - regex: '^[a-z]'
-      - not: { regex: '^(constructor|hasOwnProperty|isPrototypeOf|propertyIsEnumerable|toString|toLocaleString|valueOf|__proto__|__defineGetter__|__defineSetter__|__lookupGetter__|__lookupSetter__)$' }
+    regex: '^[a-z]'
 rule:
   kind: new_expression
   has:

@@ -49,7 +49,10 @@ const FILES = {
 const settingsFor = (root) => ({
   codeAction: { disableRuleComment: { enable: true, location: 'separateLine' }, showDocumentation: { enable: false } },
   codeActionOnSave: { enable: false, mode: 'all' },
-  experimental: { useFlatConfig: true },
+  // Not the experimental FlatESLint path: ESLint 10 no longer exports FlatESLint from
+  // eslint/use-at-your-own-risk, and this (2024) server then silently disables validation.
+  // Loaded as plain 'eslint', the server detects flat config from ESLint.configType.
+  experimental: { useFlatConfig: false },
   format: false,
   nodePath: path.join(ESLINT_CONFIG_DIR, 'node_modules'),
   onIgnoredFiles: 'off',
@@ -77,10 +80,7 @@ async function lspDiagnostics (root, text = SOURCE) {
   if (!serverBin) throw new Error('server binary not installed');
   const client = new LspClient(process.execPath, [serverBin, '--stdio'], {
     cwd: root,
-    onRequest: (method, params) => {
-      if (method === 'workspace/configuration') return params.items.map(() => settingsFor(root));
-      return null;
-    },
+    onRequest: (method, params) => method === 'workspace/configuration' ? params.items.map(() => settingsFor(root)) : null,
   });
   try {
     const init = await client.request('initialize', {

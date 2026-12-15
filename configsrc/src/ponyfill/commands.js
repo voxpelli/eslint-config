@@ -95,10 +95,10 @@ export const serializeEntry = (entry) => ({
   adapter: entry.adapter.id,
   family: entry.adapter.family,
   output: entry.output,
-  ...entry.filename ? { filename: entry.filename } : {},
-  ...entry.record ? { source: entry.record.source } : {},
-  ...entry.code ? { code: entry.code } : {},
-  ...entry.reason ? { reason: entry.reason } : {},
+  ...(entry.filename && { filename: entry.filename }),
+  ...(entry.record && { source: entry.record.source }),
+  ...(entry.code && { code: entry.code }),
+  ...(entry.reason && { reason: entry.reason }),
 });
 
 /**
@@ -168,8 +168,7 @@ export async function explainCommand ({ allowRead = [], filename, from, root }) 
   };
   if (lookup.status === 'native') {
     result['native'] = toPortable(projectRoot, lookup.path);
-  }
-  if (lookup.status === 'resolved') {
+  } else if (lookup.status === 'resolved') {
     Object.assign(result, {
       declaredIn: toPortable(projectRoot, lookup.declaredIn),
       managedOutputs: lookup.managedOutputs.map(item => toPortable(projectRoot, item)),
@@ -189,7 +188,7 @@ export async function explainCommand ({ allowRead = [], filename, from, root }) 
       family: adapter.family,
       mode: 'materialized',
       output: adapter.output,
-      ...entry ? { action: entry.action, ...entry.reason ? { reason: entry.reason } : {}, ...entry.code ? { code: entry.code } : {} } : { action: 'none' },
+      ...(entry ? { action: entry.action, ...(entry.reason && { reason: entry.reason }), ...(entry.code && { code: entry.code }) } : { action: 'none' }),
     };
   } else {
     result['materialization'] = { reason: 'no built-in adapter for this filename; it is not materialized', status: 'unsupported' };

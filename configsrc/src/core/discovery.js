@@ -108,7 +108,7 @@ export async function resolveConfigSource (options) {
 
       if (manifestExists) {
         // A malformed or broken encountered manifest fails the lookup; it never falls back.
-        const expanded = await expandManifest({ accessPolicy, manifestPath, ...limits ? { limits } : {} });
+        const expanded = await expandManifest({ accessPolicy, manifestPath, ...(limits && { limits }) });
         step.root = expanded.root;
         const delegated = candidates.filter(candidate => expanded.files[candidate]);
 

@@ -8,11 +8,13 @@ logged here only, so the maintainer can decide whether and where to report them.
 
 | # | Project | Summary | Affects this repo? | Latest release | Reported |
 |---|---|---|---|---|---|
-| [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | Yes (`^64.0.0`, via `unicorn.configs.recommended`) | **Does not reproduce** in 81.0.2 | No; probably not needed |
-| [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config) | **Reproduces** in 6.1.0 (rule deprecated) | No; no existing report found; sibling of #1230 |
-| [U3](#u3-eslint-9-new-cap-treats-objectprototype-names-as-exceptions) | eslint | `new-cap` never reports `new x.constructor()`, `new toString()` or any other `Object.prototype` name | Yes (ESLint 9.39.5; neostandard enables `new-cap`) | **Fixed** in 10.17.0 | No; already fixed upstream |
+| [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | On `main` only (`^64.0.0`); this branch has 80.0.0 via voxpelli/eslint-config#510, which reports but emits no broken fix | **Does not reproduce** in 80.0.0 or 81.0.2 | No; probably not needed |
+| [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config; unchanged by #510) | **Reproduces** in 6.1.0 (rule deprecated) | No; no existing report found; sibling of #1230 |
+| [U3](#u3-eslint-9-new-cap-treats-objectprototype-names-as-exceptions) | eslint | `new-cap` never reports `new x.constructor()`, `new toString()` or any other `Object.prototype` name | On `main` only (ESLint 9.39.5); not on this branch, which merges voxpelli/eslint-config#510 (ESLint 10.16.0) | **Fixed** in 10.x | No; already fixed upstream |
 
-Last verified: 2026-12-15, Node 22.23.5. Version used in this repo: ESLint 9.39.5. Latest-release
+Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
+voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
+and @stylistic/eslint-plugin 5.10.0. Latest-release
 check: ESLint 10.17.0, eslint-plugin-unicorn 81.0.2 (requires `eslint >=10.4`), and
 @stylistic/eslint-plugin 6.1.0, installed in an isolated scratch directory.
 
@@ -22,8 +24,9 @@ check: ESLint 10.17.0, eslint-plugin-unicorn 81.0.2 (requires `eslint >=10.4`), 
 
 - **Found:** while dogfooding `@voxpelli/eslint-config` 25.1.0 on `configsrc/`
 - **Affected:** eslint-plugin-unicorn **64.0.0**, the version this repository installs
-- **Not reproducible:** 81.0.2 (with ESLint 10.17.0). The rule no longer reports this input.
-  The fixing release was not bisected.
+- **Not reproducible:** 80.0.0 (with ESLint 10.16.0, this branch after merging
+  voxpelli/eslint-config#510): the rule still reports, but the CLI applies no fix. 81.0.2 (with
+  ESLint 10.17.0) no longer reports this input at all. The fixing release was not bisected.
 - **Reaches users through:** `base-configs/additional-rules.js` → `unicornPlugin.configs.recommended`
 
 ### Reproduction
@@ -143,8 +146,8 @@ new a.constructor(); new a.toString(); new a.valueOf(); new a.foo(); new constru
 
 | ESLint | Reported columns |
 |---|---|
-| 9.39.5 (this repo) | `63` only (`new a.foo()`) |
-| 10.17.0 (latest) | `7, 28, 46, 63, 74, 93` (all six) |
+| 9.39.5 (`main`) | `63` only (`new a.foo()`) |
+| 10.16.0 (this branch, via #510) and 10.17.0 (latest) | `7, 28, 46, 63, 74, 93` (all six) |
 
 In 9.39.5, `lib/rules/new-cap.js` builds the exception map with `newIsCapExceptions.reduce(invert, {})`
 and checks `allowedMap[calleeName]`. On a plain object, `allowedMap['constructor']` finds
@@ -155,11 +158,9 @@ and checks `allowedMap[calleeName]`. On a plain object, `allowedMap['constructor
 
 - Under ESLint 9, `new x.constructor()` (a common pattern) is never reported, nor is any
   other `Object.prototype` name.
-- The ast-grep port of `new-cap` mirrors the 9.x behaviour on purpose, so that the
-  differential test measures parity with the ESLint this repository uses. When the
-  repository moves to ESLint 10, drop the exclusion list in
-  `native/neostandard/rules/new-cap.yml`. The differential test will then show which
-  findings appear.
+- The ast-grep port of `new-cap` follows ESLint 10, which neostandard 0.14 targets. The
+  differential test runs on ESLint 10.16.0, after this branch merged voxpelli/eslint-config#510,
+  and there the port agrees exactly (81/81 on the real corpus).
 
 ### Recommendation
 
@@ -175,6 +176,12 @@ Native behaviours that ConfigSrc must design around. They are recorded in
 - **neostandard `resolveIgnoresFromGitignore`** locates `.gitignore` from `process.cwd()`, not
   from the config file. Loading a dependency's config directly therefore differs from loading it
   through a root config file.
+- **vscode-langservers-extracted 4.10.0** (the latest release, May 2024) bundles a vscode-eslint
+  server that, with `eslint.experimental.useFlatConfig` on, loads `FlatESLint` from
+  `eslint/use-at-your-own-risk`. ESLint 10 removed that export, and the server then turns
+  validation off with only a log message: the editor shows no diagnostics. With the setting off,
+  the server loads plain `eslint` and detects flat config from `ESLint.configType`; the LSP
+  smoke test now does this.
 - **ESLint** ignores `node_modules/` by default but not other in-project dependency directories
   such as `policy-deps/`.
 - **TOML parsers** smol-toml 1.9.1, go-toml v2.4.3 and toml 0.9.12 all accept TOML 1.1 syntax.

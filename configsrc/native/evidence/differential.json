@@ -35,10 +35,10 @@
           "eslintOnly": []
         },
         "new-cap": {
-          "agree": 4,
-          "astGrep": 4,
+          "agree": 7,
+          "astGrep": 7,
           "astGrepOnly": [],
-          "eslint": 4,
+          "eslint": 7,
           "eslintOnly": []
         },
         "no-array-constructor": {
@@ -206,10 +206,10 @@
           "eslintOnly": []
         },
         "no-return-assign": {
-          "agree": 5,
-          "astGrep": 5,
+          "agree": 6,
+          "astGrep": 6,
           "astGrepOnly": [],
-          "eslint": 5,
+          "eslint": 6,
           "eslintOnly": []
         },
         "no-self-assign": {
@@ -369,9 +369,9 @@
       }
     },
     {
-      "digest": "sha256:c4c270a8a7748cec3296af869cbd162573e9f76a754addaa586b7b3d5cbd94cc",
-      "excludedUnparsable": 44,
-      "files": 4110,
+      "digest": "sha256:6766f0e4cd359558c009dd31619f4d5e686916430214994de9398c0dfd5efa9e",
+      "excludedUnparsable": 85,
+      "files": 5110,
       "name": "real",
       "perRule": {
         "default-case-last": {
@@ -382,10 +382,10 @@
           "eslintOnly": []
         },
         "eqeqeq": {
-          "agree": 401,
-          "astGrep": 401,
+          "agree": 552,
+          "astGrep": 552,
           "astGrepOnly": [],
-          "eslint": 401,
+          "eslint": 552,
           "eslintOnly": []
         },
         "n/no-exports-assign": {
@@ -403,10 +403,10 @@
           "eslintOnly": []
         },
         "new-cap": {
-          "agree": 76,
-          "astGrep": 76,
+          "agree": 87,
+          "astGrep": 87,
           "astGrepOnly": [],
-          "eslint": 76,
+          "eslint": 87,
           "eslintOnly": []
         },
         "no-array-constructor": {
@@ -431,10 +431,10 @@
           "eslintOnly": []
         },
         "no-cond-assign": {
-          "agree": 67,
-          "astGrep": 67,
+          "agree": 87,
+          "astGrep": 87,
           "astGrepOnly": [],
-          "eslint": 67,
+          "eslint": 87,
           "eslintOnly": []
         },
         "no-debugger": {
@@ -494,10 +494,10 @@
           "eslintOnly": []
         },
         "no-labels": {
-          "agree": 60,
-          "astGrep": 60,
+          "agree": 104,
+          "astGrep": 104,
           "astGrepOnly": [],
-          "eslint": 60,
+          "eslint": 104,
           "eslintOnly": []
         },
         "no-multi-str": {
@@ -531,10 +531,10 @@
           "eslintOnly": []
         },
         "no-new": {
-          "agree": 13,
-          "astGrep": 13,
+          "agree": 14,
+          "astGrep": 14,
           "astGrepOnly": [],
-          "eslint": 13,
+          "eslint": 14,
           "eslintOnly": []
         },
         "no-object-constructor": {
@@ -552,17 +552,17 @@
           "eslintOnly": []
         },
         "no-proto": {
-          "agree": 12,
-          "astGrep": 12,
+          "agree": 20,
+          "astGrep": 20,
           "astGrepOnly": [],
-          "eslint": 12,
+          "eslint": 20,
           "eslintOnly": []
         },
         "no-prototype-builtins": {
-          "agree": 21,
-          "astGrep": 21,
+          "agree": 33,
+          "astGrep": 33,
           "astGrepOnly": [],
-          "eslint": 21,
+          "eslint": 33,
           "eslintOnly": []
         },
         "no-regex-spaces": {
@@ -573,10 +573,10 @@
           "eslintOnly": []
         },
         "no-return-assign": {
-          "agree": 126,
-          "astGrep": 126,
+          "agree": 290,
+          "astGrep": 290,
           "astGrepOnly": [],
-          "eslint": 126,
+          "eslint": 290,
           "eslintOnly": []
         },
         "no-self-assign": {
@@ -587,17 +587,17 @@
           "eslintOnly": []
         },
         "no-self-compare": {
-          "agree": 16,
-          "astGrep": 16,
+          "agree": 14,
+          "astGrep": 14,
           "astGrepOnly": [],
-          "eslint": 16,
+          "eslint": 14,
           "eslintOnly": []
         },
         "no-sequences": {
-          "agree": 199,
-          "astGrep": 199,
+          "agree": 647,
+          "astGrep": 647,
           "astGrepOnly": [],
-          "eslint": 199,
+          "eslint": 647,
           "eslintOnly": []
         },
         "no-template-curly-in-string": {
@@ -622,10 +622,10 @@
           "eslintOnly": []
         },
         "no-unneeded-ternary": {
-          "agree": 9,
-          "astGrep": 9,
+          "agree": 8,
+          "astGrep": 8,
           "astGrepOnly": [],
-          "eslint": 9,
+          "eslint": 8,
           "eslintOnly": []
         },
         "no-unsafe-negation": {
@@ -657,24 +657,24 @@
           "eslintOnly": []
         },
         "no-useless-rename": {
-          "agree": 0,
-          "astGrep": 0,
+          "agree": 1,
+          "astGrep": 1,
           "astGrepOnly": [],
-          "eslint": 0,
+          "eslint": 1,
           "eslintOnly": []
         },
         "no-var": {
-          "agree": 5059,
-          "astGrep": 5059,
+          "agree": 5754,
+          "astGrep": 5754,
           "astGrepOnly": [],
-          "eslint": 5059,
+          "eslint": 5754,
           "eslintOnly": []
         },
         "no-void": {
-          "agree": 817,
-          "astGrep": 817,
+          "agree": 942,
+          "astGrep": 942,
           "astGrepOnly": [],
-          "eslint": 817,
+          "eslint": 942,
           "eslintOnly": []
         },
         "no-with": {
@@ -685,24 +685,24 @@
           "eslintOnly": []
         },
         "object-shorthand": {
-          "agree": 733,
-          "astGrep": 733,
+          "agree": 745,
+          "astGrep": 745,
           "astGrepOnly": [],
-          "eslint": 733,
+          "eslint": 745,
           "eslintOnly": []
         },
         "one-var": {
-          "agree": 1479,
-          "astGrep": 1479,
+          "agree": 1585,
+          "astGrep": 1585,
           "astGrepOnly": [],
-          "eslint": 1479,
+          "eslint": 1585,
           "eslintOnly": []
         },
         "prefer-regex-literals": {
-          "agree": 2,
-          "astGrep": 2,
+          "agree": 1,
+          "astGrep": 1,
           "astGrepOnly": [],
-          "eslint": 2,
+          "eslint": 1,
           "eslintOnly": []
         },
         "symbol-description": {
@@ -720,17 +720,17 @@
           "eslintOnly": []
         },
         "valid-typeof": {
-          "agree": 18,
-          "astGrep": 18,
+          "agree": 24,
+          "astGrep": 24,
           "astGrepOnly": [],
-          "eslint": 18,
+          "eslint": 24,
           "eslintOnly": []
         },
         "yoda": {
-          "agree": 528,
-          "astGrep": 528,
+          "agree": 1221,
+          "astGrep": 1221,
           "astGrepOnly": [],
-          "eslint": 528,
+          "eslint": 1221,
           "eslintOnly": []
         }
       }
@@ -775,19 +775,7 @@
         2,
         {
           "capIsNew": false,
-          "capIsNewExceptions": [
-            "Array",
-            "Boolean",
-            "Date",
-            "Error",
-            "Function",
-            "Number",
-            "Object",
-            "RegExp",
-            "String",
-            "Symbol",
-            "BigInt"
-          ],
+          "capIsNewExceptions": [],
           "newIsCap": true,
           "newIsCapExceptions": [],
           "properties": true
@@ -1177,7 +1165,7 @@
   },
   "versions": {
     "astGrep": "ast-grep 0.51.4",
-    "eslint": "9.39.5",
-    "neostandard": "0.14.0-next.1"
+    "eslint": "10.16.0",
+    "neostandard": "0.14.1"
   }
 }
