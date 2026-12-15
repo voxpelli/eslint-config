@@ -91,6 +91,24 @@ pull diagnostics (`textDocument/diagnostic`).
 | Rust read-only core | 🧪 | `cargo test` runs 49/49 fixtures + doctest; `clippy -D warnings` and `fmt --check` clean |
 | Mutation check | ✅ | Corrupting `cycle-indirect`'s expected code failed all three runners (then reverted) |
 
+## Post-ESLint experiment: neostandard-native (🧪)
+
+Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real files
+(policy in [ADR 0010](docs/adr/0010-evidence-based-rule-ownership.md), per-rule table in
+[native/LEDGER.md](native/LEDGER.md)).
+
+| Engine | Owns | Evidence | Not owned, and why |
+|---|---|---|---|
+| ast-grep 0.51.4 | 67 of 154 rules | `native/evidence/differential.json`: every finding agrees in both corpora | 7 more ports are approximate (shadowing, syntactic gaps) and stay with ESLint |
+| dprint 0.67.1 | 31 of 47 @stylistic rules | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | 16 rules still report after formatting; generator/yield star spacing is a true conflict (dprint has no option) |
+| TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 4 rules exact, 5 covered, 6 partial | neostandard does not type-check; recorded as candidates for layers that do |
+| Residual ESLint | 56 rules | `native/neostandard/eslint.config.js`, generated | — |
+
+The dprint, ast-grep and tsconfig ponyfill adapters ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md))
+are tested against the real engines in `test/unit/adapters.test.js`. Not yet done: the
+distribution's own `.config-src`, and the thin `@voxpelli/eslint-config` layer that checks
+nested extends.
+
 ## Proposals (not applied)
 
 | Item | Where |
