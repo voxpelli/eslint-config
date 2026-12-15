@@ -28,6 +28,18 @@ const V1_EDGE_FIELDS = new Set(['source', 'include', 'add', 'remove']);
 const DEFERRED_EDGE_FIELDS = new Set(['include', 'add', 'remove']);
 
 /**
+ * Deterministic key order shared by every implementation: Unicode code point order
+ * (equivalently, UTF-8 byte order). Map keys carry no cross-filename meaning, so this
+ * only fixes iteration, error precedence and serialization order (ADR-0004).
+ *
+ * @param {Iterable<string>} keys
+ * @returns {string[]}
+ */
+export function sortedKeys (keys) {
+  return [...keys].sort((a, b) => Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8')));
+}
+
+/**
  * @param {unknown} value
  * @returns {value is Record<string, unknown>}
  */
@@ -77,7 +89,7 @@ function normalizeExtends (raw) {
   return raw.map((item, index) => {
     if (typeof item === 'string') return { source: validateReference(item, `extends[${index}]`) };
     const table = /** @type {Record<string, unknown>} */ (item);
-    for (const key of Object.keys(table)) {
+    for (const key of sortedKeys(Object.keys(table))) {
       if (!V1_EDGE_FIELDS.has(key)) throw schemaError(`Unknown field "${key}" in extends[${index}]`);
       if (DEFERRED_EDGE_FIELDS.has(key)) {
         throw new ConfigSrcError('UNSUPPORTED_FEATURE', `Selection field "${key}" in extends[${index}] is not supported by this implementation yet (planned for C2)`);
@@ -97,7 +109,8 @@ function normalizeSources (raw) {
   if (!isPlainTable(raw)) throw schemaError('"sources" must be a table');
   /** @type {Record<string, string>} */
   const result = Object.create(null);
-  for (const [key, value] of Object.entries(raw)) {
+  for (const key of sortedKeys(Object.keys(raw))) {
+    const value = raw[key];
     validateFilenameKey(key);
     if (typeof value !== 'string') {
       throw schemaError(`sources.${JSON.stringify(key)} must be a string path (quote filenames containing dots)`);
@@ -118,7 +131,8 @@ export function parseManifest (text) {
   let data;
   try {
     // Integers as BigInt so `version = 1.0` (a float) is distinguishable from `version = 1`.
-    data = parseToml(text, { integersAsBigInt: true });
+    // A leading BOM is ignored explicitly rather than left to the TOML library.
+    data = parseToml(text.replace(/^\uFEFF/, ''), { integersAsBigInt: true });
   } catch (err) {
     const firstLine = err instanceof Error ? err.message.split('\n')[0] : String(err);
     throw new ConfigSrcError('PARSE_ERROR', `Invalid TOML: ${firstLine}`, { cause: err });
@@ -130,10 +144,10 @@ export function parseManifest (text) {
     throw new ConfigSrcError('UNSUPPORTED_VERSION', `Unsupported manifest version ${JSON.stringify(String(data['version']))}; only version = 1 is supported`);
   }
 
-  for (const key of Object.keys(data)) {
+  for (const key of sortedKeys(Object.keys(data))) {
     if (!V1_TOP_LEVEL_FIELDS.has(key)) throw schemaError(`Unknown field "${key}"`);
   }
-  for (const key of Object.keys(data)) {
+  for (const key of sortedKeys(Object.keys(data))) {
     if (DEFERRED_TOP_LEVEL_FIELDS.has(key)) {
       throw new ConfigSrcError('UNSUPPORTED_FEATURE', `Field "${key}" is part of the version 1 draft but not supported by this implementation yet (planned for C2)`);
     }

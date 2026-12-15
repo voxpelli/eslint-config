@@ -3,7 +3,7 @@ import { open, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 import { ConfigSrcError, ioError, isConfigSrcError } from './errors.js';
-import { decodeManifest, parseManifest } from './parse.js';
+import { decodeManifest, parseManifest, sortedKeys } from './parse.js';
 import { canonicalize, resolveAccessPolicy, resolveReference } from './paths.js';
 
 /**
@@ -162,7 +162,8 @@ async function expand (logicalPath, chain, state) {
       const target = resolveReference(logicalPath, edge.source);
       await expand(target, [...chain, target], state);
     }
-    for (const [filename, reference] of Object.entries(manifest.sources)) {
+    for (const filename of sortedKeys(Object.keys(manifest.sources))) {
+      const reference = /** @type {string} */ (manifest.sources[filename]);
       if (state.operations.length >= state.limits.maxContributions) {
         throw new ConfigSrcError('LIMIT_EXCEEDED', `Expanded contributions exceed ${state.limits.maxContributions}`, { chain, path: logicalPath });
       }

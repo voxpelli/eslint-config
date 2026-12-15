@@ -110,7 +110,7 @@
       "name": "leading BOM is ignored",
       "request": {
         "kind": "parse",
-        "text": "﻿version = 1\n"
+        "text": "\ufeffversion = 1\n"
       },
       "expected": {
         "status": "parsed",
