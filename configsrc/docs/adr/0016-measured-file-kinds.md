@@ -59,7 +59,8 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
    no-style policy must not format. Without a dprint config, no evidence exists for the base's
    "formatted" ports (measured on dprint output), so the planner inherits none of them. It ships
    voxpelli-native's `tsconfig.json`, so tsc owns the same rules as there. It has no ports of its
-   own.
+   own. *Since [ADR 0018](0018-layer-over-a-layer.md) it owns the two `object-shorthand` ports,
+   and voxpelli-native is a layer over it that inherits them and its `tsconfig.json`.*
 5. **Its manifest does not extend neostandard-native's.** Extending it would inherit
    `dprint.json`, and a manifest cannot drop an inherited output: `remove` is deferred to C2,
    and a manifest using it is rejected. So `voxpelli-nostyle/.config-src` lists its own three
@@ -99,7 +100,9 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
   distribution, chosen by which manifest a project extends.
   Sharing ports between sibling layers is not supported. voxpelli-native's two `object-shorthand`
   ports would have to be copied to voxpelli-nostyle-native. The layer ships without them, and
-  ESLint keeps `object-shorthand`.
+  ESLint keeps `object-shorthand`. *Resolved by restacking in
+  [ADR 0018](0018-layer-over-a-layer.md): the ports live in the no-style layer, and voxpelli-native
+  inherits them.*
 - The real corpus has no `.jsx`, so `.jsx` users get exactly ESLint until someone measures it.
 - `native/` has npm scripts for generation and checks (`npm run check` in `native/`). They need
   `native/node_modules` and the measured evidence, which CI does not install. They are not

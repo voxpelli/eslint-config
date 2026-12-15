@@ -40,11 +40,30 @@ const input = (overrides = {}) => ({
  */
 const owner = (plan, rule) => plan.entries.find(entry => entry.rule === rule)?.owner;
 
+// top -> mid -> root. mid disables "fmt" (no style) and ships its own rebinding port for
+// "eqeqeq"; root ships the originals. top sets everything as root does, eqeqeq as mid does.
+const chain = (/** @type {Partial<import('../../native/tools/layer-plan.js').PlanInput>} */ overrides = {}) => input({
+  base: 'mid',
+  baseOwner: { 'eqeqeq': 'ast-grep', 'fmt': 'ast-grep', 'no-const-assign': 'tsc', 'semi': 'dprint' },
+  basePorts: [
+    port({ dir: 'rules/eqeqeq', home: 'mid', id: 'eqeqeq', rebinds: ['eqeqeq'], rebound: ['root/rules/eqeqeq'] }),
+    port({ corpus: 'formatted', home: 'root', id: 'fmt' }),
+  ],
+  governors: { eqeqeq: 'mid', fmt: 'root' },
+  layer: 'top',
+  rulesOf: {
+    mid: { eqeqeq: [2, 'smart'], fmt: 'off' },
+    root: { 'eqeqeq': ['error', 'always'], 'fmt': ['error'], 'no-const-assign': 'error', 'semi': ['error', 'never'] },
+  },
+  variants: { 'probe.js': { 'eqeqeq': [2, 'smart'], 'fmt': 2, 'no-const-assign': 2, 'semi': [2, 'never'] } },
+  ...overrides,
+});
+
 describe('planLayer', () => {
   it('inherits a source port when the layer sets the rule as the base does ("error" and 2 alike)', () => {
     const plan = planLayer(input());
     assert.equal(owner(plan, 'eqeqeq'), 'ast-grep');
-    assert.deepEqual(plan.inheritedDirs, ['rules/eqeqeq']);
+    assert.deepEqual(plan.inheritedDirs, ['root/rules/eqeqeq']);
   });
 
   it('keeps a rule in ESLint, with a reason, when the layer configures it differently and has no port', () => {
@@ -89,7 +108,7 @@ describe('planLayer', () => {
     });
     assert.equal(owner(plan, 'eqeqeq'), 'ast-grep');
     assert.deepEqual(plan.ownDirs, ['rules/eqeqeq']);
-    assert.deepEqual(plan.reboundDirs, ['rules/eqeqeq']);
+    assert.deepEqual(plan.reboundDirs, ['root/rules/eqeqeq']);
     assert.deepEqual(plan.inheritedDirs, []);
   });
 
@@ -103,7 +122,7 @@ describe('planLayer', () => {
   });
 
   it('refuses a rebind of an id the base does not ship', () => {
-    assert.throws(() => planLayer(input({ layerPorts: [port({ id: 'x', rebinds: ['missing'] })] })), /not a shipped root port/);
+    assert.throws(() => planLayer(input({ layerPorts: [port({ id: 'x', rebinds: ['missing'] })] })), /not a port thin could inherit/);
   });
 
   it('refuses a directory that is both inherited and rebound', () => {
@@ -116,7 +135,7 @@ describe('planLayer', () => {
       evidence: { ...base.evidence, layerPorts: { rules: { eqeqeq: { eslintOptions: [2, 'smart'], status: 'exact' } } } },
       layerPorts: [port({ id: 'eqeqeq', rebinds: ['yoda'] })],
       variants: { 'probe.js': { eqeqeq: [2, 'smart'], yoda: 2 } },
-    }), /inherited and rebound at once: rules\/yoda/);
+    }), /inherited and rebound at once: root\/rules\/yoda/);
   });
 
   it('moves a rule to dprint only under the setting the compliance was measured with', () => {
@@ -130,6 +149,59 @@ describe('planLayer', () => {
   it('gives a rule to tsc only when the layer ships a tsconfig.json', () => {
     assert.equal(owner(planLayer(input()), 'no-const-assign'), 'eslint');
     assert.equal(owner(planLayer(input({ shipsTsconfig: true })), 'no-const-assign'), 'tsc');
+  });
+
+  describe('over a chain of layers (ADR 0018)', () => {
+    it('inherits a middle layer\'s rebinding port with the utility it rebinds', () => {
+      const plan = planLayer(chain());
+      assert.equal(owner(plan, 'eqeqeq'), 'ast-grep');
+      assert.deepEqual(plan.inheritedDirs, ['mid/rules/eqeqeq']);
+      assert.deepEqual(plan.reboundDirs, ['root/rules/eqeqeq']);
+      assert.match(plan.entries.find(entry => entry.rule === 'eqeqeq')?.evidence ?? '', /rebinds root\/rules\/eqeqeq/);
+    });
+
+    it('compares a source port with the setting of its home, not of the root', () => {
+      // top sets eqeqeq as root does, not as mid (the port's home) does: no transfer.
+      assert.equal(owner(planLayer(chain({ variants: { 'probe.js': { eqeqeq: [2, 'always'] } } })), 'eqeqeq'), 'eslint');
+    });
+
+    it('inherits a grandparent\'s formatted port that the middle layer does not enable, given a measurement', () => {
+      const base = chain();
+      const exact = { rules: { fmt: { eslintOptions: [2], status: 'exact' } } };
+      const plan = planLayer({ ...base, evidence: { ...base.evidence, inherited: exact } });
+      assert.equal(owner(plan, 'fmt'), 'ast-grep');
+      assert.deepEqual(plan.inheritedDirs, ['mid/rules/eqeqeq', 'root/rules/fmt']);
+    });
+
+    it('refuses an inherited rebinding port whose rebound ports were not resolved', () => {
+      const base = chain();
+      assert.throws(() => planLayer({ ...base, basePorts: [port({ dir: 'rules/eqeqeq', home: 'mid', id: 'eqeqeq', rebinds: ['eqeqeq'] })] }), /where those ports live was not given/);
+    });
+
+    it('refuses two inheritable ports with one id', () => {
+      assert.throws(() => planLayer(chain({
+        basePorts: [port({ home: 'mid', id: 'eqeqeq' }), port({ eslint: 'fmt', home: 'root', id: 'eqeqeq' })],
+      })), /both have the id "eqeqeq"/);
+    });
+
+    it('refuses a layer port that rebinds a port which itself rebinds', () => {
+      const base = chain();
+      assert.throws(() => planLayer({
+        ...base,
+        evidence: { ...base.evidence, layerPorts: { rules: { eqeqeq: { eslintOptions: [2, 'smart'], status: 'exact' } } } },
+        layerPorts: [port({ id: 'eqeqeq', rebinds: ['eqeqeq'] })],
+      }), /itself rebinds/);
+    });
+
+    it('refuses an own port that shares an id with an inherited one', () => {
+      const base = chain();
+      const exact = { rules: { fmt: { eslintOptions: [2], status: 'exact' } } };
+      assert.throws(() => planLayer({
+        ...base,
+        evidence: { ...base.evidence, inherited: exact, layerPorts: { rules: { semi: { eslintOptions: [2, 'never'], status: 'exact' } } } },
+        layerPorts: [port({ eslint: 'semi', id: 'fmt' })],
+      }), /share an id/);
+    });
   });
 
   it('lists the rules owned elsewhere, and skips rules that are off', () => {

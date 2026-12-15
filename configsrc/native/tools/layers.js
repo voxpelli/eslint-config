@@ -1,6 +1,6 @@
-// The two distributions this experiment builds, and how to read their effective ESLint
-// configuration. neostandard-native is the base; voxpelli-native is a thin layer whose
-// .config-src extends it.
+// The distributions this experiment builds, and how to read their effective ESLint
+// configuration. neostandard-native is the root; voxpelli-nostyle-native is a layer over it,
+// and voxpelli-native a layer over voxpelli-nostyle-native: style on top of no style (ADR 0018).
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -37,8 +37,10 @@ export const LAYERS = {
     ledger: path.join(NATIVE_DIR, 'ledger.json'),
     name: 'neostandard',
   },
+  // voxpelli() enables every rule voxpelli({ noStyle: true }) does, set the same way, plus the
+  // style rules: it layers over the no-style distribution, not beside it (ADR 0018).
   voxpelli: {
-    base: 'neostandard',
+    base: 'voxpelli-nostyle',
     config: () => voxpelli(),
     dir: path.join(NATIVE_DIR, 'voxpelli'),
     evidence: 'evidence/voxpelli',
@@ -46,7 +48,7 @@ export const LAYERS = {
     name: 'voxpelli',
     upstream: { name: 'voxpelli', specifier: '@voxpelli/eslint-config' },
   },
-  // A sibling of voxpelli over the same root: the upstream's own noStyle option (ADR 0016).
+  // The upstream's own noStyle option (ADR 0016), over the root.
   'voxpelli-nostyle': {
     base: 'neostandard',
     config: () => voxpelli({ noStyle: true }),

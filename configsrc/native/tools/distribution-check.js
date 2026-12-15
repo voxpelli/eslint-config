@@ -1,12 +1,12 @@
-// End-to-end check of the two distributions through the real ConfigSrc CLI and the real
-// engines. Three temporary projects bind the distributions the way an installed package
+// End-to-end check of the three distributions through the real ConfigSrc CLI and the real
+// engines. Four temporary projects bind the distributions the way an installed package
 // would be bound (a directory symlinked into the project, trusted with --allow-read):
 //
 //   base     extends neostandard-native
-//   layer    extends voxpelli-native, which extends neostandard-native
-//   nested   extends voxpelli-native and replaces only eslint.config.js: dprint.json,
-//            sgconfig.yml and tsconfig.json come through two levels of extends
-//   nostyle  extends voxpelli-nostyle-native: no dprint.json, the base's ast-grep ports by path
+//   layer    extends voxpelli-native, which extends voxpelli-nostyle-native (ADR 0018)
+//   nested   extends voxpelli-native and replaces only eslint.config.js: dprint.json and
+//            sgconfig.yml come from voxpelli-native, tsconfig.json through three manifests
+//   nostyle  extends voxpelli-nostyle-native: no dprint.json, the root's ast-grep ports by path
 //
 // Each project gets `configsrc sync`, then every engine runs on the same sample file, and
 // the findings must show the layer's own policy. Exits non-zero on the first failure.
@@ -154,6 +154,8 @@ try {
   });
   const nested = await engines(nestedDir);
   const explain = await exec(CLI, ['explain', 'dprint.json', '--allow-read', NATIVE_DIR], nestedDir);
+  const explainTsconfig = await exec(CLI, ['explain', 'tsconfig.json', '--allow-read', NATIVE_DIR], nestedDir);
+  if (process.env['DEBUG']) process.stdout.write(`${explain.out}\n${explainTsconfig.out}\n`);
   const noStyleDir = await project(root, 'nostyle', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli-nostyle/.config-src"\n', LAYER_FILES);
   const noStyleTs = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], noStyleDir);
   const noStyleTsRules = JSON.parse(noStyleTs.out.slice(noStyleTs.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
@@ -168,7 +170,7 @@ try {
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
-    ['layer: rebound object-shorthand reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],
+    ['layer: object-shorthand, inherited from the no-style layer, reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],
     ['layer: the avoidQuotes method check reports the quoted method', layer.astGrepAt.includes('object-shorthand--literal-method:5')],
     ['layer: ESLint has turned object-shorthand off', !layer.eslint.includes('object-shorthand')],
     ['layer: ESLint does not report yoda or no-const-assign', !layer.eslint.includes('yoda') && !layer.eslint.includes('no-const-assign')],
@@ -180,12 +182,17 @@ try {
     ['layer: ast-grep leaves no-unused-expressions to ESLint (set differently in tests)', !testAstGrep.out.includes('no-unused-expressions')],
     ['nested: the local eslint.config.js adds id-denylist', nested.eslint.includes('id-denylist') && !layer.eslint.includes('id-denylist')],
     ['nested: dprint, ast-grep and tsc behave as in layer', nested.dprint === layer.dprint && JSON.stringify(nested.astGrep) === JSON.stringify(layer.astGrep) && JSON.stringify(nested.tsc) === JSON.stringify(layer.tsc)],
-    ['nested: explain traces dprint.json through both layers', explain.out.includes('voxpelli') && explain.out.includes('neostandard')],
+    // neostandard-native is no longer in voxpelli-native's manifest chain: its dprint.json
+    // reaches the project through dprint's own extends, not through ConfigSrc (ADR 0018).
+    ['nested: explain traces dprint.json to voxpelli-native alone', explain.out.includes('voxpelli/dprint.json') && !explain.out.includes('neostandard')],
+    ['nested: explain traces tsconfig.json through three manifests to voxpelli-nostyle-native', explainTsconfig.out.includes('"source": "node_modules/native/voxpelli-nostyle/tsconfig.json"') && explainTsconfig.out.includes('node_modules/native/voxpelli/.config-src')],
     ['nostyle: no dprint.json is materialized', !noStyleHasDprint],
     ['nostyle: ast-grep reports yoda (a base port, by path)', noStyle.astGrep.includes('yoda')],
     ['nostyle: neither engine reports the double quotes', !noStyle.astGrep.includes('stylistic__quotes') && !noStyle.eslint.includes('@stylistic/quotes')],
     ['nostyle: ESLint has turned yoda off in .js and still reports it in .ts', !noStyle.eslint.includes('yoda') && noStyleTsRules.includes('yoda')],
     ['nostyle: tsc reports the const assignment (TS2588)', noStyle.tsc.includes('TS2588')],
+    ['nostyle: its own object-shorthand ports report the plain key and the quoted method', noStyle.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4' && noStyle.astGrepAt.includes('object-shorthand--literal-method:5')],
+    ['nostyle: ESLint has turned object-shorthand off', !noStyle.eslint.includes('object-shorthand')],
   ];
   for (const [label, ok] of checks) process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${label}\n`);
   if (process.env['DEBUG']) process.stdout.write(layer.tscOut);

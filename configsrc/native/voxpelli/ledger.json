@@ -887,8 +887,7 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-unused-expressions",
-      "why": "voxpelli sets it differently for test/probe.cjs"
+      "rule": "no-unused-expressions"
     },
     {
       "evidence": "",
@@ -956,7 +955,7 @@
       "rule": "no-with"
     },
     {
-      "evidence": "layer ports voxpelli/rules/object-shorthand--literal-method, voxpelli/rules/object-shorthand, exact under voxpelli's options; rebinds neostandard/rules/object-shorthand (utilDirs)",
+      "evidence": "inherited: voxpelli-nostyle/rules/object-shorthand--literal-method, voxpelli-nostyle/rules/object-shorthand; rebinds neostandard/rules/object-shorthand (utilDirs)",
       "owner": "ast-grep",
       "rule": "object-shorthand"
     },

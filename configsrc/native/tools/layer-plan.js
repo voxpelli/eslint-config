@@ -1,5 +1,5 @@
-// Decides, for one layer over a root distribution, which engine owns each rule the layer's
-// upstream ESLint config enables. Pure: no file system and no engine runs, so it is unit-tested
+// Decides, for one layer over a root distribution or over another layer, which engine owns
+// each rule the layer's upstream ESLint config enables. Pure: no file system and no engine runs, so it is unit-tested
 // with synthetic layers (test/unit/layer-plan.test.js). tools/layer.js reads the inputs and
 // writes the outputs.
 //
@@ -18,6 +18,11 @@
 //             ("exact" or "covers"), and the layer sets the rule as the base does.
 //   eslint    everything else.
 //
+// Over a chain of layers, each rule is governed by the nearest ancestor that enables it: the
+// ports that ancestor runs for it are the ones the layer can inherit, wherever they live (ADR
+// 0018). A port's evidence holds for the setting of the distribution it was measured in, its
+// home, so a source port transfers only when the layer sets the rule as the port's home does.
+//
 // A rule moves only when the layer sets it identically in every file the off-block covers. The
 // evidence was measured on .js, .cjs and .mjs files only, so the off-block, every shipped
 // ast-grep port (files:) and dprint (typescript.associations) are scoped to those kinds: .jsx,
@@ -31,8 +36,12 @@ export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
  * @property {string} id the ast-grep rule id
  * @property {string} eslint the ESLint rule it ports
  * @property {string} dir its directory, relative to its distribution
+ * @property {string} [home] the distribution it lives in (its directory under native/); the
+ *   base when omitted
  * @property {'source'|'formatted'} corpus what it was measured on
- * @property {string[]} rebinds base rule ids it `matches` (layer ports only)
+ * @property {string[]} rebinds base rule ids it `matches` (ports of a layer only)
+ * @property {string[]} [rebound] for an inherited port that rebinds: the qualified directories
+ *   (home/dir) of the ports it rebinds, resolved in its own home's ancestry
  * @property {{ files?: unknown, ignores?: unknown }} scope its rule file's files and ignores
  */
 
@@ -46,9 +55,16 @@ export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
  * @property {string} base the base distribution's name (its directory next to the layer's)
  * @property {Record<string, Record<string, unknown>>} variants the layer's effective rules per
  *   sampled path the off-block covers; the first key is the reference (probe.js)
- * @property {Record<string, unknown>} baseRules the base's effective rules for probe.js
- * @property {Record<string, string>} baseOwner ESLint rule -> owner in the base ledger
- * @property {Port[]} basePorts the base's shipped ports (rules/)
+ * @property {Record<string, unknown>} baseRules the root distribution's effective rules for
+ *   probe.js: the setting the tsc evidence was measured under
+ * @property {Record<string, Record<string, unknown>>} [rulesOf] each ancestor's effective rules,
+ *   by name: the setting a port's evidence holds for is its home's. Defaults to the base's.
+ * @property {Record<string, string>} baseOwner ESLint rule -> owner in the ledger of the nearest
+ *   ancestor that enables it
+ * @property {Record<string, string>} [governors] ESLint rule -> that ancestor's name (the base
+ *   when omitted)
+ * @property {Port[]} basePorts the ports the layer can inherit: for each rule, the ports its
+ *   governing ancestor runs
  * @property {Port[]} layerPorts the layer's own ports (rules/)
  * @property {boolean} shipsTsconfig
  * @property {object} evidence
@@ -90,6 +106,13 @@ export const settingOf = (value) => JSON.stringify([severityOf(value), ...(Array
  */
 export function planLayer (input) {
   const { base, baseOwner, basePorts, baseRules, evidence, layer, layerPorts, shipsTsconfig, variants } = input;
+  const rulesOf = input.rulesOf ?? { [base]: baseRules };
+  /** @param {Port} port */
+  const homeOf = (port) => port.home ?? base;
+  /** @param {Port} port */
+  const qualified = (port) => `${homeOf(port)}/${port.dir}`;
+  /** @param {string} rule */
+  const governor = (rule) => input.governors?.[rule] ?? base;
   const [reference, ...others] = Object.keys(variants);
   if (!reference) throw new Error('planLayer needs the effective rules of at least one file');
   const rules = variants[reference] ?? {};
@@ -102,6 +125,17 @@ export function planLayer (input) {
   const variesAt = (rule) => others.find(file => settingOf(variants[file]?.[rule]) !== settingOf(rules[rule]));
   /** @param {string} rule */
   const sameAsBase = (rule) => settingOf(rules[rule]) === settingOf(baseRules[rule]);
+  /**
+   * Whether the layer sets the rule as the port's home does, where its evidence was measured.
+   *
+   * @param {string} rule
+   * @param {Port} port
+   */
+  const sameAsHome = (rule, port) => {
+    const homeRules = rulesOf[homeOf(port)];
+    if (!homeRules) throw new Error(`no effective rules for ${homeOf(port)}, the home of ${qualified(port)}`);
+    return settingOf(rules[rule]) === settingOf(homeRules[rule]);
+  };
   /**
    * Exact evidence, recorded for the setting the layer uses.
    *
@@ -116,14 +150,23 @@ export function planLayer (input) {
   /** @type {Map<string, Port[]>} */
   const baseByRule = Map.groupBy(basePorts, port => port.eslint);
   /** @type {Map<string, Port>} */
-  const baseById = new Map(basePorts.map(port => [port.id, port]));
+  const baseById = new Map();
+  for (const port of basePorts) {
+    // ast-grep loads every inherited directory: two rules with one id would collide.
+    const clash = baseById.get(port.id);
+    if (clash) throw new Error(`${qualified(clash)} and ${qualified(port)} both have the id "${port.id}": only the nearest ancestor's port may be inherited`);
+    baseById.set(port.id, port);
+  }
   /** @type {Map<string, Port[]>} */
   const ownByRule = Map.groupBy(layerPorts, port => port.eslint);
 
   for (const port of layerPorts) {
     for (const id of port.rebinds) {
       const rebound = baseById.get(id);
-      if (!rebound) throw new Error(`${layer}/${port.dir} matches "${id}", which is not a shipped ${base} port`);
+      if (!rebound) throw new Error(`${layer}/${port.dir} matches "${id}", which is not a port ${layer} could inherit`);
+      // The rebound port is read as a utility; one that itself rebinds would need its own
+      // utility loaded under the same id. Nothing needs that, so it is refused (ADR 0018).
+      if (rebound.rebinds.length) throw new Error(`${layer}/${port.dir} rebinds ${qualified(rebound)}, which itself rebinds ${rebound.rebinds.join(', ')}: rebind the original port instead`);
       // Read as a utility, the base rule loses its files/ignores scope (ADR 0013): the layer
       // rule must state the same scope, or it would silently apply to more files.
       for (const key of /** @type {const} */ (['files', 'ignores'])) {
@@ -145,7 +188,7 @@ export function planLayer (input) {
     if (!ports || baseOwner[rule] !== 'ast-grep') return;
     const formatted = ports.some(port => port.corpus === 'formatted');
     if (formatted) return exactFor(evidence.inherited, rule) ? { how: `exact on ${layer}'s dprint output`, ports } : undefined;
-    return sameAsBase(rule) ? { how: '', ports } : undefined;
+    return ports.every(port => sameAsHome(rule, port)) ? { how: '', ports } : undefined;
   };
 
   /** @type {Entry[]} */
@@ -166,9 +209,10 @@ export function planLayer (input) {
       if (baseMoved || own || formatter?.status === 'compliant') entry.why = `${layer} sets it differently for ${varies}`;
     } else if (inherited) {
       entry.owner = 'ast-grep';
-      entry.evidence = `inherited: ${inherited.ports.map(port => `${base}/${port.dir}`).join(', ')}${inherited.how ? `, ${inherited.how}` : ''}`;
+      const rebound = [...new Set(inherited.ports.flatMap(port => port.rebound ?? []))];
+      entry.evidence = `inherited: ${inherited.ports.map(port => qualified(port)).join(', ')}${inherited.how ? `, ${inherited.how}` : ''}${rebound.length ? `; rebinds ${rebound.join(', ')} (utilDirs)` : ''}`;
     } else if (own && exactFor(evidence.layerPorts, rule)) {
-      const rebound = [...new Set(own.flatMap(port => port.rebinds))].map(id => `${base}/${baseById.get(id)?.dir}`);
+      const rebound = [...new Set(own.flatMap(port => port.rebinds))].map(id => { const target = baseById.get(id); return target ? qualified(target) : id; });
       entry.owner = 'ast-grep';
       entry.evidence = `layer ports ${own.map(port => `${layer}/${port.dir}`).join(', ')}, exact under ${layer}'s options${rebound.length ? `; rebinds ${rebound.join(', ')} (utilDirs)` : ''}`;
     } else if (formatter?.status === 'compliant') {
@@ -178,8 +222,8 @@ export function planLayer (input) {
       entry.owner = 'tsc';
       entry.evidence = `${layer}/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
     } else if (baseMoved) {
-      entry.why = sameAsBase(rule)
-        ? `the ${baseOwner[rule]} evidence was measured on ${base}'s formatting, and is not exact on ${layer}'s`
+      entry.why = settingOf(rules[rule]) === settingOf((rulesOf[governor(rule)] ?? baseRules)[rule])
+        ? `the ${baseOwner[rule]} evidence was measured on ${governor(rule)}'s formatting, and is not exact on ${layer}'s`
         : `${layer} configures it differently (${JSON.stringify(rules[rule]).slice(0, 120)})`;
     }
     entries.push(entry);
@@ -187,10 +231,22 @@ export function planLayer (input) {
 
   const astGrep = entries.filter(entry => entry.owner === 'ast-grep').map(entry => entry.rule);
   const ownRules = new Set(astGrep.filter(rule => !inheritable(rule)));
-  const inheritedDirs = astGrep.filter(rule => !ownRules.has(rule)).flatMap(rule => (baseByRule.get(rule) ?? []).map(port => port.dir)).toSorted();
+  const inheritedPorts = astGrep.filter(rule => !ownRules.has(rule)).flatMap(rule => baseByRule.get(rule) ?? []);
+  const inheritedDirs = inheritedPorts.map(port => qualified(port)).toSorted();
   const ownPorts = [...ownRules].flatMap(rule => ownByRule.get(rule) ?? []);
   const ownDirs = ownPorts.map(port => port.dir).toSorted();
-  const reboundDirs = [...new Set(ownPorts.flatMap(port => port.rebinds).map(id => baseById.get(id)?.dir ?? id))].toSorted();
+  const inheritedIds = new Set(inheritedPorts.map(port => port.id));
+  const twice = ownPorts.filter(port => inheritedIds.has(port.id));
+  if (twice.length) throw new Error(`${layer}'s own ${twice.map(port => port.dir).join(', ')} and an inherited port share an id: ast-grep would load both`);
+  // The ports a layer port rebinds, and those an inherited port rebinds in its own home: an
+  // inherited rebinding port needs its utility as much as the layer's own do (ADR 0018).
+  for (const port of inheritedPorts) {
+    if (port.rebinds.length !== (port.rebound?.length ?? 0)) throw new Error(`${qualified(port)} rebinds ${port.rebinds.join(', ')}, but where those ports live was not given`);
+  }
+  const reboundDirs = [...new Set([
+    ...ownPorts.flatMap(port => port.rebinds).map(id => { const target = baseById.get(id); return target ? qualified(target) : id; }),
+    ...inheritedPorts.flatMap(port => port.rebound ?? []),
+  ])].toSorted();
   // A directory in both lists would load the same rule twice: ast-grep rejects duplicate ids.
   const both = reboundDirs.filter(dir => inheritedDirs.includes(dir));
   if (both.length) throw new Error(`inherited and rebound at once: ${both.join(', ')}`);

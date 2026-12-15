@@ -36,6 +36,8 @@ moved) overstated what was verified.
    are its policy, and the evidence is measured against them.
 2. **A layer over a layer is refused.** It would inherit the base layer's rebinds and inherited
    directories. Nothing needs it yet, so the generator throws instead of guessing.
+   *Superseded by [ADR 0018](0018-layer-over-a-layer.md): voxpelli-native now layers over
+   voxpelli-nostyle-native, and the nearest ancestor that enables a rule governs its ports.*
 3. **Rules leave ESLint only where the other engines run.** The off-block has `files` set to the
    file kinds that ast-grep reads and that the upstream config lints; for voxpelli-native that is
    `**/*.js`, `**/*.cjs`, `**/*.mjs`. Other files keep every rule in ESLint. Adding `.jsx` there

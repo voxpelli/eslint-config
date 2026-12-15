@@ -135,11 +135,24 @@ packages the real corpus is read from, makes it stale. A `node_modules` that dri
 unchanged lockfile still goes unseen. Re-measured that way, no ownership changed.
 
 **voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
-ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 77 of its
-563 rules moved (70 to ast-grep, 7 to tsc), no dprint. It does not extend neostandard-native's
+ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 78 of its
+563 rules moved (71 to ast-grep, 7 to tsc), no dprint. It does not extend neostandard-native's
 manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
 ports by path. Splitting the base into a core and a full manifest would also work today.
+
+**A layer over a layer** ([ADR 0018](docs/adr/0018-layer-over-a-layer.md)). `voxpelli()` enables
+every rule `voxpelli({ noStyle: true })` does, set the same way, plus 52 style rules, so
+voxpelli-native is now a layer over voxpelli-nostyle-native:
+- the `object-shorthand` ports live in the no-style layer (exact under its options: 9/9 and
+  1,051/1,051), which moves that rule out of ESLint there; voxpelli-native inherits them;
+- each rule is governed by the nearest ancestor that enables it, so voxpelli still inherits the
+  ten style ports from neostandard-native, which the no-style layer does not enable;
+- voxpelli's manifest extends the no-style layer's and inherits its `tsconfig.json`; its
+  `dprint.json` still extends neostandard-native's, and its ESLint config still calls
+  `voxpelli()`. It has two parents, and no `layers` key was needed.
+
+voxpelli-native's owners and its generated `eslint.config.js` are unchanged.
 
 Ports that check dprint output are inherited only on a measurement of this layer's own dprint
 output, under voxpelli's options (`differential.js --layer voxpelli --inherited`,
@@ -157,19 +170,20 @@ port:
 - the layer's rule keeps the id and composes the base rule, minus string keys;
 - a second layer port covers the method check that `avoidQuotes` adds.
 
-Nothing is copied. Measured against ESLint configured with voxpelli's own options
-(`differential.js --layer voxpelli`, `native/evidence/voxpelli/differential.json`), the two ports
-agree exactly: 9/9 fixture findings and 1,051/1,051 real-corpus findings. The ast-grep
+Nothing is copied. Measured against ESLint configured with the upstream's own options
+(`differential.js --layer voxpelli-nostyle`, `native/evidence/voxpelli-nostyle/differential.json`,
+since ADR 0018 moved the ports to the no-style layer), the two ports agree exactly: 9/9 fixture findings and 1,051/1,051 real-corpus findings. The ast-grep
 behaviour this relies on (rule files read as utilities, captures not visible across a utility,
 unknown `sgconfig.yml` keys ignored silently, overrides only on the command line) was measured
 with the CLI and the language server. The upstream additions that would simplify layering are
 logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
 `native/tools/distribution-check.js` syncs four projects with the real CLI (neostandard-native,
-voxpelli-native, a project two `extends` levels deep, and voxpelli-nostyle-native) and checks ESLint, ast-grep, dprint
-and tsc findings, including the rebound rule, the inherited formatted `quotes` port and the
-hand-off (ESLint still reports a moved rule in `.ts`; ast-grep leaves a rule set differently in
-tests alone; no style at all in the no-style project): 24 of 24 pass. `npm run check` in
+voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) and checks ESLint,
+ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
+formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
+moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
+no-style project): 27 of 27 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

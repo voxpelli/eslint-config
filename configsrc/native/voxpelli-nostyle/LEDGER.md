@@ -6,10 +6,10 @@ Rules leave ESLint only in `**/*.js`, `**/*.cjs`, `**/*.mjs`.
 
 | Owner | Rules |
 |---|---|
-| ast-grep | 70 |
+| ast-grep | 71 |
 | dprint | 0 |
 | tsc | 7 |
-| eslint | 486 |
+| eslint | 485 |
 | **total enabled** | **563** |
 
 Rules that leave ESLint, and rules neostandard-native moved that this layer keeps in ESLint:
@@ -86,7 +86,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-var` | ast-grep | inherited: neostandard/rules/no-var |
 | `no-void` | ast-grep | inherited: neostandard/rules/no-void |
 | `no-with` | ast-grep | inherited: neostandard/rules/no-with |
-| `object-shorthand` | eslint | voxpelli-nostyle configures it differently ([2,"properties",{"avoidQuotes":true}]) |
+| `object-shorthand` | ast-grep | layer ports voxpelli-nostyle/rules/object-shorthand--literal-method, voxpelli-nostyle/rules/object-shorthand, exact under voxpelli-nostyle's options; rebinds neostandard/rules/object-shorthand (utilDirs) |
 | `one-var` | ast-grep | inherited: neostandard/rules/one-var |
 | `prefer-promise-reject-errors` | ast-grep | inherited: neostandard/rules/prefer-promise-reject-errors |
 | `prefer-regex-literals` | ast-grep | inherited: neostandard/rules/prefer-regex-literals |

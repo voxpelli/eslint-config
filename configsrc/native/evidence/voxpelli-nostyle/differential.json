@@ -51,13 +51,13 @@
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:b06705c5b4d1ee4e6556999d64a7e636bded5abf19286de7ac07da52d0f4f0ef",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "voxpelli/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:8542e9a22644439e6715413e62e3167ed9d0dd136f7ce59364924689b09cc0f0",
-    "voxpelli/rules/object-shorthand/object-shorthand.yml": "sha256:c0c21001860ca139cf46ea9073f3a0d10adaa698ac5bbf97060d70c11ba26a6f",
+    "voxpelli-nostyle/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:8542e9a22644439e6715413e62e3167ed9d0dd136f7ce59364924689b09cc0f0",
+    "voxpelli-nostyle/rules/object-shorthand/object-shorthand.yml": "sha256:449e4ec692a3262681cff221dd05579e8cffc6c807350a0976e7da37e95c5300",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "rules": {
     "object-shorthand": {
-      "astGrepRule": "voxpelli/rules/object-shorthand/object-shorthand.yml",
+      "astGrepRule": "voxpelli-nostyle/rules/object-shorthand/object-shorthand.yml",
       "corpus": "source",
       "eslintOptions": [
         2,
@@ -72,7 +72,6 @@
   "versions": {
     "astGrep": "ast-grep 0.51.4",
     "eslint": "10.16.0",
-    "voxpelliEslintConfig": "25.1.0",
     "neostandard": "0.14.1"
   }
 }

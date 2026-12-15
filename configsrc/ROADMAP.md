@@ -60,14 +60,18 @@ needed none: it is a separate distribution, chosen by which manifest a project e
 show weak demand for **`remove`**. It must not inherit the base's `dprint.json`, and a manifest
 cannot drop an inherited output, so it lists its own outputs and runs the base's ast-grep ports
 by path. Splitting the base into a core manifest plus a full one would also work with today's
-grammar (ADR 0016). So far, the evidence does not justify starting C2. Still open:
-- whether a layer over a layer is needed (the generator refuses it today);
-- whether sibling layers should share their own ports (voxpelli-nostyle-native would need a copy
-  of voxpelli-native's two `object-shorthand` ports, so ESLint keeps that rule there);
+grammar (ADR 0016). So far, the evidence does not justify starting C2.
+
+**A layer over a layer, done ([ADR 0018](docs/adr/0018-layer-over-a-layer.md)).** voxpelli-native
+is now a layer over voxpelli-nostyle-native: `voxpelli()` is `voxpelli({ noStyle: true })` plus 52
+style rules, with nothing set differently. One copy of the `object-shorthand` ports serves both,
+which answers the port-sharing question by restacking. The generator lets the nearest ancestor
+that enables a rule govern its ports, and voxpelli ends with two parents (ConfigSrc and tsc
+through the no-style layer, dprint through neostandard-native). None of it needed a `layers`
+key. Still open:
 - measuring `.jsx`, so that file kind can be handed off at all (ADR 0016 keeps it in ESLint);
-- whether voxpelli-native should become a layer over voxpelli-nostyle-native (style on top of
-  no-style). That would be real demand for a layer over a layer, and would let the two share
-  their `object-shorthand` ports.
+- a fourth level, chained rebinds, and formatted ports outside the root: the generator refuses
+  each until something needs it.
 
 ## Open questions
 

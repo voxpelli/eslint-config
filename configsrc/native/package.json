@@ -9,9 +9,9 @@
   "scripts": {
     "check": "npm run check:generated && npm run check:distribution",
     "check:distribution": "node tools/distribution-check.js",
-    "check:generated": "node tools/ledger.js --check && node tools/layer.js --layer voxpelli --check && node tools/layer.js --layer voxpelli-nostyle --check",
+    "check:generated": "node tools/ledger.js --check && node tools/layer.js --layer voxpelli-nostyle --check && node tools/layer.js --layer voxpelli --check",
     "differential": "node tools/differential.js --out evidence/differential.json",
-    "generate": "node tools/ledger.js && node tools/layer.js --layer voxpelli && node tools/layer.js --layer voxpelli-nostyle"
+    "generate": "node tools/ledger.js && node tools/layer.js --layer voxpelli-nostyle && node tools/layer.js --layer voxpelli"
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.4",

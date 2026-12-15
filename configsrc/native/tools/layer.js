@@ -1,9 +1,13 @@
-// Generates a layered native distribution: a thin layer over a root distribution (today
-// voxpelli-native over neostandard-native), from its upstream ESLint config and the evidence
-// measured for it. The decisions are tools/layer-plan.js's; this reads the inputs, refuses stale
+// Generates a layered native distribution: a thin layer over a root distribution or over
+// another layer (today voxpelli-nostyle-native over neostandard-native, and voxpelli-native over
+// voxpelli-nostyle-native), from its upstream ESLint config and the evidence measured for it. The decisions are tools/layer-plan.js's; this reads the inputs, refuses stale
 // evidence, and writes the layer's sgconfig.yml, eslint.config.js, ledger.json and LEDGER.md.
-// Its dprint.json and tsconfig.json are written by hand: they are the layer's policy, and the
-// evidence is measured against them.
+// Its dprint.json and tsconfig.json are written by hand, or inherited through its .config-src:
+// they are the layer's policy, and the evidence is measured against them. Which file the layer
+// delivers for each is asked of ConfigSrc itself (expandManifest).
+//
+// Over a chain of layers, each rule is governed by the nearest ancestor that enables it, and
+// the layer can inherit the ports that ancestor runs for it, wherever they live (ADR 0018).
 //
 //   node native/tools/layer.js --layer voxpelli           write
 //   node native/tools/layer.js --layer voxpelli --check   exit 1 if the written files are out of date
@@ -21,6 +25,9 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
+import { parse as parseYaml } from 'yaml';
+
+import { expandManifest } from '../../src/core/index.js';
 
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, planLayer } from './layer-plan.js';
@@ -28,10 +35,10 @@ import {
   fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
 } from './differential.js';
 import {
-  assertHandOff, exists, freshEvidence, lockfiles, portsOf, readJson,
+  assertHandOff, freshEvidence, lockfiles, portsOf, readJson,
 } from './evidence.js';
 import {
-  effectiveRules, effectiveRulesIfLinted, layerNamed, probePaths,
+  effectiveRules, effectiveRulesIfLinted, layerNamed, probePaths, severityOf,
 } from './layers.js';
 
 const { values } = parseArgs({ options: { check: { type: 'boolean' }, layer: { type: 'string' } } });
@@ -39,24 +46,112 @@ if (!values.layer) throw new Error('--layer <name> is required');
 const layer = layerNamed(values.layer);
 if (!layer.base || !layer.upstream) throw new Error(`${layer.name} is a root distribution, not a layer: generate it with ledger.js`);
 const base = layerNamed(layer.base);
-// A layer over a layer would inherit the base layer's rebinds and its own inherited dirs.
-// Nothing needs that yet, so it is refused rather than guessed (ADR 0014).
-if (base.base) throw new Error(`${layer.name} extends ${base.name}, which is itself a layer: only layers over a root distribution are supported`);
 
 /** @param {string} dir a distribution directory */
 const posix = (dir) => path.relative(NATIVE_DIR, dir).split(path.sep).join('/');
 
-const [basePorts, layerPorts] = await Promise.all([portsOf(base.dir), portsOf(layer.dir)]);
-const shipsDprint = await exists(path.join(layer.dir, 'dprint.json'));
-const shipsTsconfig = await exists(path.join(layer.dir, 'tsconfig.json'));
-const dprintFiles = shipsDprint ? await dprintChain(path.join(layer.dir, 'dprint.json')) : [];
-const baseById = new Map(basePorts.map(port => [port.id, port]));
+// The ancestors, nearest first, down to the root distribution.
+const ancestors = [base];
+for (let next = base; next.base;) {
+  next = layerNamed(next.base);
+  if (ancestors.includes(next)) throw new Error(`${layer.name}: its bases form a cycle at ${next.name}`);
+  ancestors.push(next);
+}
+const root = /** @type {import('./layers.js').Layer} */ (ancestors.at(-1));
+// A port is named by its home's directory under native/ (layer-plan.js qualifies with it).
+for (const distribution of [layer, ...ancestors]) {
+  if (posix(distribution.dir) !== distribution.name) throw new Error(`${distribution.name} must live in native/${distribution.name}`);
+}
 
 /**
- * @param {import('./layer-plan.js').Port[]} ports @param {string} dir
- * @param dir
+ * The ports an ancestor runs (its sgconfig.yml's ruleDirs), each with its home, and the
+ * qualified directories of the ports it rebinds, resolved in its home's own ancestry.
+ *
+ * @param {import('./layers.js').Layer} ancestor
+ * @returns {Promise<Array<import('./layer-plan.js').Port & { file: string }>>}
  */
-const portFiles = async (ports, dir) => (await Promise.all(ports.map(port => filesUnder(path.join(dir, port.dir))))).flat();
+async function portsRunBy (ancestor) {
+  const sgconfig = parseYaml(await readFile(path.join(ancestor.dir, 'sgconfig.yml'), 'utf8'));
+  const ruleDirs = (sgconfig.ruleDirs ?? []).map((/** @type {string} */ dir) => path.resolve(ancestor.dir, dir));
+  const lineage = ancestors.slice(ancestors.indexOf(ancestor));
+  /** @type {Array<import('./layer-plan.js').Port & { file: string }>} */
+  const runs = [];
+  for (const home of lineage) {
+    for (const port of await portsOf(home.dir)) {
+      const absolute = path.join(home.dir, port.dir);
+      if (ruleDirs.every((/** @type {string} */ dir) => absolute !== dir && !absolute.startsWith(dir + path.sep))) continue;
+      /** @type {string[]} */
+      const rebound = [];
+      for (const id of port.rebinds) {
+        // Resolved where the rebinding port lives: the nearest port with that id further up.
+        /** @type {string|undefined} */
+        let target;
+        for (const upstream of lineage.slice(lineage.indexOf(home) + 1)) {
+          const found = (await portsOf(upstream.dir)).find(candidate => candidate.id === id);
+          if (found) { target = `${upstream.name}/${found.dir}`; break; }
+        }
+        if (!target) throw new Error(`${home.name}/${port.dir} rebinds "${id}", which no ancestor of ${home.name} ships`);
+        rebound.push(target);
+      }
+      runs.push({ ...port, home: home.name, ...(rebound.length > 0 && { rebound }) });
+    }
+  }
+  return runs;
+}
+
+// Each ancestor's effective rules, ledger and the ports it runs.
+const lineageData = await Promise.all(ancestors.map(async ancestor => ({
+  ancestor,
+  owner: Object.fromEntries((await readJson(path.relative(NATIVE_DIR, ancestor.ledger))).entries.map((/** @type {{ rule: string, owner: string }} */ entry) => [entry.rule, entry.owner])),
+  rules: await effectiveRules(ancestor),
+  runs: await portsRunBy(ancestor),
+})));
+
+// Each rule is governed by the nearest ancestor that enables it (ADR 0018).
+/** @type {Record<string, string>} */
+const baseOwner = {};
+/** @type {Record<string, string>} */
+const governors = {};
+/** @type {Map<string, import('./layer-plan.js').Port & { file: string }>} */
+const pool = new Map();
+const allRules = new Set(lineageData.flatMap(({ rules }) => Object.keys(rules)));
+for (const rule of allRules) {
+  const governing = lineageData.find(({ rules }) => severityOf(rules[rule]) > 0);
+  if (!governing) continue;
+  governors[rule] = governing.ancestor.name;
+  if (governing.owner[rule]) baseOwner[rule] = governing.owner[rule];
+  if (governing.owner[rule] !== 'ast-grep') continue;
+  for (const port of governing.runs) if (port.eslint === rule) pool.set(`${port.home}/${port.dir}`, port);
+}
+const basePorts = pool.values().toArray();
+const layerPorts = await portsOf(layer.dir);
+
+// The files the layer delivers, as ConfigSrc resolves its manifest.
+const { files: delivered } = await expandManifest({
+  accessPolicy: { readRoots: [NATIVE_DIR] },
+  manifestPath: path.join(layer.dir, '.config-src'),
+});
+const deliveredFile = (/** @type {string} */ name) => delivered[name]?.source?.artifact;
+const dprintFile = deliveredFile('dprint.json');
+const tsconfigFile = deliveredFile('tsconfig.json');
+const shipsDprint = dprintFile !== undefined;
+const shipsTsconfig = tsconfigFile !== undefined;
+const dprintFiles = dprintFile ? await dprintChain(dprintFile) : [];
+const byId = new Map(basePorts.map(port => [port.id, port]));
+// differential.js loads rebound and inherited formatted ports from the root distribution only.
+for (const port of layerPorts) {
+  for (const id of port.rebinds) {
+    if (byId.get(id)?.home !== root.name) throw new Error(`${layer.name}/${port.dir} rebinds "${id}", which is not a ${root.name} port: differential.js measures rebinds of root ports only`);
+  }
+}
+
+/**
+ * @param {import('./layer-plan.js').Port[]} ports ports with a home
+ */
+const portFiles = async (ports) => (await Promise.all(ports.map(port => filesUnder(path.join(NATIVE_DIR, port.home ?? '', port.dir))))).flat();
+const formattedPorts = basePorts.filter(port => port.corpus === 'formatted');
+const notRoot = formattedPorts.filter(port => port.home !== root.name);
+if (notRoot.length) throw new Error(`${layer.name} would inherit formatted ports outside ${root.name} (${notRoot.map(port => `${port.home}/${port.dir}`).join(', ')}): differential.js --inherited measures root ports only`);
 // differential.js --layer measures every port in the layer, candidates included.
 const allLayerPorts = (await loadPortedRules(undefined, layer.dir)).map(port => ({ dir: path.posix.dirname(port.file), rebinds: port.rebinds }));
 const fixtures = await fixtureFiles();
@@ -72,8 +167,8 @@ const sources = {
   inherited: {
     command: `differential.js --layer ${layer.name} --inherited --out ${layer.evidence}/inherited-formatted.json`,
     file: `${layer.evidence}/inherited-formatted.json`,
-    inputs: [...fixtures, ...(await portFiles(basePorts.filter(port => port.corpus === 'formatted'), base.dir)), ...dprintFiles, ...lockfiles()],
-    needed: shipsDprint && basePorts.some(port => port.corpus === 'formatted'),
+    inputs: [...fixtures, ...(await portFiles(formattedPorts)), ...dprintFiles, ...lockfiles()],
+    needed: shipsDprint && formattedPorts.length > 0,
   },
   layerPorts: {
     command: `differential.js --layer ${layer.name} --out ${layer.evidence}/differential.json`,
@@ -81,7 +176,7 @@ const sources = {
     inputs: [
       ...fixtures,
       ...(await Promise.all(allLayerPorts.map(port => filesUnder(path.join(layer.dir, port.dir))))).flat(),
-      ...(await portFiles(allLayerPorts.flatMap(port => port.rebinds).map(id => baseById.get(id)).filter(port => port !== undefined), base.dir)),
+      ...(await portFiles(allLayerPorts.flatMap(port => port.rebinds).map(id => byId.get(id)).filter(port => port !== undefined))),
       ...(layerPorts.some(port => port.corpus === 'formatted') ? dprintFiles : []),
       ...lockfiles(),
     ],
@@ -90,8 +185,8 @@ const sources = {
 };
 
 const tscSource = {
-  command: `tsc-coverage.js --out ${base.evidence}/tsc-coverage.json`,
-  file: `${base.evidence}/tsc-coverage.json`,
+  command: `tsc-coverage.js --out ${root.evidence}/tsc-coverage.json`,
+  file: `${root.evidence}/tsc-coverage.json`,
   inputs: [...(await fixtureCorpus()), ...lockfiles()],
   needed: shipsTsconfig,
 };
@@ -113,12 +208,14 @@ for (const file of probePaths(layer.config(), COVERED_EXTENSIONS)) {
 
 const plan = planLayer({
   base: base.name,
-  baseOwner: Object.fromEntries((await readJson(path.relative(NATIVE_DIR, base.ledger))).entries.map((/** @type {{ rule: string, owner: string }} */ entry) => [entry.rule, entry.owner])),
+  baseOwner,
   basePorts,
-  baseRules: await effectiveRules(base),
+  baseRules: /** @type {Record<string, unknown>} */ (lineageData.at(-1)?.rules),
+  governors,
   evidence: { dprint: evidence.dprint, inherited: evidence.inherited, layerPorts: evidence.layerPorts, tsc },
   layer: layer.name,
   layerPorts,
+  rulesOf: Object.fromEntries(lineageData.map(({ ancestor, rules }) => [ancestor.name, rules])),
   shipsTsconfig,
   variants,
 });
@@ -126,14 +223,13 @@ const plan = planLayer({
 // The ports this layer runs, and its dprint config, may read only the file kinds the off-block
 // covers (ADR 0016).
 const portsRun = [
-  ...basePorts.filter(port => plan.inheritedDirs.includes(port.dir)).map(port => ({ ...port, file: `${posix(base.dir)}/${port.file}` })),
+  ...basePorts.filter(port => plan.inheritedDirs.includes(`${port.home}/${port.dir}`)).map(port => ({ ...port, file: `${port.home}/${port.file}` })),
   ...layerPorts.map(port => ({ ...port, file: `${posix(layer.dir)}/${port.file}` })),
 ];
 await assertHandOff(`${layer.name}-native`, portsRun, dprintFiles);
 
 // A rule the checker owns needs the compiler options it was measured with.
-if (shipsTsconfig) {
-  const tsconfigFile = path.join(layer.dir, 'tsconfig.json');
+if (tsconfigFile) {
   const { config, error } = ts.readConfigFile(tsconfigFile, ts.sys.readFile);
   if (error) throw new Error(`${tsconfigFile}: ${ts.flattenDiagnosticMessageText(error.messageText, '\n')}`);
   const options = config?.compilerOptions ?? {};
@@ -141,12 +237,15 @@ if (shipsTsconfig) {
     if (entry.owner !== 'tsc') continue;
     const required = { ...tsc.requires, ...tsc.rules[entry.rule]?.compilerOptions };
     const missing = Object.entries(required).filter(([key, value]) => options[key] !== value);
-    if (missing.length) throw new Error(`${layer.name}/tsconfig.json must set ${missing.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(', ')} for tsc to own ${entry.rule}`);
+    if (missing.length) throw new Error(`${posix(tsconfigFile)} must set ${missing.map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(', ')} for tsc to own ${entry.rule}`);
   }
 }
 
 const name = `${layer.name}-native`;
-const toBase = path.posix.relative(posix(layer.dir), posix(base.dir));
+/** @param {string} qualified a home/dir under native/ */
+const fromLayer = (qualified) => path.posix.relative(posix(layer.dir), qualified);
+const homes = new Set([...plan.inheritedDirs, ...plan.reboundDirs].map(dir => dir.split('/', 1)[0]));
+const homesText = ancestors.filter(ancestor => homes.has(ancestor.name)).map(ancestor => `${ancestor.name}-native`).join(' and ');
 const offFiles = covered.toSorted((a, b) => COVERED_EXTENSIONS.indexOf(a) - COVERED_EXTENSIONS.indexOf(b)).map(extension => `**/*.${extension}`);
 const generatedBy = `native/tools/layer.js --layer ${layer.name}`;
 // Whether the layer's manifest extends the base's, or only reuses its ast-grep ports by path.
@@ -158,13 +257,14 @@ const outputs = {};
 outputs['sgconfig.yml'] = `# Generated by ${generatedBy}. Do not edit.
 #
 # ast-grep project configs have no "extends" and cannot switch an inherited rule off, so this
-# layer lists the ${base.name}-native ports it inherits, one directory per rule: those whose
-# evidence transfers to this layer's settings. Rules it configures differently are its own
+# layer lists the ports it inherits, from ${homesText}, one directory per rule: those whose
+# evidence transfers to this layer's settings. Each rule's ports come from the nearest ancestor
+# that enables the rule (ADR 0018). Rules it configures differently are its own
 # ports (rules/); a port that rebinds a base rule loads that rule's directory under utilDirs,
 # where ast-grep reads it as a utility, not a rule (ADR 0013).
 ruleDirs:
-${[...plan.inheritedDirs.map(dir => `${toBase}/${dir}`), ...plan.ownDirs].map(dir => `  - ${dir}`).join('\n')}
-${plan.reboundDirs.length ? `utilDirs:\n${plan.reboundDirs.map(dir => `  - ${toBase}/${dir}`).join('\n')}\n` : ''}`;
+${[...plan.inheritedDirs.map(dir => fromLayer(dir)), ...plan.ownDirs].map(dir => `  - ${dir}`).join('\n')}
+${plan.reboundDirs.length ? `utilDirs:\n${plan.reboundDirs.map(dir => `  - ${fromLayer(dir)}`).join('\n')}\n` : ''}`;
 
 outputs['eslint.config.js'] = `// Generated by ${generatedBy}. Do not edit.
 //
@@ -191,10 +291,19 @@ outputs['ledger.json'] = `${JSON.stringify({ counts: plan.counts, entries: plan.
 
 const moved = plan.entries.filter(entry => entry.owner !== 'eslint' || entry.why);
 const baseLedgerMd = path.posix.join(path.posix.relative(posix(layer.dir), posix(path.dirname(base.ledger))) || '.', 'LEDGER.md');
+const manifest = path.join(layer.dir, '.config-src');
+const outputNames = Object.keys(delivered).toSorted();
+const ownOutputs = outputNames.filter(file => delivered[file]?.source?.declaredIn === manifest);
+const inheritedOutputs = outputNames.filter(file => !ownOutputs.includes(file));
+const code = (/** @type {string[]} */ files) => files.map(file => `\`${file}\``).join(', ');
+const throughManifest = ` through \`.config-src\`: it delivers its own ${code(ownOutputs)}${inheritedOutputs.length ? ` and inherits ${code(inheritedOutputs)}` : ''}`;
+const further = ancestors.length > 1
+  ? ` A rule its base does not enable is governed by the nearest ancestor that does: its ports come from ${homesText} (ADR 0018).`
+  : '';
 outputs['LEDGER.md'] = `# Policy coverage ledger: ${name}
 
 Generated by \`${generatedBy}\`. Do not edit by hand. ${name} extends
-[${base.name}-native](${baseLedgerMd})${extendsBase ? ' through `.config-src` and replaces its files' : ": its manifest does not extend the base's, whose outputs it must not all inherit, but its sgconfig.yml runs the base's ast-grep ports by path (ADR 0016)"}.
+[${base.name}-native](${baseLedgerMd})${extendsBase ? throughManifest : ": its manifest does not extend the base's, whose outputs it must not all inherit, but its sgconfig.yml runs the base's ast-grep ports by path (ADR 0016)"}.${further}
 Rules leave ESLint only in ${offFiles.map(glob => `\`${glob}\``).join(', ')}.
 
 | Owner | Rules |
@@ -202,7 +311,7 @@ Rules leave ESLint only in ${offFiles.map(glob => `\`${glob}\``).join(', ')}.
 ${Object.entries(plan.counts).map(([owner, n]) => `| ${owner} | ${n} |`).join('\n')}
 | **total enabled** | **${plan.entries.length}** |
 
-Rules that leave ESLint, and rules ${base.name}-native moved that this layer keeps in ESLint:
+Rules that leave ESLint, and rules ${ancestors.length > 1 ? 'an ancestor' : `${base.name}-native`} moved that this layer keeps in ESLint:
 
 | Rule | Owner | Evidence, or why ESLint keeps it |
 |---|---|---|

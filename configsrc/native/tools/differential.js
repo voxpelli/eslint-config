@@ -20,7 +20,7 @@
 // with "/" as "__"). Only those rule files are read and scanned, so a run is not affected
 // by other rule files being edited at the same time. --out is for full runs only.
 //
-// --layer measures a layer's own ports (e.g. voxpelli/rules) against ESLint configured with
+// --layer measures a layer's own ports (e.g. voxpelli-nostyle/rules) against ESLint configured with
 // that layer's upstream config. A layer port may rebind a base port (ADR 0013): its rule
 // `matches` the base rule's id, and the base port's directory is loaded through utilDirs.
 //
