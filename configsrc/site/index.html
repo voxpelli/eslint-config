@@ -60,6 +60,7 @@ nav a:hover{opacity:1;text-decoration:underline}
 .step .n{font-family:var(--display);font-size:15px;color:var(--link)}
 .step p{color:var(--soft)}
 .step pre{flex:1}
+.step,.sdk,.step pre,.sdk pre{min-width:0;max-width:100%}
 
 /* evidence */
 .evidence{background:var(--zone)}
@@ -71,7 +72,7 @@ nav a:hover{opacity:1;text-decoration:underline}
 .row{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .row .bar{height:10px;border-radius:5px;background:var(--blue)}
 .row .bar.todo{background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
-.row em{font-style:normal;font-size:14px;color:var(--soft);white-space:nowrap}
+.row em{font-style:normal;font-size:14px;color:var(--soft);max-width:26em;text-align:right}
 
 /* safety */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px;margin-top:28px}
@@ -100,7 +101,8 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
 @media(max-width:600px){
   .grid2{grid-template-columns:minmax(0,1fr)}
   .not ul{columns:1}
-  .row{grid-template-columns:minmax(0,1fr) auto}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .row em{max-width:none;text-align:left}
   .row .bar{grid-column:1/-1;order:3}
   nav{margin-left:0}
 }
@@ -123,6 +125,7 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
       <a href="#evidence">Evidence</a>
       <a href="#safety">Safety</a>
       <a href="#sdks">Libraries</a>
+      <a href="#native">Beyond ESLint</a>
       <a href="https://github.com/voxpelli/eslint-config/tree/claude/blissful-hopper-4yf5c5/configsrc">Source</a>
     </nav>
   </div>
@@ -248,7 +251,7 @@ status: drift        (exit 1)</code></pre>
 <section class="band evidence" id="evidence" aria-labelledby="ev-t">
   <div class="wrap">
     <h2 id="ev-t">Same policy in the CLI, the API and the editor</h2>
-    <p class="lede">Tested against the real, unmodified <code>@voxpelli/eslint-config</code> 25.1.0 with ESLint 9.39.5. A handwritten config is the baseline. Linux only so far.</p>
+    <p class="lede">Tested against the real, unmodified <code>@voxpelli/eslint-config</code> 25.1.0 with ESLint 10.16.0. A handwritten config is the baseline. Linux only so far.</p>
     <div class="figs">
       <div class="fig"><b>49</b><span>conformance fixtures, shared by all cores</span></div>
       <div class="fig"><b>3</b><span>independent cores: JS, Go and Rust, each passing every fixture</span></div>
@@ -307,6 +310,26 @@ status: drift        (exit 1)</code></pre>
 })?;</code></pre></div>
     </div>
     <p style="margin-top:20px">The snippets are abbreviated. <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/docs/sdk.md">Read the integration guide</a>. None of the libraries is published.</p>
+  </div>
+</section>
+
+<section class="band" id="native" aria-labelledby="nat-t">
+  <div class="wrap">
+    <h2 id="nat-t">Beyond ESLint: one policy, the right engine per rule</h2>
+    <p class="lede">An experiment, in progress: neostandard rebuilt from ast-grep rules, dprint and the TypeScript checker, with ESLint only for what remains. Every ported rule is graded against the ESLint rule it replaces, line by line, over the same files.</p>
+    <div class="figs">
+      <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>
+      <div class="fig"><b><!--n:ported-->51<!--/n--></b><span>ported to ast-grep so far</span></div>
+      <div class="fig hot"><b><!--n:exact-->49<!--/n--></b><span>of them agree exactly with ESLint 10.16.0, on fixtures and on <!--n:files-->5,110<!--/n--> real files</span></div>
+      <div class="fig"><b><!--n:approx-->2<!--/n--></b><span>approximate, documented: they cannot see a locally shadowed <code>Function</code> or <code>String</code></span></div>
+    </div>
+    <div class="surfaces" role="list">
+      <div class="row" role="listitem"><strong>ast-grep</strong><div class="bar" style="width:100%"></div><em><!--t:astgrep-->51 rules ported, 49 exact; more batches in progress<!--/t--></em></div>
+      <div class="row" role="listitem"><strong>TypeScript checker</strong><div class="bar todo" style="width:100%"></div><em><!--t:tsc-->being measured: scope rules such as no-undef and no-const-assign<!--/t--></em></div>
+      <div class="row" role="listitem"><strong>dprint</strong><div class="bar todo" style="width:100%"></div><em><!--t:dprint-->being mapped: 47 @stylistic rules<!--/t--></em></div>
+      <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar todo" style="width:100%"></div><em><!--t:residual-->whatever no other engine verifiably covers<!--/t--></em></div>
+    </div>
+    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer will extend it through <code>.config-src</code>, to prove that nested extends work end to end. Nothing here is published.</p>
   </div>
 </section>
 
