@@ -1,9 +1,9 @@
 {
   "counts": {
-    "ast-grep": 71,
+    "ast-grep": 72,
     "dprint": 31,
     "tsc": 9,
-    "eslint": 504
+    "eslint": 503
   },
   "entries": [
     {
@@ -965,10 +965,9 @@
       "rule": "no-with"
     },
     {
-      "evidence": "",
-      "owner": "eslint",
-      "rule": "object-shorthand",
-      "why": "voxpelli configures it differently ([2,\"properties\",{\"avoidQuotes\":true}])"
+      "evidence": "layer ports voxpelli/rules/object-shorthand--literal-method, voxpelli/rules/object-shorthand, exact under voxpelli's options; rebinds neostandard/rules/object-shorthand (utilDirs)",
+      "owner": "ast-grep",
+      "rule": "object-shorthand"
     },
     {
       "evidence": "inherited: neostandard/rules/one-var",

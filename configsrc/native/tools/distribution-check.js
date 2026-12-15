@@ -36,11 +36,16 @@ const BIN = {
 //   "a"; (semicolon)         dprint: neostandard removes it, voxpelli keeps it
 //   const q = { 'a': a }      object-shorthand: ast-grep in neostandard-native; voxpelli
 //                             (avoidQuotes) does not report it
+//   const r = { a: a }        object-shorthand in both; in voxpelli-native through a layer port
+//                             that rebinds neostandard-native's port (ADR 0013)
+//   const m = { 'm' () {} }   object-shorthand--literal-method: only voxpelli (avoidQuotes)
 //   if (1 === n)              yoda: ast-grep in both layers
 //   n = 2 on a const          no-const-assign: ESLint in neostandard-native, tsc in voxpelli
 const SAMPLE = `const a = 1;
 const n = Number(process.argv[2]);
 export const q = { 'a': a };
+export const r = { a: a };
+export const m = { 'm' () { return a; } };
 if (1 === n) process.stdout.write('one');
 n = 2;
 `;
@@ -91,13 +96,14 @@ async function project (root, name, manifest, files = {}) {
 
 /**
  * @param {string} dir
- * @returns {Promise<{ eslint: string[], astGrep: string[], dprint: string, tsc: string[], tscOut: string }>}
+ * @returns {Promise<{ eslint: string[], astGrep: string[], astGrepAt: string[], dprint: string, tsc: string[], tscOut: string }>}
  */
 async function engines (dir) {
   const eslint = await exec(BIN.eslint, ['--format', 'json', 'sample.js'], dir);
   const eslintRules = JSON.parse(eslint.out.slice(eslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
   const astGrep = await exec(BIN.astGrep, ['scan', '--json=stream', 'sample.js'], dir);
-  const astGrepRules = astGrep.out.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line).ruleId);
+  const astGrepMatches = astGrep.out.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line));
+  const astGrepRules = astGrepMatches.map(match => match.ruleId);
   const hasTsconfig = await readFile(path.join(dir, 'tsconfig.json'), 'utf8').then(() => true, () => false);
   const tsc = hasTsconfig ? await exec(BIN.tsc, ['--pretty', 'false'], dir) : { out: '' };
   // Last, because it rewrites sample.js in place.
@@ -106,6 +112,7 @@ async function engines (dir) {
   const dprint = { out: await readFile(path.join(dir, 'sample.js'), 'utf8') };
   return {
     astGrep: [...new Set(astGrepRules)].toSorted(),
+    astGrepAt: astGrepMatches.map(match => `${match.ruleId}:${match.range.start.line + 1}`).toSorted(),
     dprint: dprint.out,
     eslint: [...new Set(eslintRules)].toSorted(),
     tsc: [...new Set(tsc.out.match(/TS\d+/g))].toSorted(),
@@ -129,7 +136,11 @@ try {
     ['base: ESLint has turned yoda and object-shorthand off', !base.eslint.includes('yoda') && !base.eslint.includes('object-shorthand')],
     ['base: ESLint still reports no-const-assign', base.eslint.includes('no-const-assign')],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
-    ['layer: ast-grep reports yoda (inherited) but not object-shorthand', layer.astGrep.includes('yoda') && !layer.astGrep.includes('object-shorthand')],
+    ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
+    ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
+    ['layer: rebound object-shorthand reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],
+    ['layer: the avoidQuotes method check reports the quoted method', layer.astGrepAt.includes('object-shorthand--literal-method:5')],
+    ['layer: ESLint has turned object-shorthand off', !layer.eslint.includes('object-shorthand')],
     ['layer: ESLint does not report yoda or no-const-assign', !layer.eslint.includes('yoda') && !layer.eslint.includes('no-const-assign')],
     ['layer: tsc reports only the const assignment (TS2588)', JSON.stringify(layer.tsc) === '["TS2588"]'],
     ['layer: dprint keeps semicolons', layer.dprint.includes('const a = 1;')],

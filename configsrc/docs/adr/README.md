@@ -18,3 +18,4 @@ prototype**, not an approved change to RFC-C. Status values: *Accepted (prototyp
 | [0010](0010-evidence-based-rule-ownership.md) | Post-ESLint distributions: a rule changes engine only on exact measured agreement; tsc owns nothing in neostandard-native | Accepted (experiment) |
 | [0011](0011-adapters-for-non-eslint-engines.md) | dprint and tsconfig adapters extend; the ast-grep adapter reads and rebases `sgconfig.yml` | Accepted (experiment) |
 | [0012](0012-layered-native-distributions.md) | Layers inherit ownership only with identical configuration; one directory per ast-grep port; tsc owns exact/covers rules in type-checking layers | Accepted (experiment) |
+| [0013](0013-altering-inherited-ast-grep-rules.md) | A layer alters an inherited ast-grep rule by loading the base port through `utilDirs` and rebinding its id; no keys of our own in ast-grep files | Accepted (experiment) |

@@ -3,12 +3,15 @@
 // .config-src extends it.
 
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { voxpelli } from '@voxpelli/eslint-config';
 import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
 
-import { NATIVE_DIR, REPO_ROOT } from './differential.js';
+// Paths are computed here, not imported from differential.js, which imports this module.
+const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
 
 /**
  * @typedef Layer

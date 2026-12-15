@@ -14,11 +14,15 @@
 // Ports whose metadata.corpus is "formatted" check what dprint leaves behind; their
 // real-world corpus is the dprint-formatted copy instead of the original files.
 //
-//   node native/tools/differential.js [--corpus fixtures|real|all] [--rules id,id] [--out evidence/differential.json]
+//   node native/tools/differential.js [--corpus fixtures|real|all] [--rules id,id] [--layer voxpelli] [--out evidence/differential.json]
 //
 // --rules limits the run to the named ESLint rule ids (rule files are named after the id,
 // with "/" as "__"). Only those rule files are read and scanned, so a run is not affected
 // by other rule files being edited at the same time. --out is for full runs only.
+//
+// --layer measures a layer's own ports (e.g. voxpelli/rules) against ESLint configured with
+// that layer's upstream config. A layer port may rebind a base port (ADR 0013): its rule
+// `matches` the base rule's id, and the base port's directory is loaded through utilDirs.
 
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -33,6 +37,8 @@ import {
 import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
 import { parse as parseYaml } from 'yaml';
+
+import { layerNamed } from './layers.js';
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -51,6 +57,8 @@ const JS_FILE = /\.(?:c|m)?js$/;
  * @property {string} eslint The ESLint rule it ports
  * @property {string} file Path relative to the distribution: rules/<id>/<id>.yml for ports the
  *   distribution ships, candidates/<id>.yml for ports that are not (yet) exact
+ * @property {string[]} rebinds Ids the rule `matches` that are not its own local utils: for a
+ *   layer port, the base ports it rebinds (ADR 0013), whose directories go in utilDirs
  * @property {'source'|'formatted'} corpus "formatted" for checks that run after dprint: their
  *   real-world corpus is the dprint-formatted copy (native/.work/dprint, written by
  *   `dprint-compliance.js --keep`) rather than the original files
@@ -63,9 +71,10 @@ const JS_FILE = /\.(?:c|m)?js$/;
 
 /**
  * @param {string[]} [only] ESLint rule ids to load; all rule files when omitted
+ * @param {string} [distribution] the distribution directory; neostandard-native by default
  * @returns {Promise<PortedRule[]>}
  */
-export async function loadPortedRules (only) {
+export async function loadPortedRules (only, distribution = DISTRIBUTION) {
   // A rule may have variants in extra files named <id>--<variant>.yml (one ast-grep match per
   // node, so e.g. two reports for one node need two rules); --rules selects them all.
   const stems = only?.map(id => id.replaceAll('/', '__'));
@@ -73,19 +82,54 @@ export async function loadPortedRules (only) {
   /** @type {PortedRule[]} */
   const rules = [];
   for (const dir of PORT_DIRS) {
+    /** @type {import('node:fs').Dirent[]} */
+    let entries;
+    try {
+      entries = await readdir(path.join(distribution, dir), { withFileTypes: true });
+    } catch (err) {
+      // A layer need not have candidates (or any ports of its own).
+      if (distribution !== DISTRIBUTION && /** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT') continue;
+      throw err;
+    }
     // Shipped ports live one per directory (rules/<name>/<name>.yml), so a layer's
     // sgconfig.yml can list exactly the rules it inherits; candidates are flat.
-    for (const entry of (await readdir(path.join(DISTRIBUTION, dir), { withFileTypes: true })).toSorted((a, b) => a.name.localeCompare(b.name))) {
+    for (const entry of entries.toSorted((a, b) => a.name.localeCompare(b.name))) {
       const name = entry.isDirectory() ? `${entry.name}.yml` : entry.name;
       const relative = entry.isDirectory() ? `${entry.name}/${name}` : name;
       if (!name.endsWith('.yml') || (wanted && !wanted.has(name))) continue;
-      const rule = parseYaml(await readFile(path.join(DISTRIBUTION, dir, relative), 'utf8'));
+      const rule = parseYaml(await readFile(path.join(distribution, dir, relative), 'utf8'));
       const corpus = rule.metadata?.corpus ?? 'source';
       if (corpus !== 'source' && corpus !== 'formatted') throw new Error(`${dir}/${name}: metadata.corpus must be "source" or "formatted"`);
-      rules.push({ corpus, eslint: rule.metadata?.eslint ?? rule.id, file: `${dir}/${relative}`, id: rule.id, reportAt: rule.metadata?.reportAt });
+      rules.push({ corpus, eslint: rule.metadata?.eslint ?? rule.id, file: `${dir}/${relative}`, id: rule.id, rebinds: rebindsOf(rule), reportAt: rule.metadata?.reportAt });
     }
   }
   return rules.toSorted((a, b) => a.file.localeCompare(b.file));
+}
+
+/**
+ * The ids a rule references with `matches` (plain or parameterized), minus its local utils.
+ *
+ * @param {{ rule?: unknown, utils?: Record<string, unknown>, constraints?: unknown }} rule
+ * @returns {string[]}
+ */
+export function rebindsOf (rule) {
+  /** @type {Set<string>} */
+  const ids = new Set();
+  /** @param {unknown} node */
+  const walk = (node) => {
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+    } else if (node && typeof node === 'object') {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === 'matches' && typeof value === 'string') ids.add(value);
+        else if (key === 'matches' && value && typeof value === 'object') for (const id of Object.keys(value)) ids.add(id);
+        walk(value);
+      }
+    }
+  };
+  walk([rule.rule, rule.utils, rule.constraints]);
+  for (const local of Object.keys(rule.utils ?? {})) ids.delete(local);
+  return [...ids].toSorted();
 }
 
 /**
@@ -227,17 +271,21 @@ export async function runEslint (files, enabled, makeConfig) {
 /**
  * @param {string[]} files
  * @param {Map<string, PortedRule>} byId
+ * @param {string} [distribution] where the rule files are; neostandard-native by default
  * @returns {Promise<Findings>}
  */
-export async function runAstGrep (files, byId) {
+export async function runAstGrep (files, byId, distribution = DISTRIBUTION) {
   /** @type {Findings} */
   const findings = new Map();
   // Scan with exactly the rules under test: a private copy of their files, so concurrent
   // edits to other rule files cannot break or change this run.
   const workDir = await mkdtemp(path.join(os.tmpdir(), 'differential-'));
   await mkdir(path.join(workDir, 'rules'));
-  for (const rule of byId.values()) await copyFile(path.join(DISTRIBUTION, rule.file), path.join(workDir, 'rules', path.basename(rule.file)));
-  await writeFile(path.join(workDir, 'sgconfig.yml'), 'ruleDirs:\n  - rules\n');
+  for (const rule of byId.values()) await copyFile(path.join(distribution, rule.file), path.join(workDir, 'rules', path.basename(rule.file)));
+  // Rebound base ports are read in place, as utilities (ADR 0013).
+  const basePorts = new Map((await loadPortedRules()).map(port => [port.id, path.dirname(path.join(DISTRIBUTION, port.file))]));
+  const utilDirs = [...new Set(byId.values().flatMap(rule => rule.rebinds.filter(id => basePorts.has(id)).map(id => basePorts.get(id))))];
+  await writeFile(path.join(workDir, 'sgconfig.yml'), `ruleDirs:\n  - rules\n${utilDirs.length ? `utilDirs:\n${utilDirs.map(dir => `  - ${JSON.stringify(dir)}\n`).join('')}` : ''}`);
   try {
     for (let index = 0; index < files.length; index += 500) {
       const chunk = files.slice(index, index + 500);
@@ -291,13 +339,14 @@ function diff (a = new Map(), b = new Map()) {
  * @param {string} name
  * @param {string[]} files
  * @param {PortedRule[]} rules
+ * @param {{ dir: string, config: () => import('eslint').Linter.Config[] }} [layer] measure a layer's ports under its own ESLint config
  */
-export async function compareCorpus (name, files, rules) {
+export async function compareCorpus (name, files, rules, layer) {
   const enabled = [...new Set(rules.map(rule => rule.eslint))];
-  const eslint = await runEslint(files, enabled);
+  const eslint = await runEslint(files, enabled, layer?.config);
   const parsable = new Set(eslint.unparsable);
   const usable = files.filter(file => !parsable.has(file));
-  const sg = await runAstGrep(usable, new Map(rules.map(rule => [rule.id, rule])));
+  const sg = await runAstGrep(usable, new Map(rules.map(rule => [rule.id, rule])), layer?.dir);
   /** @type {Record<string, { eslint: number, astGrep: number, agree: number, eslintOnly: string[], astGrepOnly: string[] }>} */
   const perRule = {};
   for (const id of enabled) {
@@ -339,26 +388,27 @@ export function statusFor (corpora, id) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, out: { type: 'string' }, rules: { type: 'string' } } });
+  const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, layer: { type: 'string' }, out: { type: 'string' }, rules: { type: 'string' } } });
   const only = values.rules?.split(',').map(id => id.trim()).filter(Boolean);
   if (only && values.out) throw new Error('--out is for full runs; do not combine it with --rules');
-  const rules = await loadPortedRules(only);
+  const layer = values.layer ? layerNamed(values.layer) : undefined;
+  const rules = await loadPortedRules(only, layer?.dir);
   const missing = only?.filter(id => rules.every(rule => rule.eslint !== id)) ?? [];
   if (missing.length > 0) throw new Error(`no rule file for: ${missing.join(', ')}`);
   /** @type {Array<Awaited<ReturnType<typeof compareCorpus>>>} */
   const corpora = [];
   const sourceRules = rules.filter(rule => rule.corpus === 'source');
   const formattedRules = rules.filter(rule => rule.corpus === 'formatted');
-  if (values.corpus !== 'real' && sourceRules.length) corpora.push(await compareCorpus('fixtures', await fixtureCorpus(), sourceRules));
-  if (values.corpus !== 'real' && formattedRules.length) corpora.push(await compareCorpus('fixtures-formatted', await fixtureCorpus('formatted'), formattedRules));
-  if (values.corpus !== 'fixtures' && sourceRules.length) corpora.push(await compareCorpus('real', await realCorpus(), sourceRules));
-  if (values.corpus !== 'fixtures' && formattedRules.length) corpora.push(await compareCorpus('formatted', await formattedCorpus(), formattedRules));
+  if (values.corpus !== 'real' && sourceRules.length) corpora.push(await compareCorpus('fixtures', await fixtureCorpus(), sourceRules, layer));
+  if (values.corpus !== 'real' && formattedRules.length) corpora.push(await compareCorpus('fixtures-formatted', await fixtureCorpus('formatted'), formattedRules, layer));
+  if (values.corpus !== 'fixtures' && sourceRules.length) corpora.push(await compareCorpus('real', await realCorpus(), sourceRules, layer));
+  if (values.corpus !== 'fixtures' && formattedRules.length) corpora.push(await compareCorpus('formatted', await formattedCorpus(), formattedRules, layer));
 
   const astGrepVersion = (await run(AST_GREP, ['--version'])).stdout.trim();
   const report = {
     corpora: corpora.map(({ corpus, perRule }) => ({ ...corpus, perRule })),
     rules: Object.fromEntries(rules.map(rule => [rule.eslint, {
-      astGrepRule: `neostandard/${rule.file}`,
+      astGrepRule: `${layer?.name ?? 'neostandard'}/${rule.file}`,
       corpus: rule.corpus,
       eslintOptions: corpora.find(corpus => rule.eslint in corpus.options)?.options[rule.eslint] ?? null,
       status: statusFor(corpora, rule.eslint),
@@ -366,6 +416,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     versions: {
       astGrep: astGrepVersion,
       eslint: ESLint.version,
+      ...(layer?.name === 'voxpelli' && { voxpelliEslintConfig: JSON.parse(await readFile(path.join(REPO_ROOT, 'package.json'), 'utf8')).version }),
       neostandard: JSON.parse(await readFile(path.join(REPO_ROOT, 'node_modules/neostandard/package.json'), 'utf8')).version,
     },
   };

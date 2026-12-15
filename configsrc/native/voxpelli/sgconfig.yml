@@ -2,7 +2,9 @@
 #
 # ast-grep project configs have no "extends" and cannot switch an inherited rule off, so this
 # layer lists the neostandard-native ports it inherits, one directory per rule: those that
-# @voxpelli/eslint-config configures exactly as neostandard does.
+# @voxpelli/eslint-config configures exactly as neostandard does. Rules it configures
+# differently are its own ports (rules/); a port that rebinds a base rule loads that rule's
+# directory under utilDirs, where ast-grep reads it as a utility, not a rule (ADR 0013).
 ruleDirs:
   - ../neostandard/rules/accessor-pairs
   - ../neostandard/rules/camelcase
@@ -76,3 +78,7 @@ ruleDirs:
   - ../neostandard/rules/use-isnan
   - ../neostandard/rules/valid-typeof
   - ../neostandard/rules/yoda
+  - rules/object-shorthand
+  - rules/object-shorthand--literal-method
+utilDirs:
+  - ../neostandard/rules/object-shorthand

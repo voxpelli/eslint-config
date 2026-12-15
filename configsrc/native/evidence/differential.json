@@ -1,18 +1,11 @@
 {
   "corpora": [
     {
-      "digest": "sha256:c12d1ca38269804a17aa3b75cf77741daf9a3cf352aba62a17b0cbdcc3242631",
+      "digest": "sha256:a00b76ac4295d74e58607f57ff5dc23e023a786829426b8968891b847349be93",
       "excludedUnparsable": 0,
-      "files": 14,
+      "files": 15,
       "name": "fixtures",
       "perRule": {
-        "camelcase": {
-          "agree": 82,
-          "astGrep": 82,
-          "astGrepOnly": [],
-          "eslint": 82,
-          "eslintOnly": []
-        },
         "curly": {
           "agree": 7,
           "astGrep": 7,
@@ -33,17 +26,13 @@
           "agree": 11,
           "astGrep": 11,
           "astGrepOnly": [],
-          "eslint": 12,
+          "eslint": 15,
           "eslintOnly": [
-            "configsrc/native/fixtures/batch-a.js:16"
+            "configsrc/native/fixtures/batch-a.js:16",
+            "configsrc/native/fixtures/layer-voxpelli.js:4",
+            "configsrc/native/fixtures/layer-voxpelli.js:5",
+            "configsrc/native/fixtures/layer-voxpelli.js:5"
           ]
-        },
-        "no-ex-assign": {
-          "agree": 20,
-          "astGrep": 20,
-          "astGrepOnly": [],
-          "eslint": 20,
-          "eslintOnly": []
         },
         "no-fallthrough": {
           "agree": 20,
@@ -53,13 +42,6 @@
           "eslintOnly": [
             "configsrc/native/fixtures/batch-e2.js:235"
           ]
-        },
-        "no-global-assign": {
-          "agree": 25,
-          "astGrep": 25,
-          "astGrepOnly": [],
-          "eslint": 25,
-          "eslintOnly": []
         },
         "no-irregular-whitespace": {
           "agree": 28,
@@ -111,20 +93,6 @@
           "eslint": 5,
           "eslintOnly": []
         },
-        "no-unreachable-loop": {
-          "agree": 48,
-          "astGrep": 48,
-          "astGrepOnly": [],
-          "eslint": 48,
-          "eslintOnly": []
-        },
-        "no-unused-expressions": {
-          "agree": 89,
-          "astGrep": 89,
-          "astGrepOnly": [],
-          "eslint": 89,
-          "eslintOnly": []
-        },
         "no-useless-escape": {
           "agree": 44,
           "astGrep": 44,
@@ -136,18 +104,18 @@
             "configsrc/native/fixtures/batch-e2.js:75"
           ]
         },
-        "no-useless-return": {
-          "agree": 51,
-          "astGrep": 51,
+        "accessor-pairs": {
+          "agree": 14,
+          "astGrep": 14,
           "astGrepOnly": [],
-          "eslint": 51,
+          "eslint": 14,
           "eslintOnly": []
         },
-        "accessor-pairs": {
-          "agree": 13,
-          "astGrep": 13,
+        "camelcase": {
+          "agree": 82,
+          "astGrep": 82,
           "astGrepOnly": [],
-          "eslint": 13,
+          "eslint": 82,
           "eslintOnly": []
         },
         "default-case-last": {
@@ -304,6 +272,13 @@
           "eslint": 3,
           "eslintOnly": []
         },
+        "no-ex-assign": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 20,
+          "eslintOnly": []
+        },
         "no-extend-native": {
           "agree": 7,
           "astGrep": 7,
@@ -323,6 +298,13 @@
           "astGrep": 15,
           "astGrepOnly": [],
           "eslint": 15,
+          "eslintOnly": []
+        },
+        "no-global-assign": {
+          "agree": 25,
+          "astGrep": 25,
+          "astGrepOnly": [],
+          "eslint": 25,
           "eslintOnly": []
         },
         "no-implied-eval": {
@@ -479,6 +461,13 @@
           "eslint": 2,
           "eslintOnly": []
         },
+        "no-unreachable-loop": {
+          "agree": 48,
+          "astGrep": 48,
+          "astGrepOnly": [],
+          "eslint": 48,
+          "eslintOnly": []
+        },
         "no-unsafe-finally": {
           "agree": 8,
           "astGrep": 8,
@@ -491,6 +480,13 @@
           "astGrep": 2,
           "astGrepOnly": [],
           "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-unused-expressions": {
+          "agree": 89,
+          "astGrep": 89,
+          "astGrepOnly": [],
+          "eslint": 89,
           "eslintOnly": []
         },
         "no-useless-call": {
@@ -508,10 +504,10 @@
           "eslintOnly": []
         },
         "no-useless-computed-key": {
-          "agree": 5,
-          "astGrep": 5,
+          "agree": 6,
+          "astGrep": 6,
           "astGrepOnly": [],
-          "eslint": 5,
+          "eslint": 6,
           "eslintOnly": []
         },
         "no-useless-constructor": {
@@ -526,6 +522,13 @@
           "astGrep": 2,
           "astGrepOnly": [],
           "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-useless-return": {
+          "agree": 51,
+          "astGrep": 51,
+          "astGrepOnly": [],
+          "eslint": 51,
           "eslintOnly": []
         },
         "no-var": {
@@ -550,10 +553,10 @@
           "eslintOnly": []
         },
         "object-shorthand": {
-          "agree": 4,
-          "astGrep": 4,
+          "agree": 9,
+          "astGrep": 9,
           "astGrepOnly": [],
-          "eslint": 4,
+          "eslint": 9,
           "eslintOnly": []
         },
         "one-var": {
@@ -712,13 +715,6 @@
       "files": 5110,
       "name": "real",
       "perRule": {
-        "camelcase": {
-          "agree": 3447,
-          "astGrep": 3447,
-          "astGrepOnly": [],
-          "eslint": 3447,
-          "eslintOnly": []
-        },
         "curly": {
           "agree": 2037,
           "astGrep": 2037,
@@ -736,13 +732,6 @@
           "eslintOnly": []
         },
         "no-dupe-keys": {
-          "agree": 0,
-          "astGrep": 0,
-          "astGrepOnly": [],
-          "eslint": 0,
-          "eslintOnly": []
-        },
-        "no-ex-assign": {
           "agree": 0,
           "astGrep": 0,
           "astGrepOnly": [],
@@ -780,13 +769,6 @@
             "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:499",
             "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:529"
           ]
-        },
-        "no-global-assign": {
-          "agree": 5,
-          "astGrep": 5,
-          "astGrepOnly": [],
-          "eslint": 5,
-          "eslintOnly": []
         },
         "no-irregular-whitespace": {
           "agree": 0,
@@ -828,20 +810,6 @@
             "node_modules/tsutils/node_modules/tslib/tslib.js:63"
           ]
         },
-        "no-unreachable-loop": {
-          "agree": 3,
-          "astGrep": 3,
-          "astGrepOnly": [],
-          "eslint": 3,
-          "eslintOnly": []
-        },
-        "no-unused-expressions": {
-          "agree": 405,
-          "astGrep": 405,
-          "astGrepOnly": [],
-          "eslint": 405,
-          "eslintOnly": []
-        },
         "no-useless-escape": {
           "agree": 142,
           "astGrep": 142,
@@ -875,18 +843,18 @@
             "node_modules/fast-glob/node_modules/glob-parent/index.js:11"
           ]
         },
-        "no-useless-return": {
-          "agree": 21,
-          "astGrep": 21,
-          "astGrepOnly": [],
-          "eslint": 21,
-          "eslintOnly": []
-        },
         "accessor-pairs": {
           "agree": 4,
           "astGrep": 4,
           "astGrepOnly": [],
           "eslint": 4,
+          "eslintOnly": []
+        },
+        "camelcase": {
+          "agree": 3447,
+          "astGrep": 3447,
+          "astGrepOnly": [],
+          "eslint": 3447,
           "eslintOnly": []
         },
         "default-case-last": {
@@ -1043,6 +1011,13 @@
           "eslint": 0,
           "eslintOnly": []
         },
+        "no-ex-assign": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
         "no-extend-native": {
           "agree": 2,
           "astGrep": 2,
@@ -1062,6 +1037,13 @@
           "astGrep": 2,
           "astGrepOnly": [],
           "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-global-assign": {
+          "agree": 5,
+          "astGrep": 5,
+          "astGrepOnly": [],
+          "eslint": 5,
           "eslintOnly": []
         },
         "no-implied-eval": {
@@ -1218,6 +1200,13 @@
           "eslint": 8,
           "eslintOnly": []
         },
+        "no-unreachable-loop": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
         "no-unsafe-finally": {
           "agree": 17,
           "astGrep": 17,
@@ -1230,6 +1219,13 @@
           "astGrep": 0,
           "astGrepOnly": [],
           "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-unused-expressions": {
+          "agree": 405,
+          "astGrep": 405,
+          "astGrepOnly": [],
+          "eslint": 405,
           "eslintOnly": []
         },
         "no-useless-call": {
@@ -1265,6 +1261,13 @@
           "astGrep": 1,
           "astGrepOnly": [],
           "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-useless-return": {
+          "agree": 21,
+          "astGrep": 21,
+          "astGrepOnly": [],
+          "eslint": 21,
           "eslintOnly": []
         },
         "no-var": {
@@ -1447,6 +1450,104 @@
     }
   ],
   "rules": {
+    "curly": {
+      "astGrepRule": "neostandard/candidates/curly.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "multi-line"
+      ],
+      "status": "approximate"
+    },
+    "no-constant-condition": {
+      "astGrepRule": "neostandard/candidates/no-constant-condition.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "checkLoops": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "no-dupe-keys": {
+      "astGrepRule": "neostandard/candidates/no-dupe-keys.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-fallthrough": {
+      "astGrepRule": "neostandard/candidates/no-fallthrough.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowEmptyCase": false,
+          "reportUnusedFallthroughComment": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "no-irregular-whitespace": {
+      "astGrepRule": "neostandard/candidates/no-irregular-whitespace.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "skipComments": false,
+          "skipJSXText": false,
+          "skipRegExps": false,
+          "skipStrings": true,
+          "skipTemplates": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "no-new-func": {
+      "astGrepRule": "neostandard/candidates/no-new-func.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-new-wrappers": {
+      "astGrepRule": "neostandard/candidates/no-new-wrappers.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-sparse-arrays": {
+      "astGrepRule": "neostandard/candidates/no-sparse-arrays.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-unexpected-multiline": {
+      "astGrepRule": "neostandard/candidates/no-unexpected-multiline.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-useless-escape": {
+      "astGrepRule": "neostandard/candidates/no-useless-escape.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "status": "approximate"
+    },
     "@stylistic/array-bracket-spacing": {
       "astGrepRule": "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml",
       "corpus": "formatted",
@@ -1616,6 +1717,20 @@
       ],
       "status": "exact"
     },
+    "accessor-pairs": {
+      "astGrepRule": "neostandard/rules/accessor-pairs/accessor-pairs.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "enforceForTSTypes": false,
+          "enforceForClassMembers": true,
+          "getWithoutSet": false,
+          "setWithoutGet": true
+        }
+      ],
+      "status": "exact"
+    },
     "camelcase": {
       "astGrepRule": "neostandard/rules/camelcase/camelcase.yml",
       "corpus": "source",
@@ -1629,171 +1744,6 @@
           "ignoreGlobals": true,
           "ignoreImports": false,
           "properties": "never"
-        }
-      ],
-      "status": "exact"
-    },
-    "curly": {
-      "astGrepRule": "neostandard/candidates/curly.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        "multi-line"
-      ],
-      "status": "approximate"
-    },
-    "no-constant-condition": {
-      "astGrepRule": "neostandard/candidates/no-constant-condition.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "checkLoops": false
-        }
-      ],
-      "status": "approximate"
-    },
-    "no-dupe-keys": {
-      "astGrepRule": "neostandard/candidates/no-dupe-keys.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-ex-assign": {
-      "astGrepRule": "neostandard/rules/no-ex-assign/no-ex-assign.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "exact"
-    },
-    "no-fallthrough": {
-      "astGrepRule": "neostandard/candidates/no-fallthrough.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "allowEmptyCase": false,
-          "reportUnusedFallthroughComment": false
-        }
-      ],
-      "status": "approximate"
-    },
-    "no-global-assign": {
-      "astGrepRule": "neostandard/rules/no-global-assign/no-global-assign.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "exceptions": []
-        }
-      ],
-      "status": "exact"
-    },
-    "no-irregular-whitespace": {
-      "astGrepRule": "neostandard/candidates/no-irregular-whitespace.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "skipComments": false,
-          "skipJSXText": false,
-          "skipRegExps": false,
-          "skipStrings": true,
-          "skipTemplates": false
-        }
-      ],
-      "status": "approximate"
-    },
-    "no-new-func": {
-      "astGrepRule": "neostandard/candidates/no-new-func.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-new-wrappers": {
-      "astGrepRule": "neostandard/candidates/no-new-wrappers.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-sparse-arrays": {
-      "astGrepRule": "neostandard/candidates/no-sparse-arrays.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-unexpected-multiline": {
-      "astGrepRule": "neostandard/candidates/no-unexpected-multiline.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "approximate"
-    },
-    "no-unreachable-loop": {
-      "astGrepRule": "neostandard/rules/no-unreachable-loop/no-unreachable-loop.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "ignore": []
-        }
-      ],
-      "status": "exact"
-    },
-    "no-unused-expressions": {
-      "astGrepRule": "neostandard/rules/no-unused-expressions/no-unused-expressions.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "allowShortCircuit": true,
-          "allowTernary": true,
-          "allowTaggedTemplates": true,
-          "enforceForJSX": false,
-          "ignoreDirectives": false
-        }
-      ],
-      "status": "exact"
-    },
-    "no-useless-escape": {
-      "astGrepRule": "neostandard/candidates/no-useless-escape.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "allowRegexCharacters": []
-        }
-      ],
-      "status": "approximate"
-    },
-    "no-useless-return": {
-      "astGrepRule": "neostandard/rules/no-useless-return/no-useless-return.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2
-      ],
-      "status": "exact"
-    },
-    "accessor-pairs": {
-      "astGrepRule": "neostandard/rules/accessor-pairs/accessor-pairs.yml",
-      "corpus": "source",
-      "eslintOptions": [
-        2,
-        {
-          "enforceForTSTypes": false,
-          "enforceForClassMembers": true,
-          "getWithoutSet": false,
-          "setWithoutGet": true
         }
       ],
       "status": "exact"
@@ -1996,6 +1946,14 @@
       ],
       "status": "exact"
     },
+    "no-ex-assign": {
+      "astGrepRule": "neostandard/rules/no-ex-assign/no-ex-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
     "no-extend-native": {
       "astGrepRule": "neostandard/rules/no-extend-native/no-extend-native.yml",
       "corpus": "source",
@@ -2021,6 +1979,17 @@
       "eslintOptions": [
         2,
         {}
+      ],
+      "status": "exact"
+    },
+    "no-global-assign": {
+      "astGrepRule": "neostandard/rules/no-global-assign/no-global-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "exceptions": []
+        }
       ],
       "status": "exact"
     },
@@ -2217,6 +2186,17 @@
       ],
       "status": "exact"
     },
+    "no-unreachable-loop": {
+      "astGrepRule": "neostandard/rules/no-unreachable-loop/no-unreachable-loop.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "ignore": []
+        }
+      ],
+      "status": "exact"
+    },
     "no-unsafe-finally": {
       "astGrepRule": "neostandard/rules/no-unsafe-finally/no-unsafe-finally.yml",
       "corpus": "source",
@@ -2232,6 +2212,21 @@
         2,
         {
           "enforceForOrderingRelations": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-unused-expressions": {
+      "astGrepRule": "neostandard/rules/no-unused-expressions/no-unused-expressions.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowShortCircuit": true,
+          "allowTernary": true,
+          "allowTaggedTemplates": true,
+          "enforceForJSX": false,
+          "ignoreDirectives": false
         }
       ],
       "status": "exact"
@@ -2281,6 +2276,14 @@
           "ignoreImport": false,
           "ignoreExport": false
         }
+      ],
+      "status": "exact"
+    },
+    "no-useless-return": {
+      "astGrepRule": "neostandard/rules/no-useless-return/no-useless-return.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
       ],
       "status": "exact"
     },

@@ -11,6 +11,10 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U1](#u1-unicornno-useless-undefined-autofix-emits-invalid-syntax) | eslint-plugin-unicorn | `no-useless-undefined` autofix turns a JSDoc-cast `undefined` into a syntax error | On `main` only (`^64.0.0`); this branch has 80.0.0 via voxpelli/eslint-config#510, which reports but emits no broken fix | **Does not reproduce** in 80.0.0 or 81.0.2 | No; probably not needed |
 | [U2](#u2-stylisticarray-bracket-spacing-autofix-deletes-a-jsdoc-type-cast) | @stylistic/eslint-plugin | `array-bracket-spacing` autofix deletes a JSDoc type-cast comment | Yes (5.10.0, via neostandard's style config; unchanged by #510) | **Reproduces** in 6.1.0 (rule deprecated) | No; no existing report found; sibling of #1230 |
 | [U3](#u3-eslint-9-new-cap-treats-objectprototype-names-as-exceptions) | eslint | `new-cap` never reports `new x.constructor()`, `new toString()` or any other `Object.prototype` name | On `main` only (ESLint 9.39.5); not on this branch, which merges voxpelli/eslint-config#510 (ESLint 10.16.0) | **Fixed** in 10.x | No; already fixed upstream |
+| [U4](#u4-ast-grep-sgconfigyml-has-no-extends) | ast-grep | `sgconfig.yml` cannot extend another project config | Yes: layers enumerate the base's rule directories ([ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md)) | Missing in 0.51.4 (latest) | No; feature request, no existing issue found |
+| [U5](#u5-ast-grep-per-rule-severity-only-on-the-command-line) | ast-grep | Per-rule severity overrides (`--off`, `--error`) exist only on the command line | Yes: the language server cannot see a layer's overrides | Missing in 0.51.4 (latest) | No; feature request, no existing issue found |
+| [U6](#u6-ast-grep-a-rule-file-is-accepted-as-a-utility-undocumented) | ast-grep | A rule file listed in `utilDirs` is accepted as a utility, but this is not documented | Yes: rebinding depends on it | Behaves so in 0.51.4 (latest) | No; documentation request |
+| [U7](#u7-ast-grep-unknown-sgconfigyml-keys-are-ignored-silently) | ast-grep | Unknown `sgconfig.yml` keys are ignored silently, while rule files reject them | Indirectly: a misspelt key fails open | Behaves so in 0.51.4 (latest) | No; no existing issue found |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -165,6 +169,76 @@ and checks `allowedMap[calleeName]`. On a plain object, `allowedMap['constructor
 ### Recommendation
 
 Already fixed upstream; nothing to report.
+
+---
+
+## U4: ast-grep `sgconfig.yml` has no `extends`
+
+- **Found:** while building voxpelli-native as a layer over neostandard-native
+  ([ADR 0012](docs/adr/0012-layered-native-distributions.md), [ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md)).
+- **Kind:** feature request, not a bug.
+
+A project config cannot build on another one. A layer therefore lists every inherited rule
+directory itself (72 for voxpelli-native), and a generator has to rewrite that list whenever the
+base gains or loses a port. dprint (`extends`) and TypeScript (`extends`) solve this natively.
+
+**Request:** `extends: <path>` in `sgconfig.yml`, which inherits `ruleDirs`, `utilDirs` and the
+other keys, resolves paths relative to the extended file, and lets the extending file add more.
+Combined with U5, a layer would then need no generator at all.
+
+## U5: ast-grep per-rule severity only on the command line
+
+- **Kind:** feature request, not a bug.
+
+`ast-grep scan --off=ID` (and `--error`, `--warning`, `--info`, `--hint`) changes one rule's
+severity. Nothing in `sgconfig.yml` can do the same, so the language server, which reads only
+the config, never sees such overrides. The [severity guide](https://ast-grep.github.io/guide/project/severity)
+also notes that the two differ for unused-suppression reporting.
+
+**Request:** a per-rule override map in `sgconfig.yml` (for example
+`rules: { no-var: off, eqeqeq: warning }`) that `scan` and `lsp` both apply.
+
+## U6: ast-grep: a rule file is accepted as a utility (undocumented)
+
+- **Kind:** documentation request.
+
+A rule file listed under `utilDirs` is read as a global utility. Its id is kept, and the fields
+only rules have are ignored. A rule elsewhere can then `matches` it, even under the same id.
+[ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md) builds layer rebinding on this.
+The [utility rule guide](https://ast-grep.github.io/guide/rule-config/utility-rule.html) does
+not say whether it is intended.
+
+**Request:** document it as supported, or offer a first-class equivalent, such as a rule file
+`extends: <rule-id>` that may override `severity`, `message`, `files` and add conditions.
+**Our guard:** the pinned ast-grep version, and `native/tools/distribution-check.js`, which
+fails if this stops working.
+
+## U7: ast-grep: unknown `sgconfig.yml` keys are ignored silently
+
+- **Kind:** behaviour report, not a crash.
+
+```sh
+printf 'ruleDirs: [rules]\nextends: ../base/sgconfig.yml\n' > sgconfig.yml
+ast-grep scan    # runs with ./rules only; "extends" is ignored with no warning
+```
+
+Rule files reject unknown keys with `Fail to parse yaml as RuleConfig`. Project configs accept
+them silently, in both `scan` and `lsp`, so a misspelt key such as `utilsDirs` makes the tool
+quietly run with fewer rules. This is also why ConfigSrc does not add keys of its own to
+ast-grep files (ADR 0013, decision 4).
+
+**Request:** warn on, or reject, unknown top-level keys in `sgconfig.yml`.
+
+### Existing upstream reports (searched 2026-12-15, read-only)
+
+A web search of github.com and ast-grep.github.io and a DeepWiki query on ast-grep/ast-grep found
+no issue for U4–U7. Related:
+[ast-grep/ast-grep#2840](https://github.com/ast-grep/ast-grep/issues/2840) asks for config
+discovery under `.config/`, and the maintainer prefers one config location;
+[ast-grep/ast-grep#2989](https://github.com/ast-grep/ast-grep/pull/2989) adds hidden
+`.sgconfig.yml` names. Per-rule metavariables from utilities (ADR 0013, finding 5) are by design:
+parameterized utilities (`arguments`, since 0.42) are the supported way to share captures, so
+that is not logged as a request.
 
 ---
 

@@ -6,6 +6,11 @@
 //             output, which differs in this layer), AND voxpelli sets the rule exactly as
 //             neostandard does (severity and options): the measurement transfers, so the
 //             layer's sgconfig.yml lists that port's directory in ../neostandard/rules.
+//             Or: voxpelli configures it differently and the layer's own ports
+//             (voxpelli/rules) are exact under voxpelli's options
+//             (evidence/voxpelli/differential.json). A layer port may rebind a base port: its
+//             rule `matches` the base rule's id and the base directory is listed in utilDirs,
+//             so nothing is copied (ADR 0013).
 //   dprint    voxpelli/dprint.json's output has 0 findings for voxpelli's options
 //             (evidence/voxpelli/dprint-compliance.json).
 //   tsc       the layer ships tsconfig.json, so the checker is part of its policy. A rule
@@ -38,6 +43,7 @@ const [neo, vox] = await Promise.all([effectiveRules(LAYERS.neostandard), effect
 const baseLedger = await readJson('ledger.json');
 const tsc = await readJson('evidence/tsc-coverage.json');
 const dprint = await readJson('evidence/voxpelli/dprint-compliance.json');
+const layerEvidence = await readJson('evidence/voxpelli/differential.json');
 /** @type {Map<string, string>} ESLint rule -> owner in neostandard-native */
 const baseOwner = new Map(baseLedger.entries.map((/** @type {{ rule: string, owner: string }} */ entry) => [entry.rule, entry.owner]));
 
@@ -50,6 +56,25 @@ for (const port of await loadPortedRules()) {
   const dir = path.posix.dirname(port.file);
   portDirs.set(port.eslint, [...(portDirs.get(port.eslint) ?? []), dir]);
 }
+
+/** Base port id -> its directory, relative to neostandard/ (for rebinding through utilDirs). */
+const baseDirOf = new Map((await loadPortedRules()).filter(port => port.file.startsWith('rules/')).map(port => [port.id, path.posix.dirname(port.file)]));
+/** ESLint rule -> the layer's own ports. */
+const layerPorts = Map.groupBy((await loadPortedRules(undefined, LAYERS.voxpelli.dir)).filter(port => port.file.startsWith('rules/')), port => port.eslint);
+for (const port of layerPorts.values().toArray().flat()) {
+  for (const id of port.rebinds) if (!baseDirOf.has(id)) throw new Error(`voxpelli/${port.file} matches "${id}", which is not a shipped neostandard-native port`);
+}
+
+/**
+ * The layer's own ports own a rule only with exact evidence recorded for the options
+ * voxpelli sets today.
+ *
+ * @param {string} rule
+ */
+const layerPortsExact = (rule) => {
+  const measured = layerEvidence.rules[rule];
+  return layerPorts.has(rule) && measured?.status === 'exact' && JSON.stringify(measured.eslintOptions) === JSON.stringify(vox[rule]);
+};
 
 /** @param {string} rule */
 const sameAsBase = (rule) => severityOf(vox[rule]) === severityOf(neo[rule]) && JSON.stringify(optionsOf(vox[rule])) === JSON.stringify(optionsOf(neo[rule]));
@@ -74,6 +99,11 @@ for (const rule of Object.keys(vox).toSorted()) {
   if (base === 'ast-grep' && sameAsBase(rule) && portDirs.has(rule)) {
     entry.owner = 'ast-grep';
     entry.evidence = `inherited: ${portDirs.get(rule).map((/** @type {string} */ dir) => `neostandard/${dir}`).join(', ')}`;
+  } else if (layerPortsExact(rule)) {
+    const ports = layerPorts.get(rule) ?? [];
+    const rebound = [...new Set(ports.flatMap(port => port.rebinds))].map(id => `neostandard/${baseDirOf.get(id)}`);
+    entry.owner = 'ast-grep';
+    entry.evidence = `layer ports ${ports.map(port => `voxpelli/${path.posix.dirname(port.file)}`).join(', ')}, exact under voxpelli's options${rebound.length ? `; rebinds ${rebound.join(', ')} (utilDirs)` : ''}`;
   } else if (formatter?.status === 'compliant') {
     entry.owner = 'dprint';
     entry.evidence = `voxpelli/dprint.json output has 0 findings over ${formatter.files} files`;
@@ -87,10 +117,17 @@ for (const rule of Object.keys(vox).toSorted()) {
 }
 
 const counts = Object.fromEntries(['ast-grep', 'dprint', 'tsc', 'eslint'].map(owner => [owner, entries.filter(entry => entry.owner === owner).length]));
-const inheritedDirs = entries
-  .filter(entry => entry.owner === 'ast-grep')
-  .flatMap(entry => portDirs.get(entry.rule))
+const astGrepRules = entries.filter(entry => entry.owner === 'ast-grep').map(entry => entry.rule);
+const ownPorts = astGrepRules.filter(rule => layerPortsExact(rule)).flatMap(rule => layerPorts.get(rule) ?? []);
+const inheritedDirs = astGrepRules
+  .filter(rule => !layerPortsExact(rule))
+  .flatMap(rule => portDirs.get(rule))
   .toSorted();
+const ownDirs = ownPorts.map(port => path.posix.dirname(port.file)).toSorted();
+const reboundDirs = [...new Set(ownPorts.flatMap(port => port.rebinds).map(id => baseDirOf.get(id)))].toSorted();
+// A directory in both lists would load the same rule twice: ast-grep rejects duplicate ids.
+const both = reboundDirs.filter(reboundDir => inheritedDirs.includes(reboundDir));
+if (both.length) throw new Error(`inherited and rebound at once: ${both.join(', ')}`);
 const ownedElsewhere = entries.filter(entry => entry.owner !== 'eslint').map(entry => entry.rule);
 const dir = LAYERS.voxpelli.dir;
 
@@ -98,10 +135,12 @@ await writeFile(path.join(dir, 'sgconfig.yml'), `# Generated by native/tools/vox
 #
 # ast-grep project configs have no "extends" and cannot switch an inherited rule off, so this
 # layer lists the neostandard-native ports it inherits, one directory per rule: those that
-# @voxpelli/eslint-config configures exactly as neostandard does.
+# @voxpelli/eslint-config configures exactly as neostandard does. Rules it configures
+# differently are its own ports (rules/); a port that rebinds a base rule loads that rule's
+# directory under utilDirs, where ast-grep reads it as a utility, not a rule (ADR 0013).
 ruleDirs:
-${inheritedDirs.map(ruleDir => `  - ../neostandard/${ruleDir}`).join('\n')}
-`);
+${[...inheritedDirs.map(ruleDir => `../neostandard/${ruleDir}`), ...ownDirs].map(ruleDir => `  - ${ruleDir}`).join('\n')}
+${reboundDirs.length ? `utilDirs:\n${reboundDirs.map(utilDir => `  - ../neostandard/${utilDir}`).join('\n')}\n` : ''}`);
 
 await writeFile(path.join(dir, 'eslint.config.js'), `// Generated by native/tools/voxpelli-layer.js. Do not edit.
 //
@@ -138,4 +177,4 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 ${moved.map(entry => `| \`${entry.rule}\` | ${entry.owner} | ${(entry.why ?? entry.evidence).replaceAll('|', '\\|')} |`).join('\n')}
 `);
 
-process.stdout.write(`${JSON.stringify(counts)} of ${entries.length}; ${inheritedDirs.length} inherited ast-grep rule dirs\n`);
+process.stdout.write(`${JSON.stringify(counts)} of ${entries.length}; ${inheritedDirs.length} inherited ast-grep rule dirs, ${ownDirs.length} own, ${reboundDirs.length} rebound\n`);

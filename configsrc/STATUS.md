@@ -106,14 +106,34 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md)) extends neostandard-native through
-`.config-src` and moves 111 of `@voxpelli/eslint-config`'s 615 rules: 71 inherited ast-grep
-ports (configured identically, measured on source), 31 to its own dprint settings and 9 to
-`tsc` through its `tsconfig.json`. Ports that check dprint output are not inherited, because
-this layer formats differently; they need a measurement on its own output.
+`.config-src` and moves 112 of `@voxpelli/eslint-config`'s 615 rules to other engines:
+- **ast-grep, 72:** 71 inherited ports (configured identically, measured on source) and
+  `object-shorthand`.
+- **dprint, 31:** its own dprint settings.
+- **tsc, 9:** through its `tsconfig.json`.
+
+Ports that check dprint output are not inherited, because this layer formats differently; they
+need a measurement on its own output.
+
+**Altering an inherited rule** ([ADR 0013](docs/adr/0013-altering-inherited-ast-grep-rules.md)):
+voxpelli sets `object-shorthand` with `avoidQuotes`. Its layer port **rebinds** neostandard-native's
+port:
+- the base port's directory is loaded through `utilDirs`, where ast-grep reads a rule file as a
+  utility;
+- the layer's rule keeps the id and composes the base rule, minus string keys;
+- a second layer port covers the method check that `avoidQuotes` adds.
+
+Nothing is copied. Measured against ESLint configured with voxpelli's own options
+(`differential.js --layer voxpelli`, `native/evidence/voxpelli/differential.json`), the two ports
+agree exactly: 9/9 fixture findings and 1,051/1,051 real-corpus findings. The ast-grep
+behaviour this relies on (rule files read as utilities, captures not visible across a utility,
+unknown `sgconfig.yml` keys ignored silently, overrides only on the command line) was measured
+with the CLI and the language server. The upstream additions that would simplify layering are
+logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
 `native/tools/distribution-check.js` syncs three projects with the real CLI (neostandard-native,
 voxpelli-native, and a project two `extends` levels deep) and checks ESLint, ast-grep, dprint
-and tsc findings: 11 of 11 pass. The dprint, ast-grep and tsconfig ponyfill adapters
+and tsc findings, including the rebound rule: 15 of 15 pass. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real
 engines in `test/unit/adapters.test.js`.
 

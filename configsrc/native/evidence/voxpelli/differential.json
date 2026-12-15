@@ -1,0 +1,54 @@
+{
+  "corpora": [
+    {
+      "digest": "sha256:a00b76ac4295d74e58607f57ff5dc23e023a786829426b8968891b847349be93",
+      "excludedUnparsable": 0,
+      "files": 15,
+      "name": "fixtures",
+      "perRule": {
+        "object-shorthand": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:52bb106d4e4a23333ab7e0cd3d445696b4c6702a405b5cfcb4fb02b16e6784cc",
+      "excludedUnparsable": 0,
+      "files": 5195,
+      "name": "real",
+      "perRule": {
+        "object-shorthand": {
+          "agree": 1051,
+          "astGrep": 1051,
+          "astGrepOnly": [],
+          "eslint": 1051,
+          "eslintOnly": []
+        }
+      }
+    }
+  ],
+  "rules": {
+    "object-shorthand": {
+      "astGrepRule": "voxpelli/rules/object-shorthand/object-shorthand.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "properties",
+        {
+          "avoidQuotes": true
+        }
+      ],
+      "status": "exact"
+    }
+  },
+  "versions": {
+    "astGrep": "ast-grep 0.51.4",
+    "eslint": "10.16.0",
+    "voxpelliEslintConfig": "25.1.0",
+    "neostandard": "0.14.1"
+  }
+}
