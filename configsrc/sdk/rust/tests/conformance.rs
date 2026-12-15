@@ -115,6 +115,9 @@ fn limits(value: Option<&Value>) -> Option<Limits> {
     if let Some(v) = map.get("maxManifestBytes").and_then(Value::as_u64) {
         limits.max_manifest_bytes = v;
     }
+    if let Some(v) = map.get("maxTotalBytes").and_then(Value::as_u64) {
+        limits.max_total_bytes = v;
+    }
     Some(limits)
 }
 

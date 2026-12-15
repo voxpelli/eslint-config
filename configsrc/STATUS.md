@@ -14,7 +14,7 @@ only, not applied · ⛔ blocked or not supported · ⬜ not started
 
 | Milestone | State | Gate (handover §16) | Result |
 |---|---|---|---|
-| **C0** core resolver | ✅ | Deterministic resolution; missing/cycles/boundaries/security fail closed; no engine semantics | Met for the C0 subset. 50 fixtures pass in 3 independent implementations. |
+| **C0** core resolver | ✅ | Deterministic resolution; missing/cycles/boundaries/security fail closed; no engine semantics | Met for the C0 subset. 52 fixtures pass in 3 independent implementations. |
 | **C1** ESLint ponyfill | ✅ / partial | Real flat-config equivalence; no unwanted writes; native CLI and editor/LSP smoke | Equivalence, no-write and LSP gates met on Linux. The real-editor GUI is untested (see below). |
 | C2 sets, defaults, layers | ⬜ | | Rejected explicitly today (`UNSUPPORTED_FEATURE`) |
 | C3–C7 | ⬜ | | See [ROADMAP.md](ROADMAP.md) |
@@ -87,8 +87,8 @@ pull diagnostics (`textDocument/diagnostic`).
 | SDK | State | Evidence |
 |---|---|---|
 | JavaScript core + ponyfill | 🧪 | All suites above |
-| Go read-only core | 🧪 | `go vet`; `go test` runs 50/50 fixtures + `ExampleResolveConfigSource` |
-| Rust read-only core | 🧪 | `cargo test` runs 50/50 fixtures + doctest; `clippy -D warnings` and `fmt --check` clean |
+| Go read-only core | 🧪 | `go vet`; `go test` runs 52/52 fixtures + `ExampleResolveConfigSource` |
+| Rust read-only core | 🧪 | `cargo test` runs 52/52 fixtures + doctest; `clippy -D warnings` and `fmt --check` clean |
 | Mutation check | ✅ | Corrupting `cycle-indirect`'s expected code failed all three runners (then reverted) |
 
 ## Post-ESLint experiment: neostandard-native and voxpelli-native (🧪)

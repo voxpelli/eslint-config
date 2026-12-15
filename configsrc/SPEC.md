@@ -1,6 +1,6 @@
 # ConfigSrc manifest and resolution: draft specification (C0 subset)
 
-**Draft 0.2.1 · experimental · 15 December 2026 · not a stable format**
+**Draft 0.2.2 · experimental · 15 December 2026 · not a stable format**
 
 ## Status of this document
 
@@ -8,7 +8,7 @@ This document specifies what the prototype in this directory implements. It is d
 RFC-C Alternative 2, Revision 3 (embedded in the implementation handover). Where the RFC left a
 detail open, the choice made here is marked **[prototype decision]** and linked to its ADR.
 
-The executable truth is the [conformance corpus](conformance/README.md): 50 fixtures that three
+The executable truth is the [conformance corpus](conformance/README.md): 52 fixtures that three
 independent implementations (JavaScript, Go, Rust) pass. Where this text and a fixture disagree,
 the fixture wins and this text has a bug.
 
@@ -266,11 +266,13 @@ adapter executes the artifact. Every adapter rejects layers in C0 (`UNSUPPORTED_
 An implementation of the read-only core conforms to this draft when it passes every fixture in
 the [conformance corpus](conformance/README.md) that its platform can run. A fixture that requires
 a capability the platform lacks (currently only symlinks) MUST be reported as skipped, not passed.
-The JavaScript, Go and Rust implementations in this directory each pass all 50 fixtures.
+The JavaScript, Go and Rust implementations in this directory each pass all 52 fixtures.
 
 Conformance includes §4.3: artifact contents are never read or executed. In addition, resolution
-neither accesses the network nor writes to the filesystem. For the JavaScript core a test checks
-this by static analysis of its imports; for Go and Rust it holds by inspection only, untested.
+neither accesses the network nor writes to the filesystem. Each implementation checks this
+statically: JavaScript and Rust scan their sources for network, process and write APIs; Go parses
+its sources for those imports and calls and lists its transitive imports. Rust also pins its
+dependencies to two reviewed crates.
 
 ## 10. Security considerations
 
@@ -312,6 +314,9 @@ the implementations, which agree on the fixtures.
 
 ## Appendix A. Changes
 
+- **0.2.2 (15 December 2026):** fixtures for the total-bytes limit (§6) and for validation
+  order (§3), each with a mutation check; §9's no-network, no-write claim is now tested in all
+  three implementations. No normative rule changed.
 - **0.2.1 (15 December 2026):** four open issues found in review (§11). §9 says which no-network,
   no-write claims are tested. A 50th fixture pins code point order for keys above U+FFFF, where
   UTF-16 order differs. No normative rule changed.

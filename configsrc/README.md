@@ -27,7 +27,7 @@ configsrc check   # CI: exit 1 on drift, edits or stale outputs
 | [`src/core/`](src/core) | Read-only resolver: parse, expand, discover. No writes, no execution, no network. |
 | [`src/ponyfill/`](src/ponyfill) | `configsrc` CLI: ESLint adapter, ownership state, lock, journal and crash recovery |
 | [`sdk/go/`](sdk/go), [`sdk/rust/`](sdk/rust) | Independent read-only cores for Go and Rust tools and language servers |
-| [`conformance/`](conformance) | 50 language-neutral fixtures, run by all three cores |
+| [`conformance/`](conformance) | 52 language-neutral fixtures, run by all three cores |
 | [`test/`](test) | Filesystem safety, crash recovery, real ESLint parity, real vscode-eslint LSP |
 | [`examples/eslint-config-ponyfill/`](examples/eslint-config-ponyfill) | `npm run demo`: an end-to-end run against this repository's real config |
 | [`site/`](site) | Landing page (static) and `spec.html`, generated from `SPEC.md` by `npm run build:site`; a unit test fails if it drifts |

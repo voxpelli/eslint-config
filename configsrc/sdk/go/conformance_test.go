@@ -110,6 +110,9 @@ func limitsFrom(raw any) *Limits {
 	if v, ok := m["maxManifestBytes"].(float64); ok {
 		limits.MaxManifestBytes = int64(v)
 	}
+	if v, ok := m["maxTotalBytes"].(float64); ok {
+		limits.MaxTotalBytes = int64(v)
+	}
 	return &limits
 }
 
