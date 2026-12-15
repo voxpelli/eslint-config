@@ -1,5 +1,4 @@
-# ast-grep project config for the neostandard-native distribution (experimental).
-# Rules are ports of neostandard ESLint rules; each records its source rule in
-# metadata.eslint and is graded by tools/differential.js (see LEDGER.md).
+# neostandard-native's ast-grep rules: one directory per exact port (ADR 0010). Candidates
+# in ./candidates are measured but not shipped.
 ruleDirs:
   - rules

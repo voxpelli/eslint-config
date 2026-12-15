@@ -11,7 +11,9 @@
 //   compliant    0 findings in the formatted corpus: dprint can own the rule
 //   violations   findings remain after formatting: ESLint keeps the rule
 //
-//   node native/tools/dprint-compliance.js [--out evidence/dprint-compliance.json]
+//   node native/tools/dprint-compliance.js [--layer neostandard|voxpelli] [--keep] [--out evidence/dprint-compliance.json]
+//
+// --layer voxpelli measures voxpelli/dprint.json against @voxpelli/eslint-config's rules.
 
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -22,27 +24,26 @@ import {
 } from 'node:fs/promises';
 
 import { ESLint } from 'eslint';
-import neostandard from 'neostandard';
 
 import {
   NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
+import { effectiveRules, layerNamed, severityOf } from './layers.js';
 
 const run = promisify(execFile);
 const DPRINT = path.join(NATIVE_DIR, 'node_modules/.bin/dprint');
-const CONFIG = path.join(NATIVE_DIR, 'neostandard/dprint.json');
-const WORK = path.join(NATIVE_DIR, '.work/dprint');
+const { values } = parseArgs({ options: { keep: { type: 'boolean' }, layer: { type: 'string' }, out: { type: 'string' } } });
+const layer = layerNamed(values.layer);
+const CONFIG = path.join(layer.dir, 'dprint.json');
+// The neostandard work dir doubles as differential.js's formatted corpus (--keep).
+const WORK = path.join(NATIVE_DIR, layer.name === 'neostandard' ? '.work/dprint' : `.work/dprint-${layer.name}`);
 const PROJECT_CONFIG = path.join(WORK, 'dprint.json');
 
-const probe = new ESLint({ cwd: REPO_ROOT, overrideConfig: neostandard(), overrideConfigFile: true });
-const effective = await probe.calculateConfigForFile(path.join(REPO_ROOT, 'probe.js'));
-if (!effective?.rules) throw new Error('neostandard produced no effective config for probe.js');
+const effective = { rules: await effectiveRules(layer) };
 const stylistic = Object.entries(effective.rules)
-  .filter(([id, value]) => id.startsWith('@stylistic/') && (Array.isArray(value) ? value[0] : value) !== 0)
+  .filter(([id, value]) => id.startsWith('@stylistic/') && severityOf(value) !== 0)
   .map(([id]) => id)
   .toSorted();
-
-const { values } = parseArgs({ options: { out: { type: 'string' } } });
 
 // Flatten into WORK so dprint's node_modules exclusion and ESLint's ignores do not apply;
 // the original path is kept for reporting.
@@ -59,7 +60,7 @@ for (const [index, file] of originals.entries()) {
 const copies = origin.keys().toArray();
 await writeFile(PROJECT_CONFIG, `${JSON.stringify({ 'extends': path.relative(WORK, CONFIG).split(path.sep).join('/'), includes: ['**/*.{js,cjs,mjs}'] }, undefined, 2)}\n`);
 
-const before = await runEslint(copies, stylistic);
+const before = await runEslint(copies, stylistic, layer.config);
 const unparsable = new Set(before.unparsable);
 const usable = copies.filter(file => !unparsable.has(file));
 
@@ -91,7 +92,7 @@ const measured = usable.filter(file => !unformattable.includes(file));
 const changed = measured.filter(file => original.get(file) !== readFileSync(file, 'utf8'));
 if (changed.length === 0) throw new Error('dprint changed no file: the measurement would be vacuous');
 const second = await dprint('check');
-const after = await runEslint(measured, stylistic);
+const after = await runEslint(measured, stylistic, layer.config);
 
 /** @param {Map<string, number>|undefined} findings */
 const total = (findings) => findings?.values().reduce((sum, n) => sum + n, 0) ?? 0;
@@ -114,6 +115,7 @@ const rules = Object.fromEntries(stylistic.map((id) => {
 
 const report = {
   config: path.relative(NATIVE_DIR, CONFIG),
+  layer: layer.name,
   corpus: { files: originals.length, measured: measured.length, unformattable: unformattable.map(file => origin.get(file)), unparsable: unparsable.size },
   changedByDprint: changed.length,
   idempotent: second.ok,
@@ -126,7 +128,9 @@ const report = {
   },
 };
 if (values.out) await writeFile(path.resolve(NATIVE_DIR, values.out), `${JSON.stringify(report, undefined, 2)}\n`);
-await rm(WORK, { force: true, recursive: true });
+// --keep leaves the formatted corpus for differential.js's "formatted" ports.
+if (values.keep) await writeFile(path.join(WORK, 'measured.txt'), `${measured.map(file => path.basename(file)).join('\n')}\n`);
+else await rm(WORK, { force: true, recursive: true });
 
 process.stdout.write(`measured ${measured.length} files, ${changed.length} changed by dprint (unformattable ${unformattable.length}, unparsable ${unparsable.size}); idempotent: ${report.idempotent}\n`);
 for (const [id, rule] of Object.entries(rules)) process.stdout.write(`${rule.status.padEnd(10)} ${id.padEnd(48)} before ${String(rule.before).padStart(7)}  after ${rule.after}\n`);

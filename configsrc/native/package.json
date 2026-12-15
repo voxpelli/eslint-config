@@ -14,6 +14,7 @@
     "@dprint/json": "0.28.3",
     "@dprint/typescript": "0.104.2",
     "@voxpelli/ast-grep-rules": "0.1.0",
+    "@voxpelli/eslint-config": "file:../..",
     "dprint": "0.67.1",
     "yaml": "2.9.0"
   }

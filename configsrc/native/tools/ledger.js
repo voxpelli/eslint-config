@@ -72,9 +72,17 @@ for (const [rule, value] of Object.entries(effective.rules).toSorted(([a], [b]) 
   const entry = { candidates: [], evidence: 'no verified replacement', options, owner: 'eslint', rule };
 
   const port = differential?.rules?.[rule];
+  // The distribution ships rules/ (sgconfig.yml's ruleDirs); candidates/ is never run by users.
+  const shipped = port?.astGrepRule.startsWith('neostandard/rules/');
+  const exact = port?.status === 'exact';
+  if (port && shipped !== exact) {
+    throw new Error(`${port.astGrepRule} is ${port.status}: exact ports belong in neostandard/rules/, others in neostandard/candidates/`);
+  }
   if (port?.status === 'exact') {
     entry.owner = 'ast-grep';
-    entry.evidence = `${port.astGrepRule}: exact on fixtures and real corpus`;
+    entry.evidence = port.corpus === 'formatted'
+      ? `${port.astGrepRule}: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)`
+      : `${port.astGrepRule}: exact on fixtures and real corpus`;
     const note = parseYaml(await readFile(path.join(NATIVE_DIR, port.astGrepRule), 'utf8'))?.note;
     if (typeof note === 'string') entry.knownGaps = note.replaceAll(/\s+/g, ' ').trim();
   } else if (port) {

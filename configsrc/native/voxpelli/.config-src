@@ -1,0 +1,12 @@
+# voxpelli-native: a thin layer over neostandard-native for @voxpelli/eslint-config.
+# Each engine composes differently: eslint.config.js imports @voxpelli/eslint-config,
+# dprint.json extends ../neostandard/dprint.json, sgconfig.yml lists the inherited
+# neostandard-native rule directories, and tsconfig.json is new in this layer.
+version = 1
+extends = "../neostandard/.config-src"
+
+[sources]
+"dprint.json" = "./dprint.json"
+"eslint.config.js" = "./eslint.config.js"
+"sgconfig.yml" = "./sgconfig.yml"
+"tsconfig.json" = "./tsconfig.json"

@@ -1,0 +1,17 @@
+{
+  // voxpelli-native type-checks JavaScript. These are the options tools/tsc-coverage.js
+  // measured with; a project's own files are its default "include" (the directory of the
+  // generated tsconfig.json), so this file sets no "include".
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "lib": ["es2023", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "target": "es2022",
+    "types": ["node"],
+    "skipLibCheck": true,
+    "allowUnreachableCode": false
+  }
+}

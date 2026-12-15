@@ -1,0 +1,146 @@
+// End-to-end check of the two distributions through the real ConfigSrc CLI and the real
+// engines. Three temporary projects bind the distributions the way an installed package
+// would be bound (a directory symlinked into the project, trusted with --allow-read):
+//
+//   base     extends neostandard-native
+//   layer    extends voxpelli-native, which extends neostandard-native
+//   nested   extends voxpelli-native and replaces only eslint.config.js: dprint.json,
+//            sgconfig.yml and tsconfig.json come through two levels of extends
+//
+// Each project gets `configsrc sync`, then every engine runs on the same sample file, and
+// the findings must show the layer's own policy. Exits non-zero on the first failure.
+//
+//   node native/tools/distribution-check.js
+
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import {
+  mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile,
+} from 'node:fs/promises';
+
+import { NATIVE_DIR, REPO_ROOT } from './differential.js';
+
+const run = promisify(execFile);
+const CLI = path.join(NATIVE_DIR, '../bin/configsrc.js');
+const BIN = {
+  astGrep: path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'),
+  dprint: path.join(NATIVE_DIR, 'node_modules/.bin/dprint'),
+  eslint: path.join(REPO_ROOT, 'node_modules/eslint/bin/eslint.js'),
+  tsc: path.join(REPO_ROOT, 'node_modules/typescript/bin/tsc'),
+};
+
+// One file with something for each engine and each policy difference:
+//   "a"; (semicolon)         dprint: neostandard removes it, voxpelli keeps it
+//   const q = { 'a': a }      object-shorthand: ast-grep in neostandard-native; voxpelli
+//                             (avoidQuotes) does not report it
+//   if (1 === n)              yoda: ast-grep in both layers
+//   n = 2 on a const          no-const-assign: ESLint in neostandard-native, tsc in voxpelli
+const SAMPLE = `const a = 1;
+const n = Number(process.argv[2]);
+export const q = { 'a': a };
+if (1 === n) process.stdout.write('one');
+n = 2;
+`;
+
+/**
+ * @param {string} file
+ * @param {string[]} args
+ * @param {string} cwd
+ * @returns {Promise<{ code: number, out: string }>}
+ */
+async function exec (file, args, cwd) {
+  const command = file.endsWith('.js') || file.endsWith('tsc') ? process.execPath : file;
+  const argv = command === file ? args : [file, ...args];
+  try {
+    const { stderr, stdout } = await run(command, argv, { cwd, maxBuffer: 64 * 1024 * 1024 });
+    return { code: 0, out: stdout + stderr };
+  } catch (err) {
+    const failure = /** @type {{ code: number, stdout: string, stderr: string }} */ (err);
+    return { code: failure.code, out: `${failure.stdout}${failure.stderr}` };
+  }
+}
+
+/**
+ * @param {string} root
+ * @param {string} name
+ * @param {string} manifest
+ * @param {Record<string, string>} [files]
+ * @returns {Promise<string>}
+ */
+async function project (root, name, manifest, files = {}) {
+  const dir = path.join(root, name);
+  await mkdir(path.join(dir, 'node_modules/native'), { recursive: true });
+  await symlink(path.join(NATIVE_DIR, 'neostandard'), path.join(dir, 'node_modules/native/neostandard'));
+  await symlink(path.join(NATIVE_DIR, 'voxpelli'), path.join(dir, 'node_modules/native/voxpelli'));
+  // What a real project would install for the layer's tsconfig.json ("types": ["node"]).
+  await mkdir(path.join(dir, 'node_modules/@types'), { recursive: true });
+  await symlink(path.join(REPO_ROOT, 'node_modules/@types/node'), path.join(dir, 'node_modules/@types/node'));
+  await writeFile(path.join(dir, 'package.json'), `{ "name": "${name}", "private": true, "type": "module" }\n`);
+  await writeFile(path.join(dir, '.config-src'), manifest);
+  await writeFile(path.join(dir, 'sample.js'), SAMPLE);
+  for (const [file, content] of Object.entries(files)) await writeFile(path.join(dir, file), content);
+  const sync = await exec(CLI, ['sync', '--allow-read', NATIVE_DIR], dir);
+  assert.equal(sync.code, 0, `${name}: configsrc sync failed\n${sync.out}`);
+  const check = await exec(CLI, ['check', '--allow-read', NATIVE_DIR], dir);
+  assert.equal(check.code, 0, `${name}: configsrc check failed after sync\n${check.out}`);
+  return dir;
+}
+
+/**
+ * @param {string} dir
+ * @returns {Promise<{ eslint: string[], astGrep: string[], dprint: string, tsc: string[], tscOut: string }>}
+ */
+async function engines (dir) {
+  const eslint = await exec(BIN.eslint, ['--format', 'json', 'sample.js'], dir);
+  const eslintRules = JSON.parse(eslint.out.slice(eslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
+  const astGrep = await exec(BIN.astGrep, ['scan', '--json=stream', 'sample.js'], dir);
+  const astGrepRules = astGrep.out.split('\n').filter(line => line.startsWith('{')).map(line => JSON.parse(line).ruleId);
+  const hasTsconfig = await readFile(path.join(dir, 'tsconfig.json'), 'utf8').then(() => true, () => false);
+  const tsc = hasTsconfig ? await exec(BIN.tsc, ['--pretty', 'false'], dir) : { out: '' };
+  // Last, because it rewrites sample.js in place.
+  const formatted = await exec(BIN.dprint, ['fmt', 'sample.js'], dir);
+  assert.equal(formatted.code, 0, `${dir}: dprint failed\n${formatted.out}`);
+  const dprint = { out: await readFile(path.join(dir, 'sample.js'), 'utf8') };
+  return {
+    astGrep: [...new Set(astGrepRules)].toSorted(),
+    dprint: dprint.out,
+    eslint: [...new Set(eslintRules)].toSorted(),
+    tsc: [...new Set(tsc.out.match(/TS\d+/g))].toSorted(),
+    tscOut: tsc.out,
+  };
+}
+
+const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'configsrc-native-')));
+try {
+  const base = await engines(await project(root, 'base', 'version = 1\nroot = true\nextends = "./node_modules/native/neostandard/.config-src"\n'));
+  const layer = await engines(await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n'));
+  const nestedDir = await project(root, 'nested', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n\n[sources]\n"eslint.config.js" = "./eslint.local.js"\n', {
+    'eslint.local.js': "import config from './node_modules/native/voxpelli/eslint.config.js';\n\nexport default [...config, { rules: { 'id-denylist': ['error', 'q'] } }];\n",
+  });
+  const nested = await engines(nestedDir);
+  const explain = await exec(CLI, ['explain', 'dprint.json', '--allow-read', NATIVE_DIR], nestedDir);
+
+  /** @type {Array<[string, boolean]>} */
+  const checks = [
+    ['base: ast-grep reports yoda and object-shorthand', base.astGrep.includes('yoda') && base.astGrep.includes('object-shorthand')],
+    ['base: ESLint has turned yoda and object-shorthand off', !base.eslint.includes('yoda') && !base.eslint.includes('object-shorthand')],
+    ['base: ESLint still reports no-const-assign', base.eslint.includes('no-const-assign')],
+    ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
+    ['layer: ast-grep reports yoda (inherited) but not object-shorthand', layer.astGrep.includes('yoda') && !layer.astGrep.includes('object-shorthand')],
+    ['layer: ESLint does not report yoda or no-const-assign', !layer.eslint.includes('yoda') && !layer.eslint.includes('no-const-assign')],
+    ['layer: tsc reports only the const assignment (TS2588)', JSON.stringify(layer.tsc) === '["TS2588"]'],
+    ['layer: dprint keeps semicolons', layer.dprint.includes('const a = 1;')],
+    ['nested: the local eslint.config.js adds id-denylist', nested.eslint.includes('id-denylist') && !layer.eslint.includes('id-denylist')],
+    ['nested: dprint, ast-grep and tsc behave as in layer', nested.dprint === layer.dprint && JSON.stringify(nested.astGrep) === JSON.stringify(layer.astGrep) && JSON.stringify(nested.tsc) === JSON.stringify(layer.tsc)],
+    ['nested: explain traces dprint.json through both layers', explain.out.includes('voxpelli') && explain.out.includes('neostandard')],
+  ];
+  for (const [label, ok] of checks) process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${label}\n`);
+  if (process.env['DEBUG']) process.stdout.write(layer.tscOut);
+  process.stdout.write(`\nbase   ${JSON.stringify(base, ['eslint', 'astGrep', 'tsc'])}\nlayer  ${JSON.stringify(layer, ['eslint', 'astGrep', 'tsc'])}\nnested ${JSON.stringify(nested, ['eslint', 'astGrep', 'tsc'])}\n`);
+  if (checks.some(([, ok]) => !ok)) process.exitCode = 1;
+} finally {
+  await rm(root, { force: true, recursive: true });
+}
