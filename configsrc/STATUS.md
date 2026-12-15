@@ -102,7 +102,7 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 
 | Engine | neostandard-native owns | Evidence | Not owned, and why |
 |---|---|---|---|
-| ast-grep 0.51.4 | 85 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus | 10 more ports are approximate and stay with ESLint (`native/neostandard/candidates/`) |
+| ast-grep 0.51.4 | 85 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus | 10 more ports are approximate (`native/neostandard/candidates/`). Nine stay with ESLint; `curly` went to dprint instead (ADR 0019) |
 | dprint 0.67.1 | 32: 31 of 47 @stylistic rules, and `curly` ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
 | TypeScript checker | 0 | `native/evidence/tsc-coverage.json`: 3 rules exact, 4 covered, 8 partial | neostandard does not type-check |
 | Residual ESLint | 37 rules | `native/neostandard/eslint.config.js`, generated | — |
@@ -197,6 +197,8 @@ engines in `test/unit/adapters.test.js`.
 |---|---|
 | Add `.config-src` (and a `files` entry) to `@voxpelli/eslint-config` | 📝 [docs/proposals/eslint-config/](docs/proposals/eslint-config/README.md) |
 | Report the `@stylistic/array-bracket-spacing` autofix bug (still present in 6.1.0); the unicorn bug is fixed in the latest release | 📝 [UPSTREAM.md](UPSTREAM.md), **not reported**, needs approval |
+| Decide generator and yield star spacing: keep neostandard's `function *` and accept that dprint's output fails it, or let dprint win | 📝 [UPSTREAM.md U8](UPSTREAM.md#u8-dprint-has-no-option-for-generator-and-yield-star-spacing), maintainer's decision |
+| Engine leads for the residual rules, from the engines research (scratch measurements, **not** in our harness unless marked): `@stylistic/no-tabs` exact by a per-line text check (635/635 after formatting; needs a new engine); `unicode-bom` by dprint (verified behaviour, but no BOM in the corpus); tsc refinements (filter TS2300 by node kind, attribute TS7029 to the next case) that could turn "covers" rows exact for voxpelli but move no ownership | 📝 this table; `curly` → dprint was measured in the harness and applied ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) |
 
 ## Findings from real-engine testing
 

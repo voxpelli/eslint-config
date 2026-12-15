@@ -15,6 +15,8 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U5](#u5-ast-grep-per-rule-severity-only-on-the-command-line) | ast-grep | Per-rule severity overrides (`--off`, `--error`) exist only on the command line | Yes: the language server cannot see a layer's overrides | Missing in 0.51.4 (latest) | No; feature request, no existing issue found |
 | [U6](#u6-ast-grep-a-rule-file-is-accepted-as-a-utility-undocumented) | ast-grep | A rule file listed in `utilDirs` is accepted as a utility, but this is not documented | Yes: rebinding depends on it | Behaves so in 0.51.4 (latest) | No; documentation request |
 | [U7](#u7-ast-grep-unknown-sgconfigyml-keys-are-ignored-silently) | ast-grep | Unknown `sgconfig.yml` keys are ignored silently, while rule files reject them | Indirectly: a misspelt key fails open | Behaves so in 0.51.4 (latest) | No; no existing issue found |
+| [U8](#u8-dprint-has-no-option-for-generator-and-yield-star-spacing) | @dprint/typescript | No option for the spacing around `*` in `function *` and `yield *`; it always writes `function*` and `yield*` | Yes: neostandard-native's residual ESLint reports `generator-star-spacing` and `yield-star-spacing` on dprint's own output | 0.104.2 | No; an open issue exists (dprint/dprint-plugin-typescript#572, "star spacing"), not read: outside this session's access |
+| [U9](#u9-n-process-exit-as-throw-is-inert-on-eslint-10) | eslint-plugin-n | `n/process-exit-as-throw` is `meta.supported: false` with an empty visitor on ESLint 10, so it never reports | Yes: neostandard enables it; it counts in the residual ESLint rules but enforces nothing | As installed via neostandard 0.14.1 | No; no existing issue found by title search |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -239,6 +241,39 @@ discovery under `.config/`, and the maintainer prefers one config location;
 `.sgconfig.yml` names. Per-rule metavariables from utilities (ADR 0013, finding 5) are by design:
 parameterized utilities (`arguments`, since 0.42) are the supported way to share captures, so
 that is not logged as a request.
+
+## U8: dprint has no option for generator and yield star spacing
+
+neostandard sets `@stylistic/generator-star-spacing` and `@stylistic/yield-star-spacing` to
+spaces on both sides (`function * gen`, `yield * x`). `@dprint/typescript` 0.104.2 has no
+configuration for either and always writes `function*` and `yield*`.
+
+Reproduce, from `configsrc/native/` with its install:
+
+```bash
+mkdir -p .work/gen && printf 'export function * gen () {\n  yield * [1]\n}\n' > .work/gen/gen.js && printf '{ "extends": "../../neostandard/dprint.json", "includes": ["**/*.js"] }\n' > .work/gen/dprint.json && (cd .work/gen && ../../node_modules/.bin/dprint fmt && cat gen.js)
+```
+
+dprint prints `export function* gen ()` and `yield* [1]`. ESLint with `neostandard()` then reports
+`@stylistic/generator-star-spacing` on line 1 and `@stylistic/yield-star-spacing` on line 2.
+Measured over the real corpus (research, scratch harness): 92 → 441 and 73 → 125 findings
+after formatting. So no file with a generator satisfies both engines in neostandard-native.
+Which side should win is a policy decision for the maintainer.
+
+## U9: `n/process-exit-as-throw` is inert on ESLint 10
+
+On this branch (ESLint 10.16.0, eslint-plugin-n via neostandard 0.14.1), the rule's
+`meta.supported` is `false` and `create()` returns an empty visitor: it cannot report anything.
+The research traced this to the rule's import of ESLint's code-path analyzer, which ESLint 10's
+exports map blocks; that cause was not re-verified here. Verified here:
+
+```bash
+node --input-type=module -e 'const n = (await import("eslint-plugin-n")).default; const r = n.rules["process-exit-as-throw"]; console.log(r.meta.supported, Object.keys(r.create({ options: [], sourceCode: {} })))'
+```
+
+prints `false []`. neostandard still enables it, so it counts among neostandard-native's residual
+ESLint rules without enforcing anything. It is not reclassified: the ledger reports what
+neostandard enables.
 
 ---
 

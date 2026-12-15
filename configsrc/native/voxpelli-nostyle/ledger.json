@@ -35,7 +35,7 @@
       "evidence": "",
       "owner": "eslint",
       "rule": "curly",
-      "why": "the dprint evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's"
+      "why": "voxpelli-nostyle delivers no dprint config, so no formatter enforces it"
     },
     {
       "evidence": "inherited: neostandard/rules/default-case-last",

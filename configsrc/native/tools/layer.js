@@ -221,6 +221,7 @@ const plan = planLayer({
   layerPorts,
   movedBy,
   rulesOf: Object.fromEntries(lineageData.map(({ ancestor, rules }) => [ancestor.name, rules])),
+  shipsDprint,
   shipsTsconfig,
   variants,
 });

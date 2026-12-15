@@ -8,8 +8,10 @@
 researchers commissioned for the stalled neostandard port pointed out that `curly`, a core
 rule, is also a pure layout choice:
 - neostandard sets it to `"multi-line"`;
-- `@dprint/typescript`'s default `useBraces`, `"whenNotSingleLine"`, adds braces exactly when a
-  body is not on the header's line.
+- neither distribution's `dprint.json` sets `useBraces`, so `@dprint/typescript`'s default
+  applies. Its documentation gives that default as `"whenNotSingleLine"`: braces exactly when a
+  body is not on the header's line. We did not confirm the default from the installed plugin
+  (a wasm build); the ownership below rests on the measurement, not on it.
 
 The researcher's scratch measurement showed 2,045 findings going to 0 after formatting. It also
 pointed at `unicode-bom` (dprint strips a byte order mark), and noted that the real corpus
@@ -17,10 +19,16 @@ contains no file with a BOM.
 
 ## Decision
 
-1. **dprint may own a core rule** when every finding of the rule is a layout choice that dprint
-   makes, and the formatted corpus has 0 findings for it under the distribution's setting. The
-   rules are listed by name in `FORMATTER_CORE_RULES` in `dprint-compliance.js`; nothing is
-   inferred.
+1. **dprint may own a core rule** when ESLint itself autofixes the rule (`meta.fixable`) and
+   the formatted corpus has 0 findings for it under the distribution's setting. The rules are
+   listed by name in `FORMATTER_CORE_RULES` in `dprint-compliance.js`, which refuses a listed
+   rule that is not autofixable; nothing is inferred.
+
+   The autofix condition keeps out rules whose findings are probable bugs. The counter-example
+   is `no-unexpected-multiline` (report-only): the research saw dprint take it from 7 findings
+   to 0 by joining `a\n(b)` into `a(b)`. That hides the bug the rule exists to show, so 0 after
+   formatting is not evidence for it. `curly` and `unicode-bom` are autofixable (`code` and
+   `whitespace`).
 2. **`curly` is listed.** Measured in our harness on the 5,110-file real corpus:
    - neostandard-native: 2,038 findings before formatting, 0 after;
    - voxpelli-native, with its own dprint config: 2,038 before, 0 after.

@@ -146,6 +146,13 @@ describe('planLayer', () => {
     assert.equal(owner(changed, 'semi'), 'eslint');
   });
 
+  it('says a dprint-owned base rule stays in ESLint because the layer has no formatter', () => {
+    const entry = planLayer(input({ shipsDprint: false })).entries.find(item => item.rule === 'semi');
+    assert.equal(entry?.owner, 'eslint');
+    assert.match(entry?.why ?? '', /delivers no dprint config/);
+    assert.match(planLayer(input()).entries.find(item => item.rule === 'semi')?.why ?? '', /measured on root's formatting/);
+  });
+
   it('gives a rule to tsc only when the layer ships a tsconfig.json', () => {
     assert.equal(owner(planLayer(input()), 'no-const-assign'), 'eslint');
     assert.equal(owner(planLayer(input({ shipsTsconfig: true })), 'no-const-assign'), 'tsc');

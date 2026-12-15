@@ -31,7 +31,8 @@ real-corpus runs disproved several of them:
 3. **The ledger and the residual config are generated** from neostandard's real effective
    config and the evidence files (`native/tools/ledger.js`). They are never hand-edited.
 4. **dprint owns a formatting rule** only when dprint's output over the corpus has zero
-   findings for that rule, and formatting is idempotent.
+   findings for that rule, and formatting is idempotent. *[ADR 0019](0019-dprint-owns-core-layout-rules.md)
+   extends this to named core layout rules that ESLint itself autofixes (`curly`).*
 5. **The TypeScript checker owns no rule in neostandard-native,** even where it agrees exactly.
    neostandard does not type-check. Owning a rule through `tsc` would make every user run
    `checkJs` and receive all of its other diagnostics, which changes the policy. The exact

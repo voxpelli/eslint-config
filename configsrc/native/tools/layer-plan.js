@@ -70,6 +70,8 @@ export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
  *   governing ancestor runs
  * @property {Port[]} layerPorts the layer's own ports (rules/)
  * @property {boolean} shipsTsconfig
+ * @property {boolean} [shipsDprint] false for a layer that delivers no dprint config: a rule
+ *   dprint owns further up then stays in ESLint for that reason
  * @property {object} evidence
  * @property {PortEvidence} evidence.layerPorts the layer's ports, measured under its options
  * @property {PortEvidence} evidence.inherited the base's formatted ports, on the layer's dprint output
@@ -227,6 +229,8 @@ export function planLayer (input) {
       entry.evidence = `${layer}/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
     } else if (movedFurtherUp && (!baseOwner[rule] || baseOwner[rule] === 'eslint')) {
       entry.why = `${governor(rule)} enables it and keeps it in ESLint, so ${movedFurtherUp}'s ownership is not inherited (ADR 0018)`;
+    } else if (baseMoved && baseOwner[rule] === 'dprint' && input.shipsDprint === false) {
+      entry.why = `${layer} delivers no dprint config, so no formatter enforces it`;
     } else if (baseMoved) {
       entry.why = settingOf(rules[rule]) === settingOf((rulesOf[governor(rule)] ?? baseRules)[rule])
         ? `the ${baseOwner[rule]} evidence was measured on ${governor(rule)}'s formatting, and is not exact on ${layer}'s`

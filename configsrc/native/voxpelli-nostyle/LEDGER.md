@@ -18,7 +18,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 |---|---|---|
 | `accessor-pairs` | ast-grep | inherited: neostandard/rules/accessor-pairs |
 | `camelcase` | ast-grep | inherited: neostandard/rules/camelcase |
-| `curly` | eslint | the dprint evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's |
+| `curly` | eslint | voxpelli-nostyle delivers no dprint config, so no formatter enforces it |
 | `default-case-last` | ast-grep | inherited: neostandard/rules/default-case-last |
 | `eqeqeq` | ast-grep | inherited: neostandard/rules/eqeqeq |
 | `n/handle-callback-err` | ast-grep | inherited: neostandard/rules/n__handle-callback-err |

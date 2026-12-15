@@ -24,6 +24,7 @@ import {
 } from 'node:fs/promises';
 
 import { ESLint } from 'eslint';
+import { builtinRules } from 'eslint/use-at-your-own-risk';
 
 import { digestFiles, dprintChain, lockfiles } from './digests.js';
 import { effectiveRules, layerNamed, severityOf } from './layers.js';
@@ -45,7 +46,14 @@ const effective = { rules: await effectiveRules(layer) };
 // @dprint/typescript's default useBraces ("whenNotSingleLine"); a lead from the engines research,
 // measured here before anything moves. unicode-bom is not listed: dprint strips a BOM, but the
 // real corpus has none, so 0 findings after formatting would prove nothing.
+// A listed rule must be one ESLint itself autofixes: its findings are then layout, and a
+// formatter that rewrites the same shape changes nothing the rule protects. A report-only rule
+// such as no-unexpected-multiline flags a probable bug; dprint "fixes" it by joining the lines,
+// which hides the bug, so 0 findings after formatting would not be evidence (ADR 0019).
 const FORMATTER_CORE_RULES = new Set(['curly']);
+for (const id of FORMATTER_CORE_RULES) {
+  if (!builtinRules.get(id)?.meta?.fixable) throw new Error(`${id} is not autofixed by ESLint: dprint cannot own it (ADR 0019)`);
+}
 const stylistic = Object.entries(effective.rules)
   .filter(([id, value]) => (id.startsWith('@stylistic/') || FORMATTER_CORE_RULES.has(id)) && severityOf(value) !== 0)
   .map(([id]) => id)
