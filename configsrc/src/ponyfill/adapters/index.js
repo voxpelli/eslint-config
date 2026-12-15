@@ -1,4 +1,7 @@
+import { astGrepAdapter } from './ast-grep.js';
+import { dprintAdapter } from './dprint.js';
 import { eslintAdapter } from './eslint.js';
+import { tsconfigAdapter } from './tsconfig.js';
 
 /**
  * Internal adapter interface. Adapters consume resolved filenames and operations,
@@ -11,11 +14,12 @@ import { eslintAdapter } from './eslint.js';
  * @property {readonly string[]} claims Mapping keys this adapter materializes
  * @property {readonly string[]} aliases Native candidates that collide with its output
  * @property {string} output The single file it writes, relative to the project root
- * @property {(input: { filePlan: import('../../core/index.js').FilePlan, outputDirectory: string }) => string} render
+ * @property {(input: { filePlan: import('../../core/index.js').FilePlan, outputDirectory: string }) => string|Promise<string>} render
+ *   Must be deterministic. It may read the source artifact (ast-grep does, ADR-0011), never execute it.
  */
 
 /** @type {readonly Adapter[]} */
-export const ADAPTERS = Object.freeze([eslintAdapter]);
+export const ADAPTERS = Object.freeze([eslintAdapter, dprintAdapter, astGrepAdapter, tsconfigAdapter]);
 
 /**
  * @param {string} filename

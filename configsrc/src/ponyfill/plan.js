@@ -175,7 +175,7 @@ export async function computeProjectPlan (options) {
 
     let content;
     try {
-      content = adapter.render({ filePlan, outputDirectory: projectRoot });
+      content = await adapter.render({ filePlan, outputDirectory: projectRoot });
     } catch (err) {
       if (!isConfigSrcError(err)) throw err;
       Object.assign(entry, { action: 'conflict', code: err.code, reason: err.message });
