@@ -1,0 +1,33 @@
+{
+  "fixtureVersion": 1,
+  "description": "Physical candidates are listed, and a native result chosen, in the caller's candidate order, not directory order",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ],
+    "candidates": [
+      "eslint.config.mjs",
+      "eslint.config.js"
+    ]
+  },
+  "expected": {
+    "status": "native",
+    "path": "project/eslint.config.mjs",
+    "directory": "project",
+    "trace": [
+      {
+        "directory": "project",
+        "physical": [
+          "eslint.config.mjs",
+          "eslint.config.js"
+        ],
+        "configSrc": "absent",
+        "root": false
+      }
+    ]
+  }
+}

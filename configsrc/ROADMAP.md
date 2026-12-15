@@ -24,7 +24,9 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
    trust. Record what is manual.
 3. ~~A `configsrc check --json` contract for CI annotations.~~ Done: `configsrc-check/1`
    ([ADR 0017](docs/adr/0017-check-json-contract.md), [docs/check-json.md](docs/check-json.md)).
-4. Decide the open questions below with at least one other implementer.
+4. Decide the open questions below with at least one other implementer. SPEC draft 0.3 closed
+   the discovery-interface gap; format evolution, native managed-output verification and the
+   tool side of a delegation stay open (SPEC §11).
 
 ## C2 entry criteria
 
@@ -72,7 +74,7 @@ grammar (ADR 0016). So far, the evidence does not justify starting C2. Still ope
 |---|---|---|
 | TOML 1.0 only, or 1.1 allowed? | ADR 0004 | "1.1-only syntax unspecified in v1" |
 | Allow bare relative references (`policy/x.json`)? | ADR 0003 | No; loosen later if needed |
-| Should a ponyfill-managed stub count as "managed" by content hash alone, without state? | SPEC §5, ADR 0005 | No; state is the ownership record |
+| Should a managed output count as "managed" by content hash alone, without an ownership record? Matters for tools that read `.config-src` natively | SPEC §5.1, §11, ADR 0005 | No; an ownership record is the evidence that the bytes were generated |
 | Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007 | Keep 2 |
 | Manifest name and `version` key | RFC-C §02 | Unchanged until C6 |
 

@@ -1,6 +1,6 @@
 # ConfigSrc manifest and resolution: draft specification (C0 subset)
 
-**Draft 0.2.2 · experimental · 15 December 2026 · not a stable format**
+**Draft 0.3 · experimental · 15 December 2026 · not a stable format**
 
 ## Status of this document
 
@@ -8,7 +8,7 @@ This document specifies what the prototype in this directory implements. It is d
 RFC-C Alternative 2, Revision 3 (embedded in the implementation handover). Where the RFC left a
 detail open, the choice made here is marked **[prototype decision]** and linked to its ADR.
 
-The executable truth is the [conformance corpus](conformance/README.md): 52 fixtures that three
+The executable truth is the [conformance corpus](conformance/README.md): 58 fixtures that three
 independent implementations (JavaScript, Go, Rust) pass. Where this text and a fixture disagree,
 the fixture wins and this text has a bug.
 
@@ -126,6 +126,15 @@ A reference is resolved against the **logical** directory of the declaring manif
 reached, before symlinks are resolved. `..` segments are allowed; containment is the access
 policy's job (§4.3).
 
+### 3.3 Versions and unknown fields
+
+`version` is validated before anything else (§3), so a manifest written for a later version fails
+with `UNSUPPORTED_VERSION` in a reader that does not support it, whatever else it contains. A
+field this draft does not define is `PARSE_ERROR`; a field it defers is `UNSUPPORTED_FEATURE`
+(§1). Either error fails discovery (§5), so an older reader never silently ignores part of a
+newer manifest. Version 1 has no fields a reader may ignore. How later versions are numbered,
+and whether they will have ignorable fields, is open (§11).
+
 ## 4. Expansion
 
 ### 4.1 Algorithm
@@ -184,7 +193,29 @@ reference CLI does.
 
 ## 5. Discovery
 
-`resolveConfigSource({ directory, boundary, filename, candidates, accessPolicy })`:
+`resolveConfigSource(request)` answers which configuration a tool would use for one filename,
+starting from one directory. The request:
+
+| Parameter | Type | Rule |
+|---|---|---|
+| `directory` | absolute path | REQUIRED. Where the tool starts looking. MUST be inside `boundary`. |
+| `boundary` | absolute path | REQUIRED. The last directory searched, inclusive. |
+| `filename` | filename key (§3.1) | REQUIRED. The conventional name the tool asks for, such as `eslint.config.js`. |
+| `candidates` | array of filename keys | OPTIONAL. Every name of the tool's native family, in the tool's own precedence order. Omitted or empty means `[filename]`. `filename` MUST be one of them. |
+| `accessPolicy` | `{ readRoots }` | REQUIRED. `readRoots` is a non-empty array of absolute directories (§4.3). |
+| `isManagedOutput` | predicate on an absolute path | OPTIONAL. See §5.1. Omitted means no file is managed. |
+| `limits` | partial set of §6's limits | OPTIONAL. Overrides the defaults one by one. |
+
+A `filename` or candidate that is not a valid filename key, a `filename` that is not a candidate,
+and a `directory` or `boundary` that is relative, or a `directory` outside `boundary`, are
+`INVALID_PATH`. They are checked before the walk, so they fail even when nothing would be found.
+An empty `readRoots`, or a relative read root, is `ACCESS_DENIED`; a read root that cannot be
+resolved is `IO_ERROR`. Both are reported when the first manifest is expanded. Whether a lookup
+that expands no manifest reports them is unspecified.
+
+A candidate is **physically present** in a directory when any directory entry has its name,
+whatever its type: a file, a directory, or a symlink, without following it, so a dangling symlink
+counts. Discovery never delegates past a present entry, even one the tool could not load.
 
 1. Walk from `directory` up to `boundary`, inclusive. Both MUST be absolute, and `directory` MUST be
    inside `boundary`; otherwise `INVALID_PATH`, not an empty result.
@@ -203,12 +234,42 @@ reference CLI does.
 5. If the walk ends with nothing: `absent`.
 
 The nearest decision wins: a directory with a native file or a delegation ends the walk, and
-nothing is merged across directories. Absent and error are distinct outcomes. A trace
-(`directory`, `physical`, `configSrc` ∈ {`not-consulted`, `absent`, `no-mapping`, `mapped`},
-`root`) is returned for every visited directory.
+nothing is merged across directories. Absent and error are distinct outcomes.
 
-A `native` result adds `path` and `directory`. A `resolved` result adds `filename`, `directory`,
-`declaredIn`, `source`, `layers`, `operations` and `managedOutputs`.
+Every result has a `status` and a `trace`, with one step per visited directory, starting at
+`directory`:
+
+| Step field | Type | Meaning |
+|---|---|---|
+| `directory` | absolute path | The visited directory |
+| `physical` | array of filenames | The candidates physically present there, in candidate order |
+| `configSrc` | `not-consulted` \| `absent` \| `no-mapping` \| `mapped` | Whether a `.config-src` was consulted, and what it said for this family |
+| `root` | boolean | Whether a consulted manifest declared `root = true` |
+
+| Status | Adds | Meaning |
+|---|---|---|
+| `absent` | nothing | Nothing found up to `boundary` |
+| `native` | `path` (absolute), `directory` | The tool's own file wins. With several present, the first in candidate order. |
+| `resolved` | `filename` (the mapped candidate), `directory`, `declaredIn` (the manifest's absolute path), `source`, `layers`, `operations` (§4.5), `managedOutputs` (absolute paths) | A `.config-src` delegates this family |
+
+### 5.1 Managed outputs
+
+`isManagedOutput` lets a writer of generated files, such as the ponyfill (§8), tell discovery
+that a physical candidate is its own output. That output then does not conflict with the
+mapping it was generated from. The core:
+
+- calls it only for candidates physically present in a directory whose manifest maps the family;
+- treats any candidate for which it does not return true as a physical file (`CONFIG_CONFLICT`);
+- never infers the answer itself.
+
+A predicate MUST return true only for a file whose current bytes it can show it wrote, and that
+has not been changed since. Otherwise a hand-written file would be silently overridden by the
+delegation. The reference ponyfill keeps an ownership record (`.config-src.state.json`): a file
+is managed when it lies in the project root, the record lists it, and its SHA-256 matches the
+recorded one ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
+
+How a tool that reads `.config-src` itself, without the ponyfill's record, would verify a managed
+output is open (§11).
 
 ## 6. Limits
 
@@ -261,12 +322,28 @@ unmodified tool finds. Each adapter claims a family of filenames and renders one
 An adapter's output depends only on the plan and, for ast-grep, on the artifact's content; no
 adapter executes the artifact. Every adapter rejects layers in C0 (`UNSUPPORTED_COMPOSITION`).
 
+### 8.1 What a delegation means to the tool (informative)
+
+This draft says which artifact a filename resolves to, not how the tool then treats it. Through
+the ponyfill, each engine treats it as if the generated file in the project referenced the
+artifact by the engine's own mechanism. The behaviour below is the engine's, and it differs
+between engines:
+
+| Engine | Relative paths inside the artifact | The tool's base directory | Evidence |
+|---|---|---|---|
+| ESLint (flat) | Imports resolve from the artifact (ES modules) | The directory of the generated `eslint.config.mjs`: `files`, `ignores` and `basePath` apply there, not at the artifact | `test/integration/eslint-parity.test.js`: 9/9, cwd at the root and nested, Node API and CLI; `test/lsp/` 2/2 |
+| dprint | `plugins` and `extends` resolve from the artifact | Not measured: how `includes` and `excludes` in an extended config apply | `native/tools/distribution-check.js` (plugins loaded from the distribution's own `node_modules`) |
+| TypeScript | `include`, `files`, `exclude` and `extends` resolve from the file that sets them, so the artifact's `include` would point into the artifact's directory | The generated `tsconfig.json`'s directory, when the artifact sets no `include` | `native/tools/distribution-check.js` (the voxpelli-native `tsconfig.json` sets no `include` for this reason) |
+| ast-grep | `ruleDirs` and `utilDirs` are rebased by the adapter to stay relative to the artifact | The generated `sgconfig.yml`'s directory | `test/unit/adapters.test.js`, `native/tools/distribution-check.js` |
+
+A tool that reads `.config-src` natively would have to choose its own behaviour (§11).
+
 ## 9. Conformance
 
 An implementation of the read-only core conforms to this draft when it passes every fixture in
 the [conformance corpus](conformance/README.md) that its platform can run. A fixture that requires
 a capability the platform lacks (currently only symlinks) MUST be reported as skipped, not passed.
-The JavaScript, Go and Rust implementations in this directory each pass all 52 fixtures.
+The JavaScript, Go and Rust implementations in this directory each pass all 58 fixtures.
 
 Conformance includes §4.3: artifact contents are never read or executed. In addition, resolution
 neither accesses the network nor writes to the filesystem. Each implementation checks this
@@ -290,22 +367,21 @@ dependencies to two reviewed crates.
 
 ## 11. Open issues
 
-The first four are needed before a fourth implementation, or a tool reading `.config-src`
-natively, could interoperate from this text alone. Each is a gap in the specification, not in
-the implementations, which agree on the fixtures.
+Draft 0.2.1 listed four gaps that kept an independent implementation from interoperating from
+this text alone. Draft 0.3 closes one and narrows two; one stays open:
 
-- **Managed outputs.** §5 lets a delegation win over a physical file that is a "verified managed
-  output" (`isManagedOutput`), but does not define verification: the reference implementation
-  asks the ponyfill's state file. Whether a content digest alone can suffice is open.
-- **The tool side of a delegation.** This draft says which artifact a filename resolves to, not
-  how a tool treats it: whether paths and globs inside the artifact are relative to the artifact
-  or to the project, and which working directory the tool assumes. The ponyfill's generated files
-  sidestep it, and engines differ (a tsconfig's `include` is relative to the file that sets it).
-- **Evolving the format.** An unknown field is `PARSE_ERROR`, and discovery fails closed, so a
-  manifest that uses a field added later breaks every older reader that reaches it. That is safe
-  but strict; how `version` changes, and whether any field may be ignored, is unspecified.
-- **The discovery interface.** The roles of `filename` and `candidates`, the shape of the access
-  policy and the trace's field types are fixed by the fixtures, not stated here.
+- **The discovery interface: closed.** §5 now states the request, the result and the trace, and
+  six fixtures pin the statements that were not pinned before.
+- **Evolving the format: narrowed.** §3.3 states what an older reader does with a newer manifest.
+  Still open: how versions are numbered, and whether a later version may add fields that older
+  readers ignore. ROADMAP defers both to C6, with other implementers.
+- **Managed outputs: narrowed.** §5.1 states the predicate's contract and the reference
+  ponyfill's verification. Still open: how a tool that reads `.config-src` natively verifies a
+  managed output without the ponyfill's record. Proposal, not decided: it cannot, by content
+  digest alone, because an ownership record is the evidence that the bytes were generated
+  (ROADMAP's open questions).
+- **The tool side of a delegation: open.** No tool reads `.config-src` natively yet. §8.1 records
+  what each engine does through the ponyfill, as evidence for the decision, not as a rule.
 - TOML 1.1-only syntax: accept or reject (§2).
 - A canonical byte serialization of plans, if tools need to exchange them (§4.4).
 - Semantics of `layers`, `defaults`, `sets` and the `[[extends]]` fields `include`, `add` and
@@ -313,6 +389,15 @@ the implementations, which agree on the fixtures.
 - The final manifest name and version (RFC-C §02).
 
 ## Appendix A. Changes
+
+- **0.3 (15 December 2026):** §5 specifies the discovery request, result and trace, which
+  were fixed only by the fixtures; §5.1 specifies the managed-output predicate; §3.3 states what
+  happens to a newer manifest; §8.1 records, informatively, how each engine treats a delegated
+  artifact. Six fixtures pin statements that no fixture pinned (58 in all). The rules for a
+  relative or unresolvable read root cannot be expressed as a fixture; they were checked in each
+  implementation's source. One behaviour
+  changed: the JavaScript core rejected an empty `candidates` list with `INVALID_PATH`, while Go
+  and Rust treated it as `[filename]`. All three now do the latter. No other rule changed.
 
 - **0.2.2 (15 December 2026):** fixtures for the total-bytes limit (§6) and for validation
   order (§3), each with a mutation check; §9's no-network, no-write claim is now tested in all

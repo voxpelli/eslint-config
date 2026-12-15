@@ -32,7 +32,7 @@ export const MANIFEST_FILENAME = '.config-src';
  * @property {string} directory Absolute native lookup start directory
  * @property {string} boundary Absolute, inclusive, native search boundary
  * @property {string} filename The conventional filename the tool asks for
- * @property {string[]} [candidates] The native family's candidate filenames in native order; defaults to [filename]
+ * @property {string[]} [candidates] The native family's candidate filenames in native order; omitted or empty means [filename]
  * @property {AccessPolicy} accessPolicy
  * @property {(absolutePath: string) => boolean|Promise<boolean>} [isManagedOutput] Identifies verified managed stubs (ponyfill)
  * @property {Partial<Limits>} [limits]
@@ -65,7 +65,8 @@ async function exists (file) {
  */
 export async function resolveConfigSource (options) {
   const { accessPolicy, boundary, directory, filename, isManagedOutput, limits } = options;
-  const candidates = options.candidates ?? [filename];
+  // An empty list means the filename alone, as an omitted one does (as in Go and Rust).
+  const candidates = options.candidates?.length ? options.candidates : [filename];
 
   validateFilenameKey(filename);
   for (const candidate of candidates) validateFilenameKey(candidate);
