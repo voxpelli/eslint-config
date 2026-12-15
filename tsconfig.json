@@ -1,5 +1,5 @@
 {
-  "extends": "@voxpelli/tsconfig/node20.json",
+  "extends": "@voxpelli/tsconfig/node22.json",
   "files": [
     "eslint.config.js",
     "index.js",
@@ -7,6 +7,7 @@
   "include": [
     "base-configs/**/*.js",
     "profiles/**/*.js",
+    "test/**/*.js",
     "tools/**/*.js",
   ],
   "compilerOptions": {
