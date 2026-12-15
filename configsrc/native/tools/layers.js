@@ -5,7 +5,9 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { voxpelli } from '@voxpelli/eslint-config';
+// The repository root is @voxpelli/eslint-config itself: import it by path, so this works
+// without native/'s own install (which links the package) and in CI.
+import { voxpelli } from '../../../index.js';
 import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
 

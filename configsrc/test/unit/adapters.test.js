@@ -76,7 +76,9 @@ describe('dprint adapter', () => {
       'dprint.json': JSON.stringify({ plugins: [plugin], typescript: { quoteStyle: 'alwaysSingle', semicolons: 'asi' } }),
     });
     const stub = await dprintAdapter.render({ filePlan: planFor('dprint.json', path.join(policy, 'dprint.json')), outputDirectory: project });
-    await writeFile(path.join(project, 'dprint.json'), stub.replace('{', '{\n  "includes": ["**/*.js"],'));
+    // The stub is JSONC (it starts with a comment): add "includes" right after its opening brace.
+    const open = stub.indexOf('{') + 1;
+    await writeFile(path.join(project, 'dprint.json'), `${stub.slice(0, open)}\n  "includes": ["**/*.js"],${stub.slice(open)}`);
     await writeFile(path.join(project, 'a.js'), 'const a = "x";\n');
     await execFileAsync(DPRINT, ['fmt'], { cwd: project });
     const formatted = await readFile(path.join(project, 'a.js'), 'utf8');
