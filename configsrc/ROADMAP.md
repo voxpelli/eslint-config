@@ -10,7 +10,7 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
 | **C1** | ESLint adapter; safe plan/sync/check/clean; state and recovery; real `@voxpelli/eslint-config` proof | Real flat-config equivalence; no unwanted writes; CLI + LSP smoke | ✅ Done, except a real editor GUI |
 | **C1.5** | Hardening found during C0/C1 (below) | macOS + Windows CI green; editor GUI smoke | ⬜ Next |
 | **C2** | `defaults`, `sets`, edge selection, nested set imports, `layers`; a derived ESLint case | Full core corpus; `noStyle` removes upstream and downstream style; explicit unsupported options; real native composition proof | ⬜ |
-| **C3** | dprint, then additive ast-grep and TypeScript base adapters; npm/pnpm bindings; `@voxpelli/toolconfig` | Portable installs, explicit runtime and topology, verified owner ledger, no unsafe fixes, rollback | ⬜ |
+| **C3** | dprint, then additive ast-grep and TypeScript base adapters; npm/pnpm bindings; `@voxpelli/toolconfig` | Portable installs, explicit runtime and topology, verified owner ledger, no unsafe fixes, rollback | 🟡 Early: dprint, ast-grep and tsconfig adapters and three native distributions with generated ledgers exist; npm/pnpm bindings, `@voxpelli/toolconfig` and rollback do not |
 | **C4** | Canary, full LSP/editor and non-JS tool tests, compatibility modes | CLI, API and LSP report the same effective policy; reproducible setup; selective materialization | ⬜ |
 | **C5** | Optional native-discovery pilot in a **willing** upstream | Same conformance and outputs; safely retire one managed family and roll back | ⬜ Needs approval and an upstream partner |
 | **C6** | Second independent core, community proposal, shared test corpus | Evidence-backed minimal ask; grammar decisions settled with implementers | 🟡 Early: Go and Rust cores already pass the corpus |
@@ -19,14 +19,15 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
 ## Next: C1.5 hardening (proposed)
 
 1. CI matrix on macOS and Windows for the JS suites, and on macOS for Go and Rust. Windows needs
-   symlink privileges for 5 fixtures; the runner reports them as skipped.
+   symlink privileges for 6 fixtures; the runner reports them as skipped.
 2. Editor GUI smoke: VS Code with the ESLint extension, opened on the demo project, under workspace
    trust. Record what is manual.
 3. ~~A `configsrc check --json` contract for CI annotations.~~ Done: `configsrc-check/1`
    ([ADR 0017](docs/adr/0017-check-json-contract.md), [docs/check-json.md](docs/check-json.md)).
 4. Decide the open questions below with at least one other implementer. SPEC draft 0.3 closed
-   the discovery-interface gap; format evolution, native managed-output verification and the
-   tool side of a delegation stay open (SPEC §11).
+   the discovery-interface gap and narrowed format evolution and native managed-output
+   verification; the tool side of a delegation stays open, since no tool reads `.config-src`
+   natively (SPEC §11).
 
 ## C2 entry criteria
 
@@ -75,7 +76,7 @@ grammar (ADR 0016). So far, the evidence does not justify starting C2. Still ope
 | TOML 1.0 only, or 1.1 allowed? | ADR 0004 | "1.1-only syntax unspecified in v1" |
 | Allow bare relative references (`policy/x.json`)? | ADR 0003 | No; loosen later if needed |
 | Should a managed output count as "managed" by content hash alone, without an ownership record? Matters for tools that read `.config-src` natively | SPEC §5.1, §11, ADR 0005 | No; an ownership record is the evidence that the bytes were generated |
-| Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007 | Keep 2 |
+| Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007, ADR 0017 | Keep 2. Now pinned by `configsrc-check/1` (`status: "error"`); changing it needs a new contract version |
 | Manifest name and `version` key | RFC-C §02 | Unchanged until C6 |
 
 ## Not planned
