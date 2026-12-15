@@ -18,12 +18,12 @@ Fixture format version: **1** (experimental). The corpus covers the C0 subset of
 | Group | Fixtures | What it pins |
 |---|---|---|
 | `syntax/` | 6 | Manifest shapes, invalid manifests, deferred C2 vocabulary, invalid filename keys and references, invalid UTF-8, BOM |
-| `resolution/` | 10 | `extends` forms and order, replacement, nesting, diamonds without de-duplication, `root` not stopping imports, code-point key order |
+| `resolution/` | 11 | `extends` forms and order, replacement, nesting, diamonds without de-duplication, `root` not stopping imports, code-point key order (including keys above U+FFFF) |
 | `paths/` | 4 | Parent traversal within roots, logical (pre-symlink) origin, spaces/Unicode, case-sensitive keys |
 | `security/` | 14 | Cycles (self, indirect, via symlink alias), symlink loops and escapes, read roots, trusted bindings, missing references, directories as artifacts, depth/contribution/size limits, no code execution |
 | `discovery/` | 15 | Nearest wins, no implicit merge, same-scope conflicts, alias families, managed stubs, `root` stopping ConfigSrc but not native lookup, boundaries, failing closed on broken manifests |
 
-49 fixtures in total, several with multiple cases.
+50 fixtures in total, several with multiple cases.
 
 ## Layout
 

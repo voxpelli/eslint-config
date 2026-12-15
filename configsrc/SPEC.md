@@ -1,6 +1,6 @@
 # ConfigSrc manifest and resolution: draft specification (C0 subset)
 
-**Draft 0.2 · experimental · 15 December 2026 · not a stable format**
+**Draft 0.2.1 · experimental · 15 December 2026 · not a stable format**
 
 ## Status of this document
 
@@ -8,7 +8,7 @@ This document specifies what the prototype in this directory implements. It is d
 RFC-C Alternative 2, Revision 3 (embedded in the implementation handover). Where the RFC left a
 detail open, the choice made here is marked **[prototype decision]** and linked to its ADR.
 
-The executable truth is the [conformance corpus](conformance/README.md): 49 fixtures that three
+The executable truth is the [conformance corpus](conformance/README.md): 50 fixtures that three
 independent implementations (JavaScript, Go, Rust) pass. Where this text and a fixture disagree,
 the fixture wins and this text has a bug.
 
@@ -266,10 +266,11 @@ adapter executes the artifact. Every adapter rejects layers in C0 (`UNSUPPORTED_
 An implementation of the read-only core conforms to this draft when it passes every fixture in
 the [conformance corpus](conformance/README.md) that its platform can run. A fixture that requires
 a capability the platform lacks (currently only symlinks) MUST be reported as skipped, not passed.
-The JavaScript, Go and Rust implementations in this directory each pass all 49 fixtures.
+The JavaScript, Go and Rust implementations in this directory each pass all 50 fixtures.
 
 Conformance includes §4.3: artifact contents are never read or executed. In addition, resolution
-in all three implementations neither accesses the network nor writes to the filesystem.
+neither accesses the network nor writes to the filesystem. For the JavaScript core a test checks
+this by static analysis of its imports; for Go and Rust it holds by inspection only, untested.
 
 ## 10. Security considerations
 
@@ -287,6 +288,22 @@ in all three implementations neither accesses the network nor writes to the file
 
 ## 11. Open issues
 
+The first four are needed before a fourth implementation, or a tool reading `.config-src`
+natively, could interoperate from this text alone. Each is a gap in the specification, not in
+the implementations, which agree on the fixtures.
+
+- **Managed outputs.** §5 lets a delegation win over a physical file that is a "verified managed
+  output" (`isManagedOutput`), but does not define verification: the reference implementation
+  asks the ponyfill's state file. Whether a content digest alone can suffice is open.
+- **The tool side of a delegation.** This draft says which artifact a filename resolves to, not
+  how a tool treats it: whether paths and globs inside the artifact are relative to the artifact
+  or to the project, and which working directory the tool assumes. The ponyfill's generated files
+  sidestep it, and engines differ (a tsconfig's `include` is relative to the file that sets it).
+- **Evolving the format.** An unknown field is `PARSE_ERROR`, and discovery fails closed, so a
+  manifest that uses a field added later breaks every older reader that reaches it. That is safe
+  but strict; how `version` changes, and whether any field may be ignored, is unspecified.
+- **The discovery interface.** The roles of `filename` and `candidates`, the shape of the access
+  policy and the trace's field types are fixed by the fixtures, not stated here.
 - TOML 1.1-only syntax: accept or reject (§2).
 - A canonical byte serialization of plans, if tools need to exchange them (§4.4).
 - Semantics of `layers`, `defaults`, `sets` and the `[[extends]]` fields `include`, `add` and
@@ -295,6 +312,9 @@ in all three implementations neither accesses the network nor writes to the file
 
 ## Appendix A. Changes
 
+- **0.2.1 (15 December 2026):** four open issues found in review (§11). §9 says which no-network,
+  no-write claims are tested. A 50th fixture pins code point order for keys above U+FFFF, where
+  UTF-16 order differs. No normative rule changed.
 - **0.2 (15 December 2026):** added the overview, example, terms, the plan data model (§4.5),
   conformance (§9), security considerations (§10), open issues (§11) and the error and adapter
   tables. §4.4 now requires equal plans rather than byte-identical serializations, which no

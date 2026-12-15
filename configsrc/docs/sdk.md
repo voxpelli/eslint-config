@@ -4,10 +4,10 @@
 
 | Language | Location | Scope | Evidence |
 |---|---|---|---|
-| JavaScript (ESM, Node ≥ 22.13) | `configsrc/src/core` (`configsrc/core` export) | Read-only core | 49/49 fixtures · `node --test test/conformance.test.js` |
+| JavaScript (ESM, Node ≥ 22.13) | `configsrc/src/core` (`configsrc/core` export) | Read-only core | 50/50 fixtures · `node --test test/conformance.test.js` |
 | JavaScript | `configsrc/src/ponyfill` (`configsrc` export, `configsrc` bin) | Core + materialization (ESLint adapter) | Filesystem, crash, ESLint parity and LSP suites |
-| Go (go.mod: 1.24.7) | `configsrc/sdk/go` | Read-only core | 49/49 fixtures + example · `go test ./...` |
-| Rust (edition 2024) | `configsrc/sdk/rust` | Read-only core | 49/49 fixtures + doctest · `cargo test` |
+| Go (go.mod: 1.24.7) | `configsrc/sdk/go` | Read-only core | 50/50 fixtures + example · `go test ./...` |
+| Rust (edition 2024) | `configsrc/sdk/rust` | Read-only core | 50/50 fixtures + doctest · `cargo test` |
 
 The three cores are independent implementations ([ADR 0009](adr/0009-three-independent-cores.md)).
 The [conformance corpus](../conformance/README.md) is the contract between them.
