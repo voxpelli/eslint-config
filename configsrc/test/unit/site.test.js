@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
 import {
-  inline, PAGE_PATH, renderBlocks, renderSpecPage, slug, SOURCE_BASE, SPEC_PATH,
+  inline, PAGE_PATH, renderBlocks, renderSpecPage, slug, SOURCE_BASE, SPEC_PATH, VIEW_TRANSITION_CSS, VIEW_TRANSITION_SCRIPT,
 } from '../../tools/spec-page.js';
 
 describe('specification page', () => {
@@ -29,5 +29,12 @@ describe('specification page', () => {
   it('refuses Markdown it does not support', () => {
     assert.throws(() => renderBlocks('# T\n\n> quote\n'), /Unsupported Markdown/);
     assert.throws(() => renderBlocks('# T\n\n[x](../outside.md)\n'), /Unsupported link target/);
+  });
+
+  it('shares its page transition verbatim with the landing page', async () => {
+    // Both documents must opt in and name the same element, or the browser skips the morph.
+    const landing = await readFile(new URL('../../site/index.html', import.meta.url), 'utf8');
+    assert.ok(landing.includes(VIEW_TRANSITION_CSS), 'site/index.html: copy VIEW_TRANSITION_CSS from tools/spec-page.js');
+    assert.ok(landing.includes(VIEW_TRANSITION_SCRIPT), 'site/index.html: copy VIEW_TRANSITION_SCRIPT from tools/spec-page.js');
   });
 });

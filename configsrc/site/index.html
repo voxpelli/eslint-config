@@ -106,11 +106,37 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
   .row .bar{grid-column:1/-1;order:3}
   nav{margin-left:0}
 }
+/* The diagram traces its connectors once per session, in causal order (BRAND.md, Motion). */
 @media(prefers-reduced-motion:no-preference){
-  .pulse{animation:dash 2.4s linear infinite}
-  @keyframes dash{to{stroke-dashoffset:-28}}
+  .trace-armed .diagram .trace{opacity:0}
+  .diagram.tracing .trace{animation:trace 480ms cubic-bezier(.2,.7,.2,1) calc(var(--i) * 170ms + 150ms) both}
+  .trace[data-dir=x]{--from:translate(-10px,0)}
+  .trace[data-dir=y]{--from:translate(0,-8px)}
+  @keyframes trace{from{opacity:0;transform:var(--from,none)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .hero{view-transition-name:hero}
+  ::view-transition-group(hero){background:var(--blue);animation-duration:420ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:none;object-position:top;animation-duration:300ms}
+  ::view-transition-old(hero){animation-duration:160ms}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:300ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
 }
 </style>
+<script>
+// Arm the diagram trace before first paint, so its connectors never flash in and out.
+try { if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in globalThis && !sessionStorage.getItem('configsrc:traced')) document.documentElement.classList.add('trace-armed'); } catch {}
+</script>
+<script>
+for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom <= 0], ['pagereveal', () => location.hash || globalThis.navigation?.activation?.navigationType === 'traverse']]) {
+  addEventListener(type, (e) => {
+    const h = document.querySelector('.hero');
+    if (!e.viewTransition || !h || !skip(h)) return;
+    h.style.viewTransitionName = 'none';
+    e.viewTransition.finished.finally(() => { h.style.viewTransitionName = ''; });
+  });
+}
+</script>
 </head>
 <body>
 
@@ -170,8 +196,10 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
         <text x="44" y="240" font-weight="700">eslint.config.mjs</text>
         <text x="44" y="264" fill="#3b4253">export { default } from …</text>
       </g>
-      <text x="70" y="200" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">written by configsrc sync</text>
-      <path d="M58 172v24" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
+      <g class="trace" data-dir="y" style="--i:2">
+        <text x="70" y="200" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">written by configsrc sync</text>
+        <path d="M58 172v24" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
+      </g>
       <!-- consumers -->
       <g font-family="Inter,system-ui,sans-serif" font-size="14" fill="#fff">
         <rect x="28" y="318" width="80" height="62" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
@@ -181,7 +209,7 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
         <rect x="212" y="318" width="80" height="62" rx="10" fill="#ffffff22" stroke="#ffffff66"/>
         <text x="252" y="345" text-anchor="middle">Editor</text><text x="252" y="364" text-anchor="middle" font-size="12" fill="#c9d4ff">LSP</text>
       </g>
-      <path d="M68 316v-24M160 316v-24M252 316v-24" stroke="#fff" stroke-width="2" marker-start="url(#ah)"/>
+      <g class="trace" data-dir="y" style="--i:4"><path d="M68 316v-24M160 316v-24M252 316v-24" stroke="#fff" stroke-width="2" marker-start="url(#ah)"/></g>
       <!-- policy package -->
       <rect x="350" y="18" width="280" height="384" rx="16" fill="#ffffff14" stroke="#ffffff40"/>
       <text x="370" y="50" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="14">installed policy package</text>
@@ -197,14 +225,20 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
         <text x="384" y="240" font-weight="700">index.js</text>
         <text x="384" y="264" fill="#3b4253">the real flat config</text>
       </g>
-      <path d="M440 172v38" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
-      <text x="452" y="196" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">maps to</text>
-      <!-- extends and re-export arrows -->
-      <path d="M294 118H364" stroke="#fff" stroke-width="2.5" marker-end="url(#ah)"/>
-      <text x="300" y="108" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">extends</text>
-      <path class="pulse" d="M294 251H364" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#ah)"/>
-      <text x="298" y="276" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">imports</text>
-      <text x="368" y="330" fill="#e6ebff" font-family="Inter,system-ui,sans-serif" font-size="13">
+      <g class="trace" data-dir="y" style="--i:1">
+        <path d="M440 172v38" stroke="#fff" stroke-width="2" marker-end="url(#ah)"/>
+        <text x="452" y="196" fill="#c9d4ff" font-family="Inter,system-ui,sans-serif" font-size="13">maps to</text>
+      </g>
+      <!-- extends and re-export arrows. The .trace groups play once, in causal order (--i). -->
+      <g class="trace" data-dir="x" style="--i:0">
+        <path d="M294 118H364" stroke="#fff" stroke-width="2.5" marker-end="url(#ah)"/>
+        <text x="300" y="108" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">extends</text>
+      </g>
+      <g class="trace" data-dir="x" style="--i:3">
+        <path d="M294 251H364" stroke="#fff" stroke-width="2.5" stroke-dasharray="8 6" marker-end="url(#ah)"/>
+        <text x="298" y="276" fill="#fff" font-family="Inter,system-ui,sans-serif" font-size="13">imports</text>
+      </g>
+      <text class="trace" style="--i:5" x="368" y="330" fill="#e6ebff" font-family="Inter,system-ui,sans-serif" font-size="13">
         <tspan x="368" dy="0">Not copied, not merged,</tspan>
         <tspan x="368" dy="20">not executed by configsrc.</tspan>
         <tspan x="368" dy="20">ESLint loads it natively.</tspan>
@@ -330,7 +364,7 @@ status: drift        (exit 1)</code></pre>
       <div class="row" role="listitem"><strong>dprint</strong><div class="bar" style="width:20.1%"></div><em><!--t:dprint-->owns 31 of 47 @stylistic rules; 2 are true conflicts (generator and yield star spacing)<!--/t--></em></div>
       <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar" style="width:24.7%"></div><em><!--t:residual-->38 rules ESLint still enforces<!--/t--></em></div>
     </div>
-    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer, voxpelli-native, extends it through <code>.config-src</code> and moves 111 of its 615 rules: 71 inherited ast-grep ports, 31 to its own dprint settings, 9 to the TypeScript checker. A check syncs projects one and two <code>extends</code> levels deep with the real CLI and runs all four engines: 11 of 11 pass. Nothing here is published.</p>
+    <p style="margin-top:20px">A thin <code>@voxpelli/eslint-config</code> layer, voxpelli-native, extends it through <code>.config-src</code> and moves 112 of its 615 rules: 72 to ast-grep (71 inherited ports, plus one it configures differently, which rebinds the base port without copying it), 31 to its own dprint settings, 9 to the TypeScript checker. A check syncs projects one and two <code>extends</code> levels deep with the real CLI and runs all four engines: 15 of 15 pass. Nothing here is published.</p>
   </div>
 </section>
 
@@ -356,5 +390,22 @@ status: drift        (exit 1)</code></pre>
     <span><a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/ROADMAP.md">Roadmap</a> · <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/DESIGN.md">Design doc</a> · <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/BRAND.md">Brand</a></span>
   </div>
 </footer>
+<script>
+{
+  const diagram = document.querySelector('.diagram');
+  if (diagram && document.documentElement.classList.contains('trace-armed')) {
+    const play = () => {
+      observer.disconnect();
+      clearTimeout(fallback);
+      diagram.classList.add('tracing');
+      try { sessionStorage.setItem('configsrc:traced', '1'); } catch {}
+    };
+    const observer = new IntersectionObserver(([entry]) => { if (entry?.isIntersecting) play(); }, { threshold: 0.4 });
+    // Never leave the connectors hidden: play anyway after a while.
+    const fallback = setTimeout(play, 8000);
+    observer.observe(diagram);
+  }
+}
+</script>
 </body>
 </html>

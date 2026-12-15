@@ -13,6 +13,39 @@ const PACKAGE_ROOT = new URL('../', import.meta.url);
 export const SOURCE_BASE = 'https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/';
 const KEYWORDS = /\b(?:MUST NOT|MUST|REQUIRED|SHOULD|MAY|OPTIONAL)\b/g;
 
+/**
+ * The page-to-page transition, shared verbatim with site/index.html (test/unit/site.test.js
+ * keeps the two in step; BRAND.md, Motion). Same-origin cross-document View Transitions: the
+ * blue hero is one surface that changes height while its content dissolves; everything else
+ * cross-fades. Browsers without support, and readers who ask for reduced motion, get an
+ * ordinary page load.
+ */
+export const VIEW_TRANSITION_CSS = `@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .hero{view-transition-name:hero}
+  ::view-transition-group(hero){background:var(--blue);animation-duration:420ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:none;object-position:top;animation-duration:300ms}
+  ::view-transition-old(hero){animation-duration:160ms}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:300ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+}`;
+
+/**
+ * Keeps the hero transition to the case where the hero is on screen on both sides: not when
+ * leaving from further down the page, arriving at a #fragment, or going back or forward
+ * (where scroll is restored). Those get the plain cross-fade. The name comes back afterwards,
+ * for the next navigation (a page restored from the back-forward cache keeps its styles).
+ */
+export const VIEW_TRANSITION_SCRIPT = `<script>
+for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom <= 0], ['pagereveal', () => location.hash || globalThis.navigation?.activation?.navigationType === 'traverse']]) {
+  addEventListener(type, (e) => {
+    const h = document.querySelector('.hero');
+    if (!e.viewTransition || !h || !skip(h)) return;
+    h.style.viewTransitionName = 'none';
+    e.viewTransition.finished.finally(() => { h.style.viewTransitionName = ''; });
+  });
+}
+</script>`;
+
 /** @param {string} text */
 const escapeHtml = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 
@@ -271,10 +304,12 @@ footer .wrap{max-width:1240px;margin-inline:auto;display:flex;gap:16px 32px;flex
   table,tbody,tr,td{display:block}
   tr{padding:12px 0;border-bottom:1px solid var(--line)}
   td{border:0;padding:2px 0}
-  td:first-child{font-weight:600;padding-bottom:6px}
+  td:first-child{font-weight:600;padding-bottom:6px;white-space:normal}
   td:not(:first-child)::before{content:attr(data-label) ": ";color:var(--soft);font-size:13px;font-weight:600}
 }
+${VIEW_TRANSITION_CSS}
 </style>
+${VIEW_TRANSITION_SCRIPT}
 </head>
 <body>
 <header>

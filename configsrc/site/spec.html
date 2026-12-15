@@ -75,10 +75,28 @@ footer .wrap{max-width:1240px;margin-inline:auto;display:flex;gap:16px 32px;flex
   table,tbody,tr,td{display:block}
   tr{padding:12px 0;border-bottom:1px solid var(--line)}
   td{border:0;padding:2px 0}
-  td:first-child{font-weight:600;padding-bottom:6px}
+  td:first-child{font-weight:600;padding-bottom:6px;white-space:normal}
   td:not(:first-child)::before{content:attr(data-label) ": ";color:var(--soft);font-size:13px;font-weight:600}
 }
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .hero{view-transition-name:hero}
+  ::view-transition-group(hero){background:var(--blue);animation-duration:420ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  ::view-transition-old(hero),::view-transition-new(hero){height:100%;object-fit:none;object-position:top;animation-duration:300ms}
+  ::view-transition-old(hero){animation-duration:160ms}
+  ::view-transition-old(root),::view-transition-new(root){animation-duration:300ms;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+}
 </style>
+<script>
+for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom <= 0], ['pagereveal', () => location.hash || globalThis.navigation?.activation?.navigationType === 'traverse']]) {
+  addEventListener(type, (e) => {
+    const h = document.querySelector('.hero');
+    if (!e.viewTransition || !h || !skip(h)) return;
+    h.style.viewTransitionName = 'none';
+    e.viewTransition.finished.finally(() => { h.style.viewTransitionName = ''; });
+  });
+}
+</script>
 </head>
 <body>
 <header>

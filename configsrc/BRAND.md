@@ -95,6 +95,30 @@ legend.
 - Visible focus rings (2 px Reference blue, offset 2 px), 44 px targets, and motion disabled under
   `prefers-reduced-motion`.
 
+## Motion
+
+Motion explains or connects; it never decorates, and it never asks for a decision. The whole
+site has two beats.
+
+| Beat | Where | What it shows | Budget |
+|---|---|---|---|
+| Diagram trace | Landing page hero | The connectors appear in causal order (extends, maps to, written by sync, imports, consumers, then the caption), each moving a few pixels in its own direction | Once per session, when the diagram is 40% visible; 1.5 s in total |
+| Page transition | Landing page ↔ specification | The blue hero is one surface that changes height while its content dissolves; the rest of the page cross-fades | 420 ms; only when the hero is on screen on both sides |
+
+Rules:
+
+- Motion needs `prefers-reduced-motion: no-preference`. Otherwise everything appears in its final
+  state, with nothing hidden; the same holds without JavaScript or in a browser without support.
+- Nothing loops, and nothing moves while someone reads. The specification page has no in-page
+  motion; only the page transition, which is navigation.
+- Animate `opacity` and `transform`, plus the browser's own view-transition snapshots. Never layout.
+- Ease out with `cubic-bezier(.2,.7,.2,1)`: fast start, soft landing. No bounce, no `ease`, no
+  `linear` on anything longer than a hover.
+- Never on a call to action: buttons show a focus ring and nothing else moves.
+- The page transition is shared verbatim by both pages (`VIEW_TRANSITION_CSS` and
+  `VIEW_TRANSITION_SCRIPT` in `tools/spec-page.js`); a unit test fails if they drift, because the
+  browser skips the morph unless both documents opt in and name the same element.
+
 ## Templates
 
 The landing page (`site/index.html`) is the reference implementation of this brand. Copy its CSS
