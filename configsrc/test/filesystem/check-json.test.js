@@ -41,8 +41,11 @@ const sync = (dir) => runCli(['sync', '--root', dir]);
  */
 async function check (dir) {
   const { code, stdout } = await runCli(['check', '--root', dir, '--json']);
+  /** @type {any} */
   const result = JSON.parse(stdout);
-  assert.ok(validate(result), `schema: ${JSON.stringify(validate.errors)}\n${stdout}`);
+  // validate() is a type guard that would narrow result to unknown: test a copy of the reference.
+  const document = /** @type {unknown} */ (result);
+  assert.ok(validate(document), `schema: ${JSON.stringify(validate.errors)}\n${stdout}`);
   assert.equal(result.contract, 'configsrc-check/1');
   assert.equal(code, { drift: 1, error: 2, ok: 0 }[/** @type {'ok'|'drift'|'error'} */ (result.status)], 'status and exit code agree');
   return { code, result };

@@ -112,7 +112,7 @@ describe('sync: ownership and conflicts never destroy bytes', () => {
     await writeFile(path.join(dir, 'policy/eslint.js'), 'export default [{ rules: { semi: 2 } }];\n');
     const drift = await check(dir);
     assert.equal(drift.code, 1);
-    assert.match(JSON.parse(drift.stdout).findings[0].reason, /refresh/);
+    assert.equal(JSON.parse(drift.stdout).findings[0].action, 'refresh');
     assert.equal((await sync(dir)).code, 0);
     const after = await snapshot(dir);
     assert.equal(after['eslint.config.mjs'], before['eslint.config.mjs'], 'stub bytes, inode and mtime unchanged');
