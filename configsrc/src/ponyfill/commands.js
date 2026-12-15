@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { MANIFEST_FILENAME, resolveConfigSource } from '../core/discovery.js';
 import { ConfigSrcError, ioError } from '../core/errors.js';
+/** @import { ConfigSrcErrorCode } from '../core/errors.js' */
 import { expandManifest } from '../core/expand.js';
 import { toPortable } from '../core/paths.js';
 import { adapterForFilename, ADAPTERS } from './adapters/index.js';
@@ -213,28 +214,71 @@ export async function planCommand (options) {
  */
 export async function checkCommand (options) {
   const plan = await computeProjectPlan({ ...options, adopt: false, prune: false });
-  /** @type {{ output: string, code: string, reason: string }[]} */
+  /** @type {CheckFinding[]} */
   const findings = [];
   if (plan.journalPending) {
-    findings.push({ code: 'RECOVERY_REQUIRED', output: '.config-src.txn', reason: 'an interrupted sync must be recovered (run configsrc sync)' });
+    findings.push({ action: 'recover', code: 'RECOVERY_REQUIRED', output: '.config-src.txn', reason: 'an interrupted sync must be recovered (run configsrc sync)' });
   }
   for (const entry of plan.entries) {
     if (entry.action === 'unchanged') continue;
-    /** @type {Record<string, string>} */
-    const codes = {
-      'conflict': entry.code ?? 'CONFIG_CONFLICT',
-      'create': 'STALE_PLAN',
-      'forget': 'STALE_PLAN',
-      'refresh': 'STALE_PLAN',
-      'retire-pending': 'STALE_PLAN',
-      'update': 'STALE_PLAN',
-    };
-    findings.push({ code: codes[entry.action] ?? 'STALE_PLAN', output: entry.output, reason: `${entry.action}: ${entry.reason ?? ''}`.trim() });
+    const code = entry.action === 'conflict' ? /** @type {ConfigSrcErrorCode} */ (entry.code ?? 'CONFIG_CONFLICT') : 'STALE_PLAN';
+    findings.push({ action: entry.action, code, output: entry.output, reason: entry.reason ?? '' });
   }
+  // Ordered by output, then code, in UTF-8 byte order (the order manifest keys use).
+  findings.sort((a, b) => byteOrder(a.output, b.output) || byteOrder(a.code, b.code));
   const unsupported = findings.some(finding => finding.code === 'UNSUPPORTED_COMPOSITION');
+  const status = unsupported ? 'error' : (findings.length ? 'drift' : 'ok');
   return {
-    exitCode: unsupported ? EXIT.ERROR : (findings.length ? EXIT.DRIFT : EXIT.OK),
-    result: { findings, notMaterialized: plan.notMaterialized, status: findings.length ? 'drift' : 'ok' },
+    exitCode: EXIT_FOR_STATUS[status],
+    result: { contract: CHECK_CONTRACT, findings, notMaterialized: plan.notMaterialized, status },
+  };
+}
+
+/**
+ * The `check --json` contract (ADR 0017, docs/check-json.md). Bump the number on any change
+ * that removes or retypes a field; adding an optional field keeps it.
+ */
+export const CHECK_CONTRACT = 'configsrc-check/1';
+
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+const byteOrder = (a, b) => Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+
+const EXIT_FOR_STATUS = /** @type {const} */ ({ drift: EXIT.DRIFT, error: EXIT.ERROR, ok: EXIT.OK });
+
+/**
+ * @typedef CheckFinding
+ * @property {string} action what sync would do (create, update, refresh, forget, retire-pending,
+ *   conflict) or `recover`
+ * @property {ConfigSrcErrorCode} code
+ * @property {string} output the output path, relative to the project root
+ * @property {string} reason human-readable; not part of the stable contract
+ */
+
+/**
+ * The `check --json` envelope for an error that stopped the check: paths relative to the root.
+ *
+ * @param {string} root the project root as given
+ * @param {import('../core/errors.js').ConfigSrcError} err
+ * @returns {Promise<Record<string, unknown>>}
+ */
+export async function checkErrorResult (root, err) {
+  let base = path.resolve(root);
+  try {
+    base = await canonicalRoot(root);
+  } catch {}
+  const { chain, path: errorPath, ...rest } = err.toJSON();
+  return {
+    contract: CHECK_CONTRACT,
+    error: {
+      ...rest,
+      ...(errorPath !== undefined && { path: toPortable(base, errorPath) }),
+      ...(chain && { chain: chain.map(item => toPortable(base, item)) }),
+    },
+    status: 'error',
   };
 }
 

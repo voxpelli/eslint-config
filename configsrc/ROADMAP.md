@@ -22,7 +22,8 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
    symlink privileges for 5 fixtures; the runner reports them as skipped.
 2. Editor GUI smoke: VS Code with the ESLint extension, opened on the demo project, under workspace
    trust. Record what is manual.
-3. A `configsrc check --json` contract for CI annotations.
+3. ~~A `configsrc check --json` contract for CI annotations.~~ Done: `configsrc-check/1`
+   ([ADR 0017](docs/adr/0017-check-json-contract.md), [docs/check-json.md](docs/check-json.md)).
 4. Decide the open questions below with at least one other implementer.
 
 ## C2 entry criteria

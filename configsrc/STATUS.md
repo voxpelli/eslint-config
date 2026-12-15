@@ -41,6 +41,7 @@ only, not applied · ⛔ blocked or not supported · ⬜ not started
 | Capability | State | Evidence (`test/filesystem/ponyfill.test.js` unless noted) |
 |---|---|---|
 | `resolve`, `explain`, `plan`, `sync`, `check`, `clean` | ✅ | whole suite; `npm run demo` |
+| `check --json` contract `configsrc-check/1`: closed JSON Schema, status agrees with exit code, ordered findings with `action` ([ADR 0017](docs/adr/0017-check-json-contract.md)) | ✅ | `test/filesystem/check-json.test.js` (19 tests: every finding code, the error envelope, empty stdout on usage errors, schema mutations) |
 | Command line on peowly + peowly-commands: per-command flags, `--help`, `--version`, every error exits 2 ([ADR 0015](docs/adr/0015-cli-on-peowly.md)) | ✅ | `test/filesystem/cli.test.js` (8 tests) |
 | Idempotent sync: bytes, inode and mtime unchanged on re-run | ✅ | *creates the stub and state, then a second sync changes nothing* |
 | Generated stub is a working native config, not a copy | ✅ | *imported by Node*; integration *generates a reference stub* |

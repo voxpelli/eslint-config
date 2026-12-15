@@ -10,7 +10,7 @@ import { isConfigSrcError } from '../core/errors.js';
 import { InputError } from './errors.js';
 import { human, json } from './format.js';
 import {
-  checkCommand, cleanCommand, explainCommand, planCommand, resolveCommand, syncCommand,
+  checkCommand, checkErrorResult, cleanCommand, explainCommand, planCommand, resolveCommand, syncCommand,
 } from '../ponyfill/commands.js';
 import {
   familyFlags, outputFlags, ownershipFlags, projectFlags,
@@ -46,16 +46,18 @@ function parse ({ description, examples, flags, name, usage }, argv, meta) {
  * @param {string} command
  * @param {boolean} asJson
  * @param {() => Promise<{ exitCode: number, result: Record<string, any> }>} execute
+ * @param {(err: import('../core/errors.js').ConfigSrcError) => Promise<Record<string, unknown>>} [errorResult]
+ *   the --json envelope for an error; `{ error, status: 'error' }` by default
  * @returns {Promise<void>} resolves once the outcome is printed
  */
-async function report (command, asJson, execute) {
+async function report (command, asJson, execute, errorResult = async (err) => ({ error: err.toJSON(), status: 'error' })) {
   try {
     const { exitCode, result } = await execute();
     process.stdout.write(`${asJson ? json(result) : human(command, result)}\n`);
     process.exitCode = exitCode;
   } catch (err) {
     // With --json the error is data too; the human message still goes to stderr (bin/configsrc.js).
-    if (asJson && isConfigSrcError(err)) process.stdout.write(`${json({ error: err.toJSON(), status: 'error' })}\n`);
+    if (asJson && isConfigSrcError(err)) process.stdout.write(`${json(await errorResult(err))}\n`);
     throw err;
   }
 }
@@ -72,7 +74,7 @@ export const cliCommands = {
     description: 'Verify outputs, ownership and inputs (read-only)',
     async run (argv, meta, { parentName }) {
       const { flags } = parse({ description: this.description, flags: { ...projectFlags, ...familyFlags, ...outputFlags }, name: `${parentName} check` }, argv, meta);
-      await report('check', flags.json, () => checkCommand({ ...project(flags), ...(flags.family && { families: flags.family }) }));
+      await report('check', flags.json, () => checkCommand({ ...project(flags), ...(flags.family && { families: flags.family }) }), err => checkErrorResult(project(flags).root, err));
     },
   },
   clean: {

@@ -65,7 +65,9 @@ Each command takes only its own flags; `configsrc <command> --help` lists them. 
 Requires Node `^22.22.2 || ^24.15.0 || >=26.0.0`.
 
 Exit codes: `0` converged · `1` drift or ownership conflict (nothing destructive done) · `2` error
-or unsupported composition.
+or unsupported composition. `configsrc check --json` is a versioned contract for CI
+(`configsrc-check/1`): [docs/check-json.md](docs/check-json.md), with a JSON Schema in
+[schema/](schema/check-result-1.json).
 
 Files the ponyfill manages in a project:
 
