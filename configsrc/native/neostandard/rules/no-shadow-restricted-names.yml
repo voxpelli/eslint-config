@@ -1,0 +1,34 @@
+id: no-shadow-restricted-names
+language: JavaScript
+severity: error
+message: Shadowing of global property.
+note: >-
+  reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable,
+  parameter, function or class name, catch parameter, single-parameter arrow) whose name is
+  undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as
+  ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Gaps:
+  destructuring patterns (`const { eval } = x`), and `let undefined;` followed by a
+  write to undefined (ESLint reports that; this rule does not track writes), are not
+  covered. Import bindings are not covered.
+url: https://eslint.org/docs/latest/rules/no-shadow-restricted-names
+metadata: { eslint: no-shadow-restricted-names }
+rule:
+  all:
+    - kind: identifier
+    - regex: '^(?:undefined|NaN|Infinity|arguments|eval|globalThis)$'
+    - any:
+        - inside: { kind: variable_declarator, field: name }
+        - inside: { kind: formal_parameters }
+        - inside: { kind: function_declaration, field: name }
+        - inside: { kind: function_expression, field: name }
+        - inside: { kind: generator_function_declaration, field: name }
+        - inside: { kind: class_declaration, field: name }
+        - inside: { kind: catch_clause, field: parameter }
+        - inside: { kind: arrow_function, field: parameter }
+    - not:
+        all:
+          - regex: '^undefined$'
+          - inside:
+              kind: variable_declarator
+              field: name
+              not: { has: { field: value, regex: '[\s\S]' } }

@@ -1,0 +1,14 @@
+id: no-octal-escape
+language: JavaScript
+severity: error
+message: Octal escape sequences are not allowed.
+note: >-
+  Matches string literals containing an octal-looking escape: a backslash (not itself escaped)
+  followed by 1-7, or by 0 and another digit, as ESLint's raw-text regex does. Reported at the
+  string start, as ESLint reports the Literal. Template literals are not checked, as in ESLint.
+  Gap: the escape test is textual on the string node, so it works on the same raw text.
+url: https://eslint.org/docs/latest/rules/no-octal-escape
+metadata: { eslint: no-octal-escape }
+rule:
+  kind: string
+  regex: '[^\\](\\\\)*\\([1-7]|0[0-9])'

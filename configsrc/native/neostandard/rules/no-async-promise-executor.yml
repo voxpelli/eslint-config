@@ -1,0 +1,24 @@
+id: no-async-promise-executor
+language: JavaScript
+severity: error
+message: Promise executor functions should not be async.
+note: >-
+  Matches an async arrow or async function expression that is the first argument of a
+  `new Promise(...)` expression, and reports its `async` keyword (the node start, which is
+  where ESLint reports). Gap: ESLint checks that `Promise` is the global (isGlobalReference),
+  which ast-grep cannot see, so a locally shadowed Promise is reported here but not by ESLint.
+  A parenthesized executor, `new Promise((async () => {}))`, is missed.
+url: https://eslint.org/docs/latest/rules/no-async-promise-executor
+metadata: { eslint: no-async-promise-executor }
+rule:
+  any:
+    - kind: arrow_function
+    - kind: function_expression
+  all:
+    - regex: '^async\s*(\(|function\b|[A-Za-z_$])'
+    - nthChild: 1
+    - inside:
+        kind: arguments
+        inside:
+          kind: new_expression
+          has: { field: constructor, regex: '^Promise$' }

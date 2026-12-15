@@ -1,0 +1,17 @@
+id: no-empty-character-class
+language: JavaScript
+severity: error
+message: Empty character class in regular expression.
+note: >-
+  Reports a regex literal whose pattern contains an unescaped, non-negated empty class
+  [] (a [^] is allowed, as in ESLint). The pattern is tokenized from the start so that
+  a [] inside another class, such as [[]], or an escaped \[] is not taken as empty.
+  Gap: the v-flag nested class syntax is not parsed, and RegExp('[]') string arguments
+  are not checked (ESLint does not check them either).
+url: https://eslint.org/docs/latest/rules/no-empty-character-class
+metadata: { eslint: no-empty-character-class }
+rule:
+  kind: regex
+  has:
+    field: pattern
+    regex: '^(?:\\.|[^\\\[]|\[(?:\\.|[^\\\]])*\])*\[\]'

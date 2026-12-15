@@ -1,0 +1,47 @@
+id: no-control-regex
+language: JavaScript
+severity: error
+message: Unexpected control character(s) in regular expression.
+note: >-
+  Mirrors ESLint's collector. Reported: a raw control character (0x00-0x1f) in the pattern,
+  a \x0N / \x1N escape, a \u00NN escape with NN <= 1f, and a \u{N} escape with value <= 1f
+  (escaped backslashes are skipped). Not reported, as in ESLint: \t, \n and the other
+  letter escapes, and \cX control escapes. RegExp('...') and new RegExp('...') with a string
+  first argument are checked on the raw string text: the escapes that decode to a control
+  character or to a control escape are matched. Gaps: a run of three or more backslashes
+  before the escape in a string literal, control characters produced by other string
+  escapes such as \u0009 or \x09 in the regex pattern position of a non-literal, and
+  the u/v flag semantics of \u{...}, which are matched regardless of flags.
+url: https://eslint.org/docs/latest/rules/no-control-regex
+metadata: { eslint: no-control-regex }
+rule:
+  any:
+    - kind: regex
+      has:
+        field: pattern
+        regex: '(?:^|[^\\])(?:\\\\)*(?:\\x[01][0-9a-fA-F]|\\u00[01][0-9a-fA-F])|[\x00-\x1f]'
+    # The braced escape is a code point escape only with the u or v flag.
+    - all:
+        - kind: regex
+        - has: { field: flags, regex: '[uv]' }
+        - has:
+            field: pattern
+            regex: '(?:^|[^\\])(?:\\\\)*\\u\{0*1?[0-9a-fA-F]\}'
+    - all:
+        - kind: call_expression
+        - has: { field: function, regex: '^RegExp$' }
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              kind: string
+              regex: '(?:^|[^\\])(?:(?:\\\\)*\\(?:[tnrvf0]|x[01][0-9a-fA-F]|u00[01][0-9a-fA-F])|\\\\(?:x[01][0-9a-fA-F]|u00[01][0-9a-fA-F]))|[\x00-\x1f]'
+    - all:
+        - kind: new_expression
+        - has: { field: constructor, regex: '^RegExp$' }
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              kind: string
+              regex: '(?:^|[^\\])(?:(?:\\\\)*\\(?:[tnrvf0]|x[01][0-9a-fA-F]|u00[01][0-9a-fA-F])|\\\\(?:x[01][0-9a-fA-F]|u00[01][0-9a-fA-F]))|[\x00-\x1f]'

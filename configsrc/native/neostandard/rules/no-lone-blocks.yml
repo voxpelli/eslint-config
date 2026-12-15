@@ -1,0 +1,48 @@
+id: no-lone-blocks
+language: JavaScript
+severity: error
+files: ['**/*.js', '**/*.mjs']
+message: Unnecessary block statement.
+note: >-
+  Strict-mode semantics, for files ESLint parses as modules (.js and .mjs here). A function
+  declaration counts as block-scoped, so it protects its block. Reports a block that stands alone in a statement
+  list (directly in a block, a program, or a switch case), unless it declares a block-scoped binding
+  directly (let, const or class, or a function declaration). A block whose parent block holds only that block is reported even when it declares a
+  binding, as ESLint does. Sole statements are found by first and last named-child position, so
+  comments count as statements. Gaps: (1) strictness is taken from the file type (.js and .mjs are modules here); real
+  projects decide it from package.json "type" and from "use strict" directives, which this rule does
+  not read; the .cjs sibling uses sloppy semantics; a
+  case clause whose value is the first named child is handled by position, which matches ESLint for the
+  usual `case X: { ... }` layout.
+url: https://eslint.org/docs/latest/rules/no-lone-blocks
+metadata: { eslint: no-lone-blocks }
+rule:
+  kind: statement_block
+  all:
+    - any:
+        - inside: { kind: statement_block }
+        - inside: { kind: program }
+        - all:
+            - inside: { kind: switch_case }
+            - not:
+                all:
+                  - nthChild: 2
+                  - nthChild: { position: 1, reverse: true }
+        - all:
+            - inside: { kind: switch_default }
+            - not:
+                all:
+                  - nthChild: 1
+                  - nthChild: { position: 1, reverse: true }
+    - any:
+        - not:
+            has:
+              any:
+                - kind: lexical_declaration
+                - kind: class_declaration
+                - kind: function_declaration
+                - kind: generator_function_declaration
+        - all:
+            - inside: { kind: statement_block }
+            - nthChild: 1
+            - nthChild: { position: 1, reverse: true }

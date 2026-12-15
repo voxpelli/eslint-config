@@ -1,0 +1,38 @@
+id: no-extend-native
+language: JavaScript
+severity: error
+message: Native builtin prototype is read only, properties should not be added.
+note: >-
+  Flags assignments to, and Object.defineProperty(ies) calls on, a builtin's prototype
+  (X.prototype.foo = ..., X.prototype.foo += ..., Object.defineProperty(X.prototype, ...)),
+  where X is one of the ESLint es-latest global constructors (capitalised names). Reported
+  at the assignment or the call, like ESLint. Gaps: no scope analysis, so a locally
+  declared X that shadows the global is still flagged; computed X['prototype'] access and
+  X?.prototype chains are not matched; exceptions option is not supported (ported with
+  exceptions: []).
+url: https://eslint.org/docs/latest/rules/no-extend-native
+metadata: { eslint: no-extend-native }
+utils:
+  builtin-prototype:
+    kind: member_expression
+    has: { field: object, kind: identifier, regex: '^(Array|Boolean|Date|Error|EvalError|Function|Infinity|Math|NaN|Number|Object|RangeError|ReferenceError|RegExp|String|SyntaxError|TypeError|URIError|JSON|ArrayBuffer|DataView|Float32Array|Float64Array|Int16Array|Int32Array|Int8Array|Intl|Map|Promise|Proxy|Reflect|Set|Symbol|Uint16Array|Uint32Array|Uint8Array|Uint8ClampedArray|WeakMap|WeakSet|Atomics|SharedArrayBuffer|BigInt|BigInt64Array|BigUint64Array|AggregateError|FinalizationRegistry|WeakRef|Float16Array|Iterator|AsyncDisposableStack|DisposableStack|SuppressedError|Temporal)$' }
+    all:
+      - has: { field: property, regex: '^prototype$' }
+rule:
+  any:
+    - kind: assignment_expression
+      has:
+        field: left
+        kind: member_expression
+        has: { field: object, matches: builtin-prototype }
+    - kind: augmented_assignment_expression
+      has:
+        field: left
+        kind: member_expression
+        has: { field: object, matches: builtin-prototype }
+    - kind: call_expression
+      all:
+        - has: { field: function, regex: '^Object\.definePropert(y|ies)$' }
+        - has:
+            field: arguments
+            has: { nthChild: 1, matches: builtin-prototype }

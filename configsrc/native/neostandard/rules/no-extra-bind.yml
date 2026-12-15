@@ -1,0 +1,49 @@
+id: no-extra-bind
+language: JavaScript
+severity: error
+message: The function binding is unnecessary.
+note: >-
+  Reports `.bind(x)` called directly on a function expression or arrow function (parentheses
+  allowed) when the bind has one non-spread argument. Arrow functions are always reported, as
+  in ESLint. A function expression is reported only when its body has no `this` belonging to it:
+  nested function bodies are skipped, nested arrows are not, as in ESLint. Reported at the `bind`
+  identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a
+  `this` in a class field initializer or static block nested in the function is counted for the
+  outer function, which ESLint does not do.
+url: https://eslint.org/docs/latest/rules/no-extra-bind
+metadata: { eslint: no-extra-bind, reportAt: BIND.start }
+constraints:
+  BIND:
+    regex: '^bind$'
+  ARG:
+    not: { kind: spread_element }
+  FN:
+    any:
+      - kind: arrow_function
+      - all:
+          - kind: function_expression
+          - not:
+              has:
+                kind: this
+                stopBy:
+                  any:
+                    - kind: function_expression
+                    - kind: function_declaration
+                    - kind: generator_function_declaration
+      - all:
+          - kind: parenthesized_expression
+          - has: { kind: arrow_function }
+      - all:
+          - kind: parenthesized_expression
+          - has:
+              kind: function_expression
+              not:
+                has:
+                  kind: this
+                  stopBy:
+                    any:
+                      - kind: function_expression
+                      - kind: function_declaration
+                      - kind: generator_function_declaration
+rule:
+  pattern: $FN.$BIND($ARG)

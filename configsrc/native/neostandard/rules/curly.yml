@@ -1,0 +1,50 @@
+id: curly
+language: JavaScript
+severity: error
+message: Expected { after control statement body (multi-line).
+note: >-
+  "multi-line", as neostandard configures it: a body that is not a block is reported when
+  it does not sit on the same line as the token before it (the ')' of an if/while/for head,
+  'else', or 'do'), or spans several lines. Blocks are never reported under multi-line.
+  Reported at the body, as ESLint does. CRLF line endings are accepted. Implemented with regular expressions on the head of
+  the statement's text, since ast-grep cannot compare token lines. Gaps: comments between
+  the head and the body; a body that starts with a comment; an empty statement body;
+  `for` heads with a nested parenthesis deeper than two levels; a trailing semicolon on its
+  own line after a body. The rule is approximate and ESLint keeps owning curly.
+url: https://eslint.org/docs/latest/rules/curly
+metadata: { eslint: curly, reportAt: BODY.start }
+rule:
+  any:
+    - all:
+        - kind: if_statement
+        - has: { field: consequence, pattern: $BODY }
+        - not: { has: { field: consequence, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: '^if\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[ \t]*\r?\n\s*[^{\s]'
+            - has: { field: consequence, regex: '\n' }
+    - all:
+        - kind: while_statement
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: '^while\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[ \t]*\r?\n\s*[^{\s]'
+            - has: { field: body, regex: '\n' }
+    - all:
+        - any: [{ kind: for_statement }, { kind: for_in_statement }]
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: '^for(?:\s+await)?\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)[ \t]*\r?\n\s*[^{\s]'
+            - has: { field: body, regex: '\n' }
+    - all:
+        - kind: do_statement
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: '^do[ \t]*\r?\n\s*[^{\s]'
+            - has: { field: body, regex: '\n' }
+    - all:
+        - kind: else_clause
+        - has: { pattern: $BODY }
+        - not: { has: { any: [{ kind: statement_block }, { kind: if_statement }, { kind: empty_statement }] } }
+        - regex: '\n'

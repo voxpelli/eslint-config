@@ -1,0 +1,32 @@
+{
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "lineWidth": 120,
+  "typescript": {
+    "indentWidth": 2,
+    "useTabs": false,
+    "newLineKind": "lf",
+    "maxBlankLines": 1,
+    "semicolons": "asi",
+    "quoteStyle": "preferSingle",
+    "quoteProps": "asNeeded",
+    "binaryExpression.operatorPosition": "sameLine",
+    "conditionalExpression.operatorPosition": "nextLine",
+    "functionDeclaration.spaceBeforeParentheses": true,
+    "functionExpression.spaceBeforeParentheses": true,
+    "method.spaceBeforeParentheses": true,
+    "constructor.spaceBeforeParentheses": true,
+    "getAccessor.spaceBeforeParentheses": true,
+    "setAccessor.spaceBeforeParentheses": true,
+    "classDeclaration.memberSpacing": "blankLine",
+    "classExpression.memberSpacing": "blankLine",
+    "arguments.trailingCommas": "never",
+    "parameters.trailingCommas": "never"
+  },
+  "json": {
+    "indentWidth": 2
+  },
+  "plugins": [
+    "../node_modules/@dprint/typescript/plugin.wasm",
+    "../node_modules/@dprint/json/plugin.wasm"
+  ]
+}

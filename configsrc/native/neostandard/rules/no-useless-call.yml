@@ -1,0 +1,26 @@
+id: no-useless-call
+language: JavaScript
+severity: error
+message: Unnecessary '.call()' or '.apply()'.
+note: >-
+  Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object
+  (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined.
+  Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually
+  (ESLint also accepts `void` expressions and resolves undefined via scope); `this` equality
+  is textual, not token-based.
+url: https://eslint.org/docs/latest/rules/no-useless-call
+metadata: { eslint: no-useless-call }
+constraints:
+  F:
+    not: { kind: member_expression }
+rule:
+  any:
+    - pattern: '$A.$B.call($A, $$$R)'
+    - pattern: '$A.$B.call($A)'
+    - pattern: '$A.$B.apply($A, [$$$E])'
+    - pattern: '$F.call(null, $$$R)'
+    - pattern: '$F.call(null)'
+    - pattern: '$F.call(undefined)'
+    - pattern: '$F.call(undefined, $$$R)'
+    - pattern: '$F.apply(null, [$$$E])'
+    - pattern: '$F.apply(undefined, [$$$E])'

@@ -1,0 +1,52 @@
+id: n/no-path-concat
+language: JavaScript
+severity: error
+message: Use path.join() or path.resolve() instead of string concatenation.
+note: >-
+  Flags __dirname or __filename (and import.meta.dirname / import.meta.filename) directly
+  followed by + with a right operand whose first character is "/" (string literal or template
+  literal), or a template literal that starts with `${__dirname}/`, reported on the
+  concatenation like ESLint. path.sep on the right counts only in a file that imports or
+  requires the path module (ESLint tracks path.sep references). Approximate: no scope
+  analysis, so the rule skips any file that declares __dirname or __filename itself (ESLint
+  would see a local binding) and is otherwise blind to shadowing elsewhere; a right operand
+  that is a constant identifier holding "/" is missed; escaped first characters are matched
+  on source text; template forms with a leading non-__dirname substitution are missed.
+url: https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/no-path-concat.md
+metadata: { eslint: n/no-path-concat }
+utils:
+  path-module-imported:
+    inside:
+      kind: program
+      stopBy: end
+      has:
+        stopBy: end
+        regex: '(from|require\()\s*[\x27"](node:)?path[\x27"]'
+  declares-dirname:
+    inside:
+      kind: program
+      stopBy: end
+      has:
+        stopBy: end
+        kind: variable_declarator
+        regex: '^__(dirname|filename)\b'
+rule:
+  not: { matches: declares-dirname }
+  any:
+    - kind: binary_expression
+      all:
+        - has: { field: left, regex: '^(__dirname|__filename|import\.meta\.(dirname|filename))$' }
+        - has:
+            field: right
+            any:
+              - kind: string
+                regex: '^(\x27|")/'
+              - kind: template_string
+                regex: '^`/'
+    - kind: binary_expression
+      all:
+        - has: { field: left, regex: '^(__dirname|__filename|import\.meta\.(dirname|filename))$' }
+        - has: { field: right, regex: '^path\.sep$' }
+        - matches: path-module-imported
+    - kind: template_string
+      regex: '^`\$\{(__dirname|__filename)\}/'

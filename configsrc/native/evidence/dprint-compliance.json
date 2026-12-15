@@ -1,0 +1,504 @@
+{
+  "config": "neostandard/dprint.json",
+  "corpus": {
+    "files": 5195,
+    "measured": 5110,
+    "unformattable": [],
+    "unparsable": 85
+  },
+  "changedByDprint": 4991,
+  "idempotent": true,
+  "idempotenceFailures": [],
+  "rules": {
+    "@stylistic/array-bracket-spacing": {
+      "after": 8,
+      "before": 458,
+      "files": 5110,
+      "samples": [
+        "node_modules/argparse/argparse.js:2432",
+        "node_modules/argparse/argparse.js:3239",
+        "node_modules/micromark/dev/lib/create-tokenizer.js:400",
+        "node_modules/micromark/lib/create-tokenizer.js:351",
+        "node_modules/zod/v4/core/util.cjs:423",
+        "node_modules/zod/v4/core/util.cjs:424",
+        "node_modules/zod/v4/core/util.js:356",
+        "node_modules/zod/v4/core/util.js:357"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/arrow-spacing": {
+      "after": 0,
+      "before": 584,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/block-spacing": {
+      "after": 2,
+      "before": 3241,
+      "files": 5110,
+      "samples": [
+        "node_modules/normalize-package-data/lib/normalize.js:43"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/brace-style": {
+      "after": 52,
+      "before": 1095,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/runtime/helpers/esm/jsx.js:16",
+        "node_modules/@babel/runtime/helpers/jsx.js:16",
+        "node_modules/@eslint/css-tree/cjs/lexer/generic-an-plus-b.cjs:99",
+        "node_modules/@eslint/css-tree/cjs/lexer/generic-an-plus-b.cjs:136",
+        "node_modules/@eslint/css-tree/cjs/lexer/generic-an-plus-b.cjs:177",
+        "node_modules/@eslint/css-tree/cjs/lexer/generic-an-plus-b.cjs:218",
+        "node_modules/@eslint/css-tree/cjs/syntax/node/AnPlusB.cjs:114",
+        "node_modules/@eslint/css-tree/cjs/syntax/node/AnPlusB.cjs:153",
+        "node_modules/@eslint/css-tree/cjs/syntax/node/AnPlusB.cjs:199",
+        "node_modules/@eslint/css-tree/cjs/syntax/node/AnPlusB.cjs:237"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/comma-dangle": {
+      "after": 0,
+      "before": 2781,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/comma-spacing": {
+      "after": 0,
+      "before": 46967,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/comma-style": {
+      "after": 0,
+      "before": 52,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/computed-property-spacing": {
+      "after": 0,
+      "before": 5,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/dot-location": {
+      "after": 0,
+      "before": 0,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/eol-last": {
+      "after": 0,
+      "before": 513,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/function-call-spacing": {
+      "after": 0,
+      "before": 2,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/generator-star-spacing": {
+      "after": 436,
+      "before": 89,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/code-frame/lib/index.js:68",
+        "node_modules/@eslint-community/eslint-utils/index.js:1915",
+        "node_modules/@eslint-community/eslint-utils/index.js:2095",
+        "node_modules/@eslint-community/eslint-utils/index.js:2137",
+        "node_modules/@eslint-community/eslint-utils/index.js:2171",
+        "node_modules/@eslint-community/eslint-utils/index.js:2247",
+        "node_modules/@eslint-community/eslint-utils/index.js:2261",
+        "node_modules/@eslint-community/eslint-utils/index.js:2295",
+        "node_modules/@eslint-community/eslint-utils/index.js:2376",
+        "node_modules/@eslint-community/eslint-utils/index.js:2431"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/indent": {
+      "after": 5071,
+      "before": 285159,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:6",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:7",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:8",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:9",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:10",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:11",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:12",
+        "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:13",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:96",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:97"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/key-spacing": {
+      "after": 0,
+      "before": 4650,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/keyword-spacing": {
+      "after": 0,
+      "before": 3046,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/lines-between-class-members": {
+      "after": 0,
+      "before": 1481,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/multiline-ternary": {
+      "after": 132,
+      "before": 933,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/runtime/helpers/applyDecs.js:91",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:185",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:199",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:43",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:136",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:150",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:45",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:143",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:157",
+        "node_modules/@babel/runtime/helpers/applyDecs2301.js:77"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/new-parens": {
+      "after": 0,
+      "before": 43,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-extra-parens": {
+      "after": 240,
+      "before": 351,
+      "files": 5110,
+      "samples": [
+        "node_modules/tslib/tslib.es6.js:264",
+        "node_modules/tslib/tslib.es6.js:277",
+        "node_modules/tslib/tslib.es6.js:456",
+        "node_modules/tslib/tslib.es6.mjs:264",
+        "node_modules/tslib/tslib.es6.mjs:277",
+        "node_modules/tslib/tslib.es6.mjs:456",
+        "node_modules/tslib/tslib.js:323",
+        "node_modules/tslib/tslib.js:336",
+        "node_modules/tslib/tslib.js:511",
+        "node_modules/zod/index.cjs:3"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/no-floating-decimal": {
+      "after": 0,
+      "before": 0,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-mixed-operators": {
+      "after": 618,
+      "before": 618,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/code-frame/lib/index.js:156",
+        "node_modules/@babel/helper-validator-identifier/lib/keyword.js:56",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:95",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:98",
+        "node_modules/@babel/runtime/helpers/applyDecs.js:264",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:53",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:56",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:222",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:55",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:58"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/no-mixed-spaces-and-tabs": {
+      "after": 0,
+      "before": 4,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-multi-spaces": {
+      "after": 0,
+      "before": 78,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-multiple-empty-lines": {
+      "after": 0,
+      "before": 243,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-tabs": {
+      "after": 635,
+      "before": 188893,
+      "files": 5110,
+      "samples": [
+        "node_modules/@humanfs/core/src/hfs.js:523",
+        "node_modules/@humanfs/core/src/hfs.js:525",
+        "node_modules/@humanfs/core/src/hfs.js:527",
+        "node_modules/color-convert/conversions.js:168",
+        "node_modules/color-convert/conversions.js:169",
+        "node_modules/color-convert/route.js:4",
+        "node_modules/color-convert/route.js:6",
+        "node_modules/color-convert/route.js:7",
+        "node_modules/color-convert/route.js:8",
+        "node_modules/color-convert/route.js:9"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/no-trailing-spaces": {
+      "after": 0,
+      "before": 114,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/no-whitespace-before-property": {
+      "after": 0,
+      "before": 0,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/object-curly-newline": {
+      "after": 0,
+      "before": 93,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/object-curly-spacing": {
+      "after": 0,
+      "before": 12460,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/object-property-newline": {
+      "after": 0,
+      "before": 144,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/operator-linebreak": {
+      "after": 0,
+      "before": 6464,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/padded-blocks": {
+      "after": 0,
+      "before": 106,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/quote-props": {
+      "after": 363,
+      "before": 931,
+      "files": 5110,
+      "samples": [
+        "node_modules/caniuse-lite/data/agents.js:191",
+        "node_modules/caniuse-lite/data/agents.js:1270",
+        "node_modules/caniuse-lite/data/agents.js:1271",
+        "node_modules/caniuse-lite/data/agents.js:1272",
+        "node_modules/caniuse-lite/data/agents.js:1275",
+        "node_modules/caniuse-lite/data/agents.js:1276",
+        "node_modules/caniuse-lite/data/agents.js:1277",
+        "node_modules/caniuse-lite/data/agents.js:1278",
+        "node_modules/caniuse-lite/data/agents.js:1279",
+        "node_modules/caniuse-lite/data/agents.js:1280"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/quotes": {
+      "after": 288,
+      "before": 67748,
+      "files": 5110,
+      "samples": [
+        "node_modules/@humanfs/core/src/hfs.js:59",
+        "node_modules/@humanfs/core/src/path.js:64",
+        "node_modules/@humanfs/core/src/path.js:68",
+        "node_modules/@humanfs/core/src/path.js:231",
+        "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/index.js:569",
+        "node_modules/code-block-writer/esm/mod.js:156",
+        "node_modules/code-block-writer/script/mod.js:158",
+        "node_modules/comment-parser/tests/e2e/parse.spec.js:642",
+        "node_modules/eslint-plugin-n/lib/rules/no-process-env.js:11",
+        "node_modules/eslint-plugin-n/lib/rules/no-process-env.js:12"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/rest-spread-spacing": {
+      "after": 8,
+      "before": 8,
+      "files": 5110,
+      "samples": [
+        "node_modules/@eslint-community/eslint-utils/index.js:404",
+        "node_modules/@eslint-community/eslint-utils/index.js:540",
+        "node_modules/@eslint-community/eslint-utils/index.js:1871",
+        "node_modules/@eslint-community/eslint-utils/index.mjs:400",
+        "node_modules/@eslint-community/eslint-utils/index.mjs:536",
+        "node_modules/@eslint-community/eslint-utils/index.mjs:1867",
+        "node_modules/enhanced-resolve/lib/TsconfigPathsPlugin.js:112",
+        "node_modules/enhanced-resolve/lib/TsconfigPathsPlugin.js:113"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/semi": {
+      "after": 0,
+      "before": 144235,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/semi-spacing": {
+      "after": 3,
+      "before": 2547,
+      "files": 5110,
+      "samples": [
+        "node_modules/eslint-plugin-unicorn/rules/utils/should-add-parentheses-to-unary-expression-replacement.js:15",
+        "node_modules/eslint/lib/rules/utils/ast-utils.js:1478",
+        "node_modules/regexp-ast-analysis/index.js:1272"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/space-before-blocks": {
+      "after": 0,
+      "before": 1645,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/space-before-function-paren": {
+      "after": 0,
+      "before": 22132,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/space-in-parens": {
+      "after": 0,
+      "before": 14,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/space-infix-ops": {
+      "after": 0,
+      "before": 7172,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/space-unary-ops": {
+      "after": 0,
+      "before": 15,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/spaced-comment": {
+      "after": 738,
+      "before": 3556,
+      "files": 5110,
+      "samples": [
+        "node_modules/@eslint-community/regexpp/index.js:5",
+        "node_modules/@eslint-community/regexpp/index.mjs:1",
+        "node_modules/@eslint/css-tree/cjs/lexer/generic-an-plus-b.cjs:89",
+        "node_modules/@eslint/css-tree/cjs/syntax/node/AnPlusB.cjs:105",
+        "node_modules/@eslint/css-tree/lib/lexer/generic-an-plus-b.js:94",
+        "node_modules/@eslint/css-tree/lib/syntax/node/AnPlusB.js:102",
+        "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/legacy.js:445",
+        "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/legacy.js:508",
+        "node_modules/@typescript-eslint/eslint-plugin/node_modules/ignore/legacy.js:625",
+        "node_modules/argparse/argparse.js:1073"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/template-curly-spacing": {
+      "after": 0,
+      "before": 10,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/template-tag-spacing": {
+      "after": 0,
+      "before": 0,
+      "files": 5110,
+      "samples": [],
+      "status": "compliant"
+    },
+    "@stylistic/wrap-iife": {
+      "after": 78,
+      "before": 70,
+      "files": 5110,
+      "samples": [
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:5",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:206",
+        "node_modules/@babel/runtime/helpers/applyDecs2203.js:235",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:7",
+        "node_modules/@babel/runtime/helpers/applyDecs2203R.js:244",
+        "node_modules/@babel/runtime/helpers/applyDecs2301.js:8",
+        "node_modules/@babel/runtime/helpers/applyDecs2301.js:281",
+        "node_modules/@babel/runtime/helpers/applyDecs2305.js:137",
+        "node_modules/@babel/runtime/helpers/esm/applyDecs2203.js:5",
+        "node_modules/@babel/runtime/helpers/esm/applyDecs2203.js:206"
+      ],
+      "status": "violations"
+    },
+    "@stylistic/yield-star-spacing": {
+      "after": 124,
+      "before": 72,
+      "files": 5110,
+      "samples": [
+        "node_modules/@eslint-community/eslint-utils/index.js:2105",
+        "node_modules/@eslint-community/eslint-utils/index.js:2122",
+        "node_modules/@eslint-community/eslint-utils/index.js:2157",
+        "node_modules/@eslint-community/eslint-utils/index.js:2223",
+        "node_modules/@eslint-community/eslint-utils/index.js:2248",
+        "node_modules/@eslint-community/eslint-utils/index.js:2278",
+        "node_modules/@eslint-community/eslint-utils/index.js:2322",
+        "node_modules/@eslint-community/eslint-utils/index.js:2349",
+        "node_modules/@eslint-community/eslint-utils/index.js:2350",
+        "node_modules/@eslint-community/eslint-utils/index.js:2356"
+      ],
+      "status": "violations"
+    }
+  },
+  "versions": {
+    "dprint": "dprint 0.67.1",
+    "dprintTypescript": "0.104.2",
+    "eslint": "10.16.0"
+  }
+}
