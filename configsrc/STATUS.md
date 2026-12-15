@@ -180,7 +180,7 @@ unknown `sgconfig.yml` keys ignored silently, overrides only on the command line
 with the CLI and the language server. The upstream additions that would simplify layering are
 logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
-**Edge-case fixtures, and "exact" made stronger.** The ast-grep research left 15 edge-case files
+**Edge-case fixtures, and "exact" made stronger.** The ast-grep research left 16 edge-case files
 (now `native/fixtures/edge-*.js`), with the lines each of its ports still missed. Added to the
 fixtures, they showed that five shipped ports counted as exact were not:
 `no-cond-assign` missed `||=`, `+=` and the other compound assignments in a test;
