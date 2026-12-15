@@ -43,8 +43,10 @@ import { ESLint } from 'eslint';
 import neostandard from 'neostandard';
 import { parse as parseYaml } from 'yaml';
 
-import { digestFiles, dprintChain, filesUnder } from './digests.js';
 import { layerNamed } from './layers.js';
+import {
+  digestFiles, dprintChain, filesUnder, lockfiles,
+} from './digests.js';
 
 const run = promisify(execFile);
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -449,7 +451,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(values.corpus === 'real' ? [] : await fixtureFiles()),
     ...(await Promise.all(rules.map(rule => filesUnder(path.dirname(path.join(portsDir, rule.file)))))).flat(),
     ...(await Promise.all(rules.flatMap(rule => rule.rebinds.filter(id => baseDirs.has(id)).map(id => filesUnder(/** @type {string} */ (baseDirs.get(id))))))).flat(),
-    ...(formattedRules.length && layer && layer.name !== 'neostandard' ? await dprintChain(path.join(layer.dir, 'dprint.json')) : []),
+    ...(formattedRules.length ? await dprintChain(path.join(layer && !values.inherited ? layer.dir : DISTRIBUTION, 'dprint.json')) : []),
+    ...(values.inherited && layer ? await dprintChain(path.join(layer.dir, 'dprint.json')) : []),
+    ...lockfiles(),
   ];
   const report = {
     corpora: corpora.map(({ corpus, perRule }) => ({ ...corpus, perRule })),

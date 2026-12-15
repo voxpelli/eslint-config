@@ -1,5 +1,6 @@
 id: no-useless-catch
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary try/catch wrapper.
 url: https://eslint.org/docs/latest/rules/no-useless-catch

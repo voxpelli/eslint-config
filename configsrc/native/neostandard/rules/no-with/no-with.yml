@@ -1,5 +1,6 @@
 id: no-with
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected use of 'with' statement.
 url: https://eslint.org/docs/latest/rules/no-with

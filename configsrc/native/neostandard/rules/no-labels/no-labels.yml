@@ -1,5 +1,6 @@
 id: no-labels
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected labeled statement.
 url: https://eslint.org/docs/latest/rules/no-labels

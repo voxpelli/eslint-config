@@ -1,5 +1,6 @@
 id: no-ex-assign
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not assign to the exception parameter.
 note: 'Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to a name bound

@@ -1,5 +1,6 @@
 id: no-new
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not use 'new' for side effects.
 url: https://eslint.org/docs/latest/rules/no-new

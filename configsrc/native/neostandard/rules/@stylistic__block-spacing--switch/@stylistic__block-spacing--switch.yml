@@ -1,5 +1,6 @@
 id: stylistic__block-spacing--switch
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Requires a space after '{'.
 note: >-

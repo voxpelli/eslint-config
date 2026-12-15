@@ -1,5 +1,6 @@
 id: no-useless-escape
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary escape character.
 note: >-

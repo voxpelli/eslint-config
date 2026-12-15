@@ -1,5 +1,6 @@
 id: '@stylistic__no-extra-parens'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary parentheses around expression.
 note: >-

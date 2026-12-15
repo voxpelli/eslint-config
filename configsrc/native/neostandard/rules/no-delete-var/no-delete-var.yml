@@ -1,5 +1,6 @@
 id: no-delete-var
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Variables should not be deleted.
 url: https://eslint.org/docs/latest/rules/no-delete-var

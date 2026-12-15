@@ -1,5 +1,6 @@
 id: no-implied-eval
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Implied eval. Consider passing a function instead of a string.
 url: https://eslint.org/docs/latest/rules/no-implied-eval

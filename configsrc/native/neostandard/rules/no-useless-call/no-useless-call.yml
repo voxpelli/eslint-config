@@ -1,5 +1,6 @@
 id: no-useless-call
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary '.call()' or '.apply()'.
 note: >-

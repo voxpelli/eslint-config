@@ -1,5 +1,6 @@
 id: no-array-constructor
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The array literal notation [] is preferable.
 note: >-

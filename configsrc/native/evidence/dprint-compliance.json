@@ -1,5 +1,6 @@
 {
   "config": "neostandard/dprint.json",
+  "layer": "neostandard",
   "corpus": {
     "files": 5195,
     "measured": 5110,
@@ -7,12 +8,21 @@
     "unparsable": 85
   },
   "changedByDprint": 4991,
+  "inputs": {
+    "neostandard/dprint.json": "sha256:34ae26e44abc4cafec570bb7ecc78cc3530d6f7fecad5a9968d4da01923c0e67",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
+  },
   "idempotent": true,
   "idempotenceFailures": [],
   "rules": {
     "@stylistic/array-bracket-spacing": {
       "after": 8,
       "before": 458,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/argparse/argparse.js:2432",
@@ -29,6 +39,13 @@
     "@stylistic/arrow-spacing": {
       "after": 0,
       "before": 584,
+      "eslintOptions": [
+        2,
+        {
+          "before": true,
+          "after": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -36,6 +53,10 @@
     "@stylistic/block-spacing": {
       "after": 2,
       "before": 3241,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/normalize-package-data/lib/normalize.js:43"
@@ -45,6 +66,13 @@
     "@stylistic/brace-style": {
       "after": 52,
       "before": 1095,
+      "eslintOptions": [
+        2,
+        "1tbs",
+        {
+          "allowSingleLine": true
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/runtime/helpers/esm/jsx.js:16",
@@ -63,6 +91,16 @@
     "@stylistic/comma-dangle": {
       "after": 0,
       "before": 2781,
+      "eslintOptions": [
+        1,
+        {
+          "arrays": "ignore",
+          "enums": "ignore",
+          "exports": "ignore",
+          "imports": "ignore",
+          "objects": "ignore"
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -70,6 +108,13 @@
     "@stylistic/comma-spacing": {
       "after": 0,
       "before": 46967,
+      "eslintOptions": [
+        2,
+        {
+          "before": false,
+          "after": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -77,6 +122,10 @@
     "@stylistic/comma-style": {
       "after": 0,
       "before": 52,
+      "eslintOptions": [
+        2,
+        "last"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -84,6 +133,13 @@
     "@stylistic/computed-property-spacing": {
       "after": 0,
       "before": 5,
+      "eslintOptions": [
+        2,
+        "never",
+        {
+          "enforceForClassMembers": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -91,6 +147,10 @@
     "@stylistic/dot-location": {
       "after": 0,
       "before": 0,
+      "eslintOptions": [
+        2,
+        "property"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -98,6 +158,10 @@
     "@stylistic/eol-last": {
       "after": 0,
       "before": 513,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -105,6 +169,10 @@
     "@stylistic/function-call-spacing": {
       "after": 0,
       "before": 2,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -112,6 +180,13 @@
     "@stylistic/generator-star-spacing": {
       "after": 436,
       "before": 89,
+      "eslintOptions": [
+        2,
+        {
+          "before": true,
+          "after": true
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/code-frame/lib/index.js:68",
@@ -130,6 +205,42 @@
     "@stylistic/indent": {
       "after": 5071,
       "before": 285159,
+      "eslintOptions": [
+        2,
+        2,
+        {
+          "SwitchCase": 1,
+          "flatTernaryExpressions": false,
+          "ignoredNodes": [
+            "TemplateLiteral *",
+            "TSTypeParameterInstantiation"
+          ],
+          "VariableDeclarator": 1,
+          "outerIIFEBody": 1,
+          "MemberExpression": 1,
+          "FunctionDeclaration": {
+            "parameters": 1,
+            "body": 1
+          },
+          "FunctionExpression": {
+            "parameters": 1,
+            "body": 1
+          },
+          "CallExpression": {
+            "arguments": 1
+          },
+          "ArrayExpression": 1,
+          "ObjectExpression": 1,
+          "ImportDeclaration": 1,
+          "ignoreComments": false,
+          "assignmentOperator": "off",
+          "offsetTernaryExpressions": {
+            "CallExpression": false,
+            "AwaitExpression": false,
+            "NewExpression": false
+          }
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/runtime/helpers/applyDecoratedDescriptor.js:6",
@@ -148,6 +259,13 @@
     "@stylistic/key-spacing": {
       "after": 0,
       "before": 4650,
+      "eslintOptions": [
+        2,
+        {
+          "beforeColon": false,
+          "afterColon": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -155,6 +273,14 @@
     "@stylistic/keyword-spacing": {
       "after": 0,
       "before": 3046,
+      "eslintOptions": [
+        2,
+        {
+          "before": true,
+          "after": true,
+          "overrides": {}
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -162,6 +288,14 @@
     "@stylistic/lines-between-class-members": {
       "after": 0,
       "before": 1481,
+      "eslintOptions": [
+        2,
+        "always",
+        {
+          "exceptAfterOverload": true,
+          "exceptAfterSingleLine": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -169,6 +303,10 @@
     "@stylistic/multiline-ternary": {
       "after": 132,
       "before": 933,
+      "eslintOptions": [
+        2,
+        "always-multiline"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/runtime/helpers/applyDecs.js:91",
@@ -187,6 +325,10 @@
     "@stylistic/new-parens": {
       "after": 0,
       "before": 43,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -194,6 +336,10 @@
     "@stylistic/no-extra-parens": {
       "after": 240,
       "before": 351,
+      "eslintOptions": [
+        2,
+        "functions"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/tslib/tslib.es6.js:264",
@@ -212,6 +358,9 @@
     "@stylistic/no-floating-decimal": {
       "after": 0,
       "before": 0,
+      "eslintOptions": [
+        2
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -219,6 +368,32 @@
     "@stylistic/no-mixed-operators": {
       "after": 618,
       "before": 618,
+      "eslintOptions": [
+        2,
+        {
+          "groups": [
+            [
+              "==",
+              "!=",
+              "===",
+              "!==",
+              ">",
+              ">=",
+              "<",
+              "<="
+            ],
+            [
+              "&&",
+              "||"
+            ],
+            [
+              "in",
+              "instanceof"
+            ]
+          ],
+          "allowSamePrecedence": true
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/code-frame/lib/index.js:156",
@@ -237,6 +412,10 @@
     "@stylistic/no-mixed-spaces-and-tabs": {
       "after": 0,
       "before": 4,
+      "eslintOptions": [
+        2,
+        false
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -244,6 +423,17 @@
     "@stylistic/no-multi-spaces": {
       "after": 0,
       "before": 78,
+      "eslintOptions": [
+        2,
+        {
+          "exceptions": {
+            "Property": true,
+            "ImportAttribute": true
+          },
+          "ignoreEOLComments": true,
+          "includeTabs": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -251,6 +441,14 @@
     "@stylistic/no-multiple-empty-lines": {
       "after": 0,
       "before": 243,
+      "eslintOptions": [
+        2,
+        {
+          "max": 1,
+          "maxBOF": 0,
+          "maxEOF": 0
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -258,6 +456,12 @@
     "@stylistic/no-tabs": {
       "after": 635,
       "before": 188893,
+      "eslintOptions": [
+        2,
+        {
+          "allowIndentationTabs": false
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@humanfs/core/src/hfs.js:523",
@@ -276,6 +480,13 @@
     "@stylistic/no-trailing-spaces": {
       "after": 0,
       "before": 114,
+      "eslintOptions": [
+        2,
+        {
+          "skipBlankLines": false,
+          "ignoreComments": false
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -283,6 +494,9 @@
     "@stylistic/no-whitespace-before-property": {
       "after": 0,
       "before": 0,
+      "eslintOptions": [
+        2
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -290,6 +504,13 @@
     "@stylistic/object-curly-newline": {
       "after": 0,
       "before": 93,
+      "eslintOptions": [
+        2,
+        {
+          "multiline": true,
+          "consistent": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -297,6 +518,10 @@
     "@stylistic/object-curly-spacing": {
       "after": 0,
       "before": 12460,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -304,6 +529,12 @@
     "@stylistic/object-property-newline": {
       "after": 0,
       "before": 144,
+      "eslintOptions": [
+        2,
+        {
+          "allowAllPropertiesOnSameLine": true
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -311,6 +542,17 @@
     "@stylistic/operator-linebreak": {
       "after": 0,
       "before": 6464,
+      "eslintOptions": [
+        2,
+        "after",
+        {
+          "overrides": {
+            "?": "before",
+            ":": "before",
+            "|>": "before"
+          }
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -318,6 +560,17 @@
     "@stylistic/padded-blocks": {
       "after": 0,
       "before": 106,
+      "eslintOptions": [
+        2,
+        {
+          "blocks": "never",
+          "switches": "never",
+          "classes": "never"
+        },
+        {
+          "allowSingleLineBlocks": false
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -325,6 +578,10 @@
     "@stylistic/quote-props": {
       "after": 363,
       "before": 931,
+      "eslintOptions": [
+        2,
+        "as-needed"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/caniuse-lite/data/agents.js:191",
@@ -343,6 +600,15 @@
     "@stylistic/quotes": {
       "after": 288,
       "before": 67748,
+      "eslintOptions": [
+        2,
+        "single",
+        {
+          "allowTemplateLiterals": "never",
+          "avoidEscape": true,
+          "ignoreStringLiterals": false
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@humanfs/core/src/hfs.js:59",
@@ -361,6 +627,10 @@
     "@stylistic/rest-spread-spacing": {
       "after": 8,
       "before": 8,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@eslint-community/eslint-utils/index.js:404",
@@ -377,6 +647,10 @@
     "@stylistic/semi": {
       "after": 0,
       "before": 144235,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -384,6 +658,13 @@
     "@stylistic/semi-spacing": {
       "after": 3,
       "before": 2547,
+      "eslintOptions": [
+        2,
+        {
+          "before": false,
+          "after": true
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/eslint-plugin-unicorn/rules/utils/should-add-parentheses-to-unary-expression-replacement.js:15",
@@ -395,6 +676,10 @@
     "@stylistic/space-before-blocks": {
       "after": 0,
       "before": 1645,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -402,6 +687,10 @@
     "@stylistic/space-before-function-paren": {
       "after": 0,
       "before": 22132,
+      "eslintOptions": [
+        2,
+        "always"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -409,6 +698,10 @@
     "@stylistic/space-in-parens": {
       "after": 0,
       "before": 14,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -416,6 +709,13 @@
     "@stylistic/space-infix-ops": {
       "after": 0,
       "before": 7172,
+      "eslintOptions": [
+        2,
+        {
+          "int32Hint": false,
+          "ignoreTypes": false
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -423,6 +723,13 @@
     "@stylistic/space-unary-ops": {
       "after": 0,
       "before": 15,
+      "eslintOptions": [
+        2,
+        {
+          "words": true,
+          "nonwords": false
+        }
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -430,6 +737,35 @@
     "@stylistic/spaced-comment": {
       "after": 738,
       "before": 3556,
+      "eslintOptions": [
+        2,
+        "always",
+        {
+          "line": {
+            "markers": [
+              "*package",
+              "!",
+              "/",
+              ",",
+              "="
+            ]
+          },
+          "block": {
+            "balanced": true,
+            "markers": [
+              "*package",
+              "!",
+              ",",
+              ":",
+              "::",
+              "flow-include"
+            ],
+            "exceptions": [
+              "*"
+            ]
+          }
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@eslint-community/regexpp/index.js:5",
@@ -448,6 +784,10 @@
     "@stylistic/template-curly-spacing": {
       "after": 0,
       "before": 10,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -455,6 +795,10 @@
     "@stylistic/template-tag-spacing": {
       "after": 0,
       "before": 0,
+      "eslintOptions": [
+        2,
+        "never"
+      ],
       "files": 5110,
       "samples": [],
       "status": "compliant"
@@ -462,6 +806,13 @@
     "@stylistic/wrap-iife": {
       "after": 78,
       "before": 70,
+      "eslintOptions": [
+        2,
+        "any",
+        {
+          "functionPrototypeMethods": true
+        }
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@babel/runtime/helpers/applyDecs2203.js:5",
@@ -480,6 +831,10 @@
     "@stylistic/yield-star-spacing": {
       "after": 124,
       "before": 72,
+      "eslintOptions": [
+        2,
+        "both"
+      ],
       "files": 5110,
       "samples": [
         "node_modules/@eslint-community/eslint-utils/index.js:2105",

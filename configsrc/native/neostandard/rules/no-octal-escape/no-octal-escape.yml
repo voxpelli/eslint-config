@@ -1,5 +1,6 @@
 id: no-octal-escape
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Octal escape sequences are not allowed.
 note: >-

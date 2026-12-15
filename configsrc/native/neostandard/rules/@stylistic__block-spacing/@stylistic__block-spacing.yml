@@ -1,5 +1,6 @@
 id: stylistic__block-spacing
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Requires a space inside the braces of a block.
 note: >-

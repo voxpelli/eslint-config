@@ -18,13 +18,13 @@
 //             ("exact" or "covers"), and the layer sets the rule as the base does.
 //   eslint    everything else.
 //
-// A rule moves only when the layer sets it identically in every file the off-block covers:
-// ast-grep's JavaScript language reads .js, .cjs, .mjs and .jsx, never .ts, and the evidence was
-// measured on JavaScript. The generated off-block is scoped to those files, so TypeScript files
-// keep every rule in ESLint.
+// A rule moves only when the layer sets it identically in every file the off-block covers. The
+// evidence was measured on .js, .cjs and .mjs files only, so the off-block, every shipped
+// ast-grep port (files:) and dprint (typescript.associations) are scoped to those kinds: .jsx,
+// .ts and the rest keep every rule in ESLint (ADR 0014, ADR 0016).
 
-/** ast-grep's JavaScript language: the file kinds a moved rule can be enforced in. */
-export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs', 'jsx'];
+/** The file kinds the evidence measured: the only ones a moved rule can be enforced in. */
+export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
 
 /**
  * @typedef Port
@@ -83,7 +83,7 @@ export function severityOf (value) {
  * @param {unknown} value an ESLint rule entry
  * @returns {string}
  */
-const settingOf = (value) => JSON.stringify([severityOf(value), ...(Array.isArray(value) ? value.slice(1) : [])]);
+export const settingOf = (value) => JSON.stringify([severityOf(value), ...(Array.isArray(value) ? value.slice(1) : [])]);
 
 /**
  * @param {PlanInput} input
@@ -215,4 +215,53 @@ export function planLayer (input) {
 export function staleInputs (recorded, current) {
   const files = new Set([...Object.keys(recorded ?? {}), ...Object.keys(current)]);
   return [...files].filter(file => recorded?.[file] !== current[file]).toSorted();
+}
+
+const KIND = /\.([a-z]+)$/;
+
+/**
+ * The file kinds a glob list can select, or undefined when one glob could select any kind.
+ *
+ * @param {unknown} globs
+ * @returns {Set<string>|undefined}
+ */
+function kindsOf (globs) {
+  if (!Array.isArray(globs) || globs.length === 0) return;
+  /** @type {Set<string>} */
+  const kinds = new Set();
+  for (const glob of globs) {
+    const kind = typeof glob === 'string' ? KIND.exec(glob)?.[1] : undefined;
+    if (!kind) return;
+    kinds.add(kind);
+  }
+  return kinds;
+}
+
+/** The kinds @dprint/typescript formats by default, beyond the measured ones. */
+export const DPRINT_TYPESCRIPT_EXTRA_KINDS = ['jsx', 'ts', 'tsx', 'mts', 'cts'];
+
+/**
+ * Where a distribution would hand off more file kinds than were measured (ADR 0016): ports
+ * whose files: selects another kind (or anything), and kinds its dprint config still formats.
+ *
+ * @param {Array<{ file: string, scope: { files?: unknown } }>} ports the ports it runs
+ * @param {unknown[]} [dprintAssociations] typescript.associations along its dprint config
+ *   chain; undefined when it ships no dprint config
+ * @returns {string[]}
+ */
+export function handOffProblems (ports, dprintAssociations) {
+  /** @type {string[]} */
+  const problems = [];
+  for (const port of ports) {
+    const kinds = kindsOf(port.scope.files);
+    const extra = kinds ? [...kinds].filter(kind => !COVERED_EXTENSIONS.includes(kind)) : ['any'];
+    if (extra.length) problems.push(`${port.file} reads ${extra.join(', ')} files: give it files: [${COVERED_EXTENSIONS.map(kind => `'**/*.${kind}'`).join(', ')}] or a subset`);
+  }
+  if (dprintAssociations) {
+    const excluded = new Set(dprintAssociations
+      .map(association => (typeof association === 'string' && association.startsWith('!') ? KIND.exec(association)?.[1] : undefined)));
+    const formatted = DPRINT_TYPESCRIPT_EXTRA_KINDS.filter(kind => !excluded.has(kind));
+    if (formatted.length) problems.push(`its dprint config formats ${formatted.join(', ')} files: exclude them with typescript.associations ("!**/*.${formatted[0]}")`);
+  }
+  return problems;
 }

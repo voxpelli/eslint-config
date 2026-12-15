@@ -1,5 +1,6 @@
 id: no-cond-assign
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected a conditional expression and instead saw an assignment.
 note: >-

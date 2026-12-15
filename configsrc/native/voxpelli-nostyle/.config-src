@@ -1,0 +1,12 @@
+# voxpelli-nostyle-native: @voxpelli/eslint-config with { noStyle: true }, for projects that
+# leave formatting to a tool of their own. A sibling of voxpelli-native over neostandard-native.
+#
+# It does not extend ../neostandard/.config-src: that would inherit dprint.json, and a manifest
+# cannot drop an inherited output before C2's `remove` (ADR 0016). It reuses the base's ast-grep
+# ports anyway, by path, from its generated sgconfig.yml.
+version = 1
+
+[sources]
+"eslint.config.js" = "./eslint.config.js"
+"sgconfig.yml" = "./sgconfig.yml"
+"tsconfig.json" = "./tsconfig.json"

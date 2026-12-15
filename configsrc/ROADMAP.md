@@ -46,13 +46,18 @@ That satisfies the "at least two engines" condition for layering as a mechanism.
 
 The layer is now produced by a generic generator, `native/tools/layer.js` (ADR 0014): a layer
 descriptor and its evidence in; per-engine configs and a ledger out. All the layering lives on the
-producer side, and consumers need nothing beyond `extends`. That points away from a `layers` key in
-the manifest, but it is one layer's evidence. Before deciding:
-- build a second, independent layer through the same generator;
-- decide whether a layer over a layer is needed (the generator refuses it today);
-- fold neostandard-native's own generator (`ledger.js`) into the same planner, which would also
-  scope its off-block away from `.jsx`, never measured;
-- record a lockfile digest with each evidence file, so plugin updates make it stale.
+producer side, and consumers need nothing beyond `extends`. A second, sibling layer,
+voxpelli-nostyle-native, came out of the same generator with one new descriptor field, the
+upstream's arguments (ADR 0016). That is two layers' evidence against a `layers` key.
+
+It also found the first concrete demand for **`remove`** (deferred to C2). A no-style layer must not
+inherit the base's `dprint.json`, and a manifest cannot drop an inherited output. So
+voxpelli-nostyle-native does not extend the base's manifest; it lists its own outputs and runs
+the base's ast-grep ports by path. Still open before deciding C2:
+- whether a layer over a layer is needed (the generator refuses it today);
+- whether sibling layers should share their own ports (voxpelli-nostyle-native would need a copy
+  of voxpelli-native's two `object-shorthand` ports, so ESLint keeps that rule there);
+- measuring `.jsx`, so that file kind can be handed off at all (ADR 0016 keeps it in ESLint).
 
 ## Open questions
 

@@ -2,6 +2,7 @@
 # base port to rebind and this is the layer's own port.
 id: object-shorthand--literal-method
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected longform method syntax for string literal keys.
 note: >-

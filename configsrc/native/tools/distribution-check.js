@@ -6,6 +6,7 @@
 //   layer    extends voxpelli-native, which extends neostandard-native
 //   nested   extends voxpelli-native and replaces only eslint.config.js: dprint.json,
 //            sgconfig.yml and tsconfig.json come through two levels of extends
+//   nostyle  extends voxpelli-nostyle-native: no dprint.json, the base's ast-grep ports by path
 //
 // Each project gets `configsrc sync`, then every engine runs on the same sample file, and
 // the findings must show the layer's own policy. Exits non-zero on the first failure.
@@ -92,6 +93,7 @@ async function project (root, name, manifest, files = {}) {
   await mkdir(path.join(dir, 'node_modules/native'), { recursive: true });
   await symlink(path.join(NATIVE_DIR, 'neostandard'), path.join(dir, 'node_modules/native/neostandard'));
   await symlink(path.join(NATIVE_DIR, 'voxpelli'), path.join(dir, 'node_modules/native/voxpelli'));
+  await symlink(path.join(NATIVE_DIR, 'voxpelli-nostyle'), path.join(dir, 'node_modules/native/voxpelli-nostyle'));
   // What a real project would install for the layer's tsconfig.json ("types": ["node"]).
   await mkdir(path.join(dir, 'node_modules/@types'), { recursive: true });
   await symlink(path.join(REPO_ROOT, 'node_modules/@types/node'), path.join(dir, 'node_modules/@types/node'));
@@ -121,10 +123,13 @@ async function engines (dir) {
   const astGrepRules = astGrepMatches.map(match => match.ruleId);
   const hasTsconfig = await readFile(path.join(dir, 'tsconfig.json'), 'utf8').then(() => true, () => false);
   const tsc = hasTsconfig ? await exec(BIN.tsc, ['--pretty', 'false'], dir) : { out: '' };
-  // Last, because it rewrites sample.js in place.
-  const formatted = await exec(BIN.dprint, ['fmt', 'sample.js'], dir);
-  assert.equal(formatted.code, 0, `${dir}: dprint failed\n${formatted.out}`);
-  const dprint = { out: await readFile(path.join(dir, 'sample.js'), 'utf8') };
+  // Last, because it rewrites sample.js in place. A distribution without dprint.json has none.
+  const hasDprint = await readFile(path.join(dir, 'dprint.json'), 'utf8').then(() => true, () => false);
+  if (hasDprint) {
+    const formatted = await exec(BIN.dprint, ['fmt', 'sample.js'], dir);
+    assert.equal(formatted.code, 0, `${dir}: dprint failed\n${formatted.out}`);
+  }
+  const dprint = { out: hasDprint ? await readFile(path.join(dir, 'sample.js'), 'utf8') : '' };
   return {
     astGrep: [...new Set(astGrepRules)].toSorted(),
     astGrepAt: astGrepMatches.map(match => `${match.ruleId}:${match.range.start.line + 1}`).toSorted(),
@@ -149,6 +154,11 @@ try {
   });
   const nested = await engines(nestedDir);
   const explain = await exec(CLI, ['explain', 'dprint.json', '--allow-read', NATIVE_DIR], nestedDir);
+  const noStyleDir = await project(root, 'nostyle', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli-nostyle/.config-src"\n', LAYER_FILES);
+  const noStyleTs = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], noStyleDir);
+  const noStyleTsRules = JSON.parse(noStyleTs.out.slice(noStyleTs.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
+  const noStyleHasDprint = await readFile(path.join(noStyleDir, 'dprint.json'), 'utf8').then(() => true, () => false);
+  const noStyle = await engines(noStyleDir);
 
   /** @type {Array<[string, boolean]>} */
   const checks = [
@@ -171,10 +181,15 @@ try {
     ['nested: the local eslint.config.js adds id-denylist', nested.eslint.includes('id-denylist') && !layer.eslint.includes('id-denylist')],
     ['nested: dprint, ast-grep and tsc behave as in layer', nested.dprint === layer.dprint && JSON.stringify(nested.astGrep) === JSON.stringify(layer.astGrep) && JSON.stringify(nested.tsc) === JSON.stringify(layer.tsc)],
     ['nested: explain traces dprint.json through both layers', explain.out.includes('voxpelli') && explain.out.includes('neostandard')],
+    ['nostyle: no dprint.json is materialized', !noStyleHasDprint],
+    ['nostyle: ast-grep reports yoda (a base port, by path)', noStyle.astGrep.includes('yoda')],
+    ['nostyle: neither engine reports the double quotes', !noStyle.astGrep.includes('stylistic__quotes') && !noStyle.eslint.includes('@stylistic/quotes')],
+    ['nostyle: ESLint has turned yoda off in .js and still reports it in .ts', !noStyle.eslint.includes('yoda') && noStyleTsRules.includes('yoda')],
+    ['nostyle: tsc reports the const assignment (TS2588)', noStyle.tsc.includes('TS2588')],
   ];
   for (const [label, ok] of checks) process.stdout.write(`${ok ? 'ok  ' : 'FAIL'} ${label}\n`);
   if (process.env['DEBUG']) process.stdout.write(layer.tscOut);
-  process.stdout.write(`\nbase   ${JSON.stringify(base, ['eslint', 'astGrep', 'tsc'])}\nlayer  ${JSON.stringify(layer, ['eslint', 'astGrep', 'tsc'])}\nnested ${JSON.stringify(nested, ['eslint', 'astGrep', 'tsc'])}\n`);
+  process.stdout.write(`\nbase   ${JSON.stringify(base, ['eslint', 'astGrep', 'tsc'])}\nlayer  ${JSON.stringify(layer, ['eslint', 'astGrep', 'tsc'])}\nnested ${JSON.stringify(nested, ['eslint', 'astGrep', 'tsc'])}\nnostyle ${JSON.stringify(noStyle, ['eslint', 'astGrep', 'tsc'])}\n`);
   if (checks.some(([, ok]) => !ok)) process.exitCode = 1;
 } finally {
   await rm(root, { force: true, recursive: true });

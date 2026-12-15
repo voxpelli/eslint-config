@@ -1,5 +1,6 @@
 id: prefer-regex-literals
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Use a regular expression literal instead of the RegExp constructor.
 note: >-

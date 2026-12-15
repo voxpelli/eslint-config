@@ -1,5 +1,6 @@
 id: no-return-assign
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Return statement should not contain assignment.
 note: >-

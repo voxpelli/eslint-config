@@ -1,5 +1,6 @@
 id: no-unexpected-multiline
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected newline between an expression and the token that follows it (ASI hazard).
 note: >-

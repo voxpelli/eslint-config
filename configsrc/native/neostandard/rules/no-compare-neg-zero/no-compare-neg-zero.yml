@@ -1,5 +1,6 @@
 id: no-compare-neg-zero
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not compare against -0.
 url: https://eslint.org/docs/latest/rules/no-compare-neg-zero

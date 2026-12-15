@@ -1,5 +1,6 @@
 id: stylistic__quote-props
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessarily quoted property.
 note: >-

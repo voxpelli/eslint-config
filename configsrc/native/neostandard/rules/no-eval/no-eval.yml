@@ -1,5 +1,6 @@
 id: no-eval
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: eval can be harmful.
 note: >-

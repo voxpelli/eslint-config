@@ -1,5 +1,6 @@
 id: no-control-regex
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected control character(s) in regular expression.
 note: >-

@@ -1,5 +1,6 @@
 id: no-constant-condition
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected constant condition.
 note: >-

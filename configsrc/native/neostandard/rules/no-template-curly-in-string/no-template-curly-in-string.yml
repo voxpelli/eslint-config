@@ -1,5 +1,6 @@
 id: no-template-curly-in-string
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected template string expression.
 url: https://eslint.org/docs/latest/rules/no-template-curly-in-string

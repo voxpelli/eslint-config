@@ -1,5 +1,6 @@
 id: no-unsafe-negation
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected negating the left operand of a relational operator.
 url: https://eslint.org/docs/latest/rules/no-unsafe-negation

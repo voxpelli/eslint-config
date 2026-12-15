@@ -1,5 +1,6 @@
 id: '@stylistic__brace-style'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Closing curly brace does not appear on the same line as the subsequent block.
 note: >-

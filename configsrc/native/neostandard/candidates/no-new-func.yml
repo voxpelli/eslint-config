@@ -1,5 +1,6 @@
 id: no-new-func
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The Function constructor is eval.
 url: https://eslint.org/docs/latest/rules/no-new-func

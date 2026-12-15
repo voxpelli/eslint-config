@@ -1,5 +1,6 @@
 id: '@stylistic__array-bracket-spacing'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: There should be no space after '[' or before ']'.
 note: >-

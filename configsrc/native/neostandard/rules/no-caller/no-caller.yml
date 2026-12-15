@@ -1,5 +1,6 @@
 id: no-caller
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Avoid arguments.callee and arguments.caller.
 url: https://eslint.org/docs/latest/rules/no-caller

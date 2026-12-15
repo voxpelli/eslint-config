@@ -1,5 +1,6 @@
 id: no-empty
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Empty block statement.
 note: >-

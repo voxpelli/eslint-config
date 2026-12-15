@@ -1,5 +1,6 @@
 id: '@stylistic__multiline-ternary'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected newline between the operands of a multi-line ternary expression.
 note: >-

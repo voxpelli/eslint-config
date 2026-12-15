@@ -1,5 +1,6 @@
 id: no-useless-computed-key
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessarily computed property key.
 url: https://eslint.org/docs/latest/rules/no-useless-computed-key

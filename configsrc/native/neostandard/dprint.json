@@ -2,6 +2,9 @@
   "$schema": "https://dprint.dev/schemas/v0.json",
   "lineWidth": 120,
   "typescript": {
+    // Only the file kinds the evidence measured (.js, .cjs, .mjs): ESLint keeps the style rules
+    // for every other kind, so dprint must not format them too (ADR 0016).
+    "associations": ["!**/*.jsx", "!**/*.ts", "!**/*.tsx", "!**/*.mts", "!**/*.cts"],
     "indentWidth": 2,
     "useTabs": false,
     "newLineKind": "lf",

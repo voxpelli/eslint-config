@@ -1,5 +1,6 @@
 id: '@stylistic__no-mixed-operators'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected mix of operators. Use parentheses to clarify the intended order of operations.
 note: >-

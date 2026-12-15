@@ -1,5 +1,6 @@
 id: no-debugger
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected 'debugger' statement.
 url: https://eslint.org/docs/latest/rules/no-debugger

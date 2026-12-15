@@ -1,13 +1,17 @@
 {
   "name": "@configsrc/native-experiment",
   "private": true,
-  "description": "Experimental post-ESLint distributions (neostandard-native, voxpelli thin layer) and the differential harness that grades them. ESLint and neostandard come from the parent repository. Not published.",
+  "description": "Experimental post-ESLint distributions (neostandard-native, and the voxpelli and voxpelli-nostyle layers over it) and the differential harness that grades them. ESLint and neostandard come from the parent repository. Not published.",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
-    "differential": "node tools/differential.js --out evidence/differential.json"
+    "check": "npm run check:generated && npm run check:distribution",
+    "check:distribution": "node tools/distribution-check.js",
+    "check:generated": "node tools/ledger.js --check && node tools/layer.js --layer voxpelli --check && node tools/layer.js --layer voxpelli-nostyle --check",
+    "differential": "node tools/differential.js --out evidence/differential.json",
+    "generate": "node tools/ledger.js && node tools/layer.js --layer voxpelli && node tools/layer.js --layer voxpelli-nostyle"
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.4",

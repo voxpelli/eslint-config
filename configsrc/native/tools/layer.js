@@ -16,20 +16,20 @@
 //
 // and the base's tsc-coverage.json when the layer ships a tsconfig.json.
 
-import { execFile } from 'node:child_process';
-import { access, readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { parseArgs, promisify } from 'node:util';
+import { parseArgs } from 'node:util';
 
-import { ESLint } from 'eslint';
 import ts from 'typescript';
-import { parse as parseYaml } from 'yaml';
 
+import { dprintChain, filesUnder } from './digests.js';
+import { COVERED_EXTENSIONS, planLayer } from './layer-plan.js';
 import {
-  fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR, REPO_ROOT,
+  fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
 } from './differential.js';
-import { digestFiles, dprintChain, filesUnder } from './digests.js';
-import { COVERED_EXTENSIONS, planLayer, staleInputs } from './layer-plan.js';
+import {
+  assertHandOff, exists, freshEvidence, lockfiles, portsOf, readJson,
+} from './evidence.js';
 import {
   effectiveRules, effectiveRulesIfLinted, layerNamed, probePaths,
 } from './layers.js';
@@ -37,46 +37,14 @@ import {
 const { values } = parseArgs({ options: { check: { type: 'boolean' }, layer: { type: 'string' } } });
 if (!values.layer) throw new Error('--layer <name> is required');
 const layer = layerNamed(values.layer);
-if (!layer.base || !layer.upstream) throw new Error(`${layer.name} is a root distribution, not a layer`);
+if (!layer.base || !layer.upstream) throw new Error(`${layer.name} is a root distribution, not a layer: generate it with ledger.js`);
 const base = layerNamed(layer.base);
 // A layer over a layer would inherit the base layer's rebinds and its own inherited dirs.
 // Nothing needs that yet, so it is refused rather than guessed (ADR 0014).
 if (base.base) throw new Error(`${layer.name} extends ${base.name}, which is itself a layer: only layers over a root distribution are supported`);
 
-/** @param {string} file */
-const exists = (file) => access(file).then(() => true, () => false);
-/**
- * @param {string} file relative to native/
- * @param {unknown} [fallback] when the file does not exist
- * @returns {Promise<any>}
- */
-const readJson = async (file, fallback) => {
-  const absolute = path.join(NATIVE_DIR, file);
-  return fallback !== undefined && !await exists(absolute) ? fallback : JSON.parse(await readFile(absolute, 'utf8'));
-};
 /** @param {string} dir a distribution directory */
 const posix = (dir) => path.relative(NATIVE_DIR, dir).split(path.sep).join('/');
-
-/**
- * A distribution's shipped ports, with the scope of each rule file.
- *
- * @param {string} dir
- * @returns {Promise<import('./layer-plan.js').Port[]>}
- */
-async function portsOf (dir) {
-  const ported = (await loadPortedRules(undefined, dir)).filter(port => port.file.startsWith('rules/'));
-  return Promise.all(ported.map(async (port) => {
-    const rule = parseYaml(await readFile(path.join(dir, port.file), 'utf8'));
-    return {
-      corpus: port.corpus,
-      dir: path.posix.dirname(port.file),
-      eslint: port.eslint,
-      id: port.id,
-      rebinds: port.rebinds,
-      scope: { files: rule.files, ignores: rule.ignores },
-    };
-  }));
-}
 
 const [basePorts, layerPorts] = await Promise.all([portsOf(base.dir), portsOf(layer.dir)]);
 const shipsDprint = await exists(path.join(layer.dir, 'dprint.json'));
@@ -84,7 +52,10 @@ const shipsTsconfig = await exists(path.join(layer.dir, 'tsconfig.json'));
 const dprintFiles = shipsDprint ? await dprintChain(path.join(layer.dir, 'dprint.json')) : [];
 const baseById = new Map(basePorts.map(port => [port.id, port]));
 
-/** @param {import('./layer-plan.js').Port[]} ports @param {string} dir */
+/**
+ * @param {import('./layer-plan.js').Port[]} ports @param {string} dir
+ * @param dir
+ */
 const portFiles = async (ports, dir) => (await Promise.all(ports.map(port => filesUnder(path.join(dir, port.dir))))).flat();
 // differential.js --layer measures every port in the layer, candidates included.
 const allLayerPorts = (await loadPortedRules(undefined, layer.dir)).map(port => ({ dir: path.posix.dirname(port.file), rebinds: port.rebinds }));
@@ -95,13 +66,13 @@ const sources = {
   dprint: {
     command: `dprint-compliance.js --layer ${layer.name} --keep --out ${layer.evidence}/dprint-compliance.json`,
     file: `${layer.evidence}/dprint-compliance.json`,
-    inputs: dprintFiles,
+    inputs: [...dprintFiles, ...lockfiles()],
     needed: shipsDprint,
   },
   inherited: {
     command: `differential.js --layer ${layer.name} --inherited --out ${layer.evidence}/inherited-formatted.json`,
     file: `${layer.evidence}/inherited-formatted.json`,
-    inputs: [...fixtures, ...(await portFiles(basePorts.filter(port => port.corpus === 'formatted'), base.dir)), ...dprintFiles],
+    inputs: [...fixtures, ...(await portFiles(basePorts.filter(port => port.corpus === 'formatted'), base.dir)), ...dprintFiles, ...lockfiles()],
     needed: shipsDprint && basePorts.some(port => port.corpus === 'formatted'),
   },
   layerPorts: {
@@ -112,51 +83,20 @@ const sources = {
       ...(await Promise.all(allLayerPorts.map(port => filesUnder(path.join(layer.dir, port.dir))))).flat(),
       ...(await portFiles(allLayerPorts.flatMap(port => port.rebinds).map(id => baseById.get(id)).filter(port => port !== undefined), base.dir)),
       ...(layerPorts.some(port => port.corpus === 'formatted') ? dprintFiles : []),
+      ...lockfiles(),
     ],
     needed: layerPorts.length > 0,
   },
 };
 
-const empty = { rules: {} };
-/** @type {Record<keyof typeof sources, any>} */
-const evidence = { dprint: empty, inherited: empty, layerPorts: empty };
-const run = promisify(execFile);
-/** @param {string} file relative to the repository root */
-const packageVersion = async (file) => JSON.parse(await readFile(path.join(REPO_ROOT, file), 'utf8')).version;
-/** The tool versions evidence records, as installed now. */
-const installed = {
-  astGrep: (await run(path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'), ['--version'])).stdout.trim(),
-  dprint: (await run(path.join(NATIVE_DIR, 'node_modules/.bin/dprint'), ['--version'])).stdout.trim(),
-  dprintTypescript: await packageVersion('configsrc/native/node_modules/@dprint/typescript/package.json'),
-  eslint: ESLint.version,
-  neostandard: await packageVersion('node_modules/neostandard/package.json'),
-  typescript: ts.version,
-  voxpelliEslintConfig: await packageVersion('package.json'),
+const tscSource = {
+  command: `tsc-coverage.js --out ${base.evidence}/tsc-coverage.json`,
+  file: `${base.evidence}/tsc-coverage.json`,
+  inputs: [...(await fixtureCorpus()), ...lockfiles()],
+  needed: shipsTsconfig,
 };
-/**
- * The recorded versions that differ from what is installed.
- *
- * @param {Record<string, string>|undefined} recorded
- */
-const versionDrift = (recorded) => Object.entries(recorded ?? {})
-  .filter(([tool, version]) => tool in installed && installed[/** @type {keyof typeof installed} */ (tool)] !== version)
-  .map(([tool, version]) => `${tool} ${version} (installed ${installed[/** @type {keyof typeof installed} */ (tool)]})`);
-
-/** @type {string[]} */
-const stale = [];
-for (const [key, source] of /** @type {Array<[keyof typeof sources, typeof sources.dprint]>} */ (Object.entries(sources))) {
-  if (!source.needed) continue;
-  const recorded = await readJson(source.file, null);
-  const changed = recorded ? [...staleInputs(recorded.inputs, await digestFiles(source.inputs)), ...versionDrift(recorded.versions)] : ['(missing)'];
-  if (changed.length) stale.push(`${source.file}: ${changed.join(', ')}\n  re-measure: (cd native && node tools/${source.command})`);
-  evidence[key] = recorded ?? empty;
-}
-const tsc = shipsTsconfig ? await readJson(`${base.evidence}/tsc-coverage.json`) : { rules: {} };
-if (shipsTsconfig) {
-  const changed = [...staleInputs(tsc.inputs, await digestFiles(await fixtureCorpus())), ...versionDrift(tsc.versions)];
-  if (changed.length) stale.push(`${base.evidence}/tsc-coverage.json: ${changed.join(', ')}\n  re-measure: (cd native && node tools/tsc-coverage.js --out ${base.evidence}/tsc-coverage.json)`);
-}
-if (stale.length) throw new Error(`stale evidence, measured on other inputs than today's:\n${stale.join('\n')}`);
+const evidence = await freshEvidence({ ...sources, tsc: tscSource });
+const { tsc } = evidence;
 
 // The layer's setting for each rule in every file kind and path pattern the off-block covers.
 const covered = [];
@@ -183,6 +123,14 @@ const plan = planLayer({
   variants,
 });
 
+// The ports this layer runs, and its dprint config, may read only the file kinds the off-block
+// covers (ADR 0016).
+const portsRun = [
+  ...basePorts.filter(port => plan.inheritedDirs.includes(port.dir)).map(port => ({ ...port, file: `${posix(base.dir)}/${port.file}` })),
+  ...layerPorts.map(port => ({ ...port, file: `${posix(layer.dir)}/${port.file}` })),
+];
+await assertHandOff(`${layer.name}-native`, portsRun, dprintFiles);
+
 // A rule the checker owns needs the compiler options it was measured with.
 if (shipsTsconfig) {
   const tsconfigFile = path.join(layer.dir, 'tsconfig.json');
@@ -201,6 +149,8 @@ const name = `${layer.name}-native`;
 const toBase = path.posix.relative(posix(layer.dir), posix(base.dir));
 const offFiles = covered.toSorted((a, b) => COVERED_EXTENSIONS.indexOf(a) - COVERED_EXTENSIONS.indexOf(b)).map(extension => `**/*.${extension}`);
 const generatedBy = `native/tools/layer.js --layer ${layer.name}`;
+// Whether the layer's manifest extends the base's, or only reuses its ast-grep ports by path.
+const extendsBase = /^extends\s*=/m.test(await readFile(path.join(layer.dir, '.config-src'), 'utf8'));
 
 /** @type {Record<string, string>} file in the layer directory -> content */
 const outputs = {};
@@ -226,7 +176,7 @@ import { ${layer.upstream.name} } from '${layer.upstream.specifier}';
 const OWNED_ELSEWHERE = ${JSON.stringify(plan.ownedElsewhere, undefined, 2).replaceAll('"', "'").replace(/'\n\]$/, "',\n]")};
 
 export default [
-  ...${layer.upstream.name}(),
+  ...${layer.upstream.name}(${layer.upstream.options ? JSON.stringify(layer.upstream.options).replaceAll('"', '').replaceAll(':', ': ').replace(/^\{/, '{ ').replace(/\}$/, ' }') : ''}),
   {
     name: '${name}/owned-elsewhere',
     // Only where the other engines run and were measured: ast-grep reads JavaScript, not
@@ -244,7 +194,7 @@ const baseLedgerMd = path.posix.join(path.posix.relative(posix(layer.dir), posix
 outputs['LEDGER.md'] = `# Policy coverage ledger: ${name}
 
 Generated by \`${generatedBy}\`. Do not edit by hand. ${name} extends
-[${base.name}-native](${baseLedgerMd}) through \`.config-src\` and replaces its files.
+[${base.name}-native](${baseLedgerMd})${extendsBase ? ' through `.config-src` and replaces its files' : ": its manifest does not extend the base's, whose outputs it must not all inherit, but its sgconfig.yml runs the base's ast-grep ports by path (ADR 0016)"}.
 Rules leave ESLint only in ${offFiles.map(glob => `\`${glob}\``).join(', ')}.
 
 | Owner | Rules |

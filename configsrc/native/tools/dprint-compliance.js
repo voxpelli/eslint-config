@@ -25,11 +25,11 @@ import {
 
 import { ESLint } from 'eslint';
 
+import { digestFiles, dprintChain, lockfiles } from './digests.js';
+import { effectiveRules, layerNamed, severityOf } from './layers.js';
 import {
   NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
-import { digestFiles, dprintChain } from './digests.js';
-import { effectiveRules, layerNamed, severityOf } from './layers.js';
 
 const run = promisify(execFile);
 const DPRINT = path.join(NATIVE_DIR, 'node_modules/.bin/dprint');
@@ -122,7 +122,7 @@ const report = {
   corpus: { files: originals.length, measured: measured.length, unformattable: unformattable.map(file => origin.get(file)), unparsable: unparsable.size },
   changedByDprint: changed.length,
   // The config chain dprint formatted with: a later edit makes this evidence stale.
-  inputs: await digestFiles(await dprintChain(CONFIG)),
+  inputs: await digestFiles([...(await dprintChain(CONFIG)), ...lockfiles()]),
   idempotent: second.ok,
   idempotenceFailures: second.ok ? [] : second.output.split('\n').filter(lineText => lineText.includes(WORK)).slice(0, 20).map(lineText => lineText.replace(WORK, '<work>')),
   rules,

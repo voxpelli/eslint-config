@@ -1,5 +1,6 @@
 id: yoda
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected literal to be on the right side of the comparison.
 note: >-

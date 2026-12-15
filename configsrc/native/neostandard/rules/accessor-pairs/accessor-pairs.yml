@@ -1,5 +1,6 @@
 id: accessor-pairs
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Getter/setter pair missing; setter without getter.
 note: >-

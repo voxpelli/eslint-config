@@ -1,5 +1,6 @@
 id: stylistic__semi-spacing
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Missing whitespace after semicolon.
 note: >-

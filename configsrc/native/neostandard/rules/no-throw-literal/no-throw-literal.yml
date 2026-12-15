@@ -1,5 +1,6 @@
 id: no-throw-literal
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected an error object to be thrown.
 url: https://eslint.org/docs/latest/rules/no-throw-literal

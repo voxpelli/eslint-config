@@ -1,5 +1,6 @@
 id: no-global-assign
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Read-only global should not be modified.
 note: 'Read-only globals are neostandard''s languageOptions.globals with value false/readonly (ES builtins,

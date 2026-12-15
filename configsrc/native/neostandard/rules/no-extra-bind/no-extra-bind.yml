@@ -1,5 +1,6 @@
 id: no-extra-bind
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The function binding is unnecessary.
 note: >-

@@ -1,5 +1,6 @@
 id: n/handle-callback-err
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected error to be handled.
 note: >-

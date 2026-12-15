@@ -1,5 +1,6 @@
 id: default-case-last
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Default clause should be the last clause.
 url: https://eslint.org/docs/latest/rules/default-case-last

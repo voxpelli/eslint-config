@@ -1,5 +1,6 @@
 id: n/no-new-require
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected use of new with require.
 url: https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules/no-new-require.md

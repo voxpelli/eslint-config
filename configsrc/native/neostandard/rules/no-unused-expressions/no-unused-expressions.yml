@@ -1,5 +1,6 @@
 id: no-unused-expressions
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected an assignment or function call and instead saw an expression.
 note: >-

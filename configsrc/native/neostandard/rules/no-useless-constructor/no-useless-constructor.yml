@@ -1,5 +1,6 @@
 id: no-useless-constructor
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Useless constructor.
 note: >-

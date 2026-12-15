@@ -1,5 +1,6 @@
 id: no-shadow-restricted-names
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Shadowing of global property.
 note: >-

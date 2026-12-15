@@ -26,7 +26,7 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
-import { digestFiles } from './digests.js';
+import { digestFiles, lockfiles } from './digests.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
@@ -190,7 +190,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // JavaScript at all, and the rule's own (tools/layer.js checks a layer's tsconfig.json).
     requires: { allowJs: true, checkJs: true },
     // The fixtures measured: a later edit makes this evidence stale (tools/layer.js refuses it).
-    inputs: values.corpus === 'real' ? {} : await digestFiles(await fixtureCorpus()),
+    inputs: await digestFiles([...(values.corpus === 'real' ? [] : await fixtureCorpus()), ...lockfiles()]),
     rules: Object.fromEntries(Object.entries(MAPPING).map(([rule, { codes, compilerOptions = {}, note }]) => [rule, { codes, compilerOptions, note, status: statusFor(corpora, rule) }])),
     versions: {
       eslint: (await import('eslint')).ESLint.version,

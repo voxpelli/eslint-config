@@ -1,5 +1,6 @@
 id: no-irregular-whitespace
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Irregular whitespace not allowed.
 note: >-

@@ -1,5 +1,6 @@
 id: no-duplicate-case
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Duplicate case label.
 url: https://eslint.org/docs/latest/rules/no-duplicate-case

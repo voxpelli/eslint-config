@@ -1,5 +1,6 @@
 id: no-useless-return
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary return statement.
 note: >-

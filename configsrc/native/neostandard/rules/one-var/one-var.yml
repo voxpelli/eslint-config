@@ -1,5 +1,6 @@
 id: one-var
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Split initialized declarations into multiple statements.
 note: >-

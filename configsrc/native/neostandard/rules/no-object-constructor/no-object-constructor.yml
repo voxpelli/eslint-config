@@ -1,5 +1,6 @@
 id: no-object-constructor
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The object literal notation {} is preferable.
 url: https://eslint.org/docs/latest/rules/no-object-constructor

@@ -1,5 +1,6 @@
 id: no-empty-character-class
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Empty character class in regular expression.
 note: >-

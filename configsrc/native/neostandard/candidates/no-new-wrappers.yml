@@ -1,5 +1,6 @@
 id: no-new-wrappers
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not use String, Number or Boolean as a constructor.
 note: >-

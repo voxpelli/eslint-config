@@ -1,5 +1,6 @@
 id: no-unreachable-loop
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Invalid loop. Its body allows only one iteration.
 note: >-

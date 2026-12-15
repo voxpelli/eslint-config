@@ -1,5 +1,6 @@
 id: no-var
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: warning
 message: Unexpected var, use let or const instead.
 url: https://eslint.org/docs/latest/rules/no-var

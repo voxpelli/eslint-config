@@ -1,5 +1,6 @@
-// Policy coverage ledger: every rule neostandard enables for a .js file, which engine owns
-// it in the neostandard-native distribution, and the evidence for that.
+// Policy coverage ledger of the root distribution: every rule neostandard enables for the
+// measured file kinds (.js, .cjs, .mjs), which engine owns it in neostandard-native, and the
+// evidence for that.
 //
 // Ownership is only ever assigned from measured evidence:
 //   ast-grep  the port agrees exactly with ESLint (evidence/differential.json)
@@ -13,43 +14,81 @@
 // A replacement that is stricter, partial or approximate is listed as a candidate, but
 // ESLint keeps the rule, so the distribution never enforces less than neostandard.
 //
+// It shares the layer generator's guards (tools/evidence.js, ADR 0014, ADR 0016): a rule moves
+// only if neostandard sets it the same in every measured file kind and path pattern, the
+// off-block is scoped to those file kinds, the ports and dprint read no other kinds, and
+// evidence measured on other inputs or tool versions than today's is refused.
+//
 // Writes ledger.json, LEDGER.md and neostandard/eslint.config.js (the residual config).
 //
-//   node native/tools/ledger.js
+//   node native/tools/ledger.js           write
+//   node native/tools/ledger.js --check   exit 1 if the written files are out of date
 
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-
-import { ESLint } from 'eslint';
-import neostandard from 'neostandard';
+import { parseArgs } from 'node:util';
 
 import { parse as parseYaml } from 'yaml';
 
-import { NATIVE_DIR, REPO_ROOT } from './differential.js';
+import { dprintChain, filesUnder } from './digests.js';
+import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
+import {
+  fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
+} from './differential.js';
+import {
+  assertHandOff, freshEvidence, installed, lockfiles, portsOf,
+} from './evidence.js';
+import {
+  effectiveRules, effectiveRulesIfLinted, layerNamed, probePaths,
+} from './layers.js';
 
-/**
- * @param {string} file
- * @returns {Promise<any>}
- */
-async function readEvidence (file) {
-  try {
-    return JSON.parse(await readFile(path.join(NATIVE_DIR, 'evidence', file), 'utf8'));
-  } catch (err) {
-    if (/** @type {NodeJS.ErrnoException} */ (err).code === 'ENOENT') return;
-    throw err;
-  }
+const { values } = parseArgs({ options: { check: { type: 'boolean' } } });
+const root = layerNamed('neostandard');
+const DISTRIBUTION = root.dir;
+const dprintFiles = await dprintChain(path.join(DISTRIBUTION, 'dprint.json'));
+const allPorts = await loadPortedRules();
+
+const sources = {
+  differential: {
+    command: `differential.js --out ${root.evidence}/differential.json`,
+    file: `${root.evidence}/differential.json`,
+    inputs: [
+      ...(await fixtureFiles()),
+      ...(await Promise.all(allPorts.map(port => filesUnder(path.dirname(path.join(DISTRIBUTION, port.file)))))).flat(),
+      ...(allPorts.some(port => port.corpus === 'formatted') ? dprintFiles : []),
+      ...lockfiles(),
+    ],
+    needed: true,
+  },
+  dprint: {
+    command: `dprint-compliance.js --keep --out ${root.evidence}/dprint-compliance.json`,
+    file: `${root.evidence}/dprint-compliance.json`,
+    inputs: [...dprintFiles, ...lockfiles()],
+    needed: true,
+  },
+  tsc: {
+    command: `tsc-coverage.js --out ${root.evidence}/tsc-coverage.json`,
+    file: `${root.evidence}/tsc-coverage.json`,
+    inputs: [...(await fixtureCorpus()), ...lockfiles()],
+    needed: true,
+  },
+};
+const { differential, dprint, tsc } = await freshEvidence(sources);
+
+// neostandard's setting for each rule in every measured file kind and path pattern it lints.
+/** @type {string[]} */
+const covered = [];
+/** @type {Record<string, Record<string, unknown>>} */
+const variants = { 'probe.js': await effectiveRules(root) };
+for (const file of probePaths(root.config(), COVERED_EXTENSIONS)) {
+  const extension = path.extname(file).slice(1);
+  if (!COVERED_EXTENSIONS.includes(extension)) continue;
+  const rules = await effectiveRulesIfLinted(root, file);
+  if (!rules) continue;
+  variants[file] ??= rules;
+  if (!file.includes('/') && file.startsWith('probe.')) covered.push(extension);
 }
-
-/** @param {unknown} value */
-const severityOf = (value) => (Array.isArray(value) ? value[0] : value);
-
-const probe = new ESLint({ cwd: REPO_ROOT, overrideConfig: neostandard(), overrideConfigFile: true });
-const effective = await probe.calculateConfigForFile(path.join(REPO_ROOT, 'probe.js'));
-if (!effective?.rules) throw new Error('neostandard produced no effective config for probe.js');
-
-const differential = await readEvidence('differential.json');
-const tsc = await readEvidence('tsc-coverage.json');
-const dprint = await readEvidence('dprint-compliance.json');
+const reference = /** @type {Record<string, unknown>} */ (variants['probe.js']);
 
 /**
  * @typedef Entry
@@ -57,6 +96,7 @@ const dprint = await readEvidence('dprint-compliance.json');
  * @property {unknown[]} options
  * @property {'ast-grep'|'tsc'|'dprint'|'eslint'} owner
  * @property {string} evidence one line: what the ownership rests on
+ * @property {string} [why] why ESLint keeps a rule that has an exact replacement
  * @property {Array<{ engine: string, status: string, detail: string }>} candidates replacements measured but not (yet) good enough
  * @property {string} [knownGaps] for ast-grep owners: what the port cannot see (from its note),
  *   which the corpus did not exercise. Exact means exact on the measured corpus, no more.
@@ -64,21 +104,25 @@ const dprint = await readEvidence('dprint-compliance.json');
 
 /** @type {Entry[]} */
 const entries = [];
-for (const [rule, value] of Object.entries(effective.rules).toSorted(([a], [b]) => a.localeCompare(b))) {
+for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.localeCompare(b))) {
   const severity = severityOf(value);
-  if (severity === 0 || severity === 'off') continue;
+  if (severity === 0) continue;
   const options = Array.isArray(value) ? value.slice(1) : [];
   /** @type {Entry} */
   const entry = { candidates: [], evidence: 'no verified replacement', options, owner: 'eslint', rule };
+  const varies = Object.entries(variants).find(([, rules]) => settingOf(rules[rule]) !== settingOf(value));
 
-  const port = differential?.rules?.[rule];
+  const port = differential.rules?.[rule];
   // The distribution ships rules/ (sgconfig.yml's ruleDirs); candidates/ is never run by users.
   const shipped = port?.astGrepRule.startsWith('neostandard/rules/');
   const exact = port?.status === 'exact';
   if (port && shipped !== exact) {
     throw new Error(`${port.astGrepRule} is ${port.status}: exact ports belong in neostandard/rules/, others in neostandard/candidates/`);
   }
-  if (port?.status === 'exact') {
+  if (exact && varies) {
+    throw new Error(`${port.astGrepRule} is shipped, but neostandard sets ${rule} differently for ${varies[0]}: move it to candidates/`);
+  }
+  if (exact) {
     entry.owner = 'ast-grep';
     entry.evidence = port.corpus === 'formatted'
       ? `${port.astGrepRule}: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)`
@@ -89,29 +133,36 @@ for (const [rule, value] of Object.entries(effective.rules).toSorted(([a], [b]) 
     entry.candidates.push({ detail: port.astGrepRule, engine: 'ast-grep', status: port.status });
   }
 
-  const checker = tsc?.rules?.[rule];
+  const checker = tsc.rules?.[rule];
   if (checker) {
     entry.candidates.push({ detail: `TS${checker.codes.join('/TS')}`, engine: 'tsc', status: checker.status });
   }
 
-  const formatter = dprint?.rules?.[rule];
-  if (formatter && entry.owner === 'eslint' && formatter.status === 'compliant') {
+  const formatter = dprint.rules?.[rule];
+  if (formatter && entry.owner === 'eslint' && formatter.status === 'compliant' && !varies) {
     entry.owner = 'dprint';
     entry.evidence = `dprint output has 0 findings over ${formatter.files} files`;
   } else if (formatter) {
     entry.candidates.push({ detail: formatter.detail ?? '', engine: 'dprint', status: formatter.status });
+    if (formatter.status === 'compliant' && varies) entry.why = `neostandard sets it differently for ${varies[0]}`;
   }
 
   entries.push(entry);
 }
 
+// The ports neostandard-native runs, and its dprint config, may read only the measured kinds.
+await assertHandOff('neostandard-native', (await portsOf(DISTRIBUTION)).map(port => ({ ...port, file: `neostandard/${port.file}` })), dprintFiles);
+
 const counts = Object.fromEntries(['ast-grep', 'tsc', 'dprint', 'eslint'].map(owner => [owner, entries.filter(entry => entry.owner === owner).length]));
-const versions = { eslint: ESLint.version, neostandard: JSON.parse(await readFile(path.join(REPO_ROOT, 'node_modules/neostandard/package.json'), 'utf8')).version };
-
-await writeFile(path.join(NATIVE_DIR, 'ledger.json'), `${JSON.stringify({ counts, entries, versions }, undefined, 2)}\n`);
-
+const versions = { eslint: installed.eslint, neostandard: installed.neostandard };
+const offFiles = covered.toSorted((a, b) => COVERED_EXTENSIONS.indexOf(a) - COVERED_EXTENSIONS.indexOf(b)).map(extension => `**/*.${extension}`);
 const residual = entries.filter(entry => entry.owner !== 'eslint').map(entry => entry.rule);
-await writeFile(path.join(NATIVE_DIR, 'neostandard', 'eslint.config.js'), `// Generated by native/tools/ledger.js. Do not edit.
+
+/** @type {Record<string, string>} path relative to native/ -> content */
+const outputs = {};
+outputs['ledger.json'] = `${JSON.stringify({ counts, entries, offFiles, versions }, undefined, 2)}\n`;
+
+outputs['neostandard/eslint.config.js'] = `// Generated by native/tools/ledger.js. Do not edit.
 //
 // The residual ESLint layer of neostandard-native: neostandard ${versions.neostandard} with the
 // ${residual.length} rules that another engine verifiably enforces turned off. See LEDGER.md.
@@ -122,36 +173,61 @@ const OWNED_ELSEWHERE = ${JSON.stringify(residual, undefined, 2).replaceAll('"',
 
 export default [
   ...neostandard(),
-  { name: 'neostandard-native/owned-elsewhere', rules: Object.fromEntries(OWNED_ELSEWHERE.map(rule => [rule, 'off'])) },
+  {
+    name: 'neostandard-native/owned-elsewhere',
+    // Only in the file kinds the evidence measured, which are the only ones the ast-grep ports
+    // and dprint read: .jsx, .ts and every other kind keep these rules in ESLint (ADR 0016).
+    files: ${JSON.stringify(offFiles).replaceAll('"', "'").replaceAll(',', ', ')},
+    rules: Object.fromEntries(OWNED_ELSEWHERE.map(rule => [rule, 'off'])),
+  },
 ]
-`);
+`;
 
 const cell = (/** @type {string} */ text) => text.replaceAll('|', '\\|');
 const line = (/** @type {Entry} */ entry) => {
   const candidates = entry.candidates.map(candidate => `${candidate.engine}: ${candidate.status}`).join('; ');
-  return `| \`${entry.rule}\` | ${entry.owner} | ${entry.owner === 'eslint' ? '' : cell(entry.evidence)} | ${cell(entry.knownGaps ?? '')} | ${candidates} |`;
+  return `| \`${entry.rule}\` | ${entry.owner} | ${cell(entry.owner === 'eslint' ? entry.why ?? '' : entry.evidence)} | ${cell(entry.knownGaps ?? '')} | ${candidates} |`;
 };
-await writeFile(path.join(NATIVE_DIR, 'LEDGER.md'), `# Policy coverage ledger: neostandard-native
+outputs['LEDGER.md'] = `# Policy coverage ledger: neostandard-native
 
 Generated by \`native/tools/ledger.js\` from neostandard ${versions.neostandard}'s effective config
-for a \`.js\` file (ESLint ${versions.eslint}) and the evidence files in \`native/evidence/\`. Do not
-edit by hand.
+(ESLint ${versions.eslint}) and the evidence files in \`native/evidence/\`. Do not edit by hand.
 
 A rule moves away from ESLint only when its replacement is **measured** to enforce the same
-policy over the fixtures and the real corpus. Candidates that are stricter, partial or
-approximate are listed, but ESLint keeps those rules, so the distribution never enforces less
-than neostandard. "Exact" means exact on the measured corpus: an ast-grep port cannot see scope
-(shadowed globals, for example), and each port's known gaps are listed next to it. See
-[ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md).
+policy over the fixtures and the real corpus, and only in the file kinds that were measured:
+${offFiles.map(glob => `\`${glob}\``).join(', ')}. Every other kind (\`.jsx\`, \`.ts\`, …) keeps
+every rule in ESLint, and the ast-grep ports and dprint do not read it. Candidates that are
+stricter, partial or approximate are listed, but ESLint keeps those rules, so the distribution
+never enforces less than neostandard. "Exact" means exact on the measured corpus: an ast-grep
+port cannot see scope (shadowed globals, for example), and each port's known gaps are listed
+next to it. See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md) and
+[ADR 0016](../docs/adr/0016-measured-file-kinds.md).
 
 | Owner | Rules |
 |---|---|
 ${Object.entries(counts).map(([owner, n]) => `| ${owner} | ${n} |`).join('\n')}
 | **total** | **${entries.length}** |
 
-| Rule | Owner | Evidence | Notes and known gaps | Measured candidates |
+| Rule | Owner | Evidence, or why ESLint keeps it | Notes and known gaps | Measured candidates |
 |---|---|---|---|---|
 ${entries.map(entry => line(entry)).join('\n')}
-`);
+`;
 
-process.stdout.write(`${JSON.stringify(counts)} of ${entries.length}\n`);
+const summary = `${JSON.stringify(counts)} of ${entries.length}; off in ${offFiles.join(' ')}`;
+if (values.check) {
+  /** @type {string[]} */
+  const outdated = [];
+  for (const [file, content] of Object.entries(outputs)) {
+    const current = await readFile(path.join(NATIVE_DIR, file), 'utf8').catch(() => '');
+    if (current !== content) outdated.push(`native/${file}`);
+  }
+  if (outdated.length) {
+    process.stderr.write(`out of date, regenerate with node native/tools/ledger.js: ${outdated.join(', ')}\n`);
+    process.exitCode = 1;
+  } else {
+    process.stdout.write(`up to date: ${summary}\n`);
+  }
+} else {
+  for (const [file, content] of Object.entries(outputs)) await writeFile(path.join(NATIVE_DIR, file), content);
+  process.stdout.write(`${summary}\n`);
+}

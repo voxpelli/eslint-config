@@ -1,5 +1,6 @@
 id: no-async-promise-executor
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Promise executor functions should not be async.
 note: >-

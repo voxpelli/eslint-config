@@ -1,5 +1,6 @@
 id: no-useless-rename
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessarily renamed binding.
 url: https://eslint.org/docs/latest/rules/no-useless-rename

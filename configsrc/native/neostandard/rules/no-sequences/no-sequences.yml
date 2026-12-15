@@ -1,5 +1,6 @@
 id: no-sequences
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected use of comma operator.
 note: >-

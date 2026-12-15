@@ -1,5 +1,6 @@
 id: camelcase
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Identifier is not in camel case.
 note: >-

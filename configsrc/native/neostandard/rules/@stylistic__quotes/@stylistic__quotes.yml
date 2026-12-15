@@ -1,5 +1,6 @@
 id: stylistic__quotes
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Strings must use singlequote.
 note: >-

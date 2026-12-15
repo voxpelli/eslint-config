@@ -1,5 +1,6 @@
 id: no-unneeded-ternary
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary use of conditional expression.
 note: >-

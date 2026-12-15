@@ -1,5 +1,6 @@
 id: n/no-path-concat
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Use path.join() or path.resolve() instead of string concatenation.
 note: >-

@@ -1,5 +1,6 @@
 id: no-extend-native
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Native builtin prototype is read only, properties should not be added.
 note: >-

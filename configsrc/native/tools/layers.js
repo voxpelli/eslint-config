@@ -5,11 +5,11 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { ESLint } from 'eslint';
+import neostandard from 'neostandard';
 // The repository root is @voxpelli/eslint-config itself: import it by path, so this works
 // without native/'s own install (which links the package) and in CI.
 import { voxpelli } from '../../../index.js';
-import { ESLint } from 'eslint';
-import neostandard from 'neostandard';
 
 // Paths are computed here, not imported from differential.js, which imports this module.
 const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,8 +23,9 @@ const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
  * @property {string} evidence the directory of its evidence, relative to native/
  * @property {string} ledger its ledger.json
  * @property {string} [base] the distribution this layer extends; a root distribution has none
- * @property {{ specifier: string, name: string }} [upstream] how the generated eslint.config.js
- *   imports the upstream config: `import { name } from 'specifier'`, then `...name()`
+ * @property {{ specifier: string, name: string, options?: Record<string, unknown> }} [upstream] how
+ *   the generated eslint.config.js imports the upstream config: `import { name } from 'specifier'`,
+ *   then `...name(options)`
  */
 
 /** @type {Record<string, Layer>} */
@@ -45,6 +46,16 @@ export const LAYERS = {
     name: 'voxpelli',
     upstream: { name: 'voxpelli', specifier: '@voxpelli/eslint-config' },
   },
+  // A sibling of voxpelli over the same root: the upstream's own noStyle option (ADR 0016).
+  'voxpelli-nostyle': {
+    base: 'neostandard',
+    config: () => voxpelli({ noStyle: true }),
+    dir: path.join(NATIVE_DIR, 'voxpelli-nostyle'),
+    evidence: 'evidence/voxpelli-nostyle',
+    ledger: path.join(NATIVE_DIR, 'voxpelli-nostyle/ledger.json'),
+    name: 'voxpelli-nostyle',
+    upstream: { name: 'voxpelli', options: { noStyle: true }, specifier: '@voxpelli/eslint-config' },
+  },
 };
 
 /**
@@ -53,7 +64,7 @@ export const LAYERS = {
  */
 export function layerNamed (name = 'neostandard') {
   const layer = Object.hasOwn(LAYERS, name) ? LAYERS[name] : undefined;
-  if (!layer) throw new Error(`unknown layer "${name}" (expected ${Object.keys(LAYERS).join(' or ')})`);
+  if (!layer) throw new Error(`unknown layer "${name}" (expected one of ${Object.keys(LAYERS).join(', ')})`);
   return layer;
 }
 

@@ -1,5 +1,6 @@
 id: '@stylistic__wrap-iife'
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Wrap an immediate function invocation in parentheses.
 note: >-

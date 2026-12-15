@@ -1,5 +1,6 @@
 id: no-fallthrough
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected a 'break' statement before 'case'.
 note: >-

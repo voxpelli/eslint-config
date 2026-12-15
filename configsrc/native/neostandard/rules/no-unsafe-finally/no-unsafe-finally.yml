@@ -1,5 +1,6 @@
 id: no-unsafe-finally
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unsafe usage of control flow statement inside a finally block.
 note: >-

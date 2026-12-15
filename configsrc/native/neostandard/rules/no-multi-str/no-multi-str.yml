@@ -1,5 +1,6 @@
 id: no-multi-str
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Multiline support is limited to browsers supporting ES5 only.
 url: https://eslint.org/docs/latest/rules/no-multi-str

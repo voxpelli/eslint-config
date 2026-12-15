@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { planLayer, staleInputs } from '../../native/tools/layer-plan.js';
+import { handOffProblems, planLayer, staleInputs } from '../../native/tools/layer-plan.js';
 
 /**
  * @param {Partial<import('../../native/tools/layer-plan.js').Port> & { id: string }} port
@@ -146,5 +146,36 @@ describe('staleInputs', () => {
 
   it('treats evidence without recorded inputs as stale', () => {
     assert.deepEqual(staleInputs(undefined, { a: 'sha256:1' }), ['a']);
+  });
+});
+
+describe('handOffProblems (ADR 0016)', () => {
+  const MEASURED = ['**/*.js', '**/*.cjs', '**/*.mjs'];
+  const ALL_EXCLUDED = ['!**/*.jsx', '!**/*.ts', '!**/*.tsx', '!**/*.mts', '!**/*.cts'];
+
+  it('accepts ports scoped to measured kinds, or a subset, and a dprint config that excludes the rest', () => {
+    assert.deepEqual(handOffProblems([
+      { file: 'a.yml', scope: { files: MEASURED } },
+      { file: 'b.yml', scope: { files: ['**/*.cjs'] } },
+    ], ALL_EXCLUDED), []);
+  });
+
+  it('refuses a port without files:, which reads .jsx too', () => {
+    const [problem] = handOffProblems([{ file: 'a.yml', scope: {} }]);
+    assert.match(problem ?? '', /a\.yml reads any files/);
+  });
+
+  it('refuses a port that selects an unmeasured kind or an open-ended glob', () => {
+    assert.match(handOffProblems([{ file: 'a.yml', scope: { files: ['**/*.jsx'] } }])[0] ?? '', /reads jsx/);
+    assert.match(handOffProblems([{ file: 'a.yml', scope: { files: ['src/**'] } }])[0] ?? '', /reads any/);
+  });
+
+  it('refuses a dprint config that still formats an unmeasured kind', () => {
+    const [problem] = handOffProblems([], ALL_EXCLUDED.filter(glob => glob !== '!**/*.jsx'));
+    assert.match(problem ?? '', /formats jsx/);
+  });
+
+  it('has no dprint check without a dprint config', () => {
+    assert.deepEqual(handOffProblems([]), []);
   });
 });

@@ -1,5 +1,6 @@
 id: no-void
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected 'undefined' and instead saw 'void'.
 url: https://eslint.org/docs/latest/rules/no-void

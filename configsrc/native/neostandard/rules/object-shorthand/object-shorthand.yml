@@ -1,5 +1,6 @@
 id: object-shorthand
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: warning
 message: Expected property shorthand.
 note: >-

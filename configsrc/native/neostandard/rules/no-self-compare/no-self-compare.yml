@@ -1,5 +1,6 @@
 id: no-self-compare
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Comparing to itself is potentially pointless.
 url: https://eslint.org/docs/latest/rules/no-self-compare

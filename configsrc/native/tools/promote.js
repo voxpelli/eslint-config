@@ -6,9 +6,9 @@
 //   node native/tools/promote.js
 
 import { execFile } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 import { loadPortedRules, NATIVE_DIR } from './differential.js';
 

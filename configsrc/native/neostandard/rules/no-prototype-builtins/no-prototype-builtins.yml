@@ -1,5 +1,6 @@
 id: no-prototype-builtins
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not access Object.prototype methods directly from the target object.
 url: https://eslint.org/docs/latest/rules/no-prototype-builtins

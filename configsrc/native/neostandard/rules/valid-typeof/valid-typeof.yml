@@ -1,5 +1,6 @@
 id: valid-typeof
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Invalid typeof comparison value.
 note: >-

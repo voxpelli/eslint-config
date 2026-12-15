@@ -1,5 +1,6 @@
 id: promise/param-names
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: 'Promise constructor parameters must be named to match "^_?resolve$" or "^_?reject$".'
 note: >-

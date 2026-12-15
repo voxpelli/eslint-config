@@ -11,6 +11,14 @@ import ts from 'typescript';
 const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
+ * The lockfiles every measurement depends on: the repository's (ESLint, neostandard and their
+ * plugins, and the real corpus) and native/'s (ast-grep, dprint and its plugins).
+ *
+ * @returns {string[]}
+ */
+export const lockfiles = () => [path.resolve(NATIVE_DIR, '../../package-lock.json'), path.join(NATIVE_DIR, 'package-lock.json')];
+
+/**
  * @param {string[]} files absolute paths
  * @returns {Promise<Record<string, string>>} path relative to native/ -> "sha256:…"
  */

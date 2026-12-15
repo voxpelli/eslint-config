@@ -1,5 +1,6 @@
 id: no-self-assign
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Variable is assigned to itself.
 url: https://eslint.org/docs/latest/rules/no-self-assign

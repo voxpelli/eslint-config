@@ -1,5 +1,6 @@
 id: no-undef-init
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: It's not necessary to initialize a variable to undefined.
 note: >-

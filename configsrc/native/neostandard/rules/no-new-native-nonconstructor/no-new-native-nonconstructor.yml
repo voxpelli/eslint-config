@@ -1,5 +1,6 @@
 id: no-new-native-nonconstructor
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Symbol and BigInt cannot be called with new.
 note: >-

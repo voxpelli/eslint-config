@@ -1,5 +1,6 @@
 id: no-case-declarations
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected lexical declaration in case block.
 note: >-

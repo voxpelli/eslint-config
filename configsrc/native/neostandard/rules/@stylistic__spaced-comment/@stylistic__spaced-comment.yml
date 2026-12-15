@@ -1,5 +1,6 @@
 id: stylistic__spaced-comment
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected space or tab after the comment opener.
 note: >-

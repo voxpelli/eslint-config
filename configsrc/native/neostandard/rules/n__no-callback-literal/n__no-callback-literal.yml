@@ -1,5 +1,6 @@
 id: n/no-callback-literal
 language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected literal in error position of callback.
 note: >-
