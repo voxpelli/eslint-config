@@ -627,7 +627,9 @@
     "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
-    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378"
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "rules": {
     "constructor-super": {

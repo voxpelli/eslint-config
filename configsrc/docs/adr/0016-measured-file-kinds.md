@@ -66,7 +66,20 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
 
 ## Consequences
 
-- To be filled in from the re-measured evidence (counts per layer).
+- **Re-measured with the lockfiles as inputs:**
+  - Every port is still exact on `.js`, `.cjs` and `.mjs`, so no ownership changed.
+  - neostandard-native: 85 ast-grep, 31 dprint, 38 ESLint, of 154.
+  - voxpelli-native: 81 ast-grep, 31 dprint, 7 tsc, 496 ESLint, of 615.
+  - voxpelli-nostyle-native: 70 ast-grep, 0 dprint, 7 tsc, 486 ESLint, of 563. It inherits 71
+    base port directories and none of the formatted ones.
+- What changed is where the moved rules apply. neostandard-native's `.jsx` files are now
+  exactly neostandard's, as voxpelli-native's `.ts` files already were.
+- `native/tools/distribution-check.js` adds five no-style assertions (24 in all):
+  - no `dprint.json` is materialized;
+  - ast-grep reports `yoda`;
+  - neither engine reports `@stylistic/quotes`;
+  - ESLint reports `yoda` in `.ts` only;
+  - tsc reports the `const` assignment.
 - **Evidence for C2 (`remove`).** The first layer that turns a policy dimension off cannot be
   expressed with `extends` alone. It either duplicates the base's other mappings, as here, or
   needs `remove`. That is concrete demand for `remove`, which the spec defers. The duplication

@@ -9,8 +9,10 @@
   },
   "changedByDprint": 4882,
   "inputs": {
-    "neostandard/dprint.json": "sha256:5c9172c7c555b2acdfe3c81c252607a7b2383f434a5937fa8e52bd0a47d0a369",
-    "voxpelli/dprint.json": "sha256:d27a881c3e8340f76c2aa1351693dd17227c55010797608f13a48bbc43dac18c"
+    "neostandard/dprint.json": "sha256:34ae26e44abc4cafec570bb7ecc78cc3530d6f7fecad5a9968d4da01923c0e67",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "voxpelli/dprint.json": "sha256:d27a881c3e8340f76c2aa1351693dd17227c55010797608f13a48bbc43dac18c",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "idempotent": true,
   "idempotenceFailures": [],

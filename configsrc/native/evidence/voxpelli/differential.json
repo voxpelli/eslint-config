@@ -49,9 +49,11 @@
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
-    "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:e3e4803c00c8f3c6ff06bba020ab5e228959d27af1636f6601bb42bdf0e5073f",
-    "voxpelli/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:51b7cfd7fd6896d7219ee03c2a9833bf67955f31151cf15d10026134dbf66d32",
-    "voxpelli/rules/object-shorthand/object-shorthand.yml": "sha256:098ad7a80edb5ec9bf178d7c3fddc7bd5eda6ee080bdc3fc93c77d8875551329"
+    "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:b06705c5b4d1ee4e6556999d64a7e636bded5abf19286de7ac07da52d0f4f0ef",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "voxpelli/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:8542e9a22644439e6715413e62e3167ed9d0dd136f7ce59364924689b09cc0f0",
+    "voxpelli/rules/object-shorthand/object-shorthand.yml": "sha256:c0c21001860ca139cf46ea9073f3a0d10adaa698ac5bbf97060d70c11ba26a6f",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "rules": {
     "object-shorthand": {

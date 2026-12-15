@@ -1850,6 +1850,11 @@
       "knownGaps": "neostandard configures yoda \"never\" (exceptRange false, onlyEquality false)."
     }
   ],
+  "offFiles": [
+    "**/*.js",
+    "**/*.cjs",
+    "**/*.mjs"
+  ],
   "versions": {
     "eslint": "10.16.0",
     "neostandard": "0.14.1"

@@ -41,6 +41,7 @@ only, not applied · ⛔ blocked or not supported · ⬜ not started
 | Capability | State | Evidence (`test/filesystem/ponyfill.test.js` unless noted) |
 |---|---|---|
 | `resolve`, `explain`, `plan`, `sync`, `check`, `clean` | ✅ | whole suite; `npm run demo` |
+| Command line on peowly + peowly-commands: per-command flags, `--help`, `--version`, every error exits 2 ([ADR 0015](docs/adr/0015-cli-on-peowly.md)) | ✅ | `test/filesystem/cli.test.js` (8 tests) |
 | Idempotent sync: bytes, inode and mtime unchanged on re-run | ✅ | *creates the stub and state, then a second sync changes nothing* |
 | Generated stub is a working native config, not a copy | ✅ | *imported by Node*; integration *generates a reference stub* |
 | Specifier escaping (spaces, `#`, `%`, quotes, Unicode) | ✅ | *escapes import specifiers*; unit specifier cases |
@@ -119,9 +120,23 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 differently in tests; and it gave `no-dupe-keys` and `no-unreachable` to tsc on evidence measured
 before 8 of today's 15 fixtures existed. Re-measured, tsc misses findings for both. The layer is
 now built by `native/tools/layer.js --layer voxpelli`, which checks all three and refuses
-evidence whose inputs (fixtures, ports, dprint config, main tool versions) have changed since it
-was measured. It does not yet notice ESLint plugin updates or a changed real corpus, and
-neostandard-native still hands `.jsx` to ast-grep and dprint unmeasured (ADR 0014).
+evidence whose inputs have changed since it was measured.
+
+**Measured file kinds only (ADR 0016).** The evidence covers `.js`, `.cjs` and `.mjs`. Every
+ast-grep port now sets `files` to those kinds, dprint excludes the rest through
+`typescript.associations`, and both generators (`ledger.js` for the root, `layer.js` for layers)
+refuse a port or a dprint config that reads more. So `.jsx`, `.ts` and every other kind are
+exactly the upstream ESLint config, with no ast-grep findings and no formatting. Before this,
+neostandard-native handed `.jsx` to ast-grep and dprint unmeasured. Every evidence file also
+records the digests of both lockfiles, so an ESLint plugin update or a changed real corpus makes
+it stale. Re-measured that way, no ownership changed.
+
+**voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
+ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 77 of its
+563 rules moved (70 to ast-grep, 7 to tsc), no dprint. It cannot extend neostandard-native's
+manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
+C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
+ports by path.
 
 Ports that check dprint output are inherited only on a measurement of this layer's own dprint
 output, under voxpelli's options (`differential.js --layer voxpelli --inherited`,
@@ -147,11 +162,13 @@ unknown `sgconfig.yml` keys ignored silently, overrides only on the command line
 with the CLI and the language server. The upstream additions that would simplify layering are
 logged as U4–U7 in [UPSTREAM.md](UPSTREAM.md).
 
-`native/tools/distribution-check.js` syncs three projects with the real CLI (neostandard-native,
-voxpelli-native, and a project two `extends` levels deep) and checks ESLint, ast-grep, dprint
+`native/tools/distribution-check.js` syncs four projects with the real CLI (neostandard-native,
+voxpelli-native, a project two `extends` levels deep, and voxpelli-nostyle-native) and checks ESLint, ast-grep, dprint
 and tsc findings, including the rebound rule, the inherited formatted `quotes` port and the
 hand-off (ESLint still reports a moved rule in `.ts`; ast-grep leaves a rule set differently in
-tests alone): 19 of 19 pass. The dprint, ast-grep and tsconfig ponyfill adapters
+tests alone; no style at all in the no-style project): 24 of 24 pass. `npm run check` in
+`native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
+run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real
 engines in `test/unit/adapters.test.js`.
 

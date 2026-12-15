@@ -126,5 +126,11 @@ const OWNED_ELSEWHERE = [
 
 export default [
   ...neostandard(),
-  { name: 'neostandard-native/owned-elsewhere', rules: Object.fromEntries(OWNED_ELSEWHERE.map(rule => [rule, 'off'])) },
+  {
+    name: 'neostandard-native/owned-elsewhere',
+    // Only in the file kinds the evidence measured, which are the only ones the ast-grep ports
+    // and dprint read: .jsx, .ts and every other kind keep these rules in ESLint (ADR 0016).
+    files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
+    rules: Object.fromEntries(OWNED_ELSEWHERE.map(rule => [rule, 'off'])),
+  },
 ]
