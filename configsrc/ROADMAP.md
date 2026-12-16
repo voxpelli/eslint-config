@@ -74,17 +74,21 @@ key. Still open:
 - a fourth level, chained rebinds, and formatted ports outside the root: the generator refuses
   each until something needs it.
 
-Proposed, not started: **ast-grep's own rule tests.** The ports are verified only by the
-differential against ESLint, so they lose their test oracle when ESLint goes. ast-grep has
-`ast-grep test` with a `valid`/`invalid` file per rule id and snapshots (and, per the skill's
-docs, from 0.51.2 it fails on a test id with no rule or a run with no cases; not tried here). The fixtures' ESLint findings could be frozen
-into one test file per shipped port (lines ESLint reports as `invalid`, the rest as `valid`),
-generated and checked for staleness like the rest. Found while reading ast-grep's agent skill
-(2026-12-16). That skill advises always setting `stopBy: end` on relational rules. The shipped
-ports do not follow it blindly: 1,269 of their 1,633 relational rules (in 80 of 94 rule files) keep
-the default `neighbor`, and the ports are exact on both corpora with it, as ESLint's rules mostly
-test a direct parent or child. The skill also notes that in TypeScript `function $F($$$)` without a
-body parses as `function_signature`, which bears on the TypeScript question below.
+**ast-grep's own rule tests: done for every shipped port (2026-12-16).** Each port has
+`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,116
+cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
+be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
+are compared, not columns. Differences the tests found are kept in
+`<distribution>/rule-divergences.yml` (24 so far) with both counts and a verdict, and the check
+fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
+only). Not done: the divergences themselves (fix the ports by cause: parentheses, `self`, shadow
+guards, destructuring), cases for `formatted` ports that are not dprint output, and testing
+inherited ports under a layer's own options. Snapshots are not used: they would pin the ports'
+own columns, which nothing compares with ESLint. ast-grep's agent skill advises always setting
+`stopBy: end` on relational rules; the shipped ports keep the default `neighbor` in 1,269 of
+1,633 relational rules, as ESLint's rules mostly test a direct parent or child. It also notes
+that in TypeScript `function $F($$$)` without a body parses as `function_signature`, which bears
+on the TypeScript question below.
 
 ## Open questions
 

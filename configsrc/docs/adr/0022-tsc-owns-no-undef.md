@@ -24,7 +24,11 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
    - against exactly ESLint's globals: `neostandard/globals.d.ts`, generated from ESLint's
      builtins for neostandard's `ecmaVersion` plus neostandard's `globals`, with no TypeScript
      lib and no `@types` loaded;
-   - each file as its own module, as ESLint lints files one at a time; the generator fails if
+   - each file as its own module, as ESLint lints files one at a time. tsc does not fully allow
+     this: in JavaScript it takes `globalThis.x = …`, a top-level `this.x = …` and
+     `Object.defineProperty(globalThis, 'x', …)` as declaring a global for every file in the
+     program, so names "declared" only by such expandos are reported (found by an adversarial
+     review, 2026-12-16); the generator fails if
      neostandard's globals differ between `.js`, `.cjs` and `.mjs` files, since the checker
      declares one set for all of them;
    - not in JSDoc comments, and not the operand of `typeof`, also through parentheses (neostandard sets `typeof: false`);
@@ -32,8 +36,10 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
      which tsc accepts and which declare nothing at runtime.
 
 2. **It still has to be exact.** `tools/no-undef-evidence.js` runs the shipped checker against
-   ESLint on the differential's corpora (`evidence/no-undef.json`): 383 of 383 findings on the
-   fixtures (38 files, `fixtures/edge-no-undef.js` among them) and 587 of 587 on the real corpus, with no misses and no extras. `tools/ledger.js`
+   ESLint on the differential's corpora (`evidence/no-undef.json`): 389 of 389 findings on the
+   fixtures (38 files, `fixtures/edge-no-undef.js` among them) and 587 of 587 on the real corpus, with no misses and no extras. Both tools run with inline comments ignored: ESLint with
+   `allowInlineConfig: false`, so `/* global */` is invisible, and the checker with `@ts-` comments
+   neutralized. `tools/ledger.js`
    moves the rule only for a maintainer decision listed in its `DECIDED` table and only while
    the evidence is exact and fresh.
 

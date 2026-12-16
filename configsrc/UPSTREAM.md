@@ -402,6 +402,12 @@ difference awaits an intent verdict (ADR 0022 point 4).
 Native behaviours that ConfigSrc must design around. They are recorded in
 [STATUS.md](STATUS.md#findings-from-real-engine-testing), and nothing about them needs reporting.
 
+- **ast-grep 0.51.4 `test -U`** with a rule id containing a slash (`n/no-path-concat`) writes the
+  snapshot to `__snapshots__/n/no-path-concat-snapshot.yml` and fails with "No such file or
+  directory" when that subdirectory does not exist: it prints `[Updated]` lines, exits 1, and
+  writes a different subset of the other snapshots on each run. Creating the subdirectories first
+  avoids it. The native rule tests no longer use snapshots, so nothing here depends on it. Not
+  searched beyond ast-grep#2994 (unrelated), nothing filed.
 - **neostandard `resolveIgnoresFromGitignore`** locates `.gitignore` from `process.cwd()`, not
   from the config file. Loading a dependency's config directly therefore differs from loading it
   through a root config file.
