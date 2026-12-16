@@ -1580,7 +1580,7 @@
     "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml": "sha256:59c60bd01e77a2a0ce43736e8c416ea55a48bbfa9aff121b54ed0bc607f7f10e",
     "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml": "sha256:342f86d15735816a3f235643233e5ddf498e1d7337c39946c5b5ef12f9910003",
     "neostandard/rules/promise__param-names/promise__param-names.yml": "sha256:ae42a16e6c107116f83f683e4c3bde260d183d1a295ea198553bc76f50f4a075",
-    "neostandard/rules/symbol-description/symbol-description.yml": "sha256:dc557da957e08df40e9f939f6fec1636a1431bf7441a1efe0d04a090e77e8796",
+    "neostandard/rules/symbol-description/symbol-description.yml": "sha256:ebf9e0aadcd6b6add2e62544caea1c287fd805948e80241cffa1db94ae4c059b",
     "neostandard/rules/use-isnan/use-isnan.yml": "sha256:306f115513a69d1440635e437ba3c437abd6a23ff3d05b103c0620f42182e10b",
     "neostandard/rules/valid-typeof/valid-typeof.yml": "sha256:3ef07b47a952da572de7e4c4d4b7ceff5c7dd6e5a2f00a8ddfbccee328bfacf8",
     "neostandard/rules/yoda/yoda.yml": "sha256:8f7080a583f9f76c65c76822e1fc62f0f0ad8bbc0dfa6e0c15692412e2f0c541",

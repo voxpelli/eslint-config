@@ -56,6 +56,8 @@ const divergences = parseYaml(await readFile(path.join(DISTRIBUTION, 'rule-diver
 /** @type {string[]} */
 const parenGapList = parseYaml(await readFile(path.join(DISTRIBUTION, 'paren-gaps.yml'), 'utf8')) ?? [];
 const parenGaps = new Set(parenGapList);
+/** @param {string} verdict */
+const countOf = verdict => divergences.filter((/** @type {{ verdict: string }} */ divergence) => divergence.verdict === verdict).length;
 const eslintOfPort = new Map(allPorts.map(port => [port.id, port.eslint]));
 
 const sources = {
@@ -259,11 +261,11 @@ every rule in ESLint, and the ast-grep ports and dprint do not read it. Candidat
 stricter, partial or approximate are listed, and ESLint keeps those rules. "Exact" means no
 difference on the measured corpora, not equivalence: ${zeroReal} of the ${shippedCount} shipped
 ports have no finding on the real corpus, so their evidence is the fixtures alone, and the rule
-tests record ${divergences.length} snippets where a port and ESLint differ today, ${divergences.filter(divergence => divergence.verdict === 'accepted improvement').length} of them accepted
-(\`neostandard/rule-divergences.yml\`, listed next to each port). The parenthesis sweep
-(\`rule-tests.js --parens\`) finds ${parenGaps.size} ports that disagree with ESLint on shapes like \`(a) = a\` or
-\`new (Promise)(...)\`, which ESLint sees through (\`neostandard/paren-gaps.yml\`, listed next to
-each port). An ast-grep port cannot see
+tests record ${divergences.length} snippets where a port and ESLint differ today
+(\`neostandard/rule-divergences.yml\`, listed next to each port): ${countOf('port misses') + countOf('port over-reports')} open, ${countOf('engine defect')} that
+tree-sitter cannot parse (UPSTREAM.md U16) and ${countOf('accepted improvement')} accepted. The parenthesis sweep
+(\`rule-tests.js --parens\`) checks every case with an expression in parentheses, which ESLint
+sees through; ${parenGaps.size === 0 ? 'every port agrees with ESLint on it' : `${parenGaps.size} ${parenGaps.size === 1 ? 'port does' : 'ports do'} not yet (\`neostandard/paren-gaps.yml\`)`}. An ast-grep port cannot see
 scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
 which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.
 See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),

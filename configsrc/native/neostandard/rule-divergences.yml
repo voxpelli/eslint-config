@@ -8,8 +8,10 @@
 # "engine defect" (the parser cannot express the shape, so no port can match ESLint: UPSTREAM.md).
 #
 # None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
-# exact. The first 24 entries (2026-12-16) were fixed the same day; these were found by the fixing
-# agents' sweeps. Grouped by cause.
+# exact. History (2026-12-16): the first 24 entries were fixed the same day; the parenthesis sweep
+# (`rule-tests.js --parens`) then found 920 disagreements across 50 ports, all fixed with recursive
+# utils except what is recorded here. Grouped by cause. The maintainer's standing answer is "close
+# enough, documented": a port may ship with entries here as long as its note states the gap.
 
 # Parentheses: tree-sitter keeps them as a node, ESTree drops them (sweep of the parentheses fix).
 - id: no-self-assign

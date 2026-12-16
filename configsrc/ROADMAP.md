@@ -75,16 +75,17 @@ key. Still open:
   each until something needs it.
 
 **ast-grep's own rule tests: done for every shipped port (2026-12-16).** Each port has
-`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,281
+`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,323
 cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
 be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
 are compared, not columns. Differences the tests found are kept in
-`<distribution>/rule-divergences.yml` (48 today: 47 open, mostly parenthesized operands, and 1 accepted;
-the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
+`<distribution>/rule-divergences.yml` (39 today: 16 open, 22 engine defects and 1
+accepted; the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
 fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
-only). Not done: making the 50 ports in `paren-gaps.yml` sweep-clean (`rule-tests.js --parens`; 920
-of 7,999 variants disagree today), the 47 open divergences, and, per ADR 0020 §4, moving any port
-that cannot be fixed back to ESLint, cases for `formatted` ports that are not dprint output, and testing
+only). The parenthesis sweep (`rule-tests.js --parens`) found 920 disagreements across 50 ports; all
+were fixed and it now agrees on 8,271 of 8,271 variants. Not done: the 16 open divergences
+(each a gap its port's note states; the maintainer's standing answer is "close enough,
+documented"), the 22 tree-sitter engine defects (U16), cases for `formatted` ports that are not dprint output, and testing
 inherited ports under a layer's own options. Snapshots are not used: they would pin the ports'
 own columns, which nothing compares with ESLint. ast-grep's agent skill advises always setting
 `stopBy: end` on relational rules; the shipped ports keep the default `neighbor` in 1,269 of
