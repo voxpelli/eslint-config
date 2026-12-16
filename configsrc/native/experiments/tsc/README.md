@@ -233,6 +233,9 @@ class of difference gets one verdict: **match ESLint** (tsc must be filtered or 
 **policy** (a deliberate choice either way; the maintainer decides), **improvement** (tsc
 catches what the rule exists to catch, and ESLint misses it), **engine defect** (tsc is wrong),
 or **moot** (code neostandard already forbids). Checked against each rule's purpose and options.
+An accepted improvement is a difference an engine may keep when it takes the rule over; it is
+counted apart, not as a miss or an extra. None of these three rules has moved: they stay in ESLint
+until an engine is exact on everything else.
 
 | Rule | Class | Intent of the rule | Verdict |
 |---|---|---|---|
@@ -242,16 +245,16 @@ or **moot** (code neostandard already forbids). Checked against each rule's purp
 | `no-undef` | `self` not reported (6 real) | neostandard does not declare `self`; in JavaScript, tsc takes `self.x = …` as declaring it | engine defect, worked around (ADR 0022) |
 | `no-redeclare` | `const x = require()` in sibling blocks, TS2300 (104) | not a redeclaration in JavaScript | engine defect |
 | `no-redeclare`, `no-use-before-define` | `var` cases | | moot under `no-var` |
-| `no-use-before-define` | `(async () => u6)(); const u6 = 1` (spike fixture) | catch reads in the temporal dead zone; this one throws, but `variables: false` lets ESLint pass it | improvement |
+| `no-use-before-define` | `(async () => u6)(); const u6 = 1` (spike fixture) | catch reads in the temporal dead zone; this one throws, but `variables: false` lets ESLint pass it | improvement: **accepted** by the maintainer, 2026-12-16 |
 | `no-use-before-define` | parameter default reading a later parameter (spike fixture) | the same; tsc reports it as TS2373 (checked), which the mapping lacks | match ESLint: add the code |
 | `no-fallthrough` | "falls through" comments (21 real) | the author's explicit opt-out | policy: a suppression to migrate, not a mismatch |
-| `no-fallthrough` | empty clause after a blank line (22 real) | catch a forgotten `break`; an empty clause has none to forget | policy: candidate improvement |
+| `no-fallthrough` | empty clause after a blank line (22 real) | catch a forgotten `break`; an empty clause has none to forget, so ESLint's report is noise | improvement: **accepted** by the maintainer, 2026-12-16 |
 | `no-unreachable` | `catch` after a `try` that cannot throw (11 fixture lines, 0 real) | dead code | match ESLint: a documented miss |
 | `no-unreachable` | `if (x && false) a()` (2 fixture lines) | dead code; neostandard's `no-constant-condition` already reports the condition | moot: double reporting |
 | `constructor-super` | `this` before `super()` (1 fixture line) | `no-this-before-super` already reports it | moot: double reporting |
 | `no-func-assign` | Babel helpers that replace themselves (17 real) | catch accidental overwrites; these are deliberate | match ESLint: low value |
 | `no-unused-vars` | `_`-prefixed destructured names (3 real, tsc misses) | neostandard sets no ignore pattern, so they count | match ESLint: a documented miss |
-| `no-unused-vars` | unused private members, unused JSDoc imports | dead code; neostandard does not enable `no-unused-private-class-members` | policy: candidate improvement |
+| `no-unused-vars` | unused private members, unused JSDoc imports | dead code; neostandard does not enable `no-unused-private-class-members` | improvement: **accepted** by the maintainer, 2026-12-16 |
 
 Not yet read: the 5 unclassified `no-unreachable` fixture lines and the 2 `constructor-super`
 misses in source-map.

@@ -44,9 +44,15 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
    hard to replicate, ask what the rule is for before choosing. Each class of difference gets one
    verdict: *match ESLint* (filter or fix the engine), *policy* (a deliberate choice; the
    maintainer decides), *improvement* (the engine catches what the rule exists to catch and
-   ESLint misses it), *engine defect*, or *moot* (code the distribution already forbids). An
+   ESLint misses it, or skips a report the rule's purpose does not call for), *engine defect*, or *moot* (code the distribution already forbids). An
    improvement is listed for the maintainer, never adopted silently. The first table is in the
    tsc experiment's README.
+
+   *2026-12-16:* the maintainer accepted the first three improvements: `no-use-before-define`
+   reading a later `const` inside an async IIFE, `no-fallthrough` not reporting an empty `case`
+   clause after a blank line, and `no-unused-vars` reporting unused private members and unused
+   JSDoc imports. An engine that takes one of these rules over may differ from ESLint in exactly
+   that class; its evidence must count the class apart. No rule changed owner.
 
 ## Consequences
 
