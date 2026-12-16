@@ -1,0 +1,11 @@
+# no-new (neostandard sets no options). A `new` whose value is discarded as a statement is reported.
+id: no-new
+valid:
+  - "x = new Foo()"
+  - "new Foo().bar()"
+  - "function f () { return new Foo() }"
+  - "use(new Foo())"
+invalid:
+  - "new Foo();"
+  - "new Foo"
+  - "(new Foo());"

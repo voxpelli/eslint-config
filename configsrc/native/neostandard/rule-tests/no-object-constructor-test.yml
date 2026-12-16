@@ -1,0 +1,12 @@
+# no-object-constructor (neostandard sets no options). Cases from fixtures/module.js lines 30-33.
+id: no-object-constructor
+valid:
+  - "c = {}"
+  - "c = new Foo()"
+  - "c = Objects()"
+  - "c = new Object(1)"
+invalid:
+  - "c = new Object()"
+  - "c = new Object"
+  - "c = Object()"
+  - "c = Object(1)"
