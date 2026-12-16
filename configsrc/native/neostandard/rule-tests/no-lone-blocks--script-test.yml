@@ -1,0 +1,11 @@
+# no-lone-blocks in scripts (.cjs). neostandard parses every file as a module, so ESLint lints a
+# .cjs file with script semantics only when it fails to parse as a module: the cases here use
+# `with`, which modules forbid. On a .cjs file that parses as a module, ESLint treats a function
+# declaration as block-scoped and this port does not (see STATUS: rule tests).
+id: no-lone-blocks--script
+valid:
+  - "with (o) { let x = 1; use(x) }"
+  - "with (o) {}\nif (a) { b() }"
+invalid:
+  - "with (o) {}\n{ b() }"
+  - "with (o) {}\n{ function f () {} f() }"
