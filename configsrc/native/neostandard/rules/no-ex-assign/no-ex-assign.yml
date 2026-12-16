@@ -7,13 +7,23 @@ note: 'Reports a write (=, op=, ++/--, for-in/of target, destructuring assignmen
   by an enclosing catch clause parameter (plain or destructured), at the written identifier. Scope is
   approximated syntactically: between the write and the catch clause, a function whose parameters or var
   declarations bind the same name, a block that declares it with let/const/class/function, or an inner
-  catch clause that binds it counts as shadowing. Gaps: var declarations of the same name anywhere in
-  a nested function shadow even from a nested-nested function; destructuring targets also match identifiers
-  that are only default values or computed keys; var e = 1 and for (var e of x) inside the catch are not
+  catch clause that binds it counts as shadowing. Default values and computed keys inside a destructuring target are reads
+  and are skipped (fixture edge-scope-notes.js). Gaps: var declarations of the same name anywhere in
+  a nested function shadow even from a nested-nested function; var e = 1 and for (var e of x) inside the catch are not
   reported (ESLint treats them as initializers, so does this port).'
 url: https://eslint.org/docs/latest/rules/no-ex-assign
 metadata:
   eslint: no-ex-assign
+utils:
+  # Inside a destructuring target, a default value or a computed key is read, not written.
+  # The search stops at the pattern, or at an assignment nested in the default value (a write).
+  pattern-read:
+    any:
+      - inside: { kind: computed_property_name, stopBy: { any: [{ kind: object_pattern }, { kind: array_pattern }] } }
+      - inside:
+          any: [{ kind: object_assignment_pattern }, { kind: assignment_pattern }]
+          field: right
+          stopBy: { any: [{ kind: object_pattern }, { kind: array_pattern }, { kind: assignment_expression }] }
 rule:
   all:
     - any:
@@ -260,3 +270,6 @@ rule:
                           - kind: identifier
                           - kind: shorthand_property_identifier_pattern
                       - pattern: $E
+    # Last: an inside with a field costs time per sibling (UPSTREAM.md U10), so it runs only
+    # for identifiers already known to be writes to a catch parameter.
+    - not: { matches: pattern-read }

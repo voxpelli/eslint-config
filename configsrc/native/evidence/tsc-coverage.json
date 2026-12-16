@@ -3,7 +3,7 @@
     {
       "corpus": {
         "excludedUnparsable": 0,
-        "files": 34,
+        "files": 36,
         "name": "fixtures"
       },
       "perRule": {
@@ -46,9 +46,11 @@
             "configsrc/native/fixtures/edge-dupe.js:18",
             "configsrc/native/fixtures/edge-dupe.js:20",
             "configsrc/native/fixtures/edge-g.js:2",
-            "configsrc/native/fixtures/edge-g.js:4"
+            "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:3"
           ],
-          "tscOnlyLines": 8
+          "tscOnlyLines": 10
         },
         "no-dupe-class-members": {
           "agree": 1,
@@ -64,9 +66,11 @@
             "configsrc/native/fixtures/edge-dupe.js:20",
             "configsrc/native/fixtures/edge-g.js:2",
             "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:3",
             "configsrc/native/fixtures/scope.cjs:3"
           ],
-          "tscOnlyLines": 9
+          "tscOnlyLines": 11
         },
         "no-dupe-keys": {
           "agree": 21,
@@ -120,17 +124,19 @@
           "tscOnlyLines": 0
         },
         "no-redeclare": {
-          "agree": 1,
-          "eslint": 7,
+          "agree": 2,
+          "eslint": 10,
           "eslintOnly": [
             "configsrc/native/fixtures/batch-e1.cjs:44",
             "configsrc/native/fixtures/batch-e1.cjs:45",
             "configsrc/native/fixtures/batch-e1.cjs:46",
             "configsrc/native/fixtures/batch-e1.js:141",
             "configsrc/native/fixtures/batch-e1.js:241",
+            "configsrc/native/fixtures/edge-scope-notes.js:10",
+            "configsrc/native/fixtures/edge-scope-notes.js:5",
             "configsrc/native/fixtures/scope.js:15"
           ],
-          "eslintOnlyLines": 6,
+          "eslintOnlyLines": 8,
           "tscOnly": [
             "configsrc/native/fixtures/batch-a.js:21",
             "configsrc/native/fixtures/batch-a.js:26",
@@ -139,9 +145,10 @@
             "configsrc/native/fixtures/edge-dupe.js:18",
             "configsrc/native/fixtures/edge-dupe.js:20",
             "configsrc/native/fixtures/edge-g.js:2",
-            "configsrc/native/fixtures/edge-g.js:4"
+            "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2"
           ],
-          "tscOnlyLines": 8
+          "tscOnlyLines": 9
         },
         "no-this-before-super": {
           "agree": 1,
@@ -167,7 +174,7 @@
         },
         "no-unreachable": {
           "agree": 13,
-          "eslint": 25,
+          "eslint": 26,
           "eslintOnly": [
             "configsrc/native/fixtures/batch-e1.js:212",
             "configsrc/native/fixtures/batch-e1.js:235",
@@ -180,9 +187,10 @@
             "configsrc/native/fixtures/batch-e2.js:168",
             "configsrc/native/fixtures/batch-e2.js:359",
             "configsrc/native/fixtures/batch-e2.js:360",
+            "configsrc/native/fixtures/edge-scope-notes.js:40",
             "configsrc/native/fixtures/edge-shadowed-names.js:29"
           ],
-          "eslintOnlyLines": 12,
+          "eslintOnlyLines": 13,
           "tscOnly": [
             "configsrc/native/fixtures/batch-e1.js:215",
             "configsrc/native/fixtures/batch-e1.js:288",
@@ -193,8 +201,8 @@
           "tscOnlyLines": 5
         },
         "no-unused-vars": {
-          "agree": 233,
-          "eslint": 244,
+          "agree": 234,
+          "eslint": 245,
           "eslintOnly": [
             "configsrc/native/fixtures/batch-e1.cjs:50",
             "configsrc/native/fixtures/batch-e1.cjs:54",
@@ -670,6 +678,8 @@
     "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
     "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
     "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-scope-notes.cjs": "sha256:f82a571fe30ceb6318ddcd10b12a8c3d1f07171c6e7962b53235b91ed74cb9ef",
+    "fixtures/edge-scope-notes.js": "sha256:0ea6cd5b4acad758e71d651314652532acd2b4a3367177d4fc896790f37eef99",
     "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
     "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
     "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",

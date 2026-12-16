@@ -10,10 +10,11 @@ note: >-
   parameter, catch parameter, import binding), a reference, a label, or an export name;
   never property names (member access, object keys, methods, class fields). References are
   skipped, like ESLint, when they are a call or new callee or direct argument, or the right
-  side of a default value. Known gaps: a redeclaration of a variable in the same scope is
-  skipped only for var after var among sibling statements; it is still reported for
-  parameter plus var, function plus var, or a var in a nested block (ESLint reports only the
-  first declaration); names
+  side of a default value. A var that redeclares a name is not reported, as ESLint reports
+  only the first declaration: after a var of the same declaration or of an earlier statement
+  in an enclosing statement list, a parameter of the nearest function, or a function
+  declaration (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is
+  searched syntactically; names
   declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters
   (\p{Ll}, \p{Lt}) for toUpperCase().
 url: https://eslint.org/docs/latest/rules/camelcase
@@ -82,6 +83,17 @@ utils:
                 kind: export_statement
                 stopBy: end
                 has: { field: source, kind: string }
+  # A statement that declares $N with var or as a function, not looking into nested functions.
+  declares-name:
+    any:
+      - kind: function_declaration
+        has: { field: name, pattern: $N }
+      - kind: variable_declaration
+        has: { kind: variable_declarator, has: { field: name, pattern: $N } }
+      - has:
+          stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+          kind: variable_declaration
+          has: { kind: variable_declarator, has: { field: name, pattern: $N } }
 rule:
   all:
     - any:
@@ -112,3 +124,20 @@ rule:
                       stopBy: end
                       kind: variable_declaration
                       has: { kind: variable_declarator, has: { field: name, pattern: $N } }
+                # ... and when it is a var and a parameter of the nearest function declares it
+                # (a let or const in a nested block is a new variable),
+                - inside:
+                    kind: variable_declaration
+                    inside:
+                      stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                      any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }]
+                      has: { field: parameters, has: { stopBy: end, kind: identifier, pattern: $N } }
+                # or an earlier statement of an enclosing statement list (up to the nearest
+                # function) declares it with var or as a function.
+                - inside:
+                    kind: variable_declaration
+                    any:
+                      - follows: { stopBy: end, matches: declares-name }
+                      - inside:
+                          stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                          follows: { stopBy: end, matches: declares-name }
