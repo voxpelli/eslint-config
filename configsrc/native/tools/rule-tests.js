@@ -24,7 +24,15 @@
 // `ast-grep test` runs without snapshots: they would pin the port's own columns and labels, which
 // nothing compares with ESLint.
 //
-// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id]
+// --parens is the parenthesis sweep: instead of the cases themselves it checks variants of every
+// case with one expression wrapped in one or two pairs of parentheses, keeping only variants whose
+// syntax tree is the original's (so no directive, optional chain or `new` callee changes meaning).
+// ESTree has no node for parentheses, so ESLint's rules mostly look through them, and the ports
+// must too: every variant must get the same lines from ESLint and the ports, reported or not.
+// Variants recorded in rule-divergences.yml are skipped. It is the acceptance check for a port
+// fix, and slower than the plain run.
+//
+// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens]
 
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -32,6 +40,7 @@ import {
   mkdir, mkdtemp, readdir, readFile, rm, writeFile,
 } from 'node:fs/promises';
 
+import * as espree from 'espree';
 import { parse as parseYaml } from 'yaml';
 
 import { layerNamed } from './layers.js';
@@ -39,7 +48,7 @@ import {
   loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
 } from './differential.js';
 
-const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' } } });
+const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, parens: { type: 'boolean' } } });
 const names = values.layer ? [values.layer] : ['neostandard', 'voxpelli-nostyle'];
 const only = values.only ? new Set(values.only.split(',')) : undefined;
 
@@ -52,6 +61,56 @@ const scriptOnly = [];
 const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer', 'accepted improvement']);
 /** @type {string[]} */
 const runDirs = [];
+let variantsChecked = 0;
+
+/**
+ * @param {string} code
+ * @param {'module'|'script'} [sourceType] the original's, for a variant
+ * @returns {{ ast: unknown, sourceType: 'module'|'script' }|undefined}
+ */
+const parseJs = (code, sourceType) => {
+  for (const type of sourceType ? [sourceType] : /** @type {const} */ (['module', 'script'])) {
+    try {
+      return { ast: espree.parse(code, { ecmaVersion: 'latest', range: true, sourceType: type }), sourceType: type };
+    } catch {}
+  }
+};
+/** @param {unknown} ast */
+const shapeOf = ast => JSON.stringify(ast, (key, value) => (['end', 'range', 'start'].includes(key) ? undefined : value));
+
+/**
+ * Every variant of the code with one expression in one or two pairs of parentheses whose
+ * syntax tree is the original's.
+ *
+ * @param {string} code
+ * @returns {string[]}
+ */
+const parenVariants = (code) => {
+  const parsed = parseJs(code);
+  if (!parsed) return [];
+  const shape = shapeOf(parsed.ast);
+  /** @type {Set<string>} */
+  const variants = new Set();
+  /** @param {unknown} node */
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child);
+      return;
+    }
+    const { range, type } = /** @type {{ range?: [number, number], type?: string }} */ (node);
+    if (range && type && (type.endsWith('Expression') || ['Identifier', 'Literal', 'TemplateLiteral'].includes(type))) {
+      for (const depth of [1, 2]) {
+        const variant = `${code.slice(0, range[0])}${'('.repeat(depth)}${code.slice(...range)}${')'.repeat(depth)}${code.slice(range[1])}`;
+        const reparsed = parseJs(variant, parsed.sourceType);
+        if (reparsed && shapeOf(reparsed.ast) === shape) variants.add(variant);
+      }
+    }
+    for (const [key, child] of Object.entries(node)) if (key !== 'range') visit(child);
+  };
+  visit(parsed.ast);
+  return [...variants];
+};
 
 for (const name of names) {
   const layer = layerNamed(name);
@@ -94,7 +153,7 @@ for (const name of names) {
   await mkdir(path.join(NATIVE_DIR, '.work/rule-tests'), { recursive: true });
   const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/rule-tests', `${name}-`));
   runDirs.push(workDir);
-  /** @type {Map<string, { id: string, kind: 'valid'|'invalid'|'divergence', index: number, code: string, expected?: { eslint: number, port: number } }>} */
+  /** @type {Map<string, { id: string, kind: 'valid'|'invalid'|'divergence'|'variant', index: number, code: string, expected?: { eslint: number, port: number } }>} */
   const written = new Map();
   for (const [id, test] of tests) {
     const port = byId.get(id);
@@ -105,6 +164,17 @@ for (const name of names) {
     const extension = globs.includes('**/*.js') ? '.js' : path.extname(globs[0] ?? '.js');
     for (const kind of /** @type {const} */ (['valid', 'invalid'])) {
       for (const [index, code] of test[kind].entries()) {
+        if (values.parens) {
+          const recorded = new Set(registry.filter(entry => entry.id === id).map(entry => entry.code.trim()));
+          for (const [number, variant] of parenVariants(code).entries()) {
+            if (recorded.has(variant.trim())) continue;
+            const file = path.join(workDir, id.replaceAll('/', '__'), `${kind}-${index + 1}-${number + 1}${extension}`);
+            await mkdir(path.dirname(file), { recursive: true });
+            await writeFile(file, variant.endsWith('\n') ? variant : `${variant}\n`);
+            written.set(file, { code: variant, id, index, kind: 'variant' });
+          }
+          continue;
+        }
         const file = path.join(workDir, id.replaceAll('/', '__'), `${kind}-${index + 1}${extension}`);
         await mkdir(path.dirname(file), { recursive: true });
         await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
@@ -114,7 +184,7 @@ for (const name of names) {
   }
   for (const [index, entry] of registry.entries()) {
     const port = byId.get(entry.id);
-    if (!port || (only && !only.has(entry.id))) continue;
+    if (!port || values.parens || (only && !only.has(entry.id))) continue;
     const rule = parseYaml(await readFile(path.join(layer.dir, port.file), 'utf8'));
     /** @type {string[]} */
     const globs = rule.files ?? ['**/*.js'];
@@ -133,17 +203,24 @@ for (const name of names) {
   const astGrep = await runAstGrep(files, new Map(ports.filter(port => rules.includes(port.eslint)).map(port => [port.id, port])), layer.dir);
 
   for (const [file, { code, expected, id, index, kind }] of written) {
-    const where = kind === 'divergence' ? `${name}/rule-divergences.yml [${index}] (${id})` : `${name}/rule-tests/${fileOf(id)} ${kind}[${index}]`;
+    const where = kind === 'divergence' ? `${name}/rule-divergences.yml [${index}] (${id})` : `${name}/rule-tests/${fileOf(id)} ${kind === 'variant' ? `a variant of a case (${index})` : `${kind}[${index}]`}`;
     const rule = byId.get(id)?.eslint ?? id;
     const relative = path.relative(path.resolve(NATIVE_DIR, '../..'), file);
+    if (kind === 'variant') {
+      variantsChecked++;
+      const fromEslint = linesOf(eslint.findings, rule, relative);
+      const fromAstGrep = linesOf(astGrep, rule, relative);
+      if (!eslint.unparsable.includes(file) && !eslint.unparsable.includes(relative) && fromEslint !== fromAstGrep) {
+        failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
+      }
+      continue;
+    }
     if (eslint.unparsable.includes(file) || eslint.unparsable.includes(relative)) {
       failures.push(`${where}: does not parse\n    ${code.trim().replaceAll('\n', '\n    ')}`);
       continue;
     }
-    /** @param {Map<string, Map<string, number>>} findings */
-    const lines = (findings) => [...(findings.get(rule) ?? new Map())].filter(([key]) => key.startsWith(`${relative}:`)).map(([key, count]) => `${key.slice(relative.length + 1)}×${count}`).toSorted().join(' ');
-    const fromEslint = lines(eslint.findings);
-    const fromAstGrep = lines(astGrep);
+    const fromEslint = linesOf(eslint.findings, rule, relative);
+    const fromAstGrep = linesOf(astGrep, rule, relative);
     if (eslint.commonjs.includes(file) || eslint.commonjs.includes(relative)) scriptOnly.push(where);
     if (kind === 'divergence') {
       divergences++;
@@ -162,11 +239,24 @@ for (const name of names) {
 
 for (const dir of runDirs) await rm(dir, { force: true, recursive: true });
 
+/**
+ * One rule's findings in one file, as `line×count` words.
+ *
+ * @param {Map<string, Map<string, number>>} findings
+ * @param {string} rule
+ * @param {string} relative
+ */
+function linesOf (findings, rule, relative) {
+  return [...(findings.get(rule) ?? new Map())].filter(([key]) => key.startsWith(`${relative}:`)).map(([key, count]) => `${key.slice(relative.length + 1)}×${count}`).toSorted().join(' ');
+}
+
 if (failures.length) {
   console.error(failures.join('\n'));
-  console.error(`\n${failures.length} problem(s) in the rule tests (${cases} cases checked against ESLint)`);
+  console.error(`\n${failures.length} problem(s) in the rule tests (${cases} ${values.parens ? 'variants' : 'cases'} checked against ESLint)`);
   process.exitCode = 1;
 } else {
-  console.log(`rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
+  console.log(values.parens
+    ? `parenthesis sweep agrees with ESLint: ${variantsChecked} variants`
+    : `rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
 }
 if (scriptOnly.length) console.log(`${scriptOnly.length} of them parse only as CommonJS scripts, where neostandard reports a parse error:\n  ${scriptOnly.join('\n  ')}`);
