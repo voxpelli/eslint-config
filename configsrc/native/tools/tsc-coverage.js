@@ -79,14 +79,16 @@ const neutralizeSuppressions = (/** @type {string} */ text) => text.replaceAll(/
 
 /**
  * @param {string[]} files
+ * @param {typeof MAPPING} [mapping]
+ * @param {{ diagnostics: number, mapped: number }} [stats] counts every diagnostic in the corpus files, and those with a mapped code
  * @returns {Promise<Map<string, Map<string, number>>>} rule -> "file:line" -> count
  */
-export async function runTsc (files) {
+export async function runTsc (files, mapping = MAPPING, stats) {
   const options = { ...BASE_OPTIONS };
-  for (const { compilerOptions } of Object.values(MAPPING)) Object.assign(options, compilerOptions);
+  for (const { compilerOptions } of Object.values(mapping)) Object.assign(options, compilerOptions);
   /** @type {Map<number, string[]>} */
   const byCode = new Map();
-  for (const [rule, { codes }] of Object.entries(MAPPING)) {
+  for (const [rule, { codes }] of Object.entries(mapping)) {
     for (const code of codes) byCode.set(code, [...(byCode.get(code) ?? []), rule]);
   }
   /** @type {Map<string, Map<string, number>>} */
@@ -107,12 +109,16 @@ export async function runTsc (files) {
       if (!source) continue;
       for (const diagnostic of [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]) {
         const rules = byCode.get(diagnostic.code);
+        if (stats) {
+          stats.diagnostics += 1;
+          if (rules) stats.mapped += 1;
+        }
         if (!rules || diagnostic.start === undefined) continue;
         const message = ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ');
         const line = source.getLineAndCharacterOfPosition(diagnostic.start).line + 1;
         const key = `${path.relative(REPO_ROOT, file)}:${line}`;
         for (const rule of rules) {
-          const filter = MAPPING[rule]?.messageFilter;
+          const filter = mapping[rule]?.messageFilter;
           if (filter && !filter.test(message)) continue;
           const perRule = findings.get(rule) ?? new Map();
           perRule.set(key, (perRule.get(key) ?? 0) + 1);
@@ -128,7 +134,7 @@ export async function runTsc (files) {
  * @param {Map<string, number>|undefined} eslint
  * @param {Map<string, number>|undefined} tsc
  */
-function compare (eslint = new Map(), tsc = new Map()) {
+export function compare (eslint = new Map(), tsc = new Map()) {
   let agree = 0;
   /** @type {string[]} */
   const eslintOnly = [];
@@ -166,7 +172,7 @@ export async function measure (name, files) {
  * @param {string} rule
  * @returns {'exact'|'covers'|'partial'|'none'|'untested'}
  */
-function statusFor (corpora, rule) {
+export function statusFor (corpora, rule) {
   const all = corpora.map(corpus => corpus.perRule[rule]);
   const eslintTotal = all.reduce((sum, r) => sum + (r?.eslint ?? 0), 0);
   if (eslintTotal === 0) return 'untested';
