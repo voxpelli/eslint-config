@@ -6,8 +6,8 @@
         "files": 38,
         "name": "fixtures"
       },
-      "agree": 383,
-      "eslint": 383,
+      "agree": 389,
+      "eslint": 389,
       "extra": [],
       "missed": []
     },
@@ -41,7 +41,7 @@
     "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
     "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
     "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
-    "fixtures/edge-no-undef.js": "sha256:914eef5524086778a87dc2b11e16ba47321ceb18176ba77cc5ec256896d5aec1",
+    "fixtures/edge-no-undef.js": "sha256:b1f72e2e849649207a9c38428a6e878ea20179596c9f899a1cede0a906ee9aa2",
     "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
     "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
     "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",
@@ -63,7 +63,7 @@
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "neostandard/globals.d.ts": "sha256:1bc6147b110fcf76d9e836cad32340f69db815afdcaa6c434a8281df05902a25",
-    "neostandard/no-undef.js": "sha256:0ba42f122f1b656297447f19cd7fa35b7c0f15872f501128e61bcd14b4746712",
+    "neostandard/no-undef.js": "sha256:fca81b6ff78afb19b7a186aec9db5bf7b5d15d8f51eed3cd7da2a3ea86124e84",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },

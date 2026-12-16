@@ -108,9 +108,44 @@ function isTypeofOperand (identifier) {
 }
 
 /**
- * Identifiers whose only declarations are bare identifiers: in JavaScript, tsc takes an expando
- * assignment (`name.x = …`) to an otherwise undeclared name as declaring it. At runtime it
- * declares nothing.
+ * The declaration kinds of JavaScript expando assignments: `name.x = …` (the identifier),
+ * `globalThis.name = …` and `globalThis['name'] = …` (the property access), a top-level
+ * `this.name = …` (the assignment) and `Object.defineProperty(globalThis, 'name', …)` (the call).
+ */
+const EXPANDO_KINDS = new Set([
+  ts.SyntaxKind.BinaryExpression,
+  ts.SyntaxKind.CallExpression,
+  ts.SyntaxKind.ElementAccessExpression,
+  ts.SyntaxKind.Identifier,
+  ts.SyntaxKind.PropertyAccessExpression,
+]);
+
+/**
+ * Whether an identifier reads a variable, rather than naming a property, a member, a label or an
+ * import or export alias: only those are what no-undef judges.
+ *
+ * @param {ts.Identifier} node
+ * @returns {boolean}
+ */
+function isValueReference (node) {
+  const { parent } = node;
+  if (!parent) return false;
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
+  if (ts.isQualifiedName(parent) && parent.right === node) return false;
+  if ((ts.isBindingElement(parent) || ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) && parent.propertyName === node) return false;
+  if (ts.isExportSpecifier(parent) || ts.isMetaProperty(parent)) return false;
+  if ((ts.isPropertyAssignment(parent) || ts.isPropertyDeclaration(parent) || ts.isMethodDeclaration(parent) || ts.isGetAccessorDeclaration(parent) || ts.isSetAccessorDeclaration(parent)) && parent.name === node) return false;
+  if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) return false;
+  return true;
+}
+
+/**
+ * Identifiers whose only "declarations" are JavaScript expando assignments, which declare nothing
+ * at runtime: `name.x = …` (declared by the identifier `name`) and `globalThis.name = …` (by the
+ * property access; tsc makes that a global for every file in the program, whatever
+ * moduleDetection says), and likewise a top-level `this.name = …` and
+ * `Object.defineProperty(globalThis, 'name', …)`. A shorthand property `{ name }` is judged by
+ * its value's symbol.
  *
  * @param {ts.SourceFile} source
  * @param {ts.TypeChecker} checker
@@ -122,9 +157,12 @@ function expandoOnly (source, checker, globals) {
   /** @type {ts.Identifier[]} */
   const found = [];
   const visit = (/** @type {ts.Node} */ node) => {
-    if (ts.isIdentifier(node) && !globals.has(node.text) && node.parent && !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node)) {
-      const declarations = checker.getSymbolAtLocation(node)?.declarations;
-      if (declarations?.length && declarations.every(declaration => ts.isIdentifier(declaration))) {
+    if (ts.isIdentifier(node) && !globals.has(node.text) && isValueReference(node)) {
+      const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+        ? checker.getShorthandAssignmentValueSymbol(node.parent)
+        : checker.getSymbolAtLocation(node);
+      const declarations = symbol?.declarations;
+      if (declarations?.length && declarations.every(declaration => EXPANDO_KINDS.has(declaration.kind))) {
         found.push(node);
       }
     }
