@@ -12,6 +12,127 @@
         "otherLine": 17,
         "sameLine": 204
       },
+      "otherLinePairs": [
+        {
+          "eslintLine": 45,
+          "file": "configsrc/native/fixtures/batch-e1.cjs",
+          "name": "redeclared_var",
+          "tscLine": 43,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 50,
+          "file": "configsrc/native/fixtures/batch-e1.cjs",
+          "name": "Object",
+          "tscLine": 49,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 54,
+          "file": "configsrc/native/fixtures/batch-e1.cjs",
+          "name": "Function",
+          "tscLine": 53,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 208,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "name": "camelAlias",
+          "tscLine": 207,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 247,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "name": "e",
+          "tscLine": 241,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 249,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "name": "e",
+          "tscLine": 247,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 252,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "name": "e",
+          "tscLine": 249,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 254,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "name": "notCaught",
+          "tscLine": 253,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 18,
+          "file": "configsrc/native/fixtures/batch-e2.cjs",
+          "name": "codeB",
+          "tscLine": 7,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 318,
+          "file": "configsrc/native/fixtures/batch-e2.js",
+          "name": "y",
+          "tscLine": 295,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 391,
+          "file": "configsrc/native/fixtures/batch-e2.js",
+          "name": "a",
+          "tscLine": 389,
+          "unambiguous": false
+        },
+        {
+          "eslintLine": 16,
+          "file": "configsrc/native/fixtures/edge-sparse.js",
+          "name": "a",
+          "tscLine": 15,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 16,
+          "file": "configsrc/native/fixtures/edge-sparse.js",
+          "name": "b",
+          "tscLine": 15,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 6,
+          "file": "configsrc/native/fixtures/edge-um2.js",
+          "name": "x",
+          "tscLine": 1,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 9,
+          "file": "configsrc/native/fixtures/edge-um2.js",
+          "name": "z",
+          "tscLine": 1,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 9,
+          "file": "configsrc/native/fixtures/scope.js",
+          "name": "basename",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 13,
+          "file": "configsrc/native/fixtures/script.cjs",
+          "name": "c",
+          "tscLine": 3,
+          "unambiguous": true
+        }
+      ],
       "tsc": 241,
       "tscOnly": [
         {
@@ -131,6 +252,190 @@
         "otherLine": 26,
         "sameLine": 92
       },
+      "otherLinePairs": [
+        {
+          "eslintLine": 18,
+          "file": "node_modules/ajv/lib/dotjs/const.js",
+          "name": "$schemaValue",
+          "tscLine": 13,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 18,
+          "file": "node_modules/ajv/lib/dotjs/enum.js",
+          "name": "$schemaValue",
+          "tscLine": 13,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 18,
+          "file": "node_modules/ajv/lib/dotjs/required.js",
+          "name": "$schemaValue",
+          "tscLine": 13,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 73,
+          "file": "node_modules/fast-glob/out/index.js",
+          "name": "posix",
+          "tscLine": 61,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 86,
+          "file": "node_modules/fast-glob/out/index.js",
+          "name": "win32",
+          "tscLine": 74,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 4,
+          "file": "node_modules/optionator/lib/help.js",
+          "name": "find",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 26,
+          "file": "node_modules/optionator/lib/help.js",
+          "name": "description",
+          "tscLine": 21,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 102,
+          "file": "node_modules/optionator/lib/help.js",
+          "name": "aliasSeparator",
+          "tscLine": 97,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 102,
+          "file": "node_modules/optionator/lib/help.js",
+          "name": "typeSeparator",
+          "tscLine": 97,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 5,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "id",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 5,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "compact",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 5,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "groupBy",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 5,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "isItNaN",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 5,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "Obj",
+          "tscLine": 3,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 197,
+          "file": "node_modules/optionator/lib/index.js",
+          "name": "e",
+          "tscLine": 184,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 24,
+          "file": "node_modules/optionator/lib/util.js",
+          "name": "distance",
+          "tscLine": 7,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 638,
+          "file": "node_modules/source-map-js/lib/source-map-consumer.js",
+          "name": "str",
+          "tscLine": 616,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 225,
+          "file": "node_modules/tsutils/util/control-flow.js",
+          "name": "SignatureEffect",
+          "tscLine": 221,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 13,
+          "file": "node_modules/tsutils/util/usage.js",
+          "name": "DeclarationDomain",
+          "tscLine": 6,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 22,
+          "file": "node_modules/tsutils/util/usage.js",
+          "name": "UsageDomain",
+          "tscLine": 14,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 282,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "VariableDeclarationKind",
+          "tscLine": 277,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 338,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "ScopeBoundary",
+          "tscLine": 331,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 345,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "ScopeBoundarySelector",
+          "tscLine": 339,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 692,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "SideEffectOptions",
+          "tscLine": 686,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 1026,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "AccessKind",
+          "tscLine": 1018,
+          "unambiguous": true
+        },
+        {
+          "eslintLine": 1255,
+          "file": "node_modules/tsutils/util/util.js",
+          "name": "ImportKind",
+          "tscLine": 1238,
+          "unambiguous": true
+        }
+      ],
       "tsc": 140,
       "tscOnly": [
         {

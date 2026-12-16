@@ -245,7 +245,8 @@ Each item is a requirement, with what would show it is met.
 1. ~~**Measure tsc** on neostandard's 16 scope and control-flow rules.~~ Measured
    ([experiment](../../../native/experiments/tsc/README.md)):
    - Exact on three rarely firing rules.
-   - Close on `no-unused-vars`: 364 of 367 ESLint findings, matched by name.
+   - Close on `no-unused-vars`, matched by name: 118 of 121 real findings, and 240 to 246 of 246
+     on the fixtures.
    - Partial or nothing on the rest, among them `prefer-const` (2,480 findings), which has no
      TypeScript diagnostic.
    - 96% of tsc's output on the real corpus was unrelated to these rules.

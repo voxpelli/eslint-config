@@ -41,8 +41,8 @@ they change earlier ADRs, and what is still open.
         share goes to the spike.
 
    - **Note (2026-12-16):** measured ([experiment](../../native/experiments/tsc/README.md)). tsc
-     is exact on three rarely firing rules and close on `no-unused-vars` (364 of 367 ESLint
-     findings, extras in named classes). It is partial on eight rules, and has no diagnostic for
+     is exact on three rarely firing rules and close on `no-unused-vars` (118 of 121 real
+     findings matched by name, extras in named classes). It is partial on eight rules, and has no diagnostic for
      `prefer-const`, the rule that fires most. Work proceeds on the second way forward: tsc owns
      rules only in layers that already type-check, and neostandard's share goes to the spike.
      The maintainer can still reverse this.

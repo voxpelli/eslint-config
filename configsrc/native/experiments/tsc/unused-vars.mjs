@@ -111,6 +111,10 @@ async function measure (name, files) {
   }
   let sameLine = 0;
   let otherLine = 0;
+  /** @type {Array<{ eslintLine: number, file: string, name: string, tscLine: number, unambiguous: boolean }>} */
+  const otherLinePairs = [];
+  /** @param {string} file @param {string} binding */
+  const countIn = (file, binding) => eslint.found.filter(item => item.file === file && item.name === binding).length + tsc.filter(item => item.file === file && item.name === binding).length;
   /** @type {typeof tsc} */
   const tscOnly = [];
   /** @type {Set<string>} */
@@ -127,8 +131,12 @@ async function measure (name, files) {
     }
     const index = Math.max(0, candidates.findIndex(candidate => candidate.line === item.line));
     const [match] = candidates.splice(index, 1);
-    if (match?.line === item.line) sameLine += 1;
-    else otherLine += 1;
+    if (match?.line === item.line) {
+      sameLine += 1;
+    } else if (match) {
+      otherLine += 1;
+      otherLinePairs.push({ eslintLine: match.line, file: item.file, name: item.name, tscLine: item.line, unambiguous: countIn(item.file, item.name) === 2 });
+    }
   }
   // A "1 of these are all unused" diagnostic stands for every ESLint finding on its line.
   let byAllOf = 0;
@@ -148,6 +156,7 @@ async function measure (name, files) {
     eslint: eslint.found.length,
     eslintOnly,
     matched: { byAllOf, otherLine, sameLine },
+    otherLinePairs,
     tsc: tsc.length,
     tscOnly: tscOnly.map(item => ({ ...item, 'class': tscClass(item) })),
     tscOnlyByClass,

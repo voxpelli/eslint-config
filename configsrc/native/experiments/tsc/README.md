@@ -97,6 +97,7 @@ every ESLint finding on its line.
 | matched on another line | 17 | 26 |
 | matched by a whole-list diagnostic | 25 | 0 |
 | **missed by tsc** | **0** | **3** |
+| different-line matches whose name occurs more than once in the file | 6 of 17 | 0 of 26 |
 | extra in tsc: JSDoc `@import` and type comments | 0 | 16 |
 | extra in tsc: private class members | 3 | 1 |
 | extra in tsc: other | 7 | 4 |
@@ -109,7 +110,7 @@ every ESLint finding on its line.
     of the binding (3);
   - `this.x = 1` in a function (1), and four lines not classified.
 
-So tsc finds 364 of ESLint's 367 unused variables. Its extras fall into a few named classes, the
+So tsc finds 118 of the 121 unused variables on the real corpus, where every different-line match pairs the only binding of that name in its file. On the fixtures, 6 matches pair a name that occurs more than once in the file and may be two different bindings, so tsc finds between 240 and 246 of 246. Its extras fall into a few named classes, the
 largest of which (unused JSDoc imports) are arguably findings neostandard would want. This is
 the one residual rule where tsc meets ADR 0021's documented-approximation bar. It is measured
 against neostandard's options only, not voxpelli's.
