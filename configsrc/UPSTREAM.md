@@ -22,6 +22,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U12](#u12-ast-grep-global-utilities-cannot-see-the-callers-metavariables) | ast-grep | A global utility cannot see the calling rule's metavariables; parameterized utilities (0.42) are the designed answer but are marked experimental | Yes: the shadow guard is copied into each port by `native/tools/shadow-guard.js` | Behaves so in 0.51.4 (latest) | No; by design (ast-grep/ast-grep#1994) |
 | [U13](#u13-typescript-checkjs-ts2300-duplicate-identifier-on-const-x--require-in-sibling-blocks) | TypeScript | TS2300 "duplicate identifier" for `const x = require()` in sibling blocks of a JavaScript file | Yes: TS2300 owns no rule here | Behaves so in 6.0.3 | Possibly microsoft/TypeScript#45223 (not confirmed) |
 | [U14](#u14-typescript-checkjs-selfx--declares-an-otherwise-undeclared-self) | TypeScript | In JavaScript, `self.x = …` makes an undeclared `self` resolve, so no "cannot find name" | Yes: the no-undef checker reports expando-only names | Behaves so in 6.0.3 | None found |
+| [U15](#u15-neostandard-parses-cjs-files-as-modules) | neostandard | `neostandard/base` sets `sourceType: 'module'` with no `files`, so `.cjs` files, which Node.js runs as sloppy scripts, are linted in strict mode; a sloppy-only `.cjs` file does not parse | Yes: `no-lone-blocks--script` follows runtime, not ESLint, on `.cjs` files that parse as modules | Behaves so in 0.14.1 | None found; neostandard#130 is related |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -370,6 +371,29 @@ ReferenceError where `self` is undefined. It also holds with `moduleDetection: f
 
 **Effect here:** `native/neostandard/no-undef.js` reports names whose only declarations are bare
 identifiers (and that the globals file does not declare); fixture `edge-no-undef.js` covers it.
+
+## U15: neostandard parses `.cjs` files as modules
+
+**Found:** 2026-12-16, writing ast-grep rule tests checked against ESLint.
+**Status:** logged here only. Nothing filed.
+
+`neostandard/base` sets `languageOptions.sourceType: 'module'` in a config object with no
+`files`, which overrides ESLint's own default of `commonjs` for `**/*.cjs`. ESLint therefore
+lints a `.cjs` file in strict mode, while Node.js runs it as a sloppy CommonJS script. Two
+effects: a `.cjs` file using sloppy-only syntax (`with`, `017`) fails to parse, and rules whose
+result depends on strictness follow module semantics. `no-lone-blocks` is one: in strict code a
+function declaration is block-scoped and protects its block, so ESLint passes
+`{ function f () {} f() }` in a `.cjs` file, where at runtime the block is redundant.
+
+**Existing upstream reports (searched 2026-12-16, read-only):** none found. neostandard#130 (use
+Node.js's ESM globals for ES modules) is related: both are about telling module and script files
+apart.
+
+**Effect here:** the differential lints every file as a module and retries a file that fails to
+parse as a CommonJS script, so it measures `.cjs` files only where they need script semantics.
+`no-lone-blocks--script` treats every `.cjs` file as a script, which matches Node.js but not
+ESLint on `.cjs` files that also parse as modules. Its rule test uses sloppy-only syntax, and the
+difference awaits an intent verdict (ADR 0022 point 4).
 
 ---
 
