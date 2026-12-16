@@ -183,13 +183,13 @@ node native/experiments/tsc/challenge.mjs --out native/experiments/tsc/challenge
   - The extras are almost all names in JSDoc types, which ESLint's `no-undef` never reads.
     They share TS2304 with real findings, so owning the rule needs a position filter.
   - The 17 extras in code, all read (the same 17 in both setups):
-    - 12 are css-tree lines calling a bare `hasOwnProperty.call(…)`. ESLint's `no-undef` never
-      reports names the global object inherits from `Object.prototype` (`hasOwnProperty`,
-      `toString`, `constructor`; checked with an empty globals list), and they do resolve at
-      runtime. tsc reports them.
-    - 4 are `typeof`-guarded test-runner names in ESLint's RuleTester (`it`, `describe`), which
-      neostandard exempts with `typeof: false`.
-    - 1 is webpack's `__non_webpack_require__`, behind a `typeof` check of another name.
+    - 12 are css-tree lines calling a bare `hasOwnProperty.call(…)`. ESLint lists
+      `hasOwnProperty`, `isPrototypeOf` and `propertyIsEnumerable` among its ES5 builtin globals
+      (`conf/globals.js`), so its `no-undef` accepts them, and they resolve at runtime. tsc
+      reports them.
+    - 4 are `typeof` operands in ESLint's RuleTester (`it`, `describe`), which neostandard
+      exempts with `typeof: false`.
+    - 1 is webpack's `__webpack_require__`, the operand of a `typeof`.
 - **`lib.dom` was a small part of the reason.** 10 of the 19 remaining real misses in the
   original setup are `self`, which `lib.dom` declares and neostandard does not. Swapping
   `lib.dom` for neostandard's own globals moved misses from 19 to 13, and not at all on
@@ -235,25 +235,31 @@ or **moot** (code neostandard already forbids). Checked against each rule's purp
 
 | Rule | Class | Intent of the rule | Verdict |
 |---|---|---|---|
-| `no-undef` | bare `hasOwnProperty` (12 real) | catch names that throw a ReferenceError; ESLint lists `hasOwnProperty`, `isPrototypeOf` and `propertyIsEnumerable` as ES5 globals on purpose, and they resolve | match ESLint: declare them |
-| `no-undef` | `typeof x` operands (5 real) | neostandard sets `typeof: false`: probing a global is not using it | match ESLint: filter |
-| `no-undef` | names in JSDoc types (1,784 on `var`-free files) | outside the rule; voxpelli turns `jsdoc/no-undefined-types` off | policy: filter in neostandard-native |
-| `no-undef` | `self` not reported (6 real) | neostandard does not declare `self`; cause in tsc not established | match ESLint: open |
+| `no-undef` | bare `hasOwnProperty` (12 real) | catch names that throw a ReferenceError; ESLint lists `hasOwnProperty`, `isPrototypeOf` and `propertyIsEnumerable` as ES5 globals on purpose, and they resolve | match ESLint: declared (ADR 0022) |
+| `no-undef` | `typeof x` operands (5 real: `it`, `describe` and webpack's `__webpack_require__`) | neostandard sets `typeof: false`: probing a global is not using it | match ESLint: filtered (ADR 0022) |
+| `no-undef` | names in JSDoc types (1,784 on `var`-free files) | outside the rule; voxpelli turns `jsdoc/no-undefined-types` off | policy: filtered in neostandard-native (ADR 0022) |
+| `no-undef` | `self` not reported (6 real) | neostandard does not declare `self`; in JavaScript, tsc takes `self.x = …` as declaring it | engine defect, worked around (ADR 0022) |
 | `no-redeclare` | `const x = require()` in sibling blocks, TS2300 (104) | not a redeclaration in JavaScript | engine defect |
 | `no-redeclare`, `no-use-before-define` | `var` cases | | moot under `no-var` |
 | `no-use-before-define` | `(async () => u6)(); const u6 = 1` (spike fixture) | catch reads in the temporal dead zone; this one throws, but `variables: false` lets ESLint pass it | improvement |
-| `no-use-before-define` | parameter default reading a later parameter (spike fixture) | the same; tsc reports it as TS2373, which the mapping lacks | match ESLint: add the code |
+| `no-use-before-define` | parameter default reading a later parameter (spike fixture) | the same; tsc reports it as TS2373 (checked), which the mapping lacks | match ESLint: add the code |
 | `no-fallthrough` | "falls through" comments (21 real) | the author's explicit opt-out | policy: a suppression to migrate, not a mismatch |
 | `no-fallthrough` | empty clause after a blank line (22 real) | catch a forgotten `break`; an empty clause has none to forget | policy: candidate improvement |
 | `no-unreachable` | `catch` after a `try` that cannot throw (11 fixture lines, 0 real) | dead code | match ESLint: a documented miss |
 | `no-unreachable` | `if (x && false) a()` (2 fixture lines) | dead code; neostandard's `no-constant-condition` already reports the condition | moot: double reporting |
 | `constructor-super` | `this` before `super()` (1 fixture line) | `no-this-before-super` already reports it | moot: double reporting |
 | `no-func-assign` | Babel helpers that replace themselves (17 real) | catch accidental overwrites; these are deliberate | match ESLint: low value |
-| `no-unused-vars` | `_`-prefixed destructured names (3 real) | neostandard sets no ignore pattern, so they count | match ESLint: filter |
+| `no-unused-vars` | `_`-prefixed destructured names (3 real, tsc misses) | neostandard sets no ignore pattern, so they count | match ESLint: a documented miss |
 | `no-unused-vars` | unused private members, unused JSDoc imports | dead code; neostandard does not enable `no-unused-private-class-members` | policy: candidate improvement |
 
 Not yet read: the 5 unclassified `no-unreachable` fixture lines and the 2 `constructor-super`
 misses in source-map.
+
+### Outcome
+
+The maintainer decided that tsc owns `no-undef` in neostandard-native. The owner is a checker
+filtered by these verdicts, `native/neostandard/no-undef.js`, and it is exact on both corpora
+([ADR 0022](../../../docs/adr/0022-tsc-owns-no-undef.md)).
 
 ### The corrected sentence
 

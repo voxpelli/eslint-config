@@ -46,7 +46,7 @@ Moving fully past ESLint needs three things this setup does not have yet:
 
 | Distribution | Rules | ast-grep | dprint | tsc | Still ESLint |
 |---|---|---|---|---|---|
-| neostandard-native | 154 | 89 | 32 | 0 | 33 |
+| neostandard-native | 154 | 89 | 32 | 1 | 32 |
 | voxpelli-nostyle-native | 563 | 75 | 0 | 7 | 481 |
 | voxpelli-native | 615 | 85 | 32 | 7 | 491 |
 
