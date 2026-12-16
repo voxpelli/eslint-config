@@ -10,6 +10,14 @@ var my_block = 1
   var my_block = 2
 }
 export { my_block }
+export const camelArrow = my_one => {
+  var my_one
+  return my_one
+}
+export function camelDefault (a = my_def) {
+  var my_def
+  return a
+}
 export function camelLetBlock (my_arg) {
   if (my_arg) {
     let my_arg = 1 // a new variable in the block: reported
@@ -31,6 +39,10 @@ export function outerArrow (err) {
 // n/no-path-concat: a parameter named __dirname is not the module global.
 export function pathParam (__dirname) {
   return __dirname + '/x'
+}
+
+export function pathTop () {
+  return __filename + '/y'
 }
 
 // no-ex-assign: a default value or computed key in a destructuring target is a read.

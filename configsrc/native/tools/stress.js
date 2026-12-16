@@ -4,7 +4,7 @@
 // and `nthChild` cost time in proportion to a node's siblings, and constraints are checked only
 // after the whole rule has matched (UPSTREAM.md U10). Each port is scanned alone (its distribution's sgconfig.yml, filtered to the port's rule ids) over generated
 // files of 5,000 to 10,000 siblings (array elements, arguments, object properties, statements,
-// switch cases, class members), one per line so the report's own cost stays out of the
+// switch cases, class members, underscored var declarations), one per line so the report's own cost stays out of the
 // measurement (UPSTREAM.md U11). A port over the budget fails the run.
 //
 //   node native/tools/stress.js [--budget 2000] [--rules id,id]
@@ -33,6 +33,14 @@ const EXCEPTIONS = {
     budget: 15_000,
     reason: 'compares each case with every earlier case (`follows` to the start of the switch); quadratic in the number of cases, which ESLint avoids with a hash set',
   },
+  'neostandard/camelcase on vars.js': {
+    budget: 40_000,
+    reason: 'searches the earlier statements of its scope for each underscored var, since ESLint reports a redeclared name once; quadratic in the number of var declarations in one scope, which ESLint avoids with its scope manager (about 19 s; 17 s before nested blocks, parameters and functions were searched too)',
+  },
+  'neostandard/camelcase on vars-in-function.js': {
+    budget: 60_000,
+    reason: 'as on vars.js, and each earlier if statement is searched for a nested var (about 38 s; 11 s before nested blocks were searched)',
+  },
 };
 
 /** @param {(index: number) => string} item */
@@ -50,6 +58,9 @@ const FILES = {
   'members.js': `export class A {\n${many(index => `  m${index} () { return this }`).join('\n')}\n}\n`,
   'object.js': `export default {\n${many(index => `  k${index}: v${index}`).join(',\n')}\n}\n`,
   'statements.js': `${many(index => `x${index} = y${index}\nif (a) b()`).join('\n')}\n`,
+  // Underscored var declarations, each redeclared once: camelcase's redeclaration search.
+  'vars.js': `${many(index => `var my_v${index} = my_w\nvar my_v${index}`).join('\n')}\n`,
+  'vars-in-function.js': `export function f (my_p) {\n${many(index => `  var my_v${index} = my_p\n  if (my_p) { var my_v${index} }`).join('\n')}\n}\n`,
 };
 
 const { values } = parseArgs({ options: { budget: { 'default': '2000', type: 'string' }, rules: { type: 'string' } } });

@@ -7,6 +7,9 @@ function evalVar () {
   var eval = function () {}
   return eval('2')
 }
+function evalMember (window) {
+  return window.eval('4')
+}
 const evalGlobal = eval('3')
 
-module.exports = { evalParam, evalVar, evalGlobal }
+module.exports = { evalParam, evalVar, evalMember, evalGlobal }

@@ -740,7 +740,7 @@
       ],
       "owner": "ast-grep",
       "rule": "camelcase",
-      "knownGaps": "neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false, ignoreImports false, allow [\"^UNSAFE_\"]. Reported where ESLint reports, without scope analysis: every underscored identifier that is a binding (variable, function, class, parameter, catch parameter, import binding), a reference, a label, or an export name; never property names (member access, object keys, methods, class fields). References are skipped, like ESLint, when they are a call or new callee or direct argument, or the right side of a default value. A var that redeclares a name is not reported, as ESLint reports only the first declaration: after a var of the same declaration or of an earlier statement in an enclosing statement list, a parameter of the nearest function, or a function declaration (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is searched syntactically; names declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters (\\p{Ll}, \\p{Lt}) for toUpperCase()."
+      "knownGaps": "neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false, ignoreImports false, allow [\"^UNSAFE_\"]. Reported where ESLint reports, without scope analysis: every underscored identifier that is a binding (variable, function, class, parameter, catch parameter, import binding), a reference, a label, or an export name; never property names (member access, object keys, methods, class fields). References are skipped, like ESLint, when they are a call or new callee or direct argument, or the right side of a default value. A var that redeclares a name is not reported, as ESLint reports only the first declaration: after a var of the same declaration or of an earlier statement in an enclosing statement list, a parameter of the nearest function (a default value does not count), or a function declaration; a function declaration after such a var or function is skipped too (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is searched syntactically, and a name read deeper inside a parameter default (f(my_x)) counts as a parameter; names declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters (\\p{Ll}, \\p{Lt}) for toUpperCase()."
     },
     {
       "candidates": [
@@ -1060,7 +1060,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-eval",
-      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs)."
+      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). In the member form, a locally bound globalThis, window, global or self is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js)."
     },
     {
       "candidates": [],
@@ -1616,7 +1616,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-useless-call",
-      "knownGaps": "Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined. Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually (ESLint also accepts `void` expressions and resolves undefined via scope); `this` equality is textual, not token-based."
+      "knownGaps": "Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined. Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality is textual, not token-based."
     },
     {
       "candidates": [],

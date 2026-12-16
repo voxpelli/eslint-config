@@ -7,7 +7,7 @@ note: >-
   Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object
   (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined.
   Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually
-  (ESLint also accepts `void` expressions and resolves undefined via scope); `this` equality
+  (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality
   is textual, not token-based.
 url: https://eslint.org/docs/latest/rules/no-useless-call
 metadata: { eslint: no-useless-call }

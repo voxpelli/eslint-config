@@ -396,7 +396,6 @@ utils:
 rule:
   kind: variable_declarator
   all:
-    - not: { matches: shadowed-undefined }
     - has:
         field: value
         any:
@@ -410,3 +409,5 @@ rule:
           - kind: variable_declaration
           - kind: lexical_declaration
             has: { field: kind, regex: '^let$' }
+    # Last: the guard walks the enclosing scopes, so it runs only for a match.
+    - not: { matches: shadowed-undefined }

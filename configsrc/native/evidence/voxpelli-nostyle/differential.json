@@ -1,9 +1,9 @@
 {
   "corpora": [
     {
-      "digest": "sha256:4337bb0ff1f83354bc97580eecb40331620fa76783ad745cb3bf33af460c4566",
+      "digest": "sha256:c633a5fea24c3aa8769c7257ec667c044a77576905a0ddaf7bcebe068c6223f7",
       "excludedUnparsable": 0,
-      "files": 36,
+      "files": 37,
       "name": "fixtures",
       "perRule": {
         "object-shorthand": {
@@ -49,12 +49,13 @@
     "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
     "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
     "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
-    "fixtures/edge-scope-notes.cjs": "sha256:f82a571fe30ceb6318ddcd10b12a8c3d1f07171c6e7962b53235b91ed74cb9ef",
-    "fixtures/edge-scope-notes.js": "sha256:0ea6cd5b4acad758e71d651314652532acd2b4a3367177d4fc896790f37eef99",
+    "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
+    "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
+    "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",
     "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
     "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
     "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
-    "fixtures/edge-shadowed-eval.cjs": "sha256:8235e023cf821722d50d5438e09b2487ca4b4a54d0ff3af90c79dac7c6f8204f",
+    "fixtures/edge-shadowed-eval.cjs": "sha256:89078a94dba654b4529af5c6bb310c5663a1cdc2691d5df131dd4c20fab2ce40",
     "fixtures/edge-shadowed-names.cjs": "sha256:588930500ca0d71d004e4d918fe8cbc95b71014e85df5f9b5d800ff5b9af070a",
     "fixtures/edge-shadowed-names.js": "sha256:402c77f4dbbc14f9df6f8eee2e979263804f70161f4841f9c04dccdcebe9748b",
     "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",

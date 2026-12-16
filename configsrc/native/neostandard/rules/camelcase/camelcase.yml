@@ -12,9 +12,11 @@ note: >-
   skipped, like ESLint, when they are a call or new callee or direct argument, or the right
   side of a default value. A var that redeclares a name is not reported, as ESLint reports
   only the first declaration: after a var of the same declaration or of an earlier statement
-  in an enclosing statement list, a parameter of the nearest function, or a function
-  declaration (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is
-  searched syntactically; names
+  in an enclosing statement list, a parameter of the nearest function (a default value does
+  not count), or a function declaration; a function declaration after such a var or function
+  is skipped too (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is
+  searched syntactically, and a name read deeper inside a parameter default (f(my_x)) counts
+  as a parameter; names
   declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters
   (\p{Ll}, \p{Lt}) for toUpperCase().
 url: https://eslint.org/docs/latest/rules/camelcase
@@ -90,7 +92,9 @@ utils:
         has: { field: name, pattern: $N }
       - kind: variable_declaration
         has: { kind: variable_declarator, has: { field: name, pattern: $N } }
-      - has:
+      # Only a statement with a body can hold a nested var: check the kind before searching it.
+      - any: [{ kind: statement_block }, { kind: if_statement }, { kind: for_statement }, { kind: for_in_statement }, { kind: while_statement }, { kind: do_statement }, { kind: try_statement }, { kind: switch_statement }, { kind: labeled_statement }]
+        has:
           stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
           kind: variable_declaration
           has: { kind: variable_declarator, has: { field: name, pattern: $N } }
@@ -110,34 +114,42 @@ rule:
     - not:
         all:
           - pattern: $N
-          - inside:
-              kind: variable_declarator
-              field: name
-              any:
-                - follows:
-                    stopBy: end
-                    kind: variable_declarator
-                    has: { field: name, pattern: $N }
-                - inside:
-                    kind: variable_declaration
-                    follows:
-                      stopBy: end
-                      kind: variable_declaration
-                      has: { kind: variable_declarator, has: { field: name, pattern: $N } }
-                # ... and when it is a var and a parameter of the nearest function declares it
-                # (a let or const in a nested block is a new variable),
-                - inside:
-                    kind: variable_declaration
-                    inside:
-                      stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
-                      any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }]
-                      has: { field: parameters, has: { stopBy: end, kind: identifier, pattern: $N } }
-                # or an earlier statement of an enclosing statement list (up to the nearest
-                # function) declares it with var or as a function.
-                - inside:
-                    kind: variable_declaration
-                    any:
-                      - follows: { stopBy: end, matches: declares-name }
-                      - inside:
+          # A function declaration after an earlier var or function of the same name, likewise.
+          - any:
+              - inside:
+                  kind: function_declaration
+                  field: name
+                  any:
+                    - follows: { stopBy: end, matches: declares-name }
+                    - inside:
+                        stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                        follows: { stopBy: end, matches: declares-name }
+              - inside:
+                  kind: variable_declarator
+                  field: name
+                  any:
+                    - follows:
+                        stopBy: end
+                        kind: variable_declarator
+                        has: { field: name, pattern: $N }
+                    # ... and when it is a var and a parameter of the nearest function declares it
+                    # (a let or const in a nested block is a new variable),
+                    - inside:
+                        kind: variable_declaration
+                        inside:
                           stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
-                          follows: { stopBy: end, matches: declares-name }
+                          all:
+                            - any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }]
+                            - any:
+                                # a single arrow parameter is the field "parameter"
+                                - has: { field: parameter, kind: identifier, pattern: $N }
+                                - has: { field: parameters, has: { stopBy: end, kind: identifier, pattern: $N, not: { matches: default-value } } }
+                    # or an earlier statement of an enclosing statement list (up to the nearest
+                    # function) declares it with var or as a function.
+                    - inside:
+                        kind: variable_declaration
+                        any:
+                          - follows: { stopBy: end, matches: declares-name }
+                          - inside:
+                              stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                              follows: { stopBy: end, matches: declares-name }
