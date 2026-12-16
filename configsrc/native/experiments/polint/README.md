@@ -32,8 +32,16 @@ Other observations, all measured here:
   differential, so polint silently analysing files ESLint rejects is not measured here.
 - **A rule pack inside `node_modules` works:** `[rules] paths = ["node_modules/fake-preset/rules"]`
   ran. polint compiles the pack with cargo in the consumer's checkout.
-- **Costs:** `cargo install polint --locked` took 3 min 36 s and produced a 36 MB binary. The pack
-  builds in about 25 s once polint's SDK is compiled. A check over the 5,211 files in scope took about 2 min per
+- **Costs:** the CLI was built from source with `cargo install polint --locked`, the first install
+  line in polint's README: 3 min 36 s for a 36 MB binary. That was the heaviest route, not a
+  requirement. It also compiled the Go frontend this corpus never uses (`--no-default-features
+  --features lang-typescript` leaves it out), and polint publishes checksummed prebuilt CLIs for
+  Linux and macOS on x86_64 and aarch64 (`scripts/install.sh`, and an `oaiz-io/polint` GitHub
+  Action that falls back to cargo only when an asset is missing); there is no Windows build or npm
+  package (read, not measured). The rule pack is the part no install route avoids: every pack,
+  even a configuration-driven one such as upstream's `examples/config-denied-literal`, is a Rust
+  crate compiled with cargo. Ours already uses the thin `sdk` feature, so it does not rebuild the
+  engine or parsers; it builds in about 25 s once polint's SDK is compiled. A check over the 5,211 files in scope took about 2 min per
   run, with or without its cache (the first run also rebuilt the pack), and left a 1.6 GB
   `.polint/cache` for this corpus. Of the 5,232 copied files, 21 fell outside polint's default
   workspace (it excludes `vendor/` and `target/`). `polint init` writes a `rust-toolchain.toml`
@@ -48,15 +56,15 @@ Other observations, all measured here:
   exact here. But polint exposes no syntax tree,
   so a port that also needs shape (`new Array(1, 2)` has two arguments, `Boolean(x)` is in a test
   position) cannot move to it alone.
-- **It does not fit a shared preset.** Every consumer would need Rust 1.95 or newer and a cargo
-  build, and a cache that reached 1.6 GB for this 5,211-file corpus. Upstream lists prebuilt packs only as a research plan.
+- **It does not fit a shared preset.** A prebuilt CLI removes the 3.5-minute build, but every
+  consumer would still need Rust 1.95 or newer and a cargo build of the pack, and a cache that reached 1.6 GB for this 5,211-file corpus. Upstream lists prebuilt packs only as a research plan.
 - **Its own scope is different.** polint says it is not an ESLint replacement and ships no rules;
   it is for policy only one repository knows. That role it could fill next to any linter.
 
 ## Reproduce
 
 ```bash
-cargo install polint --locked --root <scratch>/bin
+cargo install polint --locked --root <scratch>/bin   # what was run; the prebuilt CLI is lighter
 ```
 
 Then, in a scratch directory: `git init`, copy `polint.toml` to `.polint.toml` and `rules/` to

@@ -94,8 +94,9 @@ replacement has to match.
 `no-redeclare` reports `catch (e) { var e }`, which Annex B allows, because the facts do not tell a
 catch parameter from a function parameter.
 
-It would make the copied shadow guard unnecessary for ports that need only scope plus a name. But
-each consumer would compile a Rust pack with cargo (Rust 1.95 or newer) and keep a cache (1.6 GB
+It would make the copied shadow guard unnecessary for ports that need only scope plus a name. The
+CLI ships prebuilt for Linux and macOS (we built it from source, the heavier route), but each
+consumer would still compile the Rust rule pack with cargo (Rust 1.95 or newer) and keep a cache (1.6 GB
 for our 5,211-file corpus),
 and polint has no syntax tree for ports that also need shape. Its fit is repository policy, which
 is its stated purpose, not a preset that replaces ESLint.
