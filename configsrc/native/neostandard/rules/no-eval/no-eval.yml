@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: eval can be harmful.
 note: >-
-  Unlike ESLint, this does not check whether eval is shadowed.
+  A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs).
 url: https://eslint.org/docs/latest/rules/no-eval
 metadata: { eslint: no-eval }
 rule:

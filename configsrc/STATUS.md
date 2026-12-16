@@ -189,8 +189,17 @@ node kind); `accessor-pairs` did not pair `'x'` with `x`; `no-global-assign` tre
 `for (const X of ...)` as a write to the global; and `no-extra-boolean-cast` reported a locally
 shadowed `Boolean`. All five are fixed and exact again on fixtures and the real corpus. So
 "exact" was weaker than this table implied, and it still means exact on the measured corpus only:
-other ports list gaps in their notes that no fixture exercises yet (for example
-`no-array-constructor` and `n/no-path-concat`, which do not check shadowing).
+other ports list gaps in their notes that no fixture exercised.
+
+A first audit of those notes (fixtures `edge-shadowed-names.js`, `.cjs` and
+`edge-shadowed-eval.cjs`) covered the eight ports whose notes said they ignore a shadowed
+global. Six really did differ from ESLint: `no-array-constructor`, `no-new-native-nonconstructor`,
+`prefer-regex-literals`, `no-async-promise-executor`, `no-extend-native` and `no-undef-init`. They
+now use the shadow guard and are exact again on fixtures and the real corpus. Two notes were
+wrong: ESLint reports a direct `eval(...)` call even when `eval` is a local binding, and
+`no-useless-call` already agreed. Still unmeasured: the syntactic scope approximations in
+`camelcase`, `n/handle-callback-err`, `n/no-path-concat` and `no-ex-assign`, and the guard's
+own gap, `/* global */` comments.
 
 With the same fixtures, four candidates became exact and moved to `rules/`: `no-sparse-arrays`
 (one report per hole, from the comma tokens), `no-new-func` and `no-new-wrappers` (with the
@@ -230,7 +239,7 @@ engines in `test/unit/adapters.test.js`.
 | Decide generator and yield star spacing: keep neostandard's `function *` and accept that dprint's output fails it, or let dprint win | 📝 [UPSTREAM.md U8](UPSTREAM.md#u8-dprint-has-no-option-for-generator-and-yield-star-spacing), maintainer's decision |
 | A `standard`-style runner for the native distributions: one command that runs dprint, ast-grep (with `--json=stream`), tsc and the residual ESLint and prints one report. It would also choose ast-grep's output, whose default report is slow on many findings in one long line (UPSTREAM.md U11). Not ConfigSrc's core, which has no task runner (RFC-C §01). Prior art, read in its README only: polylint's `poly`, one `poly.toml` driving ruff, oxlint, biome and others as downloaded components | 📝 proposal, not built |
 | Share the shadow guard through a parameterized ast-grep utility instead of generated copies. Works on 0.51.4 (checked), but experimental upstream and turns off kind-based pruning | 📝 [UPSTREAM.md U12](UPSTREAM.md#u12-ast-grep-global-utilities-cannot-see-the-callers-metavariables) |
-| Audit the ports whose notes list gaps no fixture exercises (shadowing in `no-array-constructor`, `n/no-path-concat` and others) by adding those cases as fixtures | 📝 maintainer's call: each gap found moves a rule back to ESLint or needs a fix |
+| Audit the ports whose notes list gaps no fixture exercises, by adding those cases as fixtures | 🔶 started: the eight shadowed-global notes are measured, six ports fixed (see above). Left: `camelcase`, `n/handle-callback-err`, `n/no-path-concat`, `no-ex-assign`. Each gap found needs a fix or moves a rule back to ESLint |
 | [polint](https://github.com/oaiz-io/polint) 0.6.2 as a scope engine for residual rules. **Read in its docs and source, not run** (installing it was not approved this session). Its Oxc-based facts include exact local symbols and references with read, write and call kinds, and unresolved root references. That is the scope analysis the ast-grep ports fake with the copied shadow guard. Plausible fits: `no-const-assign`, `no-class-assign`, `no-func-assign`, `no-import-assign`, `no-redeclare` and the shadowing in `no-global-assign`-style ports; `no-undef` only if the rule carries its own globals list, because its source shows no handling of `/* global */` comments and no environment lists. Doubtful: `no-unused-vars` (options, exports), `no-use-before-define`, `prefer-const` (needs declaration-site detail). Out of reach: `no-unreachable`, `constructor-super` and `no-fallthrough` (no public control-flow facts), the regex rules, the layout rules. Against it: rule packs are Rust crates under the repository's `[rules] paths`, compiled by cargo in each consumer's checkout (Rust 1.95 or newer), so a shared preset would make every consumer compile Rust; prebuilt pack artifacts are only a research plan upstream. It is pre-1.0 with an SDK that may change in minor versions, ships no rules, and calls itself not an ESLint replacement. Worth borrowing whatever happens: precision and resolution status reported as data, and a capability diagnostic instead of running on placeholder facts | 📝 lead only. Ownership would need the differential (ADR 0010) |
 | Engine leads for the residual rules, from the engines research (scratch measurements, **not** in our harness unless marked): `@stylistic/no-tabs` exact by a per-line text check (635/635 after formatting; needs a new engine); `unicode-bom` by dprint (verified behaviour, but no BOM in the corpus); tsc refinements (filter TS2300 by node kind, attribute TS7029 to the next case) that could turn "covers" rows exact for voxpelli but move no ownership | 📝 this table; `curly` → dprint was measured in the harness and applied ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) |
 

@@ -866,7 +866,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-array-constructor",
-      "knownGaps": "Unlike ESLint, this does not check whether Array is shadowed by a local binding."
+      "knownGaps": "A locally bound Array is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [],
@@ -874,7 +874,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-async-promise-executor",
-      "knownGaps": "Matches an async arrow or async function expression that is the first argument of a `new Promise(...)` expression, and reports its `async` keyword (the node start, which is where ESLint reports). Gap: ESLint checks that `Promise` is the global (isGlobalReference), which ast-grep cannot see, so a locally shadowed Promise is reported here but not by ESLint. A parenthesized executor, `new Promise((async () => {}))`, is missed."
+      "knownGaps": "Matches an async arrow or async function expression that is the first argument of a `new Promise(...)` expression, and reports its `async` keyword (the node start, which is where ESLint reports). A locally bound Promise is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. A parenthesized executor, `new Promise((async () => {}))`, is missed."
     },
     {
       "candidates": [],
@@ -1060,7 +1060,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-eval",
-      "knownGaps": "Unlike ESLint, this does not check whether eval is shadowed."
+      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs)."
     },
     {
       "candidates": [],
@@ -1080,7 +1080,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-extend-native",
-      "knownGaps": "Flags assignments to, and Object.defineProperty(ies) calls on, a builtin's prototype (X.prototype.foo = ..., X.prototype.foo += ..., Object.defineProperty(X.prototype, ...)), where X is one of the ESLint es-latest global constructors (capitalised names). Reported at the assignment or the call, like ESLint. Gaps: no scope analysis, so a locally declared X that shadows the global is still flagged; computed X['prototype'] access and X?.prototype chains are not matched; exceptions option is not supported (ported with exceptions: [])."
+      "knownGaps": "Flags assignments to, and Object.defineProperty(ies) calls on, a builtin's prototype (X.prototype.foo = ..., X.prototype.foo += ..., Object.defineProperty(X.prototype, ...)), where X is one of the ESLint es-latest global constructors (capitalised names). Reported at the assignment or the call, like ESLint. A locally bound X is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Other gaps: computed X['prototype'] access and X?.prototype chains are not matched; exceptions option is not supported (ported with exceptions: [])."
     },
     {
       "candidates": [],
@@ -1266,7 +1266,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-new-native-nonconstructor",
-      "knownGaps": "Unlike ESLint, this does not check whether the name is shadowed by a local binding."
+      "knownGaps": "A locally bound Symbol or BigInt is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [],
@@ -1459,7 +1459,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-undef-init",
-      "knownGaps": "Unlike ESLint, this does not check whether undefined is shadowed. Destructuring declarators are reported too, as ESLint does (without a fix)."
+      "knownGaps": "A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix)."
     },
     {
       "candidates": [
@@ -1763,7 +1763,7 @@
       ],
       "owner": "ast-grep",
       "rule": "prefer-regex-literals",
-      "knownGaps": "Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping (new RegExp(/x/)) is ported too. Unlike ESLint, a shadowed RegExp is not excluded."
+      "knownGaps": "Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping (new RegExp(/x/)) is ported too. A locally bound RegExp is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [],

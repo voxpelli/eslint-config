@@ -1,9 +1,9 @@
 {
   "corpora": [
     {
-      "digest": "sha256:9e3781dd642428d478aa967eef91b52b03b7c53673df98b532214822604533ce",
+      "digest": "sha256:2f76763a47fe89583cbc3e820487c0039dbb93b8b47627416c78933290afc93b",
       "excludedUnparsable": 0,
-      "files": 31,
+      "files": 34,
       "name": "fixtures",
       "perRule": {
         "object-shorthand": {
@@ -52,6 +52,9 @@
     "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
     "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
     "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shadowed-eval.cjs": "sha256:8235e023cf821722d50d5438e09b2487ca4b4a54d0ff3af90c79dac7c6f8204f",
+    "fixtures/edge-shadowed-names.cjs": "sha256:588930500ca0d71d004e4d918fe8cbc95b71014e85df5f9b5d800ff5b9af070a",
+    "fixtures/edge-shadowed-names.js": "sha256:402c77f4dbbc14f9df6f8eee2e979263804f70161f4841f9c04dccdcebe9748b",
     "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
     "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
     "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
