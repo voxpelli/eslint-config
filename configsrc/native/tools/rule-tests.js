@@ -29,8 +29,9 @@
 // syntax tree is the original's (so no directive, optional chain or `new` callee changes meaning).
 // ESTree has no node for parentheses, so ESLint's rules mostly look through them, and the ports
 // must too: every variant must get the same lines from ESLint and the ports, reported or not.
-// Variants recorded in rule-divergences.yml are skipped. It is the acceptance check for a port
-// fix, and slower than the plain run.
+// Variants recorded in rule-divergences.yml are skipped. Ports not yet clean are listed in
+// <distribution>/paren-gaps.yml, a ratchet: the sweep fails when an unlisted port disagrees or a
+// listed one has become clean. It is the acceptance check for a port fix.
 //
 // Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens]
 
@@ -40,7 +41,7 @@ import {
   mkdir, mkdtemp, readdir, readFile, rm, writeFile,
 } from 'node:fs/promises';
 
-import * as espree from 'espree';
+import { Linter } from 'eslint';
 import { parse as parseYaml } from 'yaml';
 
 import { layerNamed } from './layers.js';
@@ -62,6 +63,9 @@ const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintaine
 /** @type {string[]} */
 const runDirs = [];
 let variantsChecked = 0;
+// ESLint's own parser (espree), reached through its Linter, which reads the code as ESLint will.
+const linter = new Linter();
+let knownGapVariants = 0;
 
 /**
  * @param {string} code
@@ -70,13 +74,18 @@ let variantsChecked = 0;
  */
 const parseJs = (code, sourceType) => {
   for (const type of sourceType ? [sourceType] : /** @type {const} */ (['module', 'script'])) {
-    try {
-      return { ast: espree.parse(code, { ecmaVersion: 'latest', range: true, sourceType: type }), sourceType: type };
-    } catch {}
+    /** @type {unknown} */
+    let ast;
+    const messages = linter.verify(code, {
+      languageOptions: { ecmaVersion: 'latest', sourceType: type },
+      plugins: { sweep: { rules: { ast: { create: (context) => { ast = context.sourceCode.ast; return {}; } } } } },
+      rules: { 'sweep/ast': 'error' },
+    });
+    if (ast && !messages.some(message => message.fatal)) return { ast, sourceType: type };
   }
 };
 /** @param {unknown} ast */
-const shapeOf = ast => JSON.stringify(ast, (key, value) => (['end', 'range', 'start'].includes(key) ? undefined : value));
+const shapeOf = ast => JSON.stringify(ast, (key, value) => (['comments', 'end', 'loc', 'parent', 'range', 'start', 'tokens'].includes(key) ? undefined : value));
 
 /**
  * Every variant of the code with one expression in one or two pairs of parentheses whose
@@ -106,7 +115,7 @@ const parenVariants = (code) => {
         if (reparsed && shapeOf(reparsed.ast) === shape) variants.add(variant);
       }
     }
-    for (const [key, child] of Object.entries(node)) if (key !== 'range') visit(child);
+    for (const [key, child] of Object.entries(node)) if (!['comments', 'loc', 'parent', 'range', 'tokens'].includes(key)) visit(child);
   };
   visit(parsed.ast);
   return [...variants];
@@ -146,6 +155,16 @@ for (const name of names) {
     if (!byId.has(entry.id)) failures.push(`${name}/rule-divergences.yml [${index}]: no port ${entry.id} in ${name}/rules`);
     if (!VERDICTS.has(entry.verdict)) failures.push(`${name}/rule-divergences.yml [${index}]: verdict must be one of ${[...VERDICTS].join(', ')}`);
     if (entry.eslint === entry.port) failures.push(`${name}/rule-divergences.yml [${index}]: the counts agree, so it is no divergence`);
+  }
+  /** @type {Map<string, number>} paren-gap port id → disagreeing variants this run */
+  const parenGaps = new Map();
+  if (values.parens) {
+    /** @type {string[]} */
+    const listed = parseYaml(await readFile(path.join(layer.dir, 'paren-gaps.yml'), 'utf8').catch(() => '[]')) ?? [];
+    for (const id of listed) {
+      if (byId.has(id)) parenGaps.set(id, 0);
+      else failures.push(`${name}/paren-gaps.yml: no port ${id} in ${name}/rules`);
+    }
   }
   if (ports.length === 0) failures.push(`${name}: no ports of its own in ${name}/rules, so there is nothing to test`);
 
@@ -211,6 +230,12 @@ for (const name of names) {
       const fromEslint = linesOf(eslint.findings, rule, relative);
       const fromAstGrep = linesOf(astGrep, rule, relative);
       if (!eslint.unparsable.includes(file) && !eslint.unparsable.includes(relative) && fromEslint !== fromAstGrep) {
+        // A variant of a listed port's test case counts towards that port's gap.
+        if (parenGaps.has(id)) {
+          knownGapVariants++;
+          parenGaps.set(id, (parenGaps.get(id) ?? 0) + 1);
+          continue;
+        }
         failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
       }
       continue;
@@ -235,6 +260,9 @@ for (const name of names) {
     const ok = kind === 'valid' ? !fromEslint && !fromAstGrep : Boolean(fromEslint) && fromEslint === fromAstGrep;
     if (!ok) failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
   }
+  for (const [id, count] of parenGaps) {
+    if (count === 0 && (!only || only.has(id))) failures.push(`${name}/paren-gaps.yml: ${id} now agrees with ESLint on every variant, so remove it from the list`);
+  }
 }
 
 for (const dir of runDirs) await rm(dir, { force: true, recursive: true });
@@ -256,7 +284,7 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   console.log(values.parens
-    ? `parenthesis sweep agrees with ESLint: ${variantsChecked} variants`
+    ? `parenthesis sweep agrees with ESLint: ${variantsChecked - knownGapVariants} of ${variantsChecked} variants; the other ${knownGapVariants} belong to ports listed in paren-gaps.yml`
     : `rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
 }
 if (scriptOnly.length) console.log(`${scriptOnly.length} of them parse only as CommonJS scripts, where neostandard reports a parse error:\n  ${scriptOnly.join('\n  ')}`);

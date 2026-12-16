@@ -13,7 +13,7 @@
     "differential": "node tools/differential.js --out evidence/differential.json",
     "generate": "node tools/shadow-guard.js && node tools/ledger.js && node tools/layer.js --layer voxpelli-nostyle && node tools/layer.js --layer voxpelli",
     "stress": "node tools/stress.js",
-    "check:rule-tests": "node tools/rule-tests.js && cd neostandard && ast-grep test -t rule-tests --skip-snapshot-tests && cd ../voxpelli-nostyle && ast-grep test -t rule-tests --skip-snapshot-tests"
+    "check:rule-tests": "node tools/rule-tests.js && node tools/rule-tests.js --parens && cd neostandard && ast-grep test -t rule-tests --skip-snapshot-tests && cd ../voxpelli-nostyle && ast-grep test -t rule-tests --skip-snapshot-tests"
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.4",

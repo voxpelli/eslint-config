@@ -82,8 +82,9 @@ are compared, not columns. Differences the tests found are kept in
 `<distribution>/rule-divergences.yml` (48 today: 47 open, mostly parenthesized operands, and 1 accepted;
 the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
 fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
-only). Not done: the 47 open divergences (fix the ports by cause, or per ADR 0020 §4 move a port that
-cannot be fixed back to ESLint), cases for `formatted` ports that are not dprint output, and testing
+only). Not done: making the 50 ports in `paren-gaps.yml` sweep-clean (`rule-tests.js --parens`; 920
+of 7,999 variants disagree today), the 47 open divergences, and, per ADR 0020 §4, moving any port
+that cannot be fixed back to ESLint, cases for `formatted` ports that are not dprint output, and testing
 inherited ports under a layer's own options. Snapshots are not used: they would pin the ports'
 own columns, which nothing compares with ESLint. ast-grep's agent skill advises always setting
 `stopBy: end` on relational rules; the shipped ports keep the default `neighbor` in 1,269 of

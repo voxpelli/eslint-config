@@ -52,6 +52,10 @@ const dprintFiles = await dprintChain(path.join(DISTRIBUTION, 'dprint.json'));
 const allPorts = await loadPortedRules();
 /** @type {Array<{ id: string, code: string, verdict: string }>} */
 const divergences = parseYaml(await readFile(path.join(DISTRIBUTION, 'rule-divergences.yml'), 'utf8')) ?? [];
+/** @type {Set<string>} ports that miss parenthesized shapes, from the parenthesis sweep */
+/** @type {string[]} */
+const parenGapList = parseYaml(await readFile(path.join(DISTRIBUTION, 'paren-gaps.yml'), 'utf8')) ?? [];
+const parenGaps = new Set(parenGapList);
 const eslintOfPort = new Map(allPorts.map(port => [port.id, port.eslint]));
 
 const sources = {
@@ -161,6 +165,10 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
     if (realFindings === 0) entry.evidence += ' (no finding on the real corpus: exact on fixtures only)';
     const note = parseYaml(await readFile(path.join(NATIVE_DIR, port.astGrepRule), 'utf8'))?.note;
     if (typeof note === 'string') entry.knownGaps = note.replaceAll(/\s+/g, ' ').trim();
+    const parenGapPorts = [...parenGaps].filter(id => eslintOfPort.get(id) === rule);
+    if (parenGapPorts.length) {
+      entry.knownGaps = `${entry.knownGaps ?? ''} Parenthesized shapes: ${parenGapPorts.map(id => `\`${id}\``).join(', ')} not yet sweep-clean (paren-gaps.yml).`.trim();
+    }
     const known = divergences.filter(divergence => eslintOfPort.get(divergence.id) === rule);
     if (known.length) {
       entry.knownGaps = `${entry.knownGaps ?? ''} Known divergences (rule-divergences.yml): ${known.map(divergence => `\`${divergence.code.replaceAll('\n', ' ')}\` (${divergence.verdict})`).join('; ')}.`.trim();
@@ -252,7 +260,10 @@ stricter, partial or approximate are listed, and ESLint keeps those rules. "Exac
 difference on the measured corpora, not equivalence: ${zeroReal} of the ${shippedCount} shipped
 ports have no finding on the real corpus, so their evidence is the fixtures alone, and the rule
 tests record ${divergences.length} snippets where a port and ESLint differ today, ${divergences.filter(divergence => divergence.verdict === 'accepted improvement').length} of them accepted
-(\`neostandard/rule-divergences.yml\`, listed next to each port). An ast-grep port cannot see
+(\`neostandard/rule-divergences.yml\`, listed next to each port). The parenthesis sweep
+(\`rule-tests.js --parens\`) finds ${parenGaps.size} ports that disagree with ESLint on shapes like \`(a) = a\` or
+\`new (Promise)(...)\`, which ESLint sees through (\`neostandard/paren-gaps.yml\`, listed next to
+each port). An ast-grep port cannot see
 scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
 which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.
 See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),
