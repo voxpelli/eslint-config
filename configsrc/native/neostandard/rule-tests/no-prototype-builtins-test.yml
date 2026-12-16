@@ -12,3 +12,5 @@ invalid:
   - "foo['hasOwnProperty']('bar');"
   - "foo.bar.hasOwnProperty('baz');"
   - "foo?.hasOwnProperty('bar');"
+  - "(a.hasOwnProperty)(\"x\")"
+  - "a[(\"hasOwnProperty\")](\"x\")"

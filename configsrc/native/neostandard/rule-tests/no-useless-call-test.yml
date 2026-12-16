@@ -16,3 +16,7 @@ invalid:
   - "a.b.call(a, 1)"
   - "a.b.c.apply(a.b, [1])"
   - "this.foo.call(this, 1)"
+  - "f.call((null))"
+  - "(a.b).call(a)"
+  - "a.b.call((a))"
+  - "f.apply(undefined, ([]))"

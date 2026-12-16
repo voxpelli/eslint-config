@@ -92,36 +92,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-useless-call
-  code: f.call((null))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-useless-call
-  code: (a.b).call(a)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-useless-call
-  code: a.b.call((a))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-useless-call
-  code: f.apply(undefined, ([]))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-prototype-builtins
-  code: (a.hasOwnProperty)("x")
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-prototype-builtins
-  code: a[("hasOwnProperty")]("x")
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: object-shorthand
   code: 'const a = 1
 
