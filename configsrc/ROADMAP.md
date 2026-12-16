@@ -76,13 +76,15 @@ key. Still open:
 
 Proposed, not started: **ast-grep's own rule tests.** The ports are verified only by the
 differential against ESLint, so they lose their test oracle when ESLint goes. ast-grep has
-`ast-grep test` with a `valid`/`invalid` file per rule id and snapshots, and since 0.51.2 it fails
-on a test id with no rule or a run with no cases. The fixtures' ESLint findings could be frozen
+`ast-grep test` with a `valid`/`invalid` file per rule id and snapshots (and, per the skill's
+docs, from 0.51.2 it fails on a test id with no rule or a run with no cases; not tried here). The fixtures' ESLint findings could be frozen
 into one test file per shipped port (lines ESLint reports as `invalid`, the rest as `valid`),
 generated and checked for staleness like the rest. Found while reading ast-grep's agent skill
-(2026-12-16). That skill's advice to always set `stopBy: end` on relational rules suits code
-search, not ports: 1,421 of our 1,812 relational rules keep the default `neighbor` on purpose,
-because ESLint's rules mostly test a direct parent or child, and the differential holds them exact.
+(2026-12-16). That skill advises always setting `stopBy: end` on relational rules. The shipped
+ports do not follow it blindly: 1,269 of their 1,633 relational rules (in 80 of 94 rule files) keep
+the default `neighbor`, and the ports are exact on both corpora with it, as ESLint's rules mostly
+test a direct parent or child. The skill also notes that in TypeScript `function $F($$$)` without a
+body parses as `function_signature`, which bears on the TypeScript question below.
 
 ## Open questions
 

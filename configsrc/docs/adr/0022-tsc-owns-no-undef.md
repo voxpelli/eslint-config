@@ -53,7 +53,7 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
 - neostandard-native: 89 ast-grep, 1 tsc, 32 dprint, 32 ESLint, of 154. It needs `typescript`
   installed. The distribution check runs the checker in a project and asserts what it reports.
 - Running it is a separate command (`node node_modules/…/neostandard/no-undef.js <files>`) until
-  the per-distribution command (ADR 0021 point 5) exists. It takes about 27 s on 5,110 files.
+  the per-distribution command (ADR 0021 point 5) exists. The evidence run takes about 27 s on 5,110 files, ESLint's run included; the checker alone was not timed.
 - Consumer migrations, documented and not built:
   - globals a project adds (`languageOptions.globals`, `/* global */` comments) do not reach
     the checker;
