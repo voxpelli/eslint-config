@@ -56,6 +56,13 @@ they change earlier ADRs, and what is still open.
      None of the three needed types or control flow. The model already records the read and
      write references `no-unused-vars` needs, so neostandard need not depend on tsc for that
      rule either.
+   - **Note (2026-12-16):** tsc challenged ([experiment](../../native/experiments/tsc/README.md#challenge)).
+     The `no-undef` mapping lacked three codes. With them, tsc agrees on 497 of 498 findings in
+     `var`-free real files. Its extras are names in JSDoc types, which ESLint's rule does not read.
+     The earlier figure above (129 of 587) came from the incomplete mapping. `lib.dom` was not the
+     cause: neostandard already declares `window` and `document`, kept from `standard`
+     (neostandard#131). The working default stands until the maintainer decides; type-checking
+     cost and a JSDoc position filter remain the arguments against.
 
 3. **"Close enough, documented" replaces exact agreement as the bar** (supersedes ADR 0010 §2).
    - A rule may leave ESLint with known differences, as long as those differences are

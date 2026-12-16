@@ -45,7 +45,7 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 | `no-import-assign` | mapping too broad | 2 | 2 | 0 | 17 |
 | `no-func-assign` | partial | 48 | 31 | 17 | 0 |
 | `constructor-super` | partial | 4 | 2 | 2 | 1 |
-| `no-undef` | partial | 965 | 506 | 458 | 1,842 |
+| `no-undef` | close in code; see [the challenge](#challenge) | 965 | 945 | 19 | 1,842 |
 | `no-unreachable` | partial | 26 | 13 | 13 | 7 |
 | `no-fallthrough` | partial | 63 | 13 | 50 | 54 |
 | `no-redeclare` | partial | 145 | 4 | 139 | 243 |
@@ -64,16 +64,14 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
   - TS2629 treats a constructor function as a class (graceful-fs's `ReadStream = …`).
 
   Both agree on their few fixture findings only.
-- **Why the partial rules differ** (checked on sample lines in `results.json`):
+- **Why the partial rules differ.** The first version of this list was wrong on `no-undef`;
+  [the challenge](#challenge) has the corrected reasons, classified by script.
   - `no-redeclare`: TypeScript allows `var` redeclaration (`for (var j …)` twice in one function).
   - `no-use-before-define`: TypeScript checks block-scoped bindings only
     (`var $$outStack = $$outStack || []`).
-  - `no-undef`: TypeScript knows DOM globals that neostandard does not declare (`self`).
-  - `no-fallthrough`: TypeScript ignores `// falls through` comments, so it reports every
-    intended fallthrough. It also reports the clause that falls through, where ESLint reports the
-    clause fallen into.
-  - `no-unreachable`: both report in the same files but on different lines. Not classified
-    further.
+  - `no-fallthrough`: TypeScript reports the clause that falls through, where ESLint reports the
+    clause fallen into. It also differs on comments and empty clauses.
+  - `no-unreachable`: different on all 18 lines; see the challenge.
 - **The rule that fires most has no TypeScript diagnostic.** `prefer-const` has 2,480 findings,
   more than all the other rules together. `no-unmodified-loop-condition` has none either.
 - **`array-callback-return` maps to nothing.** TS7030 reports functions where only some paths
@@ -129,15 +127,15 @@ These are harness figures, not a like-for-like comparison:
 | ESLint, these 17 rules | 0.3 s | 12.1 s |
 | tsc, `checkJs` | 0.9 s | 32.9 s |
 | All tsc diagnostics in the corpus files | 1,331 | 70,599 |
-| Of which have a mapped code | 754 (57%) | 3,006 (4%) |
+| Of which have a mapped code | 754 (57%) | 3,446 (5%) |
 
-The whole run took 48 s, with peak memory of 1.7 GB.
+The whole run took 48 s. Peak memory was 1.7 GB in one run and 2.7 GB in another.
 
 ## What it means
 
-- **For ADR 0010 §5 (may tsc own rules in neostandard?):** three rules are exact and
-  `no-unused-vars` is close, against eight that are partial and three that have no counterpart.
-  Unfiltered, 96% of tsc's output on the real corpus maps to none of these rules. Working
+- **For ADR 0010 §5 (may tsc own rules in neostandard?):** three rules are exact, and
+  `no-unused-vars` and `no-undef` (in code) are close, against seven that are partial and three
+  that have no counterpart. Unfiltered, 95% of tsc's output on the real corpus maps to none of these rules. Working
   default (ADR 0021 note): tsc owns rules only in layers that already type-check, where its other
   diagnostics are already wanted. There, `no-unused-vars` is the first candidate for the
   `approximate` status.
@@ -150,8 +148,93 @@ The whole run took 48 s, with peak memory of 1.7 GB.
   The control-flow part is reachability, plus fallthrough comments: `no-unreachable`,
   `no-fallthrough`, `array-callback-return`, `constructor-super`.
 
+## Challenge
+
+Run on 2026-12-16 to test whether the first measurement was set up against tsc.
+`challenge.mjs` re-runs six rules (`no-undef`, `no-redeclare`, `no-use-before-define`,
+`no-unreachable`, `no-fallthrough` and `no-unused-vars`) in four ways:
+
+- **Two setups.** "Original" is the measurement above. "Aligned" changes one thing: `lib.dom`
+  gives way to a declaration file holding exactly neostandard's 143 globals. Node's types stay.
+- **Two subsets.** All files, and the 4,519 real files with no `no-var` finding (neostandard
+  forbids `var`).
+- **Four corpora.** The differential's fixtures, the scope spike's 3 fixtures, this repository's
+  116 own lint-clean source files, and the real corpus.
+- **Labels by script.** `no-undef` lines are labelled JSDoc or code by whether the line holds a
+  JSDoc tag (a line-regex heuristic). `no-fallthrough` lines are labelled by the clause before
+  them.
+
+```bash
+node native/experiments/tsc/challenge.mjs --out native/experiments/tsc/challenge.json
+```
+
+### What it found
+
+- **The `no-undef` gap was a harness bug.** The mapping lacked TS2581, TS2592 and TS2593: tsc's
+  "install type definitions" variants for `$`/jQuery and test-runner names like `test` and
+  `describe`. 440 of the 459 real lines first reported as missed were these.
+  With the codes added, on the real corpus:
+
+  | Subset | ESLint | tsc agrees | tsc misses | tsc extra in code | tsc extra in JSDoc |
+  |---|---:|---:|---:|---:|---:|
+  | All files | 587 | 568 | 19 | 38 | 1,881 |
+  | No `var` | 498 | 497 | 1 | 17 | 1,784 |
+
+  - The extras are almost all names in JSDoc types, which ESLint's `no-undef` never reads.
+    They share TS2304 with real findings, so owning the rule needs a position filter.
+  - The 17 extras in code, all read (the same 17 in both setups):
+    - 12 are css-tree lines calling `hasOwnProperty.call(…)`. neostandard declares
+      `hasOwnProperty` as a global, and these remain with it declared; the cause is not
+      established.
+    - 4 are `typeof`-guarded test-runner names in ESLint's RuleTester (`it`, `describe`), which
+      neostandard exempts with `typeof: false`.
+    - 1 is webpack's `__non_webpack_require__`, behind a `typeof` check of another name.
+- **`lib.dom` was not the reason.** Swapping it for neostandard's own globals moved real misses
+  from 19 to 13, and not at all on `var`-free files. All 13 remaining misses were read:
+  6 `self`, 6 in tslib's helpers, 1 other.
+- **`no-redeclare` on `var`-free files:** 1 ESLint finding, which tsc agrees on. tsc adds 110:
+  - 104 are `const x = require(…)` in sibling blocks, reported as TS2300 "duplicate identifier".
+    They come from generated NAPI-RS loaders (oxc-parser, oxc-resolver) whose `@ts-nocheck` the
+    harness strips. TS2300 is too broad for this rule.
+  - 5 are repeated `exports.x =` style assignments; 1 is a duplicate parameter `_`.
+- **`no-fallthrough`, matched by the clause fallen into,** agrees on 15 of 39 real lines
+  (20 of 24 on fixtures). The rest, labelled by script:
+  - ESLint only (24 real): 22 empty clauses followed by a blank line, which ESLint reports
+    (`allowEmptyCase` is off) and tsc does not; 2 empty clauses not explained.
+  - tsc only (23 real): 21 intended fallthroughs marked with a comment, which tsc ignores;
+    2 other.
+- **`no-unreachable`:** the real corpus has no ESLint findings. All 18 differing fixture lines
+  were read:
+  - ESLint only (13): 11 are `catch` blocks whose `try` cannot throw (`try {}`,
+    `try { return 1 }`). ESLint's code-path analysis treats those as unreachable; tsc does not.
+    2 are not classified.
+  - tsc only (5): 2 are calls behind a constant `false` (`if (x && false) a()`); 3 are not
+    classified.
+- **Little left to test on clean code.** On `var`-free files, `no-redeclare` has 1 ESLint
+  finding and `no-use-before-define` and `no-unreachable` have none. This repository's own 116
+  files have no findings from either tool for `no-undef`, `no-redeclare`, `no-unreachable` or
+  `no-fallthrough`. So for these rules, "close on clean code" is not established; there is
+  little for them to find there.
+
+### The corrected sentence
+
+The first summary said TypeScript "allows var redeclaration, ignores // falls through comments,
+and knows browser globals neostandard doesn't declare". Corrected:
+
+- `var` redeclaration: true, but it differs only on code neostandard already forbids.
+- falls-through comments: true, and tsc also accepts empty clauses ESLint reports.
+- browser globals: wrong. neostandard declares `window` and `document`; the harness chose
+  `lib.dom`, and that choice changed little. The real cause was the missing mapping codes.
+
+neostandard's globals are themselves a historical choice: `globals.es2022` and `globals.node`,
+plus `document`, `navigator` and `window`, inherited from `standard`. Two open neostandard issues
+propose changing that: #131 (an opt-out for the Node.js globals, and dropping the three browser
+ones) and #130 (`globals.nodeBuiltin` for ES modules). The aligned setup copies today's list,
+for parity. ROADMAP tracks the choice.
+
 ## Files
 
 - `measure.mjs`: the measurement.
 - `results.json`: the full output, with the first 25 disagreeing lines per rule and corpus.
+- `challenge.mjs` and `challenge.json`: the challenge, with every disagreeing line.
 - `unused-vars.mjs` and `unused-vars.json`: the name-level comparison for `no-unused-vars`.

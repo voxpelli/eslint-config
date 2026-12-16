@@ -1439,7 +1439,7 @@
     {
       "candidates": [
         {
-          "detail": "TS2304/TS2552/TS2580/TS2582/TS2583/TS2584/TS2591/TS2662",
+          "detail": "TS2304/TS2552/TS2580/TS2581/TS2582/TS2583/TS2584/TS2591/TS2592/TS2593/TS2662",
           "engine": "tsc",
           "status": "partial"
         }

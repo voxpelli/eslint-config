@@ -98,7 +98,7 @@ replacement has to match.
 | Rules shipped | none; we write YAML ports | none; Rust packs per repository | native core, unicorn, jsdoc, promise, node and import rules, among others (read) | fixed diagnostics | fixed |
 | Existing ESLint plugins | no | no | `jsPlugins`, alpha (read) | no | no |
 | How a preset ships rules | YAML in a package, via `utilDirs` and our layer generator | Rust crate, compiled with cargo by each consumer (measured) | config file plus npm plugins (read) | `tsconfig` | config |
-| Measured here | 89 exact ports | 4 of 6 scope rules exact (below) | not run | 3 exact, 4 covers, 8 partial | 32 rules |
+| Measured here | 89 exact ports | 4 of 6 scope rules exact (below) | not run | 3 exact, 4 covers, 8 partial (`no-undef` close in code once its mapping was fixed) | 32 rules |
 
 ### polint, measured
 
