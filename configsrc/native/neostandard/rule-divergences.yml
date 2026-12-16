@@ -1,0 +1,142 @@
+# Known differences between neostandard-native's ast-grep ports and ESLint (neostandard's
+# config), found by the rule tests and two adversarial reviews (2026-12-16). Each entry is one
+# snippet with the number of findings each tool gives it; tools/rule-tests.js fails when either
+# count changes, so a fixed port moves its snippet into rule-tests/. The ledger lists them next to
+# each port. Verdicts: "port misses" (ESLint reports, the port does not), "port over-reports",
+# "pending maintainer" (an intent verdict is open, ADR 0022 point 4).
+#
+# None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
+# exact. Grouped by cause.
+
+# Parentheses: tree-sitter keeps them as a node, ESTree drops them.
+- id: no-delete-var
+  code: "delete (x)"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new
+  code: "class Foo {}\n((new Foo()))"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-extra-bind
+  code: "const o = {}\nexport const p = ((function () { return 1 })).bind(o)"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-self-compare
+  code: "let x = 1\nexport const c = (x) === x"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: use-isnan
+  code: "let x = 1\nexport const c = x === (NaN)"
+  eslint: 1
+  port: 0
+  verdict: port misses
+
+# `self` taken as a global object, which neostandard does not declare.
+- id: no-eval
+  code: "export const x = self.eval('1')"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+- id: no-implied-eval
+  code: "self.setInterval('f()', 1)"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+
+# No shadow guard: a local binding of the global's name.
+- id: no-implied-eval
+  code: "const setTimeout = (s) => s\nsetTimeout('f()')"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+- id: no-object-constructor
+  code: "const Object = Map\nexport const c = new Object()"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+
+# Destructuring and patterns.
+- id: no-self-assign
+  code: "let a = 1\nlet b = 2\nconst c = 3\n;[a, b] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-self-assign
+  code: "let a = 1\n;[a] = [a]"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-rename
+  code: "const o = {}\nexport const { x: x = 1 } = o"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-shadow-restricted-names
+  code: "const x = {}\nexport const { NaN } = x"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-shadow-restricted-names
+  code: "export const f = ({ undefined }) => 1"
+  eslint: 1
+  port: 0
+  verdict: port misses
+
+# One rule each.
+- id: no-eval
+  code: "export const e = eval"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "export class A { static constructor () {} }"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+- id: no-useless-constructor
+  code: "export class A { 'constructor' () {} }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-computed-key
+  code: "export class K { ['prototype'] = 1 }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: prefer-promise-reject-errors
+  code: "export function f (err, e) { return Promise.reject(err || e) }"
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+- id: no-extra-bind
+  code: "const o = {}\nexport const v = (function () { return { m () { return this } } }).bind(o)"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-regex-spaces
+  code: "export const c = /a\\  b/"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: stylistic__block-spacing--switch
+  code: "switch ((function () { return 1 })) {}"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: stylistic__block-spacing--switch
+  code: "switch ((function () {})) {}"
+  eslint: 2
+  port: 1
+  verdict: port misses
+
+# neostandard parses .cjs files as modules (UPSTREAM.md U15); this port follows Node.js, which
+# runs them as scripts, where a function declaration does not make its block necessary.
+- id: no-lone-blocks--script
+  code: "{ function f () {} f() }"
+  eslint: 0
+  port: 1
+  verdict: pending maintainer

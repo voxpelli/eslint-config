@@ -1,4 +1,4 @@
-# no-self-compare (neostandard sets no options). Only comparison operators; calls are never the same reference.
+# no-self-compare (neostandard sets no options). Only comparison operators. ESLint compares the operands as source tokens, so a call compared with itself counts too.
 id: no-self-compare
 valid:
   - "c = a === b"

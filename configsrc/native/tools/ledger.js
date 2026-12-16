@@ -13,8 +13,9 @@
 //   dprint    dprint output, measured over the corpus, satisfies the rule
 //             (evidence/dprint-compliance.json)
 //   eslint    everything else: the residual ESLint config keeps enforcing it
-// A replacement that is stricter, partial or approximate is listed as a candidate, but
-// ESLint keeps the rule, so the distribution never enforces less than neostandard.
+// A replacement that is stricter, partial or approximate is listed as a candidate, and ESLint
+// keeps the rule. A shipped port is exact only on the measured corpora: differences found since
+// (neostandard/rule-divergences.yml, checked by tools/rule-tests.js) are listed next to it.
 //
 // It shares the layer generator's guards (tools/evidence.js, ADR 0014, ADR 0016): a rule moves
 // only if neostandard sets it the same in every measured file kind and path pattern, the
@@ -49,6 +50,9 @@ const root = layerNamed('neostandard');
 const DISTRIBUTION = root.dir;
 const dprintFiles = await dprintChain(path.join(DISTRIBUTION, 'dprint.json'));
 const allPorts = await loadPortedRules();
+/** @type {Array<{ id: string, code: string, verdict: string }>} */
+const divergences = parseYaml(await readFile(path.join(DISTRIBUTION, 'rule-divergences.yml'), 'utf8')) ?? [];
+const eslintOfPort = new Map(allPorts.map(port => [port.id, port.eslint]));
 
 const sources = {
   differential: {
@@ -152,8 +156,15 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
     entry.evidence = port.corpus === 'formatted'
       ? `${port.astGrepRule}: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)`
       : `${port.astGrepRule}: exact on fixtures and real corpus`;
+    const realFindings = (differential.corpora ?? []).filter((/** @type {{ name: string }} */ corpus) => !corpus.name.startsWith('fixtures'))
+      .reduce((/** @type {number} */ sum, /** @type {{ perRule?: Record<string, { eslint: number }> }} */ corpus) => sum + (corpus.perRule?.[rule]?.eslint ?? 0), 0);
+    if (realFindings === 0) entry.evidence += ' (no finding on the real corpus: exact on fixtures only)';
     const note = parseYaml(await readFile(path.join(NATIVE_DIR, port.astGrepRule), 'utf8'))?.note;
     if (typeof note === 'string') entry.knownGaps = note.replaceAll(/\s+/g, ' ').trim();
+    const known = divergences.filter(divergence => eslintOfPort.get(divergence.id) === rule);
+    if (known.length) {
+      entry.knownGaps = `${entry.knownGaps ?? ''} Known divergences (rule-divergences.yml): ${known.map(divergence => `\`${divergence.code.replaceAll('\n', ' ')}\` (${divergence.verdict})`).join('; ')}.`.trim();
+    }
   } else if (port) {
     entry.candidates.push({ detail: port.astGrepRule, engine: 'ast-grep', status: port.status });
   }
@@ -221,6 +232,8 @@ export default [
 ]
 `;
 
+const shippedCount = entries.filter(entry => entry.owner === 'ast-grep').length;
+const zeroReal = entries.filter(entry => entry.owner === 'ast-grep' && entry.evidence?.includes('no finding on the real corpus')).length;
 const cell = (/** @type {string} */ text) => text.replaceAll('|', '\\|');
 const line = (/** @type {Entry} */ entry) => {
   const candidates = entry.candidates.map(candidate => `${candidate.engine}: ${candidate.status}`).join('; ');
@@ -235,10 +248,12 @@ A rule moves away from ESLint only when its replacement is **measured** to enfor
 policy over the fixtures and the real corpus, and only in the file kinds that were measured:
 ${offFiles.map(glob => `\`${glob}\``).join(', ')}. Every other kind (\`.jsx\`, \`.ts\`, …) keeps
 every rule in ESLint, and the ast-grep ports and dprint do not read it. Candidates that are
-stricter, partial or approximate are listed, but ESLint keeps those rules, so the distribution
-never enforces less than neostandard. "Exact" means exact on the measured corpus: an ast-grep
-port cannot see scope (shadowed globals, for example), and each port's known gaps are listed
-next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
+stricter, partial or approximate are listed, and ESLint keeps those rules. "Exact" means no
+difference on the measured corpora, not equivalence: ${zeroReal} of the ${shippedCount} shipped
+ports have no finding on the real corpus, so their evidence is the fixtures alone, and the rule
+tests have since found ${divergences.length} snippets where a port and ESLint differ
+(\`neostandard/rule-divergences.yml\`, listed next to each port). An ast-grep port cannot see
+scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
 which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.
 See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),
 [ADR 0016](../docs/adr/0016-measured-file-kinds.md) and

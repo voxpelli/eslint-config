@@ -16,14 +16,16 @@
 // Split ports (`x` and `x--suffix`, one ESLint rule) are compared together: a case valid for one
 // must be clean for its siblings too.
 //
-// `--snapshots` instead runs `ast-grep test -U` in each distribution, after creating the snapshot
-// subdirectories that ids with a slash need (`n/no-path-concat` is written to
-// __snapshots__/n/no-path-concat-snapshot.yml): without them ast-grep 0.51.4 says it updated the
-// snapshots but writes only some of them (UPSTREAM.md U16).
+// Known differences go in <distribution>/rule-divergences.yml instead, one entry per snippet, with
+// the number of findings each tool gives it and a verdict. They are checked the same way: an entry
+// fails once either count changes, so a fixed port moves its snippet into the port's test file.
+// A case that parses only as a CommonJS script (the differential's retry) is counted and reported:
+// neostandard parses every file as a module, so its users get a parse error there instead.
+// `ast-grep test` runs without snapshots: they would pin the port's own columns and labels, which
+// nothing compares with ESLint.
 //
-// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--snapshots]
+// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id]
 
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -37,28 +39,17 @@ import {
   loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
 } from './differential.js';
 
-const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, snapshots: { type: 'boolean' } } });
+const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' } } });
 const names = values.layer ? [values.layer] : ['neostandard', 'voxpelli-nostyle'];
 const only = values.only ? new Set(values.only.split(',')) : undefined;
-
-if (values.snapshots) {
-  for (const name of names) {
-    const { dir } = layerNamed(name);
-    const snapshots = path.join(dir, 'rule-tests', '__snapshots__');
-    await rm(snapshots, { force: true, recursive: true });
-    for (const port of await loadPortedRules(undefined, dir)) {
-      if (port.file.startsWith('rules/') && port.id.includes('/')) await mkdir(path.join(snapshots, path.dirname(port.id)), { recursive: true });
-    }
-    execFileSync(path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'), ['test', '-t', 'rule-tests', '-U'], { cwd: dir, stdio: 'ignore' });
-    execFileSync(path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'), ['test', '-t', 'rule-tests'], { cwd: dir, stdio: 'ignore' });
-    console.log(`${name}: snapshots written and checked`);
-  }
-  process.exit(0);
-}
 
 /** @type {string[]} */
 const failures = [];
 let cases = 0;
+let divergences = 0;
+/** @type {string[]} */
+const scriptOnly = [];
+const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer']);
 /** @type {string[]} */
 const runDirs = [];
 
@@ -90,11 +81,20 @@ for (const name of names) {
     if (!test?.valid.length || !test.invalid.length) failures.push(`${name}: port ${port.id} needs rule-tests/${fileOf(port.id)} with at least one valid and one invalid case`);
   }
 
+  /** @type {Array<{ id: string, code: string, eslint: number, port: number, verdict: string }>} */
+  const registry = parseYaml(await readFile(path.join(layer.dir, 'rule-divergences.yml'), 'utf8').catch(() => '[]')) ?? [];
+  for (const [index, entry] of registry.entries()) {
+    if (!byId.has(entry.id)) failures.push(`${name}/rule-divergences.yml [${index}]: no port ${entry.id} in ${name}/rules`);
+    if (!VERDICTS.has(entry.verdict)) failures.push(`${name}/rule-divergences.yml [${index}]: verdict must be one of ${[...VERDICTS].join(', ')}`);
+    if (entry.eslint === entry.port) failures.push(`${name}/rule-divergences.yml [${index}]: the counts agree, so it is no divergence`);
+  }
+  if (ports.length === 0) failures.push(`${name}: no ports of its own in ${name}/rules, so there is nothing to test`);
+
   // A directory per run, so concurrent runs cannot clobber each other's cases.
   await mkdir(path.join(NATIVE_DIR, '.work/rule-tests'), { recursive: true });
   const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/rule-tests', `${name}-`));
   runDirs.push(workDir);
-  /** @type {Map<string, { id: string, kind: 'valid'|'invalid', index: number, code: string }>} */
+  /** @type {Map<string, { id: string, kind: 'valid'|'invalid'|'divergence', index: number, code: string, expected?: { eslint: number, port: number } }>} */
   const written = new Map();
   for (const [id, test] of tests) {
     const port = byId.get(id);
@@ -112,6 +112,18 @@ for (const name of names) {
       }
     }
   }
+  for (const [index, entry] of registry.entries()) {
+    const port = byId.get(entry.id);
+    if (!port || (only && !only.has(entry.id))) continue;
+    const rule = parseYaml(await readFile(path.join(layer.dir, port.file), 'utf8'));
+    /** @type {string[]} */
+    const globs = rule.files ?? ['**/*.js'];
+    const extension = globs.includes('**/*.js') ? '.js' : path.extname(globs[0] ?? '.js');
+    const file = path.join(workDir, 'divergences', `${index + 1}${extension}`);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, entry.code.endsWith('\n') ? entry.code : `${entry.code}\n`);
+    written.set(file, { code: entry.code, expected: { eslint: entry.eslint, port: entry.port }, id: entry.id, index, kind: 'divergence' });
+  }
   if (written.size === 0) continue;
   cases += written.size;
 
@@ -120,8 +132,8 @@ for (const name of names) {
   const eslint = await runEslint(files, rules, layer.config);
   const astGrep = await runAstGrep(files, new Map(ports.filter(port => rules.includes(port.eslint)).map(port => [port.id, port])), layer.dir);
 
-  for (const [file, { code, id, index, kind }] of written) {
-    const where = `${name}/rule-tests/${fileOf(id)} ${kind}[${index}]`;
+  for (const [file, { code, expected, id, index, kind }] of written) {
+    const where = kind === 'divergence' ? `${name}/rule-divergences.yml [${index}] (${id})` : `${name}/rule-tests/${fileOf(id)} ${kind}[${index}]`;
     const rule = byId.get(id)?.eslint ?? id;
     const relative = path.relative(path.resolve(NATIVE_DIR, '../..'), file);
     if (eslint.unparsable.includes(file) || eslint.unparsable.includes(relative)) {
@@ -132,6 +144,17 @@ for (const name of names) {
     const lines = (findings) => [...(findings.get(rule) ?? new Map())].filter(([key]) => key.startsWith(`${relative}:`)).map(([key, count]) => `${key.slice(relative.length + 1)}×${count}`).toSorted().join(' ');
     const fromEslint = lines(eslint.findings);
     const fromAstGrep = lines(astGrep);
+    if (eslint.commonjs.includes(file) || eslint.commonjs.includes(relative)) scriptOnly.push(where);
+    if (kind === 'divergence') {
+      divergences++;
+      /** @param {Map<string, Map<string, number>>} findings */
+      const total = (findings) => [...(findings.get(rule) ?? new Map())].filter(([key]) => key.startsWith(`${relative}:`)).reduce((sum, [, count]) => sum + count, 0);
+      const now = { eslint: total(eslint.findings), port: total(astGrep) };
+      if (now.eslint !== expected?.eslint || now.port !== expected.port) {
+        failures.push(`${where}: recorded ESLint ${expected?.eslint} and port ${expected?.port}, now ESLint ${now.eslint} and port ${now.port}${now.eslint === now.port ? ': they agree, so move the snippet into the test file' : ''}\n    ${code.trim().replaceAll('\n', '\n    ')}`);
+      }
+      continue;
+    }
     const ok = kind === 'valid' ? !fromEslint && !fromAstGrep : Boolean(fromEslint) && fromEslint === fromAstGrep;
     if (!ok) failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
   }
@@ -144,5 +167,6 @@ if (failures.length) {
   console.error(`\n${failures.length} problem(s) in the rule tests (${cases} cases checked against ESLint)`);
   process.exitCode = 1;
 } else {
-  console.log(`rule tests agree with ESLint: ${cases} cases`);
+  console.log(`rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
 }
+if (scriptOnly.length) console.log(`${scriptOnly.length} of them parse only as CommonJS scripts, where neostandard reports a parse error:\n  ${scriptOnly.join('\n  ')}`);
