@@ -1,0 +1,14 @@
+# no-extra-bind (neostandard sets no options). Cases from fixtures/batch-a.js (eb1-eb8) and the note's `this` rules.
+id: no-extra-bind
+valid:
+  - "export const eb3 = (function () { return this }).bind(o)"
+  - "export const eb5 = (() => 1).bind(...args)"
+  - "export const eb6 = (() => 1).bind(o, 1)"
+  - "export const eb7 = f.bind(o)"
+invalid:
+  - "export const eb1 = (() => 1).bind(o)"
+  - "export const eb2 = (function () { return 1 }).bind(o)"
+  - "export const eb4 = (() => this).bind(o)"
+  - "export const eb8 = (function () { return function () { return this } }).bind(o)"
+  - "export const p1 = ((function () { return 1 })).bind(o)"
+  - "export const p2 = (() => 1).bind()"

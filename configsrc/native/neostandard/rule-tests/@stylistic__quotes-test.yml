@@ -1,0 +1,29 @@
+# @stylistic/quotes "single", avoidEscape: true, allowTemplateLiterals: "never".
+id: stylistic__quotes
+valid:
+  - "const a = 'plain'"
+  - "const a = \"it's\""
+  - "const a = 'say \"hi\"'"
+  - "const a = ''"
+  - "const a = `value ${b}`"
+  - "const a = String.raw`tagged`"
+  - |
+    const a = `line one
+    line two`
+  - "const a = `${b}`"
+  - "const a = `a${`b${c}`}c`"
+invalid:
+  # A backslash-escaped line break is not an unescaped one.
+  - |
+    const a = `escaped \
+    continuation`
+  - "const a = \"plain\""
+  - "const a = `plain`"
+  - "const a = f(\"arg\")"
+  - "const a = `\\n`"
+  - "const a = ``"
+  - "const a = [`one`, `two`]"
+  - "const a = `x` + `y`"
+  - "import a from \"b\""
+  - "const a = { \"k\": 1 }"
+  - "const a = `a${`b`}c`"

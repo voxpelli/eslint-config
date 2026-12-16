@@ -1,0 +1,51 @@
+# @stylistic/multiline-ternary "always-multiline", on dprint output.
+id: '@stylistic__multiline-ternary'
+valid:
+  - "const a = x ? y : z"
+  - |
+    const a = x
+      ? y
+      : function () {
+        return 1
+      }
+  - |
+    const a = x
+      ? { a: 1 }
+      : {
+        b: 2,
+      }
+  - |
+    const a = x
+      ? y
+      : z
+      ? w
+      : {
+        b: 2,
+      }
+  - "const a = x ? y : z // c"
+invalid:
+  - |
+    const a = x ? y : function () {
+      return 1
+    }
+  - |
+    const a = x ? { a: 1 } : {
+      b: 2,
+    }
+  - |
+    const a = x ? y : z ? w : function () {
+      return 1
+    }
+  - |
+    const a = (x || y) ? z : {
+      b: 2,
+    }
+  - |
+    const a = x?.b ? y : {
+      b: 2,
+    }
+  - |
+    const a = x
+      ? y : {
+        b: 2,
+      }

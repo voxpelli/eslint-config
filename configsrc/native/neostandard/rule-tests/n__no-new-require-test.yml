@@ -1,0 +1,12 @@
+# n/no-new-require (plugin n), as neostandard sets it: no options. `new require(...)` is reported;
+# calling require is not (fixtures: script.cjs).
+id: n/no-new-require
+valid:
+  - "require('x')"
+  - "new Foo()"
+  - "new (require('x'))()"
+  - "x = new Requirement()"
+invalid:
+  - "c = new require('x')"
+  - "new require('a/b')"
+  - "new require(p)"

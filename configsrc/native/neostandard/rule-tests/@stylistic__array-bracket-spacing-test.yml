@@ -1,0 +1,33 @@
+# @stylistic/array-bracket-spacing "never", on dprint output: what dprint leaves is a block comment next to a bracket.
+id: '@stylistic__array-bracket-spacing'
+valid:
+  - "const a = [1, 2]"
+  - "const a = []"
+  - "const a = [/* c */]"
+  - "const a = [[1, 2], [3]]"
+  - "const [a, b] = c"
+  - "const a = [, b]"
+  # The comment is not next to a bracket.
+  - "const [a, /* c */ b] = c"
+  # No space between bracket and comment: nothing to report.
+  - "const a = [/*c*/1, 2]"
+  # A newline between the bracket and the token is never reported.
+  - |
+    const a = [
+      /* c */ 1,
+      2, /* d */
+    ]
+  - |
+    const a = [
+      1, // x
+      2,
+    ]
+invalid:
+  - "const a = [/* c */ 1, 2]"
+  - "const a = [1, 2 /* c */]"
+  - "const a = [b /* c */]"
+  - "const a = [/*a*/ /*b*/ 1]"
+  - "const [/* c */ a] = b"
+  - "const [a /* c */] = b"
+  - "const a = [/a/ /* c */]"
+  - "const a = [1, 2].map(x => [x /* c */])"

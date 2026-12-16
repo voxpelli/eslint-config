@@ -1,0 +1,15 @@
+# no-compare-neg-zero, as neostandard sets it (no options): comparing with -0 is reported
+# (fixtures: module.js). Object.is(a, -0) is the way to test for -0 and is not a comparison.
+id: no-compare-neg-zero
+valid:
+  - "c = a === 0"
+  - "c = a === -1"
+  - "c = a < -1"
+  - "c = Object.is(a, -0)"
+  - "c = a - 0"
+invalid:
+  - "c = a === -0"
+  - "c = a > -0.0"
+  - "c = -0 == a"
+  - "c = a <= -0"
+  - "c = a !== -0x0"

@@ -7,7 +7,10 @@
 // - every `valid` case is reported by neither;
 // - every case parses;
 // - every port the distribution ships from its own rules/ has a test file with at least one
-//   valid and one invalid case, and every test file names such a port.
+//   valid and one invalid case, and every test file names such a port. A file is named after the
+//   port's directory under rules/ (`n/no-path-concat` is n__no-path-concat-test.yml), with the id
+//   inside, and
+//   nested directories are an error, so no test can go unread.
 // A case is linted as a file whose extension comes from the port's `files` globs (.js when it
 // runs on .js files, else the first glob's), under the distribution's own ESLint config.
 // Split ports (`x` and `x--suffix`, one ESLint rule) are compared together: a case valid for one
@@ -43,18 +46,27 @@ for (const name of names) {
   const testDir = path.join(layer.dir, 'rule-tests');
   const ports = (await loadPortedRules(undefined, layer.dir)).filter(port => port.file.startsWith('rules/'));
   const byId = new Map(ports.map(port => [port.id, port]));
+  /** @param {string} id */
+  const fileOf = (id) => {
+    const port = byId.get(id);
+    return `${port ? path.basename(path.dirname(port.file)) : id.replaceAll('/', '__')}-test.yml`;
+  };
 
   /** @type {Map<string, { valid: string[], invalid: string[] }>} */
   const tests = new Map();
-  for (const entry of (await readdir(testDir).catch(() => [])).filter(file => file.endsWith('-test.yml')).toSorted()) {
+  const entries = await readdir(testDir, { withFileTypes: true }).catch(() => []);
+  const nested = entries.filter(entry => entry.isDirectory() && entry.name !== '__snapshots__');
+  for (const entry of nested) failures.push(`${name}/rule-tests/${entry.name}/: test files go directly in rule-tests/, named after the port's directory`);
+  const testFiles = entries.filter(entry => entry.isFile() && entry.name.endsWith('-test.yml')).map(entry => entry.name).toSorted();
+  for (const entry of testFiles) {
     const test = parseYaml(await readFile(path.join(testDir, entry), 'utf8'));
-    if (`${test.id}-test.yml` !== entry) failures.push(`${name}/rule-tests/${entry}: id ${test.id} does not match the file name`);
+    if (byId.has(test.id) && fileOf(test.id) !== entry) failures.push(`${name}/rule-tests/${entry}: a test for ${test.id} goes in rule-tests/${fileOf(test.id)}`);
     if (!byId.has(test.id)) failures.push(`${name}/rule-tests/${entry}: no port ${test.id} in ${name}/rules`);
     tests.set(test.id, { invalid: test.invalid ?? [], valid: test.valid ?? [] });
   }
   for (const port of ports) {
     const test = tests.get(port.id);
-    if (!test?.valid.length || !test.invalid.length) failures.push(`${name}: port ${port.id} needs rule-tests/${port.id}-test.yml with at least one valid and one invalid case`);
+    if (!test?.valid.length || !test.invalid.length) failures.push(`${name}: port ${port.id} needs rule-tests/${fileOf(port.id)} with at least one valid and one invalid case`);
   }
 
   // A directory per run, so concurrent runs cannot clobber each other's cases.
@@ -72,7 +84,7 @@ for (const name of names) {
     const extension = globs.includes('**/*.js') ? '.js' : path.extname(globs[0] ?? '.js');
     for (const kind of /** @type {const} */ (['valid', 'invalid'])) {
       for (const [index, code] of test[kind].entries()) {
-        const file = path.join(workDir, id, `${kind}-${index + 1}${extension}`);
+        const file = path.join(workDir, id.replaceAll('/', '__'), `${kind}-${index + 1}${extension}`);
         await mkdir(path.dirname(file), { recursive: true });
         await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
         written.set(file, { code, id, index, kind });
@@ -88,7 +100,7 @@ for (const name of names) {
   const astGrep = await runAstGrep(files, new Map(ports.filter(port => rules.includes(port.eslint)).map(port => [port.id, port])), layer.dir);
 
   for (const [file, { code, id, index, kind }] of written) {
-    const where = `${name}/rule-tests/${id}-test.yml ${kind}[${index}]`;
+    const where = `${name}/rule-tests/${fileOf(id)} ${kind}[${index}]`;
     const rule = byId.get(id)?.eslint ?? id;
     const relative = path.relative(path.resolve(NATIVE_DIR, '../..'), file);
     if (eslint.unparsable.includes(file) || eslint.unparsable.includes(relative)) {

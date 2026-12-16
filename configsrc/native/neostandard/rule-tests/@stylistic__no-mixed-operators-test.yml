@@ -1,0 +1,32 @@
+# @stylistic/no-mixed-operators groups [comparison], [&&, ||], [in, instanceof], allowSamePrecedence: true.
+id: '@stylistic__no-mixed-operators'
+valid:
+  - "const a = (b && c) || d"
+  - "const a = b || (c && d)"
+  - "const a = b && c && d"
+  - "const a = b || c || d"
+  # Same precedence, so allowed.
+  - "const a = b < c > d"
+  - "const a = b === c !== d"
+  - "const a = b instanceof c in d"
+  # Operators of different groups are not compared.
+  - "const a = b + c * d"
+  - "const a = b & c | d"
+  - "const a = b in c && d"
+  - "const a = b == c && d"
+  - "const a = b < c || d"
+invalid:
+  - "const a = b && c || d"
+  - "const a = b || c && d"
+  - "const a = b && c || d && e"
+  - "const a = b == c < d"
+  - "const a = b < c == d"
+  - "const a = !b || c && d"
+  - |
+    function f () {
+      return b && c || d
+    }
+  - |
+    const a = b &&
+        c ||
+      d

@@ -1,0 +1,33 @@
+# @stylistic/block-spacing "always", on dprint output: what dprint leaves is "{/* noop */}".
+id: stylistic__block-spacing
+valid:
+  - "function f () {}"
+  - "function f () { return 1 }"
+  - "function f () { /* spaced */ }"
+  - "if (a) { b() }"
+  - |
+    function f () {
+      /* own line */
+    }
+  - |
+    function f () { // line comment
+    }
+  - |
+    try {
+      a()
+    } catch { /* c */ }
+invalid:
+  - "function f () {/* noop */}"
+  - "const f = () => {/* noop */}"
+  - "{/* blk */}"
+  - "if (a) {b() }"
+  - "if (a) { b()}"
+  - |
+    class A {
+      static {/* s */}
+    }
+  - |
+    class A {
+      m () {/* m */}
+    }
+  - "switch (a) {/* sw */}"

@@ -1,0 +1,16 @@
+# no-useless-rename, as neostandard sets it (no options). Fixture: module.js lines 73-74, 89-90.
+id: no-useless-rename
+valid:
+  - "import { a as b } from 'm'"
+  - "export { a as aa }"
+  - "export { s as t } from 'm'"
+  - "export { source as s } from 'm'"
+  - "const { y: z } = o"
+  - "const { y } = o"
+  # A default value makes the pattern value an AssignmentPattern, not a plain rename.
+  - "const { x: x = 1 } = o"
+invalid:
+  - "import { s as s } from 'm'"
+  - "export { s as s }"
+  - "export { s as s } from 'm'"
+  - "const { x: x } = o"

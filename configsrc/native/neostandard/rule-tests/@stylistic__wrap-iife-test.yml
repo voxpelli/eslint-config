@@ -1,0 +1,28 @@
+# @stylistic/wrap-iife "any" with functionPrototypeMethods: true.
+id: '@stylistic__wrap-iife'
+valid:
+  - "const a = (function () {})()"
+  - "const a = (function () {}())"
+  - "const a = (function () {}).call(this)"
+  - "const a = (() => {})()"
+  # Directly inside the parentheses of a call, which ESLint counts as wrapped.
+  - "const a = foo(function () {}())"
+  - "if (function () {}()) a()"
+  - "while (function () {}()) a()"
+  # Not call/apply, and not an immediate call of the function.
+  - "const a = function () {}.bind(this)()"
+  - "const a = function () {}.toString()"
+  - "const a = function () {}[b]()"
+  - "const a = function () {}"
+invalid:
+  - "const a = function () {}()"
+  - "const a = !function () {}()"
+  - "const a = function () {}.call(this)"
+  - "const a = function () {}.apply(this, [])"
+  - "const a = function* () {}()"
+  - "const a = async function () {}()"
+  - "const a = function () {}['call'](this)"
+  - "const a = function () {}?.call(this)"
+  - "const a = foo(a, function () {}())"
+  - "const a = [function () {}()]"
+  - "const a = cond ? function () {}() : 1"

@@ -1,0 +1,11 @@
+# no-caller, as neostandard sets it (no options): arguments.callee and arguments.caller are reported.
+id: no-caller
+valid:
+  - "function f () { return arguments.length }"
+  - "function f () { return arguments[0] }"
+  - "function f () { return callee }"
+  - "o.callee"
+invalid:
+  - "function f () { return arguments.callee }"
+  - "function f () { return arguments.caller }"
+  - "function f () { g(arguments.callee) }"
