@@ -3,7 +3,8 @@
 # snippet with the number of findings each tool gives it; tools/rule-tests.js fails when either
 # count changes, so a fixed port moves its snippet into rule-tests/. The ledger lists them next to
 # each port. Verdicts: "port misses" (ESLint reports, the port does not), "port over-reports",
-# "pending maintainer" (an intent verdict is open, ADR 0022 point 4).
+# "pending maintainer" (an intent verdict is open, ADR 0022 point 4), "accepted improvement" (the
+# maintainer chose the port's behaviour over ESLint's; it stays here so a change is still caught).
 #
 # None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
 # exact. Grouped by cause.
@@ -134,9 +135,10 @@
   verdict: port misses
 
 # neostandard parses .cjs files as modules (UPSTREAM.md U15); this port follows Node.js, which
-# runs them as scripts, where a function declaration does not make its block necessary.
+# runs them as scripts, where a function declaration does not make its block necessary. The
+# maintainer chose Node.js's semantics for .cjs files (2026-12-16, ADR 0022 point 4).
 - id: no-lone-blocks--script
   code: "{ function f () {} f() }"
   eslint: 0
   port: 1
-  verdict: pending maintainer
+  verdict: accepted improvement

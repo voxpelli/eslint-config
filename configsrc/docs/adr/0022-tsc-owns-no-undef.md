@@ -60,6 +60,11 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
    JSDoc imports. An engine that takes one of these rules over may differ from ESLint in exactly
    that class; its evidence must count the class apart. No rule changed owner.
 
+   *2026-12-16:* `.cjs` files follow Node.js, which runs them as CommonJS scripts, not
+   neostandard's ESLint, which parses every file as a module (UPSTREAM.md U15). So
+   `no-lone-blocks--script` keeps reporting a block whose only declaration is a function in a
+   `.cjs` file; `native/neostandard/rule-divergences.yml` records it as an accepted improvement.
+
 ## Consequences
 
 - neostandard-native: 89 ast-grep, 1 tsc, 32 dprint, 32 ESLint, of 154. It needs `typescript`

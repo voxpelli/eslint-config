@@ -292,7 +292,8 @@ engines in `test/unit/adapters.test.js`.
 - **Native ports are exact only on what was measured:** 24 known snippets where a shipped
   ast-grep port and ESLint differ are recorded in `native/neostandard/rule-divergences.yml`, and
   30 of 89 shipped ports have no finding on the real corpus. `no-lone-blocks--script` reports
-  `.cjs` cases that neostandard's ESLint does not (UPSTREAM.md U15), pending a maintainer verdict.
+  `.cjs` cases that neostandard's ESLint does not (UPSTREAM.md U15): the maintainer chose
+  Node.js's script semantics for `.cjs` files, so this is an accepted improvement.
 - **Scale:** limits are tested at their boundaries. Performance on large graphs has not been
   measured.
 

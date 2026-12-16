@@ -392,8 +392,9 @@ apart.
 **Effect here:** the differential lints every file as a module and retries a file that fails to
 parse as a CommonJS script, so it measures `.cjs` files only where they need script semantics.
 `no-lone-blocks--script` treats every `.cjs` file as a script, which matches Node.js but not
-ESLint on `.cjs` files that also parse as modules. Its rule test uses sloppy-only syntax, and the
-difference awaits an intent verdict (ADR 0022 point 4).
+ESLint on `.cjs` files that also parse as modules. Its rule test uses sloppy-only syntax. The maintainer chose
+Node.js's semantics for `.cjs` files (2026-12-16, ADR 0022 point 4), so the difference is kept as
+an accepted improvement in `native/neostandard/rule-divergences.yml`.
 
 ---
 

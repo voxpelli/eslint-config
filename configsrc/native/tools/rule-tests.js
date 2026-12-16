@@ -49,7 +49,7 @@ let cases = 0;
 let divergences = 0;
 /** @type {string[]} */
 const scriptOnly = [];
-const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer']);
+const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer', 'accepted improvement']);
 /** @type {string[]} */
 const runDirs = [];
 
