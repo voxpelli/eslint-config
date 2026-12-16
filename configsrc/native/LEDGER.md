@@ -10,15 +10,18 @@ every rule in ESLint, and the ast-grep ports and dprint do not read it. Candidat
 stricter, partial or approximate are listed, but ESLint keeps those rules, so the distribution
 never enforces less than neostandard. "Exact" means exact on the measured corpus: an ast-grep
 port cannot see scope (shadowed globals, for example), and each port's known gaps are listed
-next to it. See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md) and
-[ADR 0016](../docs/adr/0016-measured-file-kinds.md).
+next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
+which the maintainer chose and which is exact on both corpora; it needs `typescript` installed.
+See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),
+[ADR 0016](../docs/adr/0016-measured-file-kinds.md) and
+[ADR 0022](../docs/adr/0022-tsc-owns-no-undef.md).
 
 | Owner | Rules |
 |---|---|
 | ast-grep | 89 |
-| tsc | 0 |
+| tsc | 1 |
 | dprint | 32 |
-| eslint | 33 |
+| eslint | 32 |
 | **total** | **154** |
 
 | Rule | Owner | Evidence, or why ESLint keeps it | Notes and known gaps | Measured candidates |
@@ -143,7 +146,7 @@ next to it. See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md) an
 | `no-template-curly-in-string` | ast-grep | neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml: exact on fixtures and real corpus |  |  |
 | `no-this-before-super` | eslint |  |  | tsc: exact |
 | `no-throw-literal` | ast-grep | neostandard/rules/no-throw-literal/no-throw-literal.yml: exact on fixtures and real corpus |  |  |
-| `no-undef` | eslint |  |  | tsc: partial |
+| `no-undef` | tsc | neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (378) and real corpus (587); maintainer decision 2026-12-16, ADR 0022 |  | tsc: partial |
 | `no-undef-init` | ast-grep | neostandard/rules/no-undef-init/no-undef-init.yml: exact on fixtures and real corpus | A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix). |  |
 | `no-unexpected-multiline` | eslint |  |  | ast-grep: approximate |
 | `no-unmodified-loop-condition` | eslint |  |  |  |

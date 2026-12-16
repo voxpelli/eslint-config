@@ -837,7 +837,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-undef"
+      "rule": "no-undef",
+      "why": "voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018)"
     },
     {
       "evidence": "inherited: neostandard/rules/no-undef-init",

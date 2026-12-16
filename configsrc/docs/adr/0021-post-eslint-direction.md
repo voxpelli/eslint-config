@@ -63,6 +63,9 @@ they change earlier ADRs, and what is still open.
      part: it declares `self`, about half of the 19 misses left. neostandard's own `window`,
      `document` and `navigator` are kept from `standard` (neostandard#131). The working default stands until the maintainer decides; type-checking
      cost and a JSDoc position filter remain the arguments against.
+   - **Note (2026-12-16):** decided. The maintainer chose tsc for `no-undef`. A checker filtered
+     to that rule is exact on both corpora ([ADR 0022](0022-tsc-owns-no-undef.md)), which also
+     adds the intent-verdict procedure to point 3.
 
 3. **"Close enough, documented" replaces exact agreement as the bar** (supersedes ADR 0010 §2).
    - A rule may leave ESLint with known differences, as long as those differences are

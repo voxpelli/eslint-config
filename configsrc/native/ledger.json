@@ -1,9 +1,9 @@
 {
   "counts": {
     "ast-grep": 89,
-    "tsc": 0,
+    "tsc": 1,
     "dprint": 32,
-    "eslint": 33
+    "eslint": 32
   },
   "entries": [
     {
@@ -1444,13 +1444,13 @@
           "status": "partial"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (378) and real corpus (587); maintainer decision 2026-12-16, ADR 0022",
       "options": [
         {
           "typeof": false
         }
       ],
-      "owner": "eslint",
+      "owner": "tsc",
       "rule": "no-undef"
     },
     {

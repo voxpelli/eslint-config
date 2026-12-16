@@ -76,6 +76,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-template-curly-in-string` | ast-grep | inherited: neostandard/rules/no-template-curly-in-string |
 | `no-this-before-super` | tsc | voxpelli-nostyle/tsconfig.json: TS17009/TS17011 (exact) |
 | `no-throw-literal` | ast-grep | inherited: neostandard/rules/no-throw-literal |
+| `no-undef` | eslint | the tsc evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's |
 | `no-undef-init` | ast-grep | inherited: neostandard/rules/no-undef-init |
 | `no-unneeded-ternary` | ast-grep | inherited: neostandard/rules/no-unneeded-ternary |
 | `no-unreachable-loop` | ast-grep | inherited: neostandard/rules/no-unreachable-loop |

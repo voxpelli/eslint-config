@@ -53,6 +53,10 @@ real-corpus runs disproved several of them:
 - Line-grain comparison can hide a same-line difference in column or count, which the
   fixtures guard against by keeping one construct per line.
 
+**Note (2026-12-16, later):** [ADR 0022](0022-tsc-owns-no-undef.md) supersedes §5 for
+`no-undef`: by maintainer decision, a TypeScript checker filtered to that rule owns it, and it is
+exact on both corpora. Plain tsc still owns no rule in neostandard-native.
+
 **Note (2026-12-16):** [ADR 0021](0021-post-eslint-direction.md) supersedes §2: a rule may leave
 ESLint with documented differences, once the ledger has an `approximate` owner status. Until that
 is built, exactness is still enforced. It also reopens §5: tsc is measured first for the rules

@@ -60,6 +60,15 @@ if (n > 3)
 //   typed.ts             ast-grep never reads TypeScript, so ESLint must still report yoda
 //   test/unused.test.js  voxpelli configures no-unused-expressions differently in tests
 //                        (mocha), so the rule stays in ESLint and ast-grep must not report it
+// neostandard-native's no-undef owner, neostandard/no-undef.js (ADR 0022), must report the
+// undefined names, including a top-level var of another file (ESLint lints each file alone), and
+// nothing ESLint's no-undef accepts: a JSDoc type, a typeof operand, a builtin ESLint declares
+// (hasOwnProperty).
+const BASE_FILES = {
+  'other.js': 'var fromOtherFile = 1\n',
+  'undef.js': "/** @type {NotAValue} */\nexport const u = typeof gone === 'undefined' && hasOwnProperty.call({}, 'x')\nexport const v = [missing, fromOtherFile]\n",
+};
+
 const LAYER_FILES = {
   'typed.ts': "const n = Number(process.argv[2]);\nif (1 === n) process.stdout.write('one');\nexport {};\n",
   'test/unused.test.js': 'const a = { b: 1 };\na.b;\n',
@@ -145,7 +154,11 @@ async function engines (dir) {
 
 const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'configsrc-native-')));
 try {
-  const base = await engines(await project(root, 'base', 'version = 1\nroot = true\nextends = "./node_modules/native/neostandard/.config-src"\n'));
+  const baseDir = await project(root, 'base', 'version = 1\nroot = true\nextends = "./node_modules/native/neostandard/.config-src"\n', BASE_FILES);
+  const base = await engines(baseDir);
+  const undefEslint = await exec(BIN.eslint, ['--format', 'json', 'undef.js'], baseDir);
+  const undefEslintRules = JSON.parse(undefEslint.out.slice(undefEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
+  const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/no-undef.js'), ['undef.js', 'other.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
   const tsRules = JSON.parse(tsEslint.out.slice(tsEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
@@ -171,6 +184,8 @@ try {
     ['base: ESLint still reports no-const-assign', base.eslint.includes('no-const-assign')],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
+    ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
+    ['base: the no-undef checker reports the two undefined names only', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef"],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
     ['layer: object-shorthand, inherited from the no-style layer, reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],

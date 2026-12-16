@@ -1,0 +1,61 @@
+# ADR 0022: A filtered TypeScript checker owns `no-undef` in neostandard-native; differences get an intent verdict
+
+**Status:** Accepted (experiment) · **Date:** 2026-12-16
+
+## Context
+
+ADR 0010 §5 kept tsc from owning any rule in neostandard-native: plain `tsc --checkJs` gives
+every user all of its other type errors, which is a policy change, not a port. ADR 0021 point 2
+measured tsc and left the question open.
+
+The challenge of that measurement ([experiment](../../native/experiments/tsc/README.md#challenge))
+found that most of tsc's `no-undef` gap came from the harness, not from tsc: diagnostic codes
+missing from the mapping, the `lib.dom` and `@types/node` declarations, names in JSDoc types,
+and `typeof` operands. The maintainer then decided that tsc should own `no-undef`.
+
+## Decision
+
+1. **The owner is a filtered checker, not plain tsc.** `native/neostandard/no-undef.js` runs
+   the TypeScript checker and reports only what ESLint's `no-undef` means under neostandard:
+   - only "cannot find name" diagnostics and their variants (13 codes, including TS2693 for a
+     type used as a value and TS18004 for a shorthand property), at an identifier;
+   - against exactly ESLint's globals: `neostandard/globals.d.ts`, generated from ESLint's
+     builtins for neostandard's `ecmaVersion` plus neostandard's `globals`, with no TypeScript
+     lib and no `@types` loaded;
+   - each file as its own module, as ESLint lints files one at a time;
+   - not in JSDoc comments, and not the operand of `typeof` (neostandard sets `typeof: false`);
+   - plus names whose only "declaration" is a JavaScript expando assignment (`self.x = …`),
+     which tsc accepts and which declare nothing at runtime.
+
+2. **It still has to be exact.** `tools/no-undef-evidence.js` runs the shipped checker against
+   ESLint on the differential's corpora (`evidence/no-undef.json`): 378 of 378 findings on the
+   fixtures and 587 of 587 on the real corpus, with no misses and no extras. `tools/ledger.js`
+   moves the rule only for a maintainer decision listed in its `DECIDED` table and only while
+   the evidence is exact and fresh.
+
+3. **The layers do not inherit it.** voxpelli-nostyle enables `no-undef` itself and keeps it in
+   ESLint (ADR 0018). Its type-checking tsc runs unfiltered, as before.
+
+4. **Differences get an intent verdict.** Where an engine and ESLint differ and the difference is
+   hard to replicate, ask what the rule is for before choosing. Each class of difference gets one
+   verdict: *match ESLint* (filter or fix the engine), *policy* (a deliberate choice; the
+   maintainer decides), *improvement* (the engine catches what the rule exists to catch and
+   ESLint misses it), *engine defect*, or *moot* (code the distribution already forbids). An
+   improvement is listed for the maintainer, never adopted silently. The first table is in the
+   tsc experiment's README.
+
+## Consequences
+
+- neostandard-native: 89 ast-grep, 1 tsc, 32 dprint, 32 ESLint, of 154. It needs `typescript`
+  installed. The distribution check runs the checker in a project and asserts what it reports.
+- Running it is a separate command (`node node_modules/…/neostandard/no-undef.js <files>`) until
+  the per-distribution command (ADR 0021 point 5) exists. It takes about 27 s on 5,110 files.
+- Consumer migrations, documented and not built:
+  - globals a project adds (`languageOptions.globals`, `/* global */` comments) do not reach
+    the checker;
+  - `// eslint-disable` comments for `no-undef` stop working; `// @ts-ignore`,
+    `// @ts-expect-error` and `// @ts-nocheck` are the disables, and they silence every
+    diagnostic on the line or file, not only this rule's.
+- The evidence covers `.js`, `.cjs` and `.mjs`, the measured kinds. TypeScript files are not
+  measured.
+- Supersedes ADR 0010 §5 for `no-undef` only.

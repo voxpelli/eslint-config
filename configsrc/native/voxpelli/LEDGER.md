@@ -120,6 +120,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-template-curly-in-string` | ast-grep | inherited: neostandard/rules/no-template-curly-in-string |
 | `no-this-before-super` | tsc | voxpelli/tsconfig.json: TS17009/TS17011 (exact) |
 | `no-throw-literal` | ast-grep | inherited: neostandard/rules/no-throw-literal |
+| `no-undef` | eslint | voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018) |
 | `no-undef-init` | ast-grep | inherited: neostandard/rules/no-undef-init |
 | `no-unneeded-ternary` | ast-grep | inherited: neostandard/rules/no-unneeded-ternary |
 | `no-unreachable-loop` | ast-grep | inherited: neostandard/rules/no-unreachable-loop |

@@ -595,7 +595,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-undef"
+      "rule": "no-undef",
+      "why": "the tsc evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's"
     },
     {
       "evidence": "inherited: neostandard/rules/no-undef-init",
