@@ -46,6 +46,16 @@ they change earlier ADRs, and what is still open.
      `prefer-const`, the rule that fires most. Work proceeds on the second way forward: tsc owns
      rules only in layers that already type-check, and neostandard's share goes to the spike.
      The maintainer can still reverse this.
+   - **Note (2026-12-16):** spike measured ([experiment](../../native/experiments/scope/README.md)).
+     A scope model of about 440 lines over TypeScript's parser, with three rules ported from
+     ESLint's source, agrees exactly with ESLint:
+     - `prefer-const`: 2,437 real findings;
+     - `no-redeclare`: 133;
+     - `no-use-before-define`: 40.
+
+     None of the three needed types or control flow. The model already records the read and
+     write references `no-unused-vars` needs, so neostandard need not depend on tsc for that
+     rule either.
 
 3. **"Close enough, documented" replaces exact agreement as the bar** (supersedes ADR 0010 §2).
    - A rule may leave ESLint with known differences, as long as those differences are

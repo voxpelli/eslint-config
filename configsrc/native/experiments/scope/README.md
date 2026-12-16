@@ -16,8 +16,10 @@ ESLint exactly?
 - **`scope.mjs`** (about 440 lines): a scope model over TypeScript's parser. It uses
   `createSourceFile` only: no program, no type checker and no lib globals. TypeScript is already
   an engine here, and its parser also reads TypeScript files, which ADR 0021 point 6 needs.
-- **`rules.mjs`** (about 330 lines): the three rules with neostandard's options. Each is
-  translated from ESLint 10's rule source; none of ESLint's code or eslint-scope is used.
+- **`rules.mjs`** (about 330 lines): the three rules with neostandard's options.
+  - The rules are ported from ESLint 10's rule source (MIT), and one resolution rule from
+    eslint-scope (BSD-2-Clause).
+  - Neither is imported at run time; the file headers carry the attribution.
 - **`compare.mjs`**: compares each rule with ESLint per rule, as multisets of (file, line).
   - It runs on three corpora:
     - the differential's fixtures;
@@ -45,7 +47,8 @@ All three agree exactly with ESLint, with no extra findings, on every corpus.
   - accepting partly reassigned destructuring;
   - accepting a write from a nested scope.
 
-  The shared fixtures caught neither break, which is why this spike adds its own.
+  The shared fixtures caught neither break. The spike's own fixtures catch both (1 and 3
+  extras).
 - **`no-redeclare`** gets the case polint got wrong: `catch (e) { var e }`. The `var` belongs to
   the function scope, and ESLint does not check catch scopes.
 - **`no-use-before-define`** needed one resolution rule beyond the obvious one, found by its only
@@ -57,7 +60,8 @@ All three agree exactly with ESLint, with no extra findings, on every corpus.
 
 ## What the rules needed
 
-This is the deliverable ADR 0021 asked for: what our own analysis must provide.
+This is the deliverable ADR 0021 asked for: what our own analysis must provide. It lists what
+ESLint's algorithms use, so it is an upper bound: a simpler rule might need less.
 
 | Fact | `prefer-const` | `no-redeclare` | `no-use-before-define` |
 |---|:-:|:-:|:-:|
@@ -100,5 +104,5 @@ that the three rules share.
   ESLint's own scope analysis.
 - Whether it becomes an engine, and in what form, is not decided. Options include a library
   beside the ast-grep ports, run by the distribution's command (ADR 0021 point 5).
-- `prefer-const` alone accounts for 2,437 real findings, more than all of neostandard's other
-  residual rules together.
+- `prefer-const` alone accounts for 2,437 real findings, more than the other 15 scope and
+  control-flow rules together (tsc experiment).

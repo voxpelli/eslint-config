@@ -1,5 +1,6 @@
-// Rules over the scope model in scope.mjs. Each mirrors the ESLint rule of the same name with
-// neostandard's options, read from ESLint's source; each returns the 1-based lines it reports.
+// Rules over the scope model in scope.mjs. Each is ported from the ESLint rule of the same
+// name (MIT, Copyright OpenJS Foundation and other contributors), with neostandard's options;
+// ESLint is not imported. Each returns the 1-based lines it reports.
 
 import ts from 'typescript';
 

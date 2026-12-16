@@ -2,7 +2,9 @@
 // checker, no lib globals). It records what the rules in rules.mjs need and nothing more:
 // scopes, the variables declared in each, and every identifier reference with whether it
 // reads, writes or initializes. Its shape follows eslint-scope's, because the rules mirror
-// ESLint's, but none of ESLint's code is used.
+// ESLint's. The parameter-default resolution rule is ported from eslint-scope
+// (BSD-2-Clause, Copyright JS Foundation and other contributors); eslint-scope is not
+// imported.
 
 import ts from 'typescript';
 
