@@ -18,7 +18,7 @@ differential's fixtures and real corpus.
 | `no-func-assign` | 48 | 48 | exact | — |
 | `no-global-assign` | 32 | 32 | exact | Same read-only list as the ast-grep port; scope comes from Oxc, not from a copied guard |
 | `no-import-assign` | 2 | 1 | approximate | `ns.join = 1`: a write to a member of a namespace import is a plain `Read` of `ns` in the facts |
-| `no-redeclare` | 145 | 147 | approximate | `catch (e) { var e }` is allowed (Annex B). The facts do not tell a catch parameter from a function parameter, and skipping all parameters loses 7 real findings |
+| `no-redeclare` | 145 | 147 | approximate | `catch (e) { var e }` is allowed (Annex B). The facts do not tell a catch parameter from a function parameter, and skipping all parameters loses 7 findings ESLint reports (3 of them in the real corpus) |
 
 Each rule is a few lines of Rust over `Symbols` and `References` (`rules/src/scope_rules.rs`).
 `probe/facts` in the same pack prints every symbol and reference; the comparison runs only
@@ -33,9 +33,12 @@ Other observations, all measured here:
 - **A rule pack inside `node_modules` works:** `[rules] paths = ["node_modules/fake-preset/rules"]`
   ran. polint compiles the pack with cargo in the consumer's checkout.
 - **Costs:** `cargo install polint --locked` took 3 min 36 s and produced a 36 MB binary. The pack
-  builds in about 25 s once polint's SDK is compiled. A check over 5,211 files in scope took about 2 min 3 s
-  cold and 2 min 18 s warm (no speed-up), and left a 1.6 GB `.polint/cache`. `polint init` pins
-  Rust 1.95 in a `rust-toolchain.toml`, which makes rustup fetch that toolchain unless removed.
+  builds in about 25 s once polint's SDK is compiled. A check over the 5,211 files in scope took about 2 min per
+  run, with or without its cache (the first run also rebuilt the pack), and left a 1.6 GB
+  `.polint/cache` for this corpus. Of the 5,232 copied files, 21 fell outside polint's default
+  workspace (it excludes `vendor/` and `target/`). `polint init` writes a `rust-toolchain.toml`
+  pinning Rust 1.95; it was removed here before building, so whether rustup would fetch that
+  toolchain was not observed.
 
 ## What it means for this setup
 
@@ -46,7 +49,7 @@ Other observations, all measured here:
   so a port that also needs shape (`new Array(1, 2)` has two arguments, `Boolean(x)` is in a test
   position) cannot move to it alone.
 - **It does not fit a shared preset.** Every consumer would need Rust 1.95 or newer and a cargo
-  build, and a 1.6 GB cache per checkout. Upstream lists prebuilt packs only as a research plan.
+  build, and a cache that reached 1.6 GB for this 5,211-file corpus. Upstream lists prebuilt packs only as a research plan.
 - **Its own scope is different.** polint says it is not an ESLint replacement and ships no rules;
   it is for policy only one repository knows. That role it could fill next to any linter.
 

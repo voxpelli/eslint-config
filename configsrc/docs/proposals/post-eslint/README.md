@@ -11,8 +11,8 @@ or the SPEC. Every claim carries one of these labels:
 ## Summary
 
 The native distributions remove ESLint rule by rule, and only where another engine agrees with
-ESLint exactly (ADR 0010). That works for neostandard: 33 of its 154 rules are left, and most of
-those need scope or control-flow analysis, which ast-grep does not have. It does not scale to
+ESLint exactly (ADR 0010). That works for neostandard: 33 of its 154 rules are left, 16 of them
+needing scope or control-flow analysis, which ast-grep does not have. It does not scale to
 `@voxpelli/eslint-config`: 491 of 615 rules are left, 463 of them from plugins, and 325 from
 eslint-plugin-unicorn alone. Hand-writing ast-grep ports for those is not a plan.
 
@@ -59,7 +59,7 @@ files: those keep the full upstream ESLint config (ADR 0016).
 
 | Plugin | Left | Main need (scouted) |
 |---|---|---|
-| unicorn | 325 | scope 128, tokens or source text 96, type information (mostly optional, via helpers) 63, syntax 26, filenames or files 8, control flow 3, regex 1. 189 autofixable, 140 with suggestions |
+| unicorn | 325 | mostly scope lookups and source text (two scouts disagreed on the split, so no numbers here). Measured from rule metadata: 190 autofixable, 143 with suggestions, 68 with options, 1 declares it needs type checking |
 | regexp | 60 | all parse regular expressions |
 | core | 28 | as for neostandard, plus `no-console`, `func-style`, `prefer-destructuring` and others only voxpelli enables |
 | jsdoc | 28 | 23 parse JSDoc comments |
@@ -70,9 +70,10 @@ files: those keep the full upstream ESLint config (ADR 0016).
 | perfectionist | 4 | sorting, with fixes |
 | es-x | 1 | syntax |
 
-The scouts' categories are heuristic (see [Method](#method)). For example, unicorn's "scope" counts
-`getStaticValue` from its helpers, and its type-information helpers fall back when no type
-checker is present.
+The scouts' categories are heuristic (see [Method](#method)). Measured from rule metadata for 486 of
+the 491 (five nested `n/` names not resolved): 261 are autofixable, 163 offer suggestions, 153
+take options, and one declares that it needs type checking. Every fix and option is part of what a
+replacement has to match.
 
 ## The engines, compared
 
@@ -94,7 +95,8 @@ checker is present.
 catch parameter from a function parameter.
 
 It would make the copied shadow guard unnecessary for ports that need only scope plus a name. But
-each consumer would compile a Rust pack with cargo (Rust 1.95 or newer) and keep a 1.6 GB cache,
+each consumer would compile a Rust pack with cargo (Rust 1.95 or newer) and keep a cache (1.6 GB
+for our 5,211-file corpus),
 and polint has no syntax tree for ports that also need shape. Its fit is repository policy, which
 is its stated purpose, not a preset that replaces ESLint.
 
@@ -103,9 +105,11 @@ is its stated purpose, not a preset that replaces ESLint.
 A scout read oxlint's generated rule list (eslint-plugin-oxlint 1.96.0, 2026-11-30) and matched it
 by rule name. Options and behaviour were not compared.
 
-- **neostandard residual:** 26 of 33 exist natively, among them every scope and control-flow rule
-  above and the five approximate candidates. `no-undef` is in oxlint's nursery. Not native:
-  4 `@stylistic` rules, `n/no-deprecated-api`, `n/process-exit-as-throw` and `no-dupe-args`.
+- **neostandard residual:** 26 of 33 exist natively, among them every scope rule above, the
+  control-flow rules except `n/process-exit-as-throw`, and the five approximate candidates.
+  `no-undef` is in oxlint's nursery. Not native: 4 `@stylistic` rules, `n/no-deprecated-api`,
+  `n/process-exit-as-throw` and `no-dupe-args`. Spot-checked by hand in the generated list for ten
+  names, all as the scout reported.
 - **voxpelli residual:** 181 of 491 exist natively (core 28, unicorn 125, jsdoc 16, promise 10,
   n 2). Not native: unicorn 200, regexp 60, security 13, jsdoc 12, n 13, `@stylistic` 7,
   perfectionist 4, es-x 1. The non-native plugins could run unmodified through `jsPlugins`, which
@@ -123,15 +127,15 @@ that could change the direction of the native work, so measuring it is the first
 
 | Gap | Evidence | Why it matters |
 |---|---|---|
-| **Suppression comments** | measured: `configsrc/src/core/paths.js` line 7 has `// eslint-disable-next-line no-control-regex`. That rule moved to ast-grep, which reports line 8 as an error, because ast-grep reads only its own `ast-grep-ignore` comments. The differential ignores inline disables by design, so it never showed this | Every consumer with an `eslint-disable` for a moved rule gets new errors on upgrade |
-| **Autofix** | measured: 25 of the 89 rules moved to ast-grep are autofixable in ESLint and 13 have suggestions; none of the 92 port files has a `fix:`. 11 of the 25 are `@stylistic` rules checked on dprint's output, so formatting fixes them; the other 14 are core rules (`eqeqeq`, `no-var`, `object-shorthand`, `yoda`, `one-var`, …) | `--fix` stops fixing them |
+| **Suppression comments** | measured: `configsrc/src/core/paths.js` line 7 has `// eslint-disable-next-line no-control-regex`. That rule moved to ast-grep, which reports line 8 as an error, because ast-grep reads only its own `ast-grep-ignore: <rule-id>` comments (read in its source, `crates/config/src/combined.rs`, which also reports unused ones). The differential ignores inline disables by design, so it never showed this | Every consumer with an `eslint-disable` for a moved rule gets new errors on upgrade |
+| **Autofix** | measured: 25 of the 89 rules moved to ast-grep are autofixable in ESLint and 13 have suggestions; none of the 92 port files has a `fix:`. 11 of the 25 are `@stylistic` rules that check what dprint leaves behind, so formatting does not fix their findings either (738 `spaced-comment`, 288 `quotes` on formatted code); 14 are core rules (`eqeqeq`, `no-var`, `object-shorthand`, `yoda`, `one-var`, …) | `--fix` stops fixing all 25 |
 | **One runner and one report** | measured earlier: ast-grep's default report reprints the source line per finding (UPSTREAM.md U11) | Consumers would run four tools and read four formats (STATUS proposal) |
 | **File kinds** | measured: no rule moved for `.jsx`, `.ts`, `.tsx`, `.mts`, `.cts`, `package.json` or mocha's test globs | The preset lints all of them today |
-| **Editor integration** | read: ast-grep and dprint have editor integrations of their own, tsc has tsserver; ConfigSrc's LSP serves `.config-src` only | One squiggle source per engine, with different fixes and suppressions |
-| **Consumer overrides** | proposal: ESLint lets a consumer change one rule's options or severity in its own config. A layer generator does that for distributions (ADR 0013, 0014), not for an end user | The commonest ESLint customisation has no native equivalent |
-| **Syntax errors** | measured: on a file that does not parse, ast-grep exits 0 with no finding (its tree-sitter parser recovers), and dprint fails with the parse error. ESLint cannot parse 85 corpus files; polint reported parse errors in 2 | While ESLint runs the residual rules it still reports parse errors. Without it, only a distribution with dprint does: the no-style layer would pass a broken file |
+| **Editor integration** | read and run: `ast-grep lsp` (0.51.4) serves diagnostics with a quick fix per finding that has a `fix:` and a fix-all action; `dprint lsp` only formats, with no diagnostics. ConfigSrc's LSP serves `.config-src` only | One squiggle source per engine, with different fixes and suppressions |
+| **Consumer overrides** | read: ast-grep can change a rule's severity per run (`--error`, `--warning`, `--off` with a rule id) or in the rule file, but `sgconfig.yml` has no extends and no severity key, so a consumer cannot switch off an inherited rule in config. Options cannot be changed without a new rule. Our layer generator does it for distributions (ADR 0013, 0014), not for an end user. Measured in the ledgers: 3 voxpelli rules stay in ESLint only because the layer sets them differently | The commonest ESLint customisation has no native equivalent |
+| **Syntax errors** | measured: on a file that does not parse, ast-grep exits 0 with no finding (its tree-sitter parser recovers); dprint fails with the parse error, and so does tsc with the no-style layer's `tsconfig.json` (TS1005). ESLint cannot parse 85 corpus files; polint reported parse errors in 2 | Every distribution reports a parse error today, but only as a side effect of a formatter or a type checker; a runner must make it a first-class finding |
 | **Exactness is corpus-relative** | measured over the last two rounds: fixtures for edge cases and documented gaps found 15 shipped "exact" ports that differed from ESLint (5, then 10); the real corpus showed none of them | "Exact" is only as good as the corpus |
-| **Speed** | not measured | The usual reason to leave ESLint; we have no number for the native stack against ESLint |
+| **Speed** | measured, not like-for-like: on `configsrc/src`, the 89 ast-grep ports take about 0.11 s and the full ESLint config 3.3 s. dprint caches per file (incremental by default, read); ast-grep `scan` has no documented result cache | The usual reason to leave ESLint; a fair number needs the runner and the whole native stack |
 
 ## Brainstorm
 
@@ -171,7 +175,8 @@ that could change the direction of the native work, so measuring it is the first
   `eslint-disable-next-line <id>` and drop the matching finding. Or report the comment as stale,
   as ESLint's `reportUnusedDisableDirectives` does.
 - **Add `fix:` to the 14 fixable core ports** whose ESLint fix is a plain rewrite (`no-var`,
-  `yoda`, `object-shorthand`), and measure the fixed output against ESLint's.
+  `yoda`, `object-shorthand`), and measure the fixed output against ESLint's. The 11 `@stylistic`
+  ones need fixes too, since dprint leaves their findings in place.
 - **Use the dependents list** in `dependents-data/` as a second real corpus: code that actually
   uses this preset.
 
@@ -213,9 +218,9 @@ Each item is a requirement, with what would show it is met.
 7. **Consumer overrides:** a consumer can change one rule's severity or options, and the change
    reaches the owning engine. *Met when* a layer of one consumer setting goes through the same
    generator as a distribution layer.
-8. **Parse errors:** a file that does not parse is reported, whichever engines run, with or
-   without a formatter. *Met when* the 85 unparsable corpus files each produce an error in every
-   distribution, the no-style layer included.
+8. **Parse errors:** a file that does not parse is reported as a parse error by the runner, not
+   only as a side effect of dprint or tsc. *Met when* the 85 unparsable corpus files each produce
+   one parse-error finding in every distribution.
 9. **Oracle:** ESLint stays in the maintainers' toolchain and its evidence is re-measured on every
    engine or plugin bump. *Met when* CI re-runs the differential on dependency updates.
 
@@ -226,15 +231,19 @@ Each item is a requirement, with what would show it is met.
 2. **Fix the suppression gap** before anything ships: a fixture of disable comments, then a
    translation or a stale-comment report.
 3. **Import upstream `RuleTester` cases** as fixtures for the rules already owned.
-4. **Add fixes** to the 14 fixable core ports, measured against ESLint's output.
+4. **Add fixes** to the 25 fixable ports, measured against ESLint's output.
 5. Keep **polint** in view for repository policy, not for the preset.
 
 ## Method
 
 Five scouts (small background agents) grepped rule sources in `node_modules` and read oxlint's
-generated rule list; their tables are summarised above, not copied. The categories come from
+generated rule list; their tables are summarised above, not copied. The two unicorn scouts used
+different methods and disagree on categories (one tags 54 of its half as needing types, the other
+9), so unicorn's split is not given; the flag counts come from rule metadata instead. The scout for
+the other plugins finished partly: its jsdoc flags and 16 regexp rows were not verified. The categories come from
 signals in the source (`getScope`, `onCodePath`, regexpp imports, JSDoc parsers, `parserServices`,
 `package.json` reads), followed through helper imports, so they over-count where a helper is
 imported but not used for the rule at hand. A sixth scout, on platform gaps, was stopped after a
 runaway command filled the disk; its questions were measured directly instead (suppressions,
-autofix, file kinds).
+autofix, file kinds, parse errors); a second, read-only platform scout then answered editor
+integration, caching, option variance, overrides and speed.

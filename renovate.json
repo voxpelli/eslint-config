@@ -40,6 +40,11 @@
       "semanticCommitType": "feat!"
     },
     {
+      "description": "configsrc/native/experiments holds measured one-off spikes; their pins record what was measured",
+      "matchFileNames": ["configsrc/native/experiments/**"],
+      "enabled": false
+    },
+    {
       "description": "typescript-eslint (bundled through neostandard) supports typescript <6.1.0 and TypeScript 7 crashes linting",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"
