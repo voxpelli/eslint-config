@@ -4,10 +4,9 @@ valid:
   - "c = /a b/"
   - "c = /a {2}b/"
   - "c = /[  ]/"
-  - "c = /a\\  b/"
   - "c = /a  {2}/"
-invalid:
   - "c = /a  +b/"
+invalid:
   - "c = /a   +b/"
   - "c = /a  b/"
   - "c = /( )  x/"

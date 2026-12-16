@@ -1,0 +1,15 @@
+# no-self-assign as neostandard sets it: { props: true }, so property assignments count too.
+id: no-self-assign
+valid:
+  - "a = b"
+  - "a.b = c.b"
+  - "a = a + 1"
+  - "[a, b] = [b, a]"
+  - "a().b = a().b"
+invalid:
+  - "a = a"
+  - "a.b = a.b"
+  - "a &&= a"
+  - "a ??= a"
+  - "a.b.c = a.b.c"
+  - "a['b'] = a['b']"
