@@ -59,7 +59,7 @@ let cases = 0;
 let divergences = 0;
 /** @type {string[]} */
 const scriptOnly = [];
-const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer', 'accepted improvement']);
+const VERDICTS = new Set(['port misses', 'port over-reports', 'pending maintainer', 'accepted improvement', 'engine defect']);
 /** @type {string[]} */
 const runDirs = [];
 let variantsChecked = 0;

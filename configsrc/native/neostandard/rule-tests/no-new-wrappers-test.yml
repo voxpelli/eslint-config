@@ -22,3 +22,6 @@ invalid:
   - |
     function f (Boolean) {}
     const b = new Boolean(true)
+  - "export const c = new (String)(\"a\")"
+  - "new (Number)(1)"
+  - "export const c = new ((Boolean))(1)"

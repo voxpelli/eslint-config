@@ -23,6 +23,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U13](#u13-typescript-checkjs-ts2300-duplicate-identifier-on-const-x--require-in-sibling-blocks) | TypeScript | TS2300 "duplicate identifier" for `const x = require()` in sibling blocks of a JavaScript file | Yes: TS2300 owns no rule here | Behaves so in 6.0.3 | Possibly microsoft/TypeScript#45223 (not confirmed) |
 | [U14](#u14-typescript-checkjs-selfx--declares-an-otherwise-undeclared-self) | TypeScript | In JavaScript, `self.x = …` makes an undeclared `self` resolve, so no "cannot find name" | Yes: the no-undef checker reports expando-only names | Behaves so in 6.0.3 | None found |
 | [U15](#u15-neostandard-parses-cjs-files-as-modules) | neostandard | `neostandard/base` sets `sourceType: 'module'` with no `files`, so `.cjs` files, which Node.js runs as sloppy scripts, are linted in strict mode; a sloppy-only `.cjs` file does not parse | Yes: `no-lone-blocks--script` follows runtime, not ESLint, on `.cjs` files that parse as modules | Behaves so in 0.14.1 | None found; neostandard#130 is related |
+| [U16](#u16-tree-sitter-javascript-a-parenthesized-element-of-an-array-destructuring-target-does-not-parse) | tree-sitter-javascript (via ast-grep) | `[(a)] = [1]`, valid JavaScript, parses as an array subscripted by the right-hand side with an ERROR node for `=` | Yes: no port can see such a write; recorded as `engine defect` in `rule-divergences.yml` | Behaves so in ast-grep 0.51.4 | None found |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -395,6 +396,25 @@ parse as a CommonJS script, so it measures `.cjs` files only where they need scr
 ESLint on `.cjs` files that also parse as modules. Its rule test uses sloppy-only syntax. The maintainer chose
 Node.js's semantics for `.cjs` files (2026-12-16, ADR 0022 point 4), so the difference is kept as
 an accepted improvement in `native/neostandard/rule-divergences.yml`.
+
+---
+
+## U16: tree-sitter-javascript: a parenthesized element of an array destructuring target does not parse
+
+**Found:** 2026-12-16, by the parenthesis sweep (`native/tools/rule-tests.js --parens`).
+**Status:** logged here only. Nothing filed.
+
+`[(Math)] = [1]` is valid JavaScript (a parenthesized simple assignment target inside an array
+assignment pattern), and ESTree reads it as `[Math] = [1]`. tree-sitter-javascript, as bundled in
+ast-grep 0.51.4, parses it as `subscript_expression` (the array literal indexed by `[1]`) with an
+ERROR node for the `=`. The same happens to `[(a), , b] = [1, 2, 3]`, so a port also sees an
+array literal with holes there.
+
+**Existing upstream reports (searched 2026-12-16, read-only):** none found.
+
+**Effect here:** no ast-grep port can see such a write. `no-global-assign`'s two variants are
+recorded in `native/neostandard/rule-divergences.yml` with the verdict `engine defect`, which
+the sweep skips. No such shape occurs in the fixtures or the real corpus.
 
 ---
 

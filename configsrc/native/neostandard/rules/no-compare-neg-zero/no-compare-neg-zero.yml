@@ -10,11 +10,23 @@ utils:
     kind: unary_expression
     all:
       - has: { field: operator, regex: '^-$' }
-      - has: { field: argument, kind: number, regex: '^(0+(\.0*)?|\.0+|0[xXoObB]0+)$' }
+      - has: { field: argument, matches: zero }
+  # Parentheses are looked through to any depth (`(-0)`, `-(0)`), as ESTree drops them.
+  zero:
+    any:
+      - kind: number
+        regex: '^(0+(\.0*)?|\.0+|0[xXoObB]0+)$'
+      - kind: parenthesized_expression
+        has: { matches: zero }
+  neg-zero-value:
+    any:
+      - matches: neg-zero
+      - kind: parenthesized_expression
+        has: { matches: neg-zero-value }
 rule:
   kind: binary_expression
   all:
     - has: { field: operator, regex: '^(>|>=|<|<=|==|===|!=|!==)$' }
     - any:
-        - has: { field: left, matches: neg-zero }
-        - has: { field: right, matches: neg-zero }
+        - has: { field: left, matches: neg-zero-value }
+        - has: { field: right, matches: neg-zero-value }

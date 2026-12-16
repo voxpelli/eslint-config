@@ -5,5 +5,16 @@ severity: error
 message: Expected Symbol to have a description.
 url: https://eslint.org/docs/latest/rules/symbol-description
 metadata: { eslint: symbol-description }
+utils:
+  # The callee, in parentheses to any depth (`(Symbol)()`), as ESTree drops them.
+  symbol:
+    any:
+      - kind: identifier
+        regex: ^Symbol$
+      - kind: parenthesized_expression
+        has: { matches: symbol }
 rule:
-  pattern: Symbol()
+  kind: call_expression
+  all:
+    - has: { field: function, matches: symbol }
+    - has: { field: arguments, regex: '^\(\s*\)$' }

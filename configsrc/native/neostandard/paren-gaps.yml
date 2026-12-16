@@ -8,7 +8,6 @@
 - '@stylistic__no-extra-parens'
 - '@stylistic__wrap-iife'
 - accessor-pairs
-- eqeqeq
 - 'n/no-callback-literal'
 - 'n/no-exports-assign'
 - 'n/no-new-require'
@@ -17,7 +16,6 @@
 - no-array-constructor
 - no-async-promise-executor
 - no-caller
-- no-compare-neg-zero
 - no-constant-condition
 - no-control-regex
 - no-duplicate-case
@@ -26,12 +24,10 @@
 - no-extend-native
 - no-extra-bind
 - no-extra-boolean-cast
-- no-global-assign
 - no-implied-eval
 - no-iterator
 - no-new-func
 - no-new-native-nonconstructor
-- no-new-wrappers
 - no-object-constructor
 - no-proto
 - no-prototype-builtins
@@ -49,7 +45,6 @@
 - prefer-regex-literals
 - 'promise/param-names'
 - stylistic__semi-spacing
-- symbol-description
 - use-isnan
 - valid-typeof
 - yoda

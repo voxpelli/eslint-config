@@ -7,6 +7,8 @@ valid:
   - "if (a == null) {}"
   - "if (null != a) {}"
   - "x = a === undefined"
+  - "export const c = (null) == x"
+  - "export const c = x == (null)"
 invalid:
   - "if (a == b) {}"
   - "if (a != b) {}"

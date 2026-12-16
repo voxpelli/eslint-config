@@ -14,6 +14,13 @@ constraints:
   G:
     regex: ^(String|Number|Boolean)$
 utils:
+  # The constructor, in parentheses to any depth (`new (String)('a')`), as ESTree drops them.
+  wrapper:
+    any:
+      - kind: identifier
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: wrapper }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -339,7 +346,6 @@ rule:
   all:
     - has:
         field: constructor
-        kind: identifier
-        pattern: $G
+        matches: wrapper
     - not:
         matches: shadowed

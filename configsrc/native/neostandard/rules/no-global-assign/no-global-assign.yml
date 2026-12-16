@@ -19,6 +19,18 @@ constraints:
   G:
     regex: &readonly-globals ^(AbortController|AbortSignal|AggregateError|Array|ArrayBuffer|Atomics|BigInt|BigInt64Array|BigUint64Array|Blob|Boolean|BroadcastChannel|Buffer|ByteLengthQueuingStrategy|CloseEvent|CompressionStream|CountQueuingStrategy|Crypto|CryptoKey|CustomEvent|DOMException|DataView|Date|DecompressionStream|Error|ErrorEvent|EvalError|Event|EventTarget|File|FinalizationRegistry|Float32Array|Float64Array|FormData|Function|Headers|Infinity|Int16Array|Int32Array|Int8Array|Intl|JSON|Map|Math|MessageChannel|MessageEvent|MessagePort|NaN|Navigator|Number|Object|Performance|PerformanceEntry|PerformanceMark|PerformanceMeasure|PerformanceObserver|PerformanceObserverEntryList|PerformanceResourceTiming|Promise|Proxy|QuotaExceededError|RangeError|ReadableByteStreamController|ReadableStream|ReadableStreamBYOBReader|ReadableStreamBYOBRequest|ReadableStreamDefaultController|ReadableStreamDefaultReader|ReferenceError|Reflect|RegExp|Request|Response|Set|SharedArrayBuffer|Storage|String|SubtleCrypto|Symbol|SyntaxError|Temporal|TextDecoder|TextDecoderStream|TextEncoder|TextEncoderStream|TransformStream|TransformStreamDefaultController|TypeError|URIError|URL|URLPattern|URLSearchParams|Uint16Array|Uint32Array|Uint8Array|Uint8ClampedArray|WeakMap|WeakRef|WeakSet|WebAssembly|WebSocket|WritableStream|WritableStreamDefaultController|WritableStreamDefaultWriter|__dirname|__filename|atob|btoa|clearImmediate|clearInterval|clearTimeout|console|crypto|decodeURI|decodeURIComponent|document|encodeURI|encodeURIComponent|escape|eval|fetch|global|globalThis|isFinite|isNaN|localStorage|module|navigator|parseFloat|parseInt|performance|process|queueMicrotask|require|sessionStorage|setImmediate|setInterval|setTimeout|structuredClone|undefined|unescape|window)$
 utils:
+  # A written place (=, op=, ++/--, a for-in/of target without a declaration), in parentheses
+  # to any depth (`(Object) = null`, `(undefined)++`), as ESTree drops them.
+  written:
+    any:
+      - inside: { kind: assignment_expression, field: left }
+      - inside: { kind: augmented_assignment_expression, field: left }
+      - inside: { kind: update_expression, field: argument }
+      - inside:
+          kind: for_in_statement
+          field: left
+          not: { has: { field: kind, regex: ^(var|let|const)$ } }
+      - inside: { kind: parenthesized_expression, matches: written }
   # shadow-guard: begin $G (the source of every copy: tools/shadow-guard.js)
   shadowed:
     inside:
@@ -350,34 +362,7 @@ rule:
     - regex: *readonly-globals
     - pattern: $G
     - any:
-        - all:
-            - inside:
-                kind: assignment_expression
-            - inside:
-                kind: assignment_expression
-                field: left
-        - all:
-            - inside:
-                kind: augmented_assignment_expression
-            - inside:
-                kind: augmented_assignment_expression
-                field: left
-        - all:
-            - inside:
-                kind: update_expression
-            - inside:
-                kind: update_expression
-                field: argument
-        - all:
-            - inside:
-                kind: for_in_statement
-            - inside:
-                kind: for_in_statement
-                field: left
-                not:
-                  has:
-                    field: kind
-                    regex: ^(var|let|const)$
+        - matches: written
         - inside:
             kind: array_pattern
             stopBy: end

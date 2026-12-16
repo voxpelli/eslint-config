@@ -4,23 +4,14 @@
 # count changes, so a fixed port moves its snippet into rule-tests/. The ledger lists them next to
 # each port. Verdicts: "port misses" (ESLint reports, the port does not), "port over-reports",
 # "pending maintainer" (an intent verdict is open, ADR 0022 point 4), "accepted improvement" (the
-# maintainer chose the port's behaviour over ESLint's; it stays here so a change is still caught).
+# maintainer chose the port's behaviour over ESLint's; it stays here so a change is still caught),
+# "engine defect" (the parser cannot express the shape, so no port can match ESLint: UPSTREAM.md).
 #
 # None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
 # exact. The first 24 entries (2026-12-16) were fixed the same day; these were found by the fixing
 # agents' sweeps. Grouped by cause.
 
 # Parentheses: tree-sitter keeps them as a node, ESTree drops them (sweep of the parentheses fix).
-- id: no-compare-neg-zero
-  code: export const c = x === (-0)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-compare-neg-zero
-  code: export const c = x === (-(0))
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: valid-typeof
   code: export const c = (typeof x) === 'strnig'
   eslint: 1
@@ -126,21 +117,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-new-wrappers
-  code: export const c = new (String)("a")
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-new-wrappers
-  code: new (Number)(1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-new-wrappers
-  code: export const c = new ((Boolean))(1)
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-useless-call
   code: f.call((null))
   eslint: 1
@@ -230,16 +206,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: eqeqeq
-  code: export const c = (null) == x
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-- id: eqeqeq
-  code: export const c = x == (null)
-  eslint: 0
-  port: 1
-  verdict: port over-reports
 
 # Found while fixing the first entries.
 - id: no-implied-eval
@@ -275,3 +241,15 @@
   eslint: 0
   port: 1
   verdict: accepted improvement
+# tree-sitter-javascript parses a parenthesized element of an array destructuring target as an
+# array subscripted by the right-hand side, with an ERROR node for the `=` (UPSTREAM.md U16).
+- id: no-global-assign
+  code: '[(Math)] = [1]'
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-global-assign
+  code: '[((Math))] = [1]'
+  eslint: 1
+  port: 0
+  verdict: engine defect

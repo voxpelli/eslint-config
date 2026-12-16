@@ -13,3 +13,5 @@ invalid:
   - "c = -0 == a"
   - "c = a <= -0"
   - "c = a !== -0x0"
+  - "export const c = x === (-0)"
+  - "export const c = x === (-(0))"
