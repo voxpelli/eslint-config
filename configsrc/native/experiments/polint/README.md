@@ -1,0 +1,62 @@
+# Experiment: scope rules on polint
+
+**Status:** 🧪 measured once, 2026-12-16. Not wired into any distribution, and no ledger change:
+ADR 0010 asks for exact agreement on every corpus, and two of the six rules do not have it.
+
+[polint](https://github.com/oaiz-io/polint) 0.6.2 is a Rust framework for repository-local lint
+rules. Its JavaScript facts come from Oxc's semantic analysis: symbols, their definitions, and
+references with a read, write or call kind, resolved or not. This pack rebuilds six scope-based
+ESLint core rules on those facts and compares them with ESLint, per (file, line), on the
+differential's fixtures and real corpus.
+
+## Result
+
+| Rule | ESLint | polint | Result | What differs |
+|---|---|---|---|---|
+| `no-const-assign` | 20 | 20 | exact | — |
+| `no-class-assign` | 1 | 1 | exact | — |
+| `no-func-assign` | 48 | 48 | exact | — |
+| `no-global-assign` | 32 | 32 | exact | Same read-only list as the ast-grep port; scope comes from Oxc, not from a copied guard |
+| `no-import-assign` | 2 | 1 | approximate | `ns.join = 1`: a write to a member of a namespace import is a plain `Read` of `ns` in the facts |
+| `no-redeclare` | 145 | 147 | approximate | `catch (e) { var e }` is allowed (Annex B). The facts do not tell a catch parameter from a function parameter, and skipping all parameters loses 7 real findings |
+
+Each rule is a few lines of Rust over `Symbols` and `References` (`rules/src/scope_rules.rs`).
+`probe/facts` in the same pack prints every symbol and reference; the comparison runs only
+`eslint/*`.
+
+Other observations, all measured here:
+
+- **Source type and parse errors:** `.js` is parsed as a module and `.cjs` as a script (Oxc picks
+  it from the extension), consistent with the agreement above. ESLint cannot parse 85 corpus files
+  and polint reported parse errors in 2; the 85 are left out of the comparison, as in the
+  differential, so polint silently analysing files ESLint rejects is not measured here.
+- **A rule pack inside `node_modules` works:** `[rules] paths = ["node_modules/fake-preset/rules"]`
+  ran. polint compiles the pack with cargo in the consumer's checkout.
+- **Costs:** `cargo install polint --locked` took 3 min 36 s and produced a 36 MB binary. The pack
+  builds in about 25 s once polint's SDK is compiled. A check over 5,211 files in scope took about 2 min 3 s
+  cold and 2 min 18 s warm (no speed-up), and left a 1.6 GB `.polint/cache`. `polint init` pins
+  Rust 1.95 in a `rust-toolchain.toml`, which makes rustup fetch that toolchain unless removed.
+
+## What it means for this setup
+
+- **It removes a workaround.** The copied shadow guard (ADR 0020, `tools/shadow-guard.js`)
+  approximates what polint's facts give exactly. A port that needs only "is this name the global?"
+  plus a name or a write would be simpler on polint; `no-global-assign`, the guard's source, was
+  exact here. But polint exposes no syntax tree,
+  so a port that also needs shape (`new Array(1, 2)` has two arguments, `Boolean(x)` is in a test
+  position) cannot move to it alone.
+- **It does not fit a shared preset.** Every consumer would need Rust 1.95 or newer and a cargo
+  build, and a 1.6 GB cache per checkout. Upstream lists prebuilt packs only as a research plan.
+- **Its own scope is different.** polint says it is not an ESLint replacement and ships no rules;
+  it is for policy only one repository knows. That role it could fill next to any linter.
+
+## Reproduce
+
+```bash
+cargo install polint --locked --root <scratch>/bin
+```
+
+Then, in a scratch directory: `git init`, copy `polint.toml` to `.polint.toml` and `rules/` to
+`.polint/rules/`, copy the corpus with `node copy-corpus.mjs <scratch>/proj/src`, run
+`polint check --format json --fail-on none --only-rule 'eslint/*' --max-diagnostics 1000000 > <scratch>/full.json`,
+and compare with `node compare.mjs <scratch>`.

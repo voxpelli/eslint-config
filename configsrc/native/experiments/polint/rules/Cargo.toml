@@ -1,0 +1,10 @@
+[package]
+name = "polint-local-rules"
+version = "0.6.2"
+edition = "2024"
+publish = false
+
+[dependencies]
+polint = { version = "=0.6.2", default-features = false, features = ["sdk"] }
+
+[workspace]
