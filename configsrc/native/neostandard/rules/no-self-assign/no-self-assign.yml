@@ -3,11 +3,40 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Variable is assigned to itself.
+note: >-
+  props: true, as neostandard sets it. Besides `a = a`, reports positional self-assignment in
+  array destructuring (`[a, b] = [a, c]`), for the first six positions, once per assignment (ESLint
+  reports once per self-assigned element). Gaps: nested patterns, object patterns and rest or
+  spread elements other than a lone `[...a] = [...a]` are not followed, and an array with a
+  spread element before the self-assigned position is skipped.
 url: https://eslint.org/docs/latest/rules/no-self-assign
 metadata: { eslint: no-self-assign }
+constraints:
+  A:
+    any:
+      - kind: identifier
+      - kind: member_expression
+      - kind: subscript_expression
 rule:
   any:
     - pattern: $A = $A
     - pattern: $A &&= $A
     - pattern: $A ||= $A
     - pattern: $A ??= $A
+    - pattern: '[...$A] = [...$A]'
+    - all:
+        - kind: assignment_expression
+        - not: { has: { field: right, has: { kind: spread_element } } }
+        - any:
+            - pattern: '[$A] = [$A]'
+            - pattern: '[$A, $$$] = [$A, $$$]'
+            - pattern: '[$_, $A] = [$_, $A]'
+            - pattern: '[$_, $A, $$$] = [$_, $A, $$$]'
+            - pattern: '[$_, $_, $A] = [$_, $_, $A]'
+            - pattern: '[$_, $_, $A, $$$] = [$_, $_, $A, $$$]'
+            - pattern: '[$_, $_, $_, $A] = [$_, $_, $_, $A]'
+            - pattern: '[$_, $_, $_, $A, $$$] = [$_, $_, $_, $A, $$$]'
+            - pattern: '[$_, $_, $_, $_, $A] = [$_, $_, $_, $_, $A]'
+            - pattern: '[$_, $_, $_, $_, $A, $$$] = [$_, $_, $_, $_, $A, $$$]'
+            - pattern: '[$_, $_, $_, $_, $_, $A] = [$_, $_, $_, $_, $_, $A]'
+            - pattern: '[$_, $_, $_, $_, $_, $A, $$$] = [$_, $_, $_, $_, $_, $A, $$$]'

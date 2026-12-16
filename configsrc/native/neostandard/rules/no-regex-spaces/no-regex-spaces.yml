@@ -4,11 +4,11 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Spaces are hard to count. Use {N}.
 note: >-
-  Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap.
+  Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap. Like ESLint, counts an escaped space (`\ `) as one of the spaces of a run.
 url: https://eslint.org/docs/latest/rules/no-regex-spaces
 metadata: { eslint: no-regex-spaces }
 rule:
   kind: regex
   has:
     field: pattern
-    regex: '^(?:[^\[\\]|\\.|\[(?:[^\]\\]|\\.)*\])*?(?:[^\[\\ ]|^)  +(?:[^*+?{]|$)'
+    regex: '^(?:[^\[\\]|\\.|\[(?:[^\]\\]|\\.)*\])*?(?:(?:[^\[\\ ]|^)  +|\\  +)(?:[^*+?{]|$)'

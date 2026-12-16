@@ -7,8 +7,12 @@ valid:
   - "export { source as s } from 'm'"
   - "const { y: z } = o"
   - "const { y } = o"
+  - "const { y: z = 1 } = o"
+  - "const { y = 1 } = o"
 invalid:
   - "import { s as s } from 'm'"
   - "const s = 1; export { s as s }"
   - "export { s as s } from 'm'"
   - "const { x: x } = o"
+  - "const { x: x = 1 } = o"
+  - "function f ({ x: x = 1 }) {}"

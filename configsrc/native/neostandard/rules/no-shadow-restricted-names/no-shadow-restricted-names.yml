@@ -7,16 +7,20 @@ note: >-
   reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable,
   parameter, function or class name, catch parameter, single-parameter arrow) whose name is
   undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as
-  ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Gaps:
-  destructuring patterns (`const { eval } = x`), and `let undefined;` followed by a
-  write to undefined (ESLint reports that; this rule does not track writes), are not
-  covered. Import bindings are not covered.
+  ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Destructuring
+  patterns in declarations, parameters, catch parameters and for-in/of declarations are
+  covered too (`const { NaN } = x`, `({ undefined }) => 1`, `[eval] = ...` in a declaration).
+  Gaps: `let undefined;` followed by a write to undefined (ESLint reports that; this rule does
+  not track writes), and import bindings, are not covered.
 url: https://eslint.org/docs/latest/rules/no-shadow-restricted-names
 metadata: { eslint: no-shadow-restricted-names }
 rule:
   all:
     # tree-sitter parses `undefined` as its own node kind, not as an identifier.
-    - any: [{ kind: identifier }, { kind: undefined }]
+    - any:
+        - { kind: identifier }
+        - { kind: undefined }
+        - { kind: shorthand_property_identifier_pattern }
     - regex: '^(?:undefined|NaN|Infinity|arguments|eval|globalThis)$'
     - any:
         - inside: { kind: variable_declarator, field: name }
@@ -27,6 +31,26 @@ rule:
         - inside: { kind: class_declaration, field: name }
         - inside: { kind: catch_clause, field: parameter }
         - inside: { kind: arrow_function, field: parameter }
+        # Bindings inside a destructuring pattern that declares them.
+        - all:
+            - any:
+                - { kind: shorthand_property_identifier_pattern }
+                - inside: { kind: pair_pattern, field: value }
+                - inside: { kind: array_pattern }
+                - inside: { kind: rest_pattern }
+                - inside: { kind: assignment_pattern, field: left }
+            - inside:
+                stopBy: end
+                all:
+                  - any: [{ kind: object_pattern }, { kind: array_pattern }]
+                  - any:
+                      - inside: { kind: variable_declarator, field: name, stopBy: end }
+                      - inside: { kind: formal_parameters, stopBy: end }
+                      - inside: { kind: catch_clause, field: parameter, stopBy: end }
+                      - inside:
+                          kind: for_in_statement
+                          stopBy: end
+                          has: { field: kind, regex: '^(?:var|let|const)$' }
     - not:
         all:
           - regex: '^undefined$'

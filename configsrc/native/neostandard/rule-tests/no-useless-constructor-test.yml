@@ -7,6 +7,9 @@ valid:
   - "class A extends B { constructor(a) { super(); } }"
   - "class A extends B { constructor(a = 1) { super(a); } }"
   - "class A extends B { constructor() { super(); foo(); } }"
+  - "class A { static constructor () {} }"
+  - "class A extends B { static constructor () {} }"
+  - "class A { ['constructor'] () {} }"
 invalid:
   - "class A { constructor() {} }"
   - "class A { constructor(a) {} }"
@@ -14,3 +17,7 @@ invalid:
   - "class A extends B { constructor(...args) { super(...args); } }"
   - "class A extends B { constructor(a, b) { super(a, b); } }"
   - "class A extends B { constructor() { super(...arguments); } }"
+  - "class A { 'constructor' () {} }"
+  - "class A { \"constructor\" () {} }"
+  - "class A extends B { 'constructor' (a) { super(a) } }"
+  - "class A extends B { 'constructor' (...a) { super(...a) } }"

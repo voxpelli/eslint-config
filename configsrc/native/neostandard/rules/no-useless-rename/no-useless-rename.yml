@@ -19,3 +19,10 @@ rule:
       all:
         - has: { field: key, kind: property_identifier, pattern: $K }
         - has: { field: value, kind: identifier, pattern: $K }
+    - kind: pair_pattern
+      all:
+        - has: { field: key, kind: property_identifier, pattern: $K }
+        - has:
+            field: value
+            kind: assignment_pattern
+            has: { field: left, kind: identifier, pattern: $K }

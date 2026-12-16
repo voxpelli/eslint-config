@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Useless constructor.
 note: >-
-  An empty constructor in a base class, or a derived-class constructor whose only
+  A static method named constructor is not a constructor, as in ESLint. An empty constructor in a base class, or a derived-class constructor whose only
   statement passes its simple parameters (or a rest parameter, or arguments) to super
   unchanged.
 url: https://eslint.org/docs/latest/rules/no-useless-constructor
@@ -16,7 +16,8 @@ utils:
     inside: { kind: class_body, inside: { has: { kind: class_heritage } } }
 rule:
   kind: method_definition
-  has: { field: name, regex: '^constructor$' }
+  has: { field: name, regex: "^(?:constructor|'constructor'|\\\"constructor\\\")$" }
+  not: { has: { regex: '^static$' } }
   any:
     - all:
         - matches: base-class-member
@@ -32,4 +33,13 @@ rule:
                 selector: method_definition
             - pattern:
                 context: 'class X extends Y { constructor ($$$P) { super(...arguments) } }'
+                selector: method_definition
+            - pattern:
+                context: "class X extends Y { 'constructor' ($$$P) { super($$$P) } }"
+                selector: method_definition
+            - pattern:
+                context: "class X extends Y { 'constructor' (...$R) { super(...$R) } }"
+                selector: method_definition
+            - pattern:
+                context: "class X extends Y { 'constructor' ($$$P) { super(...arguments) } }"
                 selector: method_definition

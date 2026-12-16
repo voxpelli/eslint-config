@@ -12,3 +12,5 @@ valid:
   - "switch (a) { /* c */ }"
 invalid:
   - "switch ({}) { case 1: break }"
+  - "switch ((function () {})) {}"
+  - "switch ((function () { return 1 })) {}"

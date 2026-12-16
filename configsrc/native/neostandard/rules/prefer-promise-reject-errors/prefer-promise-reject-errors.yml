@@ -6,15 +6,137 @@ message: Expected the Promise rejection reason to be an Error.
 note: >-
   allowEmptyReject: false, as ESLint implements it. Reports a call to Promise.reject(...)
   or to the second (reject) parameter of a Promise executor, when it has no arguments, or
-  its first argument cannot be an Error: a literal, template, object, array, function,
-  binary or unary expression, or the global undefined. The reported line is the call's
+  its first argument cannot be an Error, by ESLint's own rule: a literal, template, object,
+  array, function, class, `this`, spread, arithmetic or unary expression, or the global
+  undefined; looking through parentheses, the last of a sequence, both branches of a conditional,
+  `&&` (its right side), `||` and `??` (both sides) and assignments (`=`, `&&=` on the right,
+  `||=` and `??=` on both sides), nested up to three levels deep. The reported line is the call's
   line. The reject parameter is matched by name against the executor's second parameter;
   calls anywhere in the executor, including nested functions, are checked. Gaps: scope
-  shadowing of Promise or of the reject name is not analysed; a conditional or sequence
-  argument is treated as possibly an Error (ESLint looks at its branches).
+  shadowing of Promise or of the reject name is not analysed; an argument nested deeper than
+  three levels is treated as possibly an Error.
 url: https://eslint.org/docs/latest/rules/prefer-promise-reject-errors
 metadata: { eslint: prefer-promise-reject-errors }
 utils:
+  cannot-be-error-0:
+    any:
+      - { kind: undefined }
+      - { kind: string }
+      - { kind: number }
+      - { kind: template_string }
+      - { kind: object }
+      - { kind: array }
+      - { kind: 'true' }
+      - { kind: 'false' }
+      - { kind: 'null' }
+      - { kind: regex }
+      - { kind: arrow_function }
+      - { kind: function_expression }
+      - { kind: generator_function }
+      - { kind: class }
+      - { kind: this }
+      - { kind: meta_property }
+      - { kind: unary_expression }
+      - { kind: update_expression }
+      - { kind: spread_element }
+      - { kind: identifier, regex: '^undefined$' }
+      - kind: binary_expression
+        not: { has: { field: operator, regex: '^(?:\|\||&&|\?\?)$' } }
+      - kind: augmented_assignment_expression
+        has: { field: operator, regex: '^(?:\+|-|\*|/|%|\*\*|<<|>>|>>>|&|\||\^)=$' }
+  cannot-be-error-1:
+    any:
+      - matches: cannot-be-error-0
+      - kind: parenthesized_expression
+        has: { matches: cannot-be-error-0 }
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: cannot-be-error-0 }
+      - kind: ternary_expression
+        all:
+          - has: { field: consequence, matches: cannot-be-error-0 }
+          - has: { field: alternative, matches: cannot-be-error-0 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^&&$' }
+          - has: { field: right, matches: cannot-be-error-0 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\||\?\?)$' }
+          - has: { field: left, matches: cannot-be-error-0 }
+          - has: { field: right, matches: cannot-be-error-0 }
+      - kind: assignment_expression
+        has: { field: right, matches: cannot-be-error-0 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^&&=$' }
+          - has: { field: right, matches: cannot-be-error-0 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\|=|\?\?=)$' }
+          - has: { field: left, matches: cannot-be-error-0 }
+          - has: { field: right, matches: cannot-be-error-0 }
+  cannot-be-error-2:
+    any:
+      - matches: cannot-be-error-1
+      - kind: parenthesized_expression
+        has: { matches: cannot-be-error-1 }
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: cannot-be-error-1 }
+      - kind: ternary_expression
+        all:
+          - has: { field: consequence, matches: cannot-be-error-1 }
+          - has: { field: alternative, matches: cannot-be-error-1 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^&&$' }
+          - has: { field: right, matches: cannot-be-error-1 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\||\?\?)$' }
+          - has: { field: left, matches: cannot-be-error-1 }
+          - has: { field: right, matches: cannot-be-error-1 }
+      - kind: assignment_expression
+        has: { field: right, matches: cannot-be-error-1 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^&&=$' }
+          - has: { field: right, matches: cannot-be-error-1 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\|=|\?\?=)$' }
+          - has: { field: left, matches: cannot-be-error-1 }
+          - has: { field: right, matches: cannot-be-error-1 }
+  cannot-be-error-3:
+    any:
+      - matches: cannot-be-error-2
+      - kind: parenthesized_expression
+        has: { matches: cannot-be-error-2 }
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: cannot-be-error-2 }
+      - kind: ternary_expression
+        all:
+          - has: { field: consequence, matches: cannot-be-error-2 }
+          - has: { field: alternative, matches: cannot-be-error-2 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^&&$' }
+          - has: { field: right, matches: cannot-be-error-2 }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\||\?\?)$' }
+          - has: { field: left, matches: cannot-be-error-2 }
+          - has: { field: right, matches: cannot-be-error-2 }
+      - kind: assignment_expression
+        has: { field: right, matches: cannot-be-error-2 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^&&=$' }
+          - has: { field: right, matches: cannot-be-error-2 }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\|=|\?\?=)$' }
+          - has: { field: left, matches: cannot-be-error-2 }
+          - has: { field: right, matches: cannot-be-error-2 }
   bad-args:
     any:
       - has: { field: arguments, regex: '^\(\s*\)$' }
@@ -22,23 +144,7 @@ utils:
           field: arguments
           has:
             nthChild: 1
-            any:
-              - { kind: undefined }
-              - { kind: identifier, regex: '^undefined$' }
-              - { kind: string }
-              - { kind: number }
-              - { kind: template_string }
-              - { kind: object }
-              - { kind: array }
-              - { kind: 'true' }
-              - { kind: 'false' }
-              - { kind: 'null' }
-              - { kind: regex }
-              - { kind: arrow_function }
-              - { kind: function_expression }
-              - { kind: binary_expression }
-              - { kind: unary_expression }
-              - { kind: update_expression }
+            matches: cannot-be-error-3
 rule:
   kind: call_expression
   any:
