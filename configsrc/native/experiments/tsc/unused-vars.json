@@ -1,0 +1,313 @@
+{
+  "corpora": [
+    {
+      "corpus": {
+        "files": 37,
+        "name": "fixtures"
+      },
+      "eslint": 246,
+      "eslintOnly": [],
+      "matched": {
+        "byAllOf": 25,
+        "otherLine": 17,
+        "sameLine": 204
+      },
+      "tsc": 241,
+      "tscOnly": [
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e1.cjs",
+          "line": 44,
+          "name": "redeclared_var",
+          "text": "var redeclared_var; // allowed",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e1.cjs",
+          "line": 45,
+          "name": "redeclared_var",
+          "text": "var redeclared_var = 1; // allowed",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "line": 186,
+          "name": "snake_member",
+          "text": "this.snake_member = 1; // allowed",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "line": 192,
+          "name": "#private_method",
+          "text": "#private_method() {} // allowed",
+          "class": "private class member"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e1.js",
+          "line": 252,
+          "name": "e",
+          "text": "try {} catch { let e; e = 1; } // allowed: no parameter",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e2.js",
+          "line": 318,
+          "name": "y",
+          "text": "export function ur19 (x) { if (x) { return; } let y; }",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/batch-e2.js",
+          "line": 391,
+          "name": "a",
+          "text": "export function ux41 (x) { for (const a of x) { try { foo(); break; } catch (e) { return; } finally ",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/edge-accessor-keys.js",
+          "line": 6,
+          "name": "#x",
+          "text": "export class C1 { set #x (v) {} }",
+          "class": "private class member"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/edge-accessor-keys.js",
+          "line": 9,
+          "name": "#z",
+          "text": "export class C4 { set #z (v) {} get #z () { return 1 } }",
+          "class": "private class member"
+        },
+        {
+          "code": 6133,
+          "file": "configsrc/native/fixtures/scope.js",
+          "line": 15,
+          "name": "r1",
+          "text": "var r1 = 1; var r1 = 2",
+          "class": "other"
+        }
+      ],
+      "tscOnlyByClass": {
+        "other": 7,
+        "private class member": 3
+      }
+    },
+    {
+      "corpus": {
+        "files": 5110,
+        "name": "real"
+      },
+      "eslint": 121,
+      "eslintOnly": [
+        {
+          "file": "node_modules/enhanced-resolve/lib/TsconfigPathsPlugin.js",
+          "line": 11,
+          "name": "_PathType",
+          "text": "const { PathType: _PathType, isSubPath, normalize } = require(\"./util/path\");"
+        },
+        {
+          "file": "node_modules/zod/v4/core/json-schema-processors.cjs",
+          "line": 614,
+          "name": "_",
+          "text": "const [_, schema] = entry;"
+        },
+        {
+          "file": "node_modules/zod/v4/core/json-schema-processors.js",
+          "line": 571,
+          "name": "_",
+          "text": "const [_, schema] = entry;"
+        }
+      ],
+      "matched": {
+        "byAllOf": 0,
+        "otherLine": 26,
+        "sameLine": 92
+      },
+      "tsc": 140,
+      "tscOnly": [
+        {
+          "code": 6133,
+          "file": "node_modules/@eslint/css-tree/lib/data-patch.js",
+          "line": 3,
+          "name": "require",
+          "text": "const require = createRequire(import.meta.url);",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/@eslint/css-tree/lib/data.js",
+          "line": 4,
+          "name": "require",
+          "text": "const require = createRequire(import.meta.url);",
+          "class": "other"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/no-accidental-bitwise-operator.js",
+          "line": 5,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/no-loop-iterable-mutation.js",
+          "line": 18,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/no-unnecessary-default-arguments.js",
+          "line": 19,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/no-unnecessary-splice.js",
+          "line": 32,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/no-useless-logical-operand.js",
+          "line": 19,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/prefer-iterable-in-constructor.js",
+          "line": 20,
+          "name": "ESTree",
+          "text": "@import {TSESTree as ESTree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/rule/index.js",
+          "line": 2,
+          "name": "ESLint",
+          "text": "@import * as ESLint from 'eslint';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/rule/index.js",
+          "line": 3,
+          "name": "UnicornCreate",
+          "text": "@import {UnicornCreate} from './to-eslint-create.js';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/rule/index.js",
+          "line": 4,
+          "name": "UnicornRule",
+          "text": "@import {UnicornRule} from './to-eslint-rule.js';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/rule/index.js",
+          "line": 5,
+          "name": "UnicornContext",
+          "text": "@import {UnicornContext} from './unicorn-context.js';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/eslint-plugin-unicorn/rules/rule/index.js",
+          "line": 6,
+          "name": "Estree",
+          "text": "@import {TSESTree as Estree} from '@typescript-eslint/types';",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/installed-check/cli.js",
+          "line": 15,
+          "name": "require",
+          "text": "const require = createRequire(import.meta.url);",
+          "class": "other"
+        },
+        {
+          "code": 6196,
+          "file": "node_modules/micromark-core-commonmark/dev/lib/list.js",
+          "line": 3,
+          "name": "Code",
+          "text": "*   Code,",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6196,
+          "file": "node_modules/micromark-core-commonmark/lib/list.js",
+          "line": 3,
+          "name": "Code",
+          "text": "*   Code,",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6196,
+          "file": "node_modules/micromark/lib/compile.js",
+          "line": 25,
+          "name": "LineEnding",
+          "text": "*   LineEnding,",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6196,
+          "file": "node_modules/micromark/lib/compile.js",
+          "line": 26,
+          "name": "NormalizedHtmlExtension",
+          "text": "*   NormalizedHtmlExtension,",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6196,
+          "file": "node_modules/micromark/lib/parse.js",
+          "line": 4,
+          "name": "FullNormalizedExtension",
+          "text": "*   FullNormalizedExtension,",
+          "class": "JSDoc import or type"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/oxc-parser/src-js/raw-transfer/visitor.js",
+          "line": 14,
+          "name": "#visitorsArr",
+          "text": "#visitorsArr;",
+          "class": "private class member"
+        },
+        {
+          "code": 6133,
+          "file": "node_modules/prelude-ls/lib/Obj.js",
+          "line": 55,
+          "name": "x",
+          "text": "var x;",
+          "class": "other"
+        }
+      ],
+      "tscOnlyByClass": {
+        "other": 4,
+        "JSDoc import or type": 16,
+        "private class member": 1
+      }
+    }
+  ],
+  "typescript": "6.0.3"
+}

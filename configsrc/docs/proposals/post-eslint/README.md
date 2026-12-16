@@ -244,13 +244,13 @@ Each item is a requirement, with what would show it is met.
 
 1. ~~**Measure tsc** on neostandard's 16 scope and control-flow rules.~~ Measured
    ([experiment](../../../native/experiments/tsc/README.md)):
-   - Exact or stricter on five rarely firing rules.
+   - Exact on three rarely firing rules.
+   - Close on `no-unused-vars`: 364 of 367 ESLint findings, matched by name.
    - Partial or nothing on the rest, among them `prefer-const` (2,480 findings), which has no
      TypeScript diagnostic.
-   - On the real corpus, tsc took 2.7 times as long as ESLint for these rules, and 96% of its
-     output was unrelated to them.
+   - 96% of tsc's output on the real corpus was unrelated to these rules.
 
-   Whether tsc may own any of them in neostandard is still open (ADR 0010 §5).
+   Working default: tsc owns rules only in layers that already type-check (ADR 0021 note).
 2. **Spike our own scope and control-flow analysis** for what tsc does not cover, partly to learn
    what is actually needed, and whether it could host rules like unicorn's.
 3. **Add the `approximate` owner status** to the ledger. Then present each of the six approximate

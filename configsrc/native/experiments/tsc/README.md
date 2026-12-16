@@ -27,6 +27,7 @@ it is one of the close-but-not-exact ast-grep candidates.
 
 ```bash
 node native/experiments/tsc/measure.mjs --out native/experiments/tsc/results.json
+node native/experiments/tsc/unused-vars.mjs --out native/experiments/tsc/unused-vars.json
 ```
 
 ## Results
@@ -39,11 +40,11 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 | `no-const-assign` | exact | 20 | 20 | 0 | 0 |
 | `no-obj-calls` | exact | 4 | 4 | 0 | 0 |
 | `no-this-before-super` | exact | 1 | 1 | 0 | 0 |
-| `no-class-assign` | covers (stricter) | 1 | 1 | 0 | 4 |
-| `no-import-assign` | covers (stricter) | 2 | 2 | 0 | 17 |
+| `no-unused-vars` | close; see [below](#unused-variables-matched-by-name) | 367 | 327 | 34 | 61 |
+| `no-class-assign` | mapping too broad | 1 | 1 | 0 | 4 |
+| `no-import-assign` | mapping too broad | 2 | 2 | 0 | 17 |
 | `no-func-assign` | partial | 48 | 31 | 17 | 0 |
 | `constructor-super` | partial | 4 | 2 | 2 | 1 |
-| `no-unused-vars` | partial | 367 | 327 | 34 | 61 |
 | `no-undef` | partial | 965 | 506 | 458 | 1,842 |
 | `no-unreachable` | partial | 26 | 13 | 13 | 7 |
 | `no-fallthrough` | partial | 63 | 13 | 50 | 54 |
@@ -54,24 +55,73 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 | `no-unmodified-loop-condition` | no diagnostic | 52 | | | |
 | `n/process-exit-as-throw` | no diagnostic | 0 | | | |
 
-- **Exact or stricter:** five rules, all of them "assigning to or calling the wrong kind of
-  binding". polint was also exact on rules of this kind. All five fire only on the fixtures: the real corpus
-  has no ESLint findings for them, so their agreement rests on 1 to 20 findings each.
-- **The rules that fire most are the ones tsc does not have.** `prefer-const` (2,480 findings,
-  more than all the other rules together) and `no-unmodified-loop-condition` have no TypeScript
-  diagnostic. `no-undef`, `no-redeclare`, `no-use-before-define` and `no-fallthrough` follow
-  different semantics:
-  - TypeScript allows `var` redeclaration;
-  - it sees DOM and lib globals that neostandard does not declare;
-  - it checks use-before-define only for block-scoped bindings.
+- **Exact:** three rules, each firing only on the fixtures (1 to 20 findings), never on the real
+  corpus.
+- **Mapping too broad:** the extras for `no-import-assign` and `no-class-assign` are not those
+  rules.
+  - TS2540 reports any write to a read-only property: `exports.x = void 0`,
+    `Array.prototype = {}`, `children.pos += …`.
+  - TS2629 treats a constructor function as a class (graceful-fs's `ReadStream = …`).
+
+  Both agree on their few fixture findings only.
+- **Why the partial rules differ** (checked on sample lines in `results.json`):
+  - `no-redeclare`: TypeScript allows `var` redeclaration (`for (var j …)` twice in one function).
+  - `no-use-before-define`: TypeScript checks block-scoped bindings only
+    (`var $$outStack = $$outStack || []`).
+  - `no-undef`: TypeScript knows DOM globals that neostandard does not declare (`self`).
+  - `no-fallthrough`: TypeScript ignores `// falls through` comments, so it reports every
+    intended fallthrough. It also reports the clause that falls through, where ESLint reports the
+    clause fallen into.
+  - `no-unreachable`: both report in the same files but on different lines. Not classified
+    further.
+- **The rule that fires most has no TypeScript diagnostic.** `prefer-const` has 2,480 findings,
+  more than all the other rules together. `no-unmodified-loop-condition` has none either.
 - **`array-callback-return` maps to nothing.** TS7030 reports functions where only some paths
-  return a value. ESLint reports array callbacks that return nothing at all.
+  return a value; ESLint reports array callbacks that return nothing at all. The fixtures have no
+  ESLint finding for it, so "none" rests on 7 real lines.
+
+### Unused variables, matched by name
+
+Matching by line undercounts `no-unused-vars`:
+- For a variable that is only ever assigned, ESLint reports its last write and tsc its
+  declaration.
+- tsc reports a list where every entry is unused (`import { a, b }`) as one diagnostic.
+
+`unused-vars.mjs` matches by (file, variable name) instead, and counts a whole-list diagnostic for
+every ESLint finding on its line.
+
+| | Fixtures (37 files) | Real (5,110 files) |
+|---|---:|---:|
+| ESLint findings | 246 | 121 |
+| matched on the same line | 204 | 92 |
+| matched on another line | 17 | 26 |
+| matched by a whole-list diagnostic | 25 | 0 |
+| **missed by tsc** | **0** | **3** |
+| extra in tsc: JSDoc `@import` and type comments | 0 | 16 |
+| extra in tsc: private class members | 3 | 1 |
+| extra in tsc: other | 7 | 4 |
+
+- **Missed:** all three are destructured names starting with `_` (`const [_, schema] = entry`).
+  TypeScript exempts those; neostandard does not.
+- **The other extras:**
+  - `var` redeclarations, which tsc reports once per declaration (3);
+  - a local `const require = createRequire(…)`, whose calls tsc reads as imports, not as uses
+    of the binding (3);
+  - `this.x = 1` in a function (1), and four lines not classified.
+
+So tsc finds 364 of ESLint's 367 unused variables. Its extras fall into a few named classes, the
+largest of which (unused JSDoc imports) are arguably findings neostandard would want. This is
+the one residual rule where tsc meets ADR 0021's documented-approximation bar. It is measured
+against neostandard's options only, not voxpelli's.
 
 ## Cost
 
-Measured in one process on this container. The real corpus is library code from `node_modules`,
-checked without its own `tsconfig.json` or types, so the noise figures are high compared with a
-consumer project.
+These are harness figures, not a like-for-like comparison:
+- ESLint ran 17 rules.
+- tsc ran a full `checkJs` in 13 programs of 400 files each, with nothing reused between
+  programs.
+- The real corpus is library code checked without its own `tsconfig.json` or types, which
+  inflates the noise.
 
 | | Fixtures (37 files) | Real (5,110 files) |
 |---|---:|---:|
@@ -84,20 +134,23 @@ The whole run took 48 s, with peak memory of 1.7 GB.
 
 ## What it means
 
-- **For ADR 0010 §5 (may tsc own rules in neostandard?):** at most five rules agree, and they fire
-  rarely. tsc took 2.7 times as long as ESLint for these rules. Unfiltered, 96% of its output on
-  the real corpus is unrelated to any of them. If tsc were ever used in neostandard, the
-  distribution's command would have to filter by code, as ADR 0021 point 2 says.
+- **For ADR 0010 §5 (may tsc own rules in neostandard?):** three rules are exact and
+  `no-unused-vars` is close, against eight that are partial and three that have no counterpart.
+  Unfiltered, 96% of tsc's output on the real corpus maps to none of these rules. Working
+  default (ADR 0021 note): tsc owns rules only in layers that already type-check, where its other
+  diagnostics are already wanted. There, `no-unused-vars` is the first candidate for the
+  `approximate` status.
 - **For the spike:** what tsc cannot do sets its scope. Most of it is one scope model:
   - declarations and references, with read and write marked: `prefer-const`, `no-redeclare`,
-    `no-use-before-define`, `no-unused-vars`, `no-undef`, `no-unmodified-loop-condition`;
+    `no-use-before-define`, `no-undef`, `no-unmodified-loop-condition`;
   - neostandard's globals, not the DOM's;
   - `var` hoisting and Annex B.
 
-  The control-flow part is reachability (`no-unreachable`, `no-fallthrough`,
-  `array-callback-return`, `constructor-super`).
+  The control-flow part is reachability, plus fallthrough comments: `no-unreachable`,
+  `no-fallthrough`, `array-callback-return`, `constructor-super`.
 
 ## Files
 
 - `measure.mjs`: the measurement.
 - `results.json`: the full output, with the first 25 disagreeing lines per rule and corpus.
+- `unused-vars.mjs` and `unused-vars.json`: the name-level comparison for `no-unused-vars`.

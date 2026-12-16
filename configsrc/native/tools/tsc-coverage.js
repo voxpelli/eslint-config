@@ -56,7 +56,7 @@ export const MAPPING = {
 };
 
 /** @type {ts.CompilerOptions} */
-const BASE_OPTIONS = {
+export const BASE_OPTIONS = {
   allowJs: true,
   checkJs: true,
   lib: ['lib.es2023.d.ts', 'lib.dom.d.ts'],
