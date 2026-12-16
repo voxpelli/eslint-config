@@ -271,7 +271,7 @@ function add (findings, rule, key) {
  * @param {string[]} files
  * @param {string[]} enabled
  * @param {() => import('eslint').Linter.Config[]} [makeConfig]
- * @returns {Promise<{ findings: Findings, unparsable: string[], options: Record<string, unknown> }>}
+ * @returns {Promise<{ commonjs: string[], findings: Findings, unparsable: string[], options: Record<string, unknown> }>}
  */
 export async function runEslint (files, enabled, makeConfig) {
   const { module, options, script } = await eslintFor(enabled, makeConfig);
@@ -295,7 +295,11 @@ export async function runEslint (files, enabled, makeConfig) {
   /** @type {string[]} */
   const unparsable = [];
   if (retry.length) consume(await script.lintFiles(retry), unparsable);
-  return { findings, options, unparsable };
+  // Files that parsed only as CommonJS scripts, so a tool that mirrors ESLint can do the same.
+  const commonjs = retry.filter(file => !unparsable.includes(file));
+  return {
+    commonjs, findings, options, unparsable,
+  };
 }
 
 /**

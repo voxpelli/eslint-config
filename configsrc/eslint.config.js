@@ -4,7 +4,7 @@ import { voxpelli } from '../index.js';
 export default [
   ...voxpelli({
     cliFiles: ['bin/**/*.js', 'tools/build-spec-page.js', 'native/tools/**/*.js', 'test/helpers/crash-sync.js', 'test/integration/helpers/*.js', 'examples/**/*.js'],
-    ignores: ['conformance/**', 'native/fixtures/**', 'native/neostandard/**', 'native/voxpelli/**', 'native/voxpelli-nostyle/**', 'sdk/**', 'site/**'],
+    ignores: ['conformance/**', 'native/fixtures/**', 'native/experiments/*/fixtures/**', 'native/neostandard/**', 'native/voxpelli/**', 'native/voxpelli-nostyle/**', 'sdk/**', 'site/**'],
   }),
   {
     // JSON state, journals, fixtures and the LSP wire protocol distinguish null from

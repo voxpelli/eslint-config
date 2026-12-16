@@ -1,0 +1,100 @@
+{
+  "corpora": [
+    {
+      "corpus": {
+        "commonjs": 5,
+        "excludedUnparsable": 0,
+        "files": 37,
+        "name": "fixtures"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 12,
+          "eslint": 12,
+          "extra": [],
+          "missed": [],
+          "spike": 12
+        },
+        "no-use-before-define": {
+          "agree": 1,
+          "eslint": 1,
+          "extra": [],
+          "missed": [],
+          "spike": 1
+        },
+        "prefer-const": {
+          "agree": 43,
+          "eslint": 43,
+          "extra": [],
+          "missed": [],
+          "spike": 43
+        }
+      },
+      "spikeMs": 96
+    },
+    {
+      "corpus": {
+        "commonjs": 1,
+        "excludedUnparsable": 0,
+        "files": 3,
+        "name": "spike-fixtures"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 5,
+          "eslint": 5,
+          "extra": [],
+          "missed": [],
+          "spike": 5
+        },
+        "no-use-before-define": {
+          "agree": 10,
+          "eslint": 10,
+          "extra": [],
+          "missed": [],
+          "spike": 10
+        },
+        "prefer-const": {
+          "agree": 10,
+          "eslint": 10,
+          "extra": [],
+          "missed": [],
+          "spike": 10
+        }
+      },
+      "spikeMs": 6
+    },
+    {
+      "corpus": {
+        "commonjs": 2,
+        "excludedUnparsable": 85,
+        "files": 5110,
+        "name": "real"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 133,
+          "eslint": 133,
+          "extra": [],
+          "missed": [],
+          "spike": 133
+        },
+        "no-use-before-define": {
+          "agree": 40,
+          "eslint": 40,
+          "extra": [],
+          "missed": [],
+          "spike": 40
+        },
+        "prefer-const": {
+          "agree": 2437,
+          "eslint": 2437,
+          "extra": [],
+          "missed": [],
+          "spike": 2437
+        }
+      },
+      "spikeMs": 3927
+    }
+  ]
+}

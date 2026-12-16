@@ -1,0 +1,95 @@
+// Runs the scope spike's rules and ESLint over the differential's corpora and compares them
+// per rule, as multisets of (file, line).
+//
+//   node native/experiments/scope/compare.mjs [--out <file>] [--show <n>]
+
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import { noRedeclare, noUseBeforeDefine, preferConst } from './rules.mjs';
+import { analyze, parse } from './scope.mjs';
+import {
+  fixtureCorpus, realCorpus, REPO_ROOT, runEslint,
+} from '../../tools/differential.js';
+
+/** @type {Record<string, typeof preferConst>} */
+const RULES = { 'no-redeclare': noRedeclare, 'no-use-before-define': noUseBeforeDefine, 'prefer-const': preferConst };
+
+/**
+ * @param {Map<string, number>} counts
+ * @returns {number}
+ */
+const total = counts => counts.values().reduce((sum, count) => sum + count, 0);
+
+/**
+ * @param {Map<string, number>} expected
+ * @param {Map<string, number>} actual
+ */
+function compare (expected, actual) {
+  let agree = 0;
+  /** @type {string[]} */
+  const missed = [];
+  /** @type {string[]} */
+  const extra = [];
+  for (const key of new Set([...expected.keys(), ...actual.keys()])) {
+    const a = expected.get(key) ?? 0;
+    const b = actual.get(key) ?? 0;
+    agree += Math.min(a, b);
+    for (let index = b; index < a; index += 1) missed.push(key);
+    for (let index = a; index < b; index += 1) extra.push(key);
+  }
+  return {
+    agree, eslint: total(expected), extra: extra.toSorted(), missed: missed.toSorted(), spike: total(actual),
+  };
+}
+
+/**
+ * @param {string} name
+ * @param {string[]} files
+ */
+async function measure (name, files) {
+  const eslint = await runEslint(files, Object.keys(RULES));
+  const unparsable = new Set(eslint.unparsable);
+  const usable = files.filter(file => !unparsable.has(file));
+  /** @type {Map<string, Map<string, number>>} */
+  const spike = new Map(Object.keys(RULES).map(rule => [rule, new Map()]));
+  const started = performance.now();
+  for (const file of usable) {
+    const source = parse(file, await readFile(file, 'utf8'));
+    const { variables } = analyze(source);
+    for (const [rule, run] of Object.entries(RULES)) {
+      const found = spike.get(rule) ?? new Map();
+      for (const line of run(source, variables)) {
+        const key = `${path.relative(REPO_ROOT, file)}:${line}`;
+        found.set(key, (found.get(key) ?? 0) + 1);
+      }
+    }
+  }
+  const spikeMs = Math.round(performance.now() - started);
+  return {
+    corpus: { commonjs: eslint.commonjs.length, excludedUnparsable: unparsable.size, files: usable.length, name },
+    perRule: Object.fromEntries(Object.keys(RULES).map(rule => [rule, compare(eslint.findings.get(rule) ?? new Map(), spike.get(rule) ?? new Map())])),
+    spikeMs,
+  };
+}
+
+const { values } = parseArgs({ options: { out: { type: 'string' }, show: { 'default': '15', type: 'string' } } });
+const SPIKE_FIXTURES = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
+const spikeFixtures = (await readdir(SPIKE_FIXTURES)).toSorted().map(file => path.join(SPIKE_FIXTURES, file));
+const corpora = [
+  await measure('fixtures', await fixtureCorpus()),
+  await measure('spike-fixtures', spikeFixtures),
+  await measure('real', await realCorpus()),
+];
+if (values.out) await writeFile(values.out, JSON.stringify({ corpora }, undefined, 2) + '\n');
+const show = Number(values.show);
+for (const { corpus, perRule, spikeMs } of corpora) {
+  process.stdout.write(`${corpus.name}: ${corpus.files} files (${corpus.commonjs} as CommonJS), spike ${spikeMs} ms\n`);
+  for (const [rule, result] of Object.entries(perRule)) {
+    process.stdout.write(`  ${rule}: eslint ${result.eslint}, spike ${result.spike}, agree ${result.agree}, missed ${result.missed.length}, extra ${result.extra.length}\n`);
+    for (const key of result.missed.slice(0, show)) process.stdout.write(`    missed ${key}\n`);
+    for (const key of result.extra.slice(0, show)) process.stdout.write(`    extra  ${key}\n`);
+  }
+}

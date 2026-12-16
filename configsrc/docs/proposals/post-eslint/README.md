@@ -254,6 +254,11 @@ Each item is a requirement, with what would show it is met.
    Working default: tsc owns rules only in layers that already type-check (ADR 0021 note).
 2. **Spike our own scope and control-flow analysis** for what tsc does not cover, partly to learn
    what is actually needed, and whether it could host rules like unicorn's.
+   - Scope part done ([experiment](../../../native/experiments/scope/README.md)): a model of
+     about 440 lines over TypeScript's parser.
+   - It matches ESLint exactly on `prefer-const` (2,437 real findings), `no-redeclare` (133) and
+     `no-use-before-define` (40). None of them needed types or control flow.
+   - Control flow is next.
 3. **Add the `approximate` owner status** to the ledger. Then present each of the six approximate
    candidates with its differences, for a decision rule by rule.
 4. **TypeScript:** a ledger from neostandard's `ts: true` config, and one port measured on the
