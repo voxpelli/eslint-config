@@ -31,9 +31,10 @@
 // must too: every variant must get the same lines from ESLint and the ports, reported or not.
 // Variants recorded in rule-divergences.yml are skipped. Ports not yet clean are listed in
 // <distribution>/paren-gaps.yml, a ratchet: the sweep fails when an unlisted port disagrees or a
-// listed one has become clean. It is the acceptance check for a port fix.
+// listed one has become clean (--show-gaps prints the listed ports' disagreements instead). It is
+// the acceptance check for a port fix.
 //
-// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens]
+// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens [--show-gaps]]
 
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -49,7 +50,7 @@ import {
   loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
 } from './differential.js';
 
-const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, parens: { type: 'boolean' } } });
+const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, parens: { type: 'boolean' }, 'show-gaps': { type: 'boolean' } } });
 const names = values.layer ? [values.layer] : ['neostandard', 'voxpelli-nostyle'];
 const only = values.only ? new Set(values.only.split(',')) : undefined;
 
@@ -231,7 +232,7 @@ for (const name of names) {
       const fromAstGrep = linesOf(astGrep, rule, relative);
       if (!eslint.unparsable.includes(file) && !eslint.unparsable.includes(relative) && fromEslint !== fromAstGrep) {
         // A variant of a listed port's test case counts towards that port's gap.
-        if (parenGaps.has(id)) {
+        if (parenGaps.has(id) && !values['show-gaps']) {
           knownGapVariants++;
           parenGaps.set(id, (parenGaps.get(id) ?? 0) + 1);
           continue;
@@ -261,7 +262,7 @@ for (const name of names) {
     if (!ok) failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
   }
   for (const [id, count] of parenGaps) {
-    if (count === 0 && (!only || only.has(id))) failures.push(`${name}/paren-gaps.yml: ${id} now agrees with ESLint on every variant, so remove it from the list`);
+    if (count === 0 && !values['show-gaps'] && (!only || only.has(id))) failures.push(`${name}/paren-gaps.yml: ${id} now agrees with ESLint on every variant, so remove it from the list`);
   }
 }
 
