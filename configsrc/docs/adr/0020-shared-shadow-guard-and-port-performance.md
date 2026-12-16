@@ -30,7 +30,9 @@ siblings. ast-grep checks constraints only after a rule matches, and `inside` wi
    `inside` precedes an `inside` with `field`; `nthChild` comes last in an `all`.
 3. **`npm run stress`** in `native/` scans each port alone over generated files of thousands of
    siblings with a 2 s budget per port and file. Exceptions are named in the tool with a reason
-   (`no-duplicate-case`, inherently quadratic, 15 s). It is not part of `npm test`: it takes about
+   and their own budget: `no-duplicate-case` (each case against every earlier case) and
+   `camelcase` (each `var` against every earlier declaration in its scope), both quadratic
+   where ESLint uses a hash lookup. It is not part of `npm test`: it takes about
    90 s and CI does not install `native/`.
 4. **"Exact" (ADR 0010) means exact on the measured corpus.** A gap a port's note documents but no
    fixture exercises is not measured. Each newly found gap adds a fixture.
