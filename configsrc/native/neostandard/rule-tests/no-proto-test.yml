@@ -11,3 +11,4 @@ invalid:
   - "c = o[`__proto__`]"
   - "o.__proto__ = p"
   - "c = o?.__proto__"
+  - "export const c = a[(\"__proto__\")]"

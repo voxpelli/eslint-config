@@ -66,16 +66,6 @@
   port: 0
   verdict: port misses
 - id: no-throw-literal
-  code: throw (1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-throw-literal
-  code: throw ((("a")))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-throw-literal
   code: throw (a, 1)
   eslint: 1
   port: 0
@@ -119,21 +109,6 @@
   verdict: port misses
 - id: no-useless-call
   code: f.apply(undefined, ([]))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-iterator
-  code: export const c = a[("__iterator__")]
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-proto
-  code: export const c = a[("__proto__")]
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-caller
-  code: export function f () { return (arguments).callee }
   eslint: 1
   port: 0
   verdict: port misses

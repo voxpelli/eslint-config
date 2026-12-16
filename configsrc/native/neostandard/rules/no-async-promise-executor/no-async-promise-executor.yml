@@ -8,10 +8,31 @@ note: >-
   `new Promise(...)` expression, and reports its `async` keyword (the node start, which is
   where ESLint reports). A locally bound Promise is skipped, as ESLint does
   (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
-  A parenthesized executor, `new Promise((async () => {}))`, is missed.
+  Parentheses around the executor and the Promise callee are looked through to any depth.
 url: https://eslint.org/docs/latest/rules/no-async-promise-executor
 metadata: { eslint: no-async-promise-executor }
 utils:
+  # The Promise constructor, in parentheses to any depth (`new (Promise)(f)`), as ESTree drops them.
+  promise:
+    any:
+      - kind: identifier
+        regex: ^Promise$
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: promise }
+  # The first argument of new Promise(...), in parentheses to any depth (`new Promise((f))`).
+  first-arg:
+    any:
+      - all:
+          - nthChild: 1
+          - inside:
+              kind: arguments
+              inside:
+                kind: new_expression
+                all:
+                  - has: { field: constructor, matches: promise }
+                  - not: { matches: shadowed }
+      - inside: { kind: parenthesized_expression, matches: first-arg }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -338,11 +359,4 @@ rule:
     - kind: function_expression
   all:
     - regex: '^async\s*(\(|function\b|[A-Za-z_$])'
-    - nthChild: 1
-    - inside:
-        kind: arguments
-        inside:
-          kind: new_expression
-          all:
-            - has: { field: constructor, kind: identifier, regex: '^Promise$', pattern: $G }
-            - not: { matches: shadowed }
+    - matches: first-arg

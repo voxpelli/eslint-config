@@ -4,10 +4,18 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Symbol and BigInt cannot be called with new.
 note: >-
-  A locally bound Symbol or BigInt is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
+  The constructor is looked through parentheses to any depth.   A locally bound Symbol or BigInt is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
 url: https://eslint.org/docs/latest/rules/no-new-native-nonconstructor
 metadata: { eslint: no-new-native-nonconstructor }
 utils:
+  # The constructor, in parentheses to any depth (`new (Symbol)('a')`), as ESTree drops them.
+  native:
+    any:
+      - kind: identifier
+        regex: ^(Symbol|BigInt)$
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: native }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -331,5 +339,5 @@ utils:
 rule:
   kind: new_expression
   all:
-    - has: { field: constructor, kind: identifier, regex: '^(Symbol|BigInt)$', pattern: $G }
+    - has: { field: constructor, matches: native }
     - not: { matches: shadowed }

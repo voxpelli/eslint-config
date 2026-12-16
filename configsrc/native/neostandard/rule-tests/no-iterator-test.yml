@@ -12,3 +12,4 @@ invalid:
   - "c = o['__iterator__']"
   - "c = o[`__iterator__`]"
   - "o.__iterator__ = f"
+  - "export const c = a[(\"__iterator__\")]"

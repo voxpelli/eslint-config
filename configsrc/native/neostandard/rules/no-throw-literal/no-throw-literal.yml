@@ -3,11 +3,13 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected an error object to be thrown.
+note: >-
+  Parentheses around the thrown expression are looked through to any depth (ESTree drops them).
 url: https://eslint.org/docs/latest/rules/no-throw-literal
 metadata: { eslint: no-throw-literal }
-rule:
-  kind: throw_statement
-  has:
+utils:
+  # The thrown expression is a literal-ish value, in parentheses to any depth (`throw ('x')`).
+  literal:
     any:
       - kind: string
       - kind: number
@@ -22,3 +24,8 @@ rule:
       - kind: binary_expression
         not: { has: { field: operator, regex: '^(&&|\|\||\?\?)$' } }
       - kind: unary_expression
+      - kind: parenthesized_expression
+        has: { matches: literal }
+rule:
+  kind: throw_statement
+  has: { matches: literal }

@@ -3,8 +3,18 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected use of new with require.
+note: >-
+  The callee is looked through parentheses to any depth (`new (require)(x)`), as ESTree drops them.
 url: https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules/no-new-require.md
 metadata: { eslint: n/no-new-require }
+utils:
+  # `require`, in parentheses to any depth, as ESTree drops them.
+  require:
+    any:
+      - kind: identifier
+        regex: ^require$
+      - kind: parenthesized_expression
+        has: { matches: require }
 rule:
   kind: new_expression
-  has: { field: constructor, kind: identifier, regex: '^require$' }
+  has: { field: constructor, matches: require }

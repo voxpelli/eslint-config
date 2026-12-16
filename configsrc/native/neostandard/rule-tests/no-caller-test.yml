@@ -9,3 +9,4 @@ invalid:
   - "function f () { return arguments.callee }"
   - "function f () { return arguments.caller }"
   - "function f () { g(arguments.callee) }"
+  - "export function f () { return (arguments).callee }"

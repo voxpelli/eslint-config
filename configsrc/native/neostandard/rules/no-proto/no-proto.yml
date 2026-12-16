@@ -3,15 +3,23 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The '__proto__' property is deprecated.
+note: >-
+  The computed key may be parenthesized to any depth (`o[('__proto__')]`), as ESTree drops parentheses.
 url: https://eslint.org/docs/latest/rules/no-proto
 metadata: { eslint: no-proto }
+utils:
+  # The computed key, in parentheses to any depth, as ESTree drops them.
+  key:
+    any:
+      - kind: string
+        regex: '^.__proto__.$'
+      - kind: template_string
+        regex: '^.__proto__.$'
+      - kind: parenthesized_expression
+        has: { matches: key }
 rule:
   any:
     - kind: member_expression
       has: { field: property, regex: '^__proto__$' }
     - kind: subscript_expression
-      has:
-        field: index
-        any:
-          - { kind: string, regex: '^.__proto__.$' }
-          - { kind: template_string, regex: '^.__proto__.$' }
+      has: { field: index, matches: key }

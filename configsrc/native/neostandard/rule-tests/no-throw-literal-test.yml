@@ -12,3 +12,5 @@ invalid:
   - "function f () { throw `x` }"
   - "function f () { throw undefined }"
   - "function f () { throw null }"
+  - "throw (1)"
+  - "throw (((\"a\")))"
