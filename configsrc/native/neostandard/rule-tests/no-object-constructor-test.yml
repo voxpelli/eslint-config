@@ -5,8 +5,8 @@ valid:
   - "c = new Foo()"
   - "c = Objects()"
   - "c = new Object(1)"
+  - "c = Object(1)"
 invalid:
   - "c = new Object()"
   - "c = new Object"
   - "c = Object()"
-  - "c = Object(1)"

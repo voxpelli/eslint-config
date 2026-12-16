@@ -10,3 +10,4 @@ valid:
 invalid:
   - "c = Symbol()"
   - "function f () { return Symbol() }"
+  - "x = { [Symbol()]: 1 }"

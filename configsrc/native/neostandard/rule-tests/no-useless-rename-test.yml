@@ -2,13 +2,13 @@
 id: no-useless-rename
 valid:
   - "import { a as b } from 'm'"
-  - "export { a as aa }"
+  - "const a = 1; export { a as aa }"
   - "export { s as t } from 'm'"
   - "export { source as s } from 'm'"
   - "const { y: z } = o"
   - "const { y } = o"
 invalid:
   - "import { s as s } from 'm'"
-  - "export { s as s }"
+  - "const s = 1; export { s as s }"
   - "export { s as s } from 'm'"
   - "const { x: x } = o"
