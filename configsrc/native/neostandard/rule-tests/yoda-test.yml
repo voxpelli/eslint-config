@@ -9,3 +9,7 @@ invalid:
   - "if ('a' < name) {}"
   # exceptRange is false, so a range check is reported too.
   - "if (0 <= x && x < 10) {}"
+  - "export const c = (1) === x"
+  - "export const c = (\"a\") == x"
+  - "export const c = (1) < x"
+  - "export const c = (-1) === x"

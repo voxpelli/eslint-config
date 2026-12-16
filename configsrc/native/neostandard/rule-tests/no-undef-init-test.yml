@@ -25,3 +25,4 @@ invalid:
   - |
     function f (undefined) {}
     let a = undefined
+  - "var a = ((undefined))\nexport { a }"

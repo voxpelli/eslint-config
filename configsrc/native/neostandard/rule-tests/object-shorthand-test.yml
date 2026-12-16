@@ -21,3 +21,4 @@ invalid:
       x: x,
       y: 2,
     };
+  - "const a = 1\nexport const c = { a: (a) }"

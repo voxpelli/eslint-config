@@ -12,56 +12,10 @@
 # agents' sweeps. Grouped by cause.
 
 # Parentheses: tree-sitter keeps them as a node, ESTree drops them (sweep of the parentheses fix).
-- id: valid-typeof
-  code: export const c = (typeof x) === 'strnig'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-self-assign
-  code: 'let a = 1
-
-    a = (a)'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-self-assign
-  code: 'let a = 1
-
-    ;(a) = a'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-self-assign
-  code: 'let a = 1
-
-    ;[a] = [(a)]'
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-self-assign
   code: 'let a = 1
 
     ;({ a } = { a: (a) })'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: yoda
-  code: export const c = (1) === x
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: yoda
-  code: export const c = ("a") == x
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: yoda
-  code: export const c = (1) < x
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: yoda
-  code: export const c = (-1) === x
   eslint: 1
   port: 0
   verdict: port misses
@@ -74,35 +28,6 @@
   code: 'let a
 
     throw (a = 1)'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-unneeded-ternary
-  code: 'export const c = x ? (true) : (false)'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-unneeded-ternary
-  code: 'export const c = (x) ? x : y'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-unneeded-ternary
-  code: 'export const c = x ? (x) : y'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: object-shorthand
-  code: 'const a = 1
-
-    export const c = { a: (a) }'
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-undef-init
-  code: 'var a = ((undefined))
-
-    export { a }'
   eslint: 1
   port: 0
   verdict: port misses
@@ -150,6 +75,109 @@
   verdict: engine defect
 - id: no-global-assign
   code: '[((Math))] = [1]'
+  eslint: 1
+  port: 0
+  verdict: engine defect
+
+# tree-sitter-javascript cannot parse a parenthesized element of an array or object destructuring
+# target either (U16), so these writes are invisible to the ports. Found by the sweep, 2026-12-16.
+- id: no-ex-assign
+  code: "try {} catch (e) { [(e)] = arr; }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { [((e))] = arr; }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { ({ x: (e) } = obj); }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { ({ x: ((e)) } = obj); }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a), b] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a)), b] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[a, (b)] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[a, ((b))] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a)] = [a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a))] = [a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(x), a] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((x)), a] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[x, (a)] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[x, ((a))] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a.b)] = [a.b]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a.b))] = [a.b]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[...(a)] = [...a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[...((a))] = [...a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "let a = 1\n;[(a)] = [(a)]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "let a = 1\n;[((a))] = [(a)]"
   eslint: 1
   port: 0
   verdict: engine defect

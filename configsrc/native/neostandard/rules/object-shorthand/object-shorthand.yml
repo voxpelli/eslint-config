@@ -6,7 +6,7 @@ message: Expected property shorthand.
 note: >-
   neostandard configures object-shorthand ["warn", "properties"]. A string key naming the
   same identifier ('a': a) and undefined: undefined are reported too, as ESLint does.
-  Parentheses around the value are looked through to any depth (`a: (a)`), as ESTree drops them.
+  A pair holding a JSDoc `@type` cast comment is skipped, as in ESLint. Parentheses around the value are looked through to any depth (`a: (a)`), as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/object-shorthand
 metadata: { eslint: object-shorthand }
 utils:
@@ -23,6 +23,12 @@ utils:
         has: { matches: undef }
 rule:
   kind: pair
+  # ESLint skips a pair with a JSDoc `@type` cast comment inside: `tag: /** @type {T} */ (tag)`
+  not:
+    has:
+      stopBy: end
+      kind: comment
+      regex: '^/\*\s*\*[\s\S]*@type'
   any:
     - all:
         - has:

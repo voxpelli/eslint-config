@@ -13,3 +13,6 @@ invalid:
   - "c = a ? true : false"
   - "c = a ? false : true"
   - "c = a ? a : b"
+  - "export const c = x ? (true) : (false)"
+  - "export const c = (x) ? x : y"
+  - "export const c = x ? (x) : y"

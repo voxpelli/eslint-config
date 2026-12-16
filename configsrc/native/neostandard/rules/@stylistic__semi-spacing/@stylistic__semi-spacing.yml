@@ -9,7 +9,8 @@ note: >-
   semicolon" fires on the semicolon that closes a for-loop initializer when the (empty) condition's
   semicolon follows it directly (dprint always prints "for (init;; update)"). The second semicolon is
   never reported because it is followed by the update, a closing parenthesis or a line break.
-  A comment between the semicolons counts as the separator whitespace ESLint sees. Gaps: statement-level semicolons (spacing before ";" or after a mid-line ";"), which dprint never
+  A comment between the semicolons counts as the separator whitespace ESLint sees. An initializer
+  wrapped wholly in parentheses is not checked at all, as in ESLint. Gaps: statement-level semicolons (spacing before ";" or after a mid-line ";"), which dprint never
   leaves; a for-loop written with a space or line break between the two semicolons.
 url: https://eslint.style/rules/semi-spacing
 metadata: { eslint: "@stylistic/semi-spacing", corpus: formatted }
@@ -20,7 +21,9 @@ rule:
   inside:
     kind: for_statement
     field: condition
-    # A non-empty initializer (an empty one is itself an empty_statement).
+    # A non-empty initializer (an empty one is itself an empty_statement). One that is wholly
+    # parenthesized (`for ((a = 0);; a++)`) is not checked: ESTree drops the parentheses, so
+    # ESLint looks for the semicolon right after the initializer and finds a closing parenthesis.
     has:
       field: initializer
-      not: { kind: empty_statement }
+      not: { any: [{ kind: empty_statement }, { kind: parenthesized_expression }] }

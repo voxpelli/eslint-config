@@ -13,3 +13,4 @@ invalid:
   - "if (typeof x === 'Object') {}"
   - "if (typeof x === y) {}"
   - "if (typeof x === 1) {}"
+  - "export const c = (typeof x) === 'strnig'"

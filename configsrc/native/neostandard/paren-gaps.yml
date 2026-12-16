@@ -5,22 +5,4 @@
 # such shape occurs in the fixtures or the real corpus. The list is a ratchet: the sweep fails when
 # an unlisted port disagrees or a listed one has become clean. First measured 2026-12-16: 920 of
 # 7,999 variants.
-- '@stylistic__no-extra-parens'
-- 'n/no-exports-assign'
-- 'n/no-path-concat'
-- no-constant-condition
-- no-duplicate-case
-- no-ex-assign
-- no-extend-native
-- no-extra-boolean-cast
-- no-self-assign
-- no-sparse-arrays
-- no-undef-init
-- no-unneeded-ternary
-- no-useless-computed-key
 - no-useless-constructor
-- object-shorthand
-- stylistic__semi-spacing
-- use-isnan
-- valid-typeof
-- yoda

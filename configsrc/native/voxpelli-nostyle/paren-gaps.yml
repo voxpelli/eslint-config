@@ -5,5 +5,3 @@
 # such shape occurs in the fixtures or the real corpus. The list is a ratchet: the sweep fails when
 # an unlisted port disagrees or a listed one has become clean. First measured 2026-12-16: 920 of
 # 7,999 variants.
-- object-shorthand
-- object-shorthand--literal-method

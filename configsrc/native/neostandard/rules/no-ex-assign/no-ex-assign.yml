@@ -4,7 +4,8 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not assign to the exception parameter.
 note: 'Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to a name bound
-  by an enclosing catch clause parameter (plain or destructured), at the written identifier. Scope is
+  by an enclosing catch clause parameter (plain or destructured), at the written identifier; parentheses are
+  looked through to any depth (`(e) = 1`, `for (((e)) of x)`), as ESLint does. Scope is
   approximated syntactically: between the write and the catch clause, a function whose parameters or var
   declarations bind the same name, a block that declares it with let/const/class/function, or an inner
   catch clause that binds it counts as shadowing. Default values and computed keys inside a destructuring target are reads
@@ -15,6 +16,71 @@ url: https://eslint.org/docs/latest/rules/no-ex-assign
 metadata:
   eslint: no-ex-assign
 utils:
+  # A written place (=, op=, ++/--, a for-in/of target without a declaration, a destructuring
+  # target), in parentheses to any depth (`(e) = 1`), as ESTree drops them.
+  written:
+    any:
+      - all:
+          - inside:
+              kind: assignment_expression
+          - inside:
+              kind: assignment_expression
+              field: left
+      - all:
+          - inside:
+              kind: augmented_assignment_expression
+          - inside:
+              kind: augmented_assignment_expression
+              field: left
+      - all:
+          - inside:
+              kind: update_expression
+          - inside:
+              kind: update_expression
+              field: argument
+      - all:
+          - inside:
+              kind: for_in_statement
+          - inside:
+              kind: for_in_statement
+              field: left
+              not:
+                has:
+                  field: kind
+                  regex: ^(var|let|const)$
+      - inside:
+          kind: array_pattern
+          stopBy: end
+          inside:
+            kind: assignment_expression
+            field: left
+      - inside:
+          kind: array_pattern
+          stopBy: end
+          inside:
+            kind: for_in_statement
+            field: left
+            not:
+              has:
+                field: kind
+                regex: ^(var|let|const)$
+      - inside:
+          kind: object_pattern
+          stopBy: end
+          inside:
+            kind: assignment_expression
+            field: left
+      - inside:
+          kind: object_pattern
+          stopBy: end
+          inside:
+            kind: for_in_statement
+            field: left
+            not:
+              has:
+                field: kind
+                regex: ^(var|let|const)$
+      - inside: { kind: parenthesized_expression, matches: written }
   # Inside a destructuring target, a default value or a computed key is read, not written.
   # The search stops at the pattern, or at an assignment nested in the default value (a write).
   pattern-read:
@@ -30,67 +96,7 @@ rule:
         - kind: identifier
         - kind: shorthand_property_identifier_pattern
     - pattern: $E
-    - any:
-        - all:
-            - inside:
-                kind: assignment_expression
-            - inside:
-                kind: assignment_expression
-                field: left
-        - all:
-            - inside:
-                kind: augmented_assignment_expression
-            - inside:
-                kind: augmented_assignment_expression
-                field: left
-        - all:
-            - inside:
-                kind: update_expression
-            - inside:
-                kind: update_expression
-                field: argument
-        - all:
-            - inside:
-                kind: for_in_statement
-            - inside:
-                kind: for_in_statement
-                field: left
-                not:
-                  has:
-                    field: kind
-                    regex: ^(var|let|const)$
-        - inside:
-            kind: array_pattern
-            stopBy: end
-            inside:
-              kind: assignment_expression
-              field: left
-        - inside:
-            kind: array_pattern
-            stopBy: end
-            inside:
-              kind: for_in_statement
-              field: left
-              not:
-                has:
-                  field: kind
-                  regex: ^(var|let|const)$
-        - inside:
-            kind: object_pattern
-            stopBy: end
-            inside:
-              kind: assignment_expression
-              field: left
-        - inside:
-            kind: object_pattern
-            stopBy: end
-            inside:
-              kind: for_in_statement
-              field: left
-              not:
-                has:
-                  field: kind
-                  regex: ^(var|let|const)$
+    - matches: written
     - inside:
         kind: catch_clause
         has:

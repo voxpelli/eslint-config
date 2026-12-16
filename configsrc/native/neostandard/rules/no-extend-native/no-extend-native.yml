@@ -10,7 +10,8 @@ note: >-
   at the assignment or the call, like ESLint. A locally bound X is skipped, as ESLint
   does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Other gaps: computed X['prototype'] access and
   X?.prototype chains are not matched; exceptions option is not supported (ported with
-  exceptions: []).
+  exceptions: []). Parentheses are looked through to any depth, as ESLint does
+  (`(Array.prototype).x = 1`, `(Object).defineProperty((Array).prototype, ...)`).
 url: https://eslint.org/docs/latest/rules/no-extend-native
 metadata: { eslint: no-extend-native }
 utils:
@@ -334,28 +335,57 @@ utils:
                     - pattern: $G
       stopBy: end
   # shadow-guard: end
+  # X in parentheses to any depth (`(Array).prototype`), as ESTree drops them. Binds $G for the guard.
+  builtin-name:
+    any:
+      - kind: identifier
+        regex: '^(Array|Boolean|Date|Error|EvalError|Function|Infinity|Math|NaN|Number|Object|RangeError|ReferenceError|RegExp|String|SyntaxError|TypeError|URIError|JSON|ArrayBuffer|DataView|Float32Array|Float64Array|Int16Array|Int32Array|Int8Array|Intl|Map|Promise|Proxy|Reflect|Set|Symbol|Uint16Array|Uint32Array|Uint8Array|Uint8ClampedArray|WeakMap|WeakSet|Atomics|SharedArrayBuffer|BigInt|BigInt64Array|BigUint64Array|AggregateError|FinalizationRegistry|WeakRef|Float16Array|Iterator|AsyncDisposableStack|DisposableStack|SuppressedError|Temporal)$'
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: builtin-name }
+  # X.prototype, in parentheses to any depth.
   builtin-prototype:
-    kind: member_expression
-    # all runs in order, and before a sibling has: $G must be bound before the guard reads it.
-    all:
-      - has: { field: object, kind: identifier, regex: '^(Array|Boolean|Date|Error|EvalError|Function|Infinity|Math|NaN|Number|Object|RangeError|ReferenceError|RegExp|String|SyntaxError|TypeError|URIError|JSON|ArrayBuffer|DataView|Float32Array|Float64Array|Int16Array|Int32Array|Int8Array|Intl|Map|Promise|Proxy|Reflect|Set|Symbol|Uint16Array|Uint32Array|Uint8Array|Uint8ClampedArray|WeakMap|WeakSet|Atomics|SharedArrayBuffer|BigInt|BigInt64Array|BigUint64Array|AggregateError|FinalizationRegistry|WeakRef|Float16Array|Iterator|AsyncDisposableStack|DisposableStack|SuppressedError|Temporal)$', pattern: $G }
-      - has: { field: property, regex: '^prototype$' }
-      - not: { matches: shadowed }
+    any:
+      - kind: parenthesized_expression
+        has: { matches: builtin-prototype }
+      - kind: member_expression
+        # all runs in order, and before a sibling has: $G must be bound before the guard reads it.
+        all:
+          - has: { field: object, matches: builtin-name }
+          - has: { field: property, regex: '^prototype$' }
+          - not: { matches: shadowed }
+  # X.prototype.foo, in parentheses to any depth: the written place of an assignment.
+  prototype-member:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: prototype-member }
+      - kind: member_expression
+        has: { field: object, matches: builtin-prototype }
+  object-name:
+    any:
+      - kind: identifier
+        regex: '^Object$'
+      - kind: parenthesized_expression
+        has: { matches: object-name }
+  # Object.defineProperty / Object.defineProperties, in parentheses to any depth.
+  define-function:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: define-function }
+      - kind: member_expression
+        not: { has: { kind: optional_chain } }
+        all:
+          - has: { field: object, matches: object-name }
+          - has: { field: property, regex: '^definePropert(y|ies)$' }
 rule:
   any:
     - kind: assignment_expression
-      has:
-        field: left
-        kind: member_expression
-        has: { field: object, matches: builtin-prototype }
+      has: { field: left, matches: prototype-member }
     - kind: augmented_assignment_expression
-      has:
-        field: left
-        kind: member_expression
-        has: { field: object, matches: builtin-prototype }
+      has: { field: left, matches: prototype-member }
     - kind: call_expression
       all:
-        - has: { field: function, regex: '^Object\.definePropert(y|ies)$' }
+        - has: { field: function, matches: define-function }
         - has:
             field: arguments
             has: { nthChild: 1, matches: builtin-prototype }

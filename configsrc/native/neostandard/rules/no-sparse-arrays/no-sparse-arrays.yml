@@ -3,10 +3,20 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected comma in middle of array.
+note: >-
+  Reports a comma that directly follows another comma or the opening bracket of an array literal.
+  An array pattern with a parenthesized element (`[(a), , b] = c`) is not parsed by tree-sitter
+  (UPSTREAM.md U16): it becomes an array literal subscripted by an ERROR node. Such an array is
+  skipped, since ESLint sees a pattern there.
 metadata: { eslint: no-sparse-arrays }
 rule:
   pattern: ','
-  inside: { kind: array, stopBy: neighbor }
+  inside:
+    kind: array
+    stopBy: neighbor
+    # Not the array literal of a misparsed destructuring target: it is the object of a
+    # subscript with an ERROR node beside it.
+    not: { inside: { kind: subscript_expression, has: { kind: ERROR } } }
   follows:
     stopBy: { not: { kind: comment } }
     any:
