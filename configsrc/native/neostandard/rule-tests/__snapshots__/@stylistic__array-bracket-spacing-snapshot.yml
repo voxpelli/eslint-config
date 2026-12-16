@@ -1,0 +1,50 @@
+id: "@stylistic__array-bracket-spacing"
+snapshots:
+  "const [/* c */ a] = b":
+    labels:
+    - source: "[/* c */ a]"
+      style: primary
+      start: 6
+      end: 17
+  "const [a /* c */] = b":
+    labels:
+    - source: "[a /* c */]"
+      style: primary
+      start: 6
+      end: 17
+  "const a = [/* c */ 1, 2]":
+    labels:
+    - source: "[/* c */ 1, 2]"
+      style: primary
+      start: 10
+      end: 24
+  "const a = [/*a*/ /*b*/ 1]":
+    labels:
+    - source: "[/*a*/ /*b*/ 1]"
+      style: primary
+      start: 10
+      end: 25
+  "const a = [/a/ /* c */]":
+    labels:
+    - source: "[/a/ /* c */]"
+      style: primary
+      start: 10
+      end: 23
+  "const a = [1, 2 /* c */]":
+    labels:
+    - source: "[1, 2 /* c */]"
+      style: primary
+      start: 10
+      end: 24
+  "const a = [1, 2].map(x => [x /* c */])":
+    labels:
+    - source: "[x /* c */]"
+      style: primary
+      start: 26
+      end: 37
+  "const a = [b /* c */]":
+    labels:
+    - source: "[b /* c */]"
+      style: primary
+      start: 10
+      end: 21

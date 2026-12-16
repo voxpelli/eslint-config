@@ -1,0 +1,82 @@
+id: no-cond-assign
+snapshots:
+  "do { break } while (c = a)":
+    labels:
+    - source: c = a
+      style: primary
+      start: 20
+      end: 25
+    - source: do { break } while (c = a)
+      style: secondary
+      start: 0
+      end: 26
+    - source: (c = a)
+      style: secondary
+      start: 19
+      end: 26
+  "for (; c = a; ) {}":
+    labels:
+    - source: c = a
+      style: primary
+      start: 7
+      end: 12
+    - source: for (; c = a; ) {}
+      style: secondary
+      start: 0
+      end: 18
+  if (c += 1) a():
+    labels:
+    - source: c += 1
+      style: primary
+      start: 4
+      end: 10
+    - source: if (c += 1) a()
+      style: secondary
+      start: 0
+      end: 15
+    - source: (c += 1)
+      style: secondary
+      start: 3
+      end: 11
+  if (c = a) b = 1:
+    labels:
+    - source: c = a
+      style: primary
+      start: 4
+      end: 9
+    - source: if (c = a) b = 1
+      style: secondary
+      start: 0
+      end: 16
+    - source: (c = a)
+      style: secondary
+      start: 3
+      end: 10
+  while (c = a) break:
+    labels:
+    - source: c = a
+      style: primary
+      start: 7
+      end: 12
+    - source: while (c = a) break
+      style: secondary
+      start: 0
+      end: 19
+    - source: (c = a)
+      style: secondary
+      start: 6
+      end: 13
+  "x = (c = a) ? 1 : 2":
+    labels:
+    - source: c = a
+      style: primary
+      start: 5
+      end: 10
+    - source: "(c = a) ? 1 : 2"
+      style: secondary
+      start: 4
+      end: 19
+    - source: (c = a)
+      style: secondary
+      start: 4
+      end: 11

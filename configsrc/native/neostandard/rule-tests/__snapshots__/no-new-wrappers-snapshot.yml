@@ -1,0 +1,42 @@
+id: no-new-wrappers
+snapshots:
+  const b = new Boolean(true):
+    labels:
+    - source: new Boolean(true)
+      style: primary
+      start: 10
+      end: 27
+    - source: Boolean
+      style: secondary
+      start: 14
+      end: 21
+  const n = new Number(1):
+    labels:
+    - source: new Number(1)
+      style: primary
+      start: 10
+      end: 23
+    - source: Number
+      style: secondary
+      start: 14
+      end: 20
+  const s = new String('a'):
+    labels:
+    - source: new String('a')
+      style: primary
+      start: 10
+      end: 25
+    - source: String
+      style: secondary
+      start: 14
+      end: 20
+  "function f (Boolean) {}\nconst b = new Boolean(true)\n":
+    labels:
+    - source: new Boolean(true)
+      style: primary
+      start: 34
+      end: 51
+    - source: Boolean
+      style: secondary
+      start: 38
+      end: 45

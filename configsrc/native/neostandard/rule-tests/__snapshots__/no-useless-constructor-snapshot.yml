@@ -1,0 +1,134 @@
+id: no-useless-constructor
+snapshots:
+  "class A extends B { constructor() { super(); } }":
+    labels:
+    - source: constructor() { super(); }
+      style: primary
+      start: 20
+      end: 46
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: "{ constructor() { super(); } }"
+      style: secondary
+      start: 18
+      end: 48
+    - source: constructor
+      style: secondary
+      start: 20
+      end: 31
+  "class A extends B { constructor() { super(...arguments); } }":
+    labels:
+    - source: constructor() { super(...arguments); }
+      style: primary
+      start: 20
+      end: 58
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: "{ constructor() { super(...arguments); } }"
+      style: secondary
+      start: 18
+      end: 60
+    - source: constructor
+      style: secondary
+      start: 20
+      end: 31
+  "class A extends B { constructor(...args) { super(...args); } }":
+    labels:
+    - source: constructor(...args) { super(...args); }
+      style: primary
+      start: 20
+      end: 60
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: "{ constructor(...args) { super(...args); } }"
+      style: secondary
+      start: 18
+      end: 62
+    - source: constructor
+      style: secondary
+      start: 20
+      end: 31
+  "class A extends B { constructor(a, b) { super(a, b); } }":
+    labels:
+    - source: constructor(a, b) { super(a, b); }
+      style: primary
+      start: 20
+      end: 54
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: extends B
+      style: secondary
+      start: 8
+      end: 17
+    - source: "{ constructor(a, b) { super(a, b); } }"
+      style: secondary
+      start: 18
+      end: 56
+    - source: constructor
+      style: secondary
+      start: 20
+      end: 31
+  "class A { constructor() {} }":
+    labels:
+    - source: constructor() {}
+      style: primary
+      start: 10
+      end: 26
+    - source: class A { constructor() {} }
+      style: secondary
+      start: 0
+      end: 28
+    - source: "{ constructor() {} }"
+      style: secondary
+      start: 8
+      end: 28
+    - source: "{}"
+      style: secondary
+      start: 24
+      end: 26
+    - source: constructor
+      style: secondary
+      start: 10
+      end: 21
+  "class A { constructor(a) {} }":
+    labels:
+    - source: constructor(a) {}
+      style: primary
+      start: 10
+      end: 27
+    - source: class A { constructor(a) {} }
+      style: secondary
+      start: 0
+      end: 29
+    - source: "{ constructor(a) {} }"
+      style: secondary
+      start: 8
+      end: 29
+    - source: "{}"
+      style: secondary
+      start: 25
+      end: 27
+    - source: constructor
+      style: secondary
+      start: 10
+      end: 21

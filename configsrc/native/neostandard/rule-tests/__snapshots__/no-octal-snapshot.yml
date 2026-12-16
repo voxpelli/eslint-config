@@ -1,0 +1,26 @@
+id: no-octal
+snapshots:
+  var n = 00:
+    labels:
+    - source: "00"
+      style: primary
+      start: 8
+      end: 10
+  var n = 017:
+    labels:
+    - source: "017"
+      style: primary
+      start: 8
+      end: 11
+  var n = 08:
+    labels:
+    - source: "08"
+      style: primary
+      start: 8
+      end: 10
+  var n = 09.5:
+    labels:
+    - source: "09.5"
+      style: primary
+      start: 8
+      end: 12

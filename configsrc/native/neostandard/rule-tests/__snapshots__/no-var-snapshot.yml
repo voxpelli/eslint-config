@@ -1,0 +1,42 @@
+id: no-var
+snapshots:
+  "for (var i = 0; i < 1; i++) {}":
+    labels:
+    - source: var i = 0;
+      style: primary
+      start: 5
+      end: 15
+  "for (var x of y) {}":
+    labels:
+    - source: for (var x of y) {}
+      style: primary
+      start: 0
+      end: 19
+    - source: var
+      style: secondary
+      start: 5
+      end: 8
+  "function f() {\n  var a;\n}\n":
+    labels:
+    - source: var a;
+      style: primary
+      start: 17
+      end: 23
+  "if (a) {\n  var b = 1;\n}\n":
+    labels:
+    - source: var b = 1;
+      style: primary
+      start: 11
+      end: 21
+  var a = 1;:
+    labels:
+    - source: var a = 1;
+      style: primary
+      start: 0
+      end: 10
+  "var a, b;":
+    labels:
+    - source: var a, b;
+      style: primary
+      start: 0
+      end: 9

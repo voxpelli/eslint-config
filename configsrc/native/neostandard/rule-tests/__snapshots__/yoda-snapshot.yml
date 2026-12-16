@@ -1,0 +1,44 @@
+id: yoda
+snapshots:
+  "if ('a' < name) {}":
+    labels:
+    - source: "'a' < name"
+      style: primary
+      start: 4
+      end: 14
+    - source: <
+      style: secondary
+      start: 8
+      end: 9
+    - source: "'a'"
+      style: secondary
+      start: 4
+      end: 7
+  "if (0 <= x && x < 10) {}":
+    labels:
+    - source: 0 <= x
+      style: primary
+      start: 4
+      end: 10
+    - source: <=
+      style: secondary
+      start: 6
+      end: 8
+    - source: "0"
+      style: secondary
+      start: 4
+      end: 5
+  "if (1 === x) {}":
+    labels:
+    - source: 1 === x
+      style: primary
+      start: 4
+      end: 11
+    - source: ===
+      style: secondary
+      start: 6
+      end: 9
+    - source: "1"
+      style: secondary
+      start: 4
+      end: 5

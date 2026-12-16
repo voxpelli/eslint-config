@@ -1,0 +1,100 @@
+id: n/no-path-concat
+snapshots:
+  const p = __dirname + '/foo.js':
+    labels:
+    - source: __dirname + '/foo.js'
+      style: primary
+      start: 10
+      end: 31
+    - source: __dirname
+      style: secondary
+      start: 10
+      end: 19
+    - source: "'/foo.js'"
+      style: secondary
+      start: 22
+      end: 31
+  const p = __dirname + `/foo`:
+    labels:
+    - source: __dirname + `/foo`
+      style: primary
+      start: 10
+      end: 28
+    - source: __dirname
+      style: secondary
+      start: 10
+      end: 19
+    - source: "`/foo`"
+      style: secondary
+      start: 22
+      end: 28
+  const p = __filename + '/foo':
+    labels:
+    - source: __filename + '/foo'
+      style: primary
+      start: 10
+      end: 29
+    - source: __filename
+      style: secondary
+      start: 10
+      end: 20
+    - source: "'/foo'"
+      style: secondary
+      start: 23
+      end: 29
+  "const p = `${__dirname}/foo`":
+    labels:
+    - source: "`${__dirname}/foo`"
+      style: primary
+      start: 10
+      end: 28
+    - source: __dirname
+      style: secondary
+      start: 13
+      end: 22
+    - source: ${__dirname}
+      style: secondary
+      start: 11
+      end: 23
+  const p = import.meta.dirname + '/foo':
+    labels:
+    - source: import.meta.dirname + '/foo'
+      style: primary
+      start: 10
+      end: 38
+    - source: import.meta.dirname
+      style: secondary
+      start: 10
+      end: 29
+    - source: "'/foo'"
+      style: secondary
+      start: 32
+      end: 38
+  "export function pathTop () {\n  return __filename + '/y'\n}\n":
+    labels:
+    - source: __filename + '/y'
+      style: primary
+      start: 38
+      end: 55
+    - source: __filename
+      style: secondary
+      start: 38
+      end: 48
+    - source: "'/y'"
+      style: secondary
+      start: 51
+      end: 55
+  "function f (__dirname) {}\nconst p = __dirname + '/x'\n":
+    labels:
+    - source: __dirname + '/x'
+      style: primary
+      start: 36
+      end: 52
+    - source: __dirname
+      style: secondary
+      start: 36
+      end: 45
+    - source: "'/x'"
+      style: secondary
+      start: 48
+      end: 52

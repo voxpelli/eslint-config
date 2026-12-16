@@ -1,0 +1,93 @@
+id: "@stylistic__multiline-ternary"
+snapshots:
+  "const a = (x || y) ? z : {\n  b: 2,\n}\n":
+    labels:
+    - source: |-
+        (x || y) ? z : {
+          b: 2,
+        }
+      style: primary
+      start: 10
+      end: 36
+    - source: (x || y)
+      style: secondary
+      start: 10
+      end: 18
+  "const a = x\n  ? y : {\n    b: 2,\n  }\n":
+    labels:
+    - source: "y"
+      style: primary
+      start: 16
+      end: 17
+    - source: |-
+        x
+          ? y : {
+            b: 2,
+          }
+      style: secondary
+      start: 10
+      end: 35
+    - source: x
+      style: secondary
+      start: 10
+      end: 11
+    - source: |-
+        x
+          ? y : {
+            b: 2,
+          }
+      style: secondary
+      start: 10
+      end: 35
+  "const a = x ? y : function () {\n  return 1\n}\n":
+    labels:
+    - source: |-
+        x ? y : function () {
+          return 1
+        }
+      style: primary
+      start: 10
+      end: 44
+    - source: x
+      style: secondary
+      start: 10
+      end: 11
+  "const a = x ? y : z ? w : function () {\n  return 1\n}\n":
+    labels:
+    - source: |-
+        x ? y : z ? w : function () {
+          return 1
+        }
+      style: primary
+      start: 10
+      end: 52
+    - source: x
+      style: secondary
+      start: 10
+      end: 11
+  "const a = x ? { a: 1 } : {\n  b: 2,\n}\n":
+    labels:
+    - source: |-
+        x ? { a: 1 } : {
+          b: 2,
+        }
+      style: primary
+      start: 10
+      end: 36
+    - source: x
+      style: secondary
+      start: 10
+      end: 11
+  "const a = x?.b ? y : {\n  b: 2,\n}\n":
+    labels:
+    - source: |-
+        x?.b ? y : {
+          b: 2,
+        }
+      style: primary
+      start: 10
+      end: 32
+    - source: x?.b
+      style: secondary
+      start: 10
+      end: 14

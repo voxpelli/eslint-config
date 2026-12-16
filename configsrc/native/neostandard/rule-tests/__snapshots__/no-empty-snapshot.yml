@@ -1,0 +1,36 @@
+id: no-empty
+snapshots:
+  "for (;;) {}":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 9
+      end: 11
+  "if (a) {}":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 7
+      end: 9
+  "switch (a) {}":
+    labels:
+    - source: switch (a) {}
+      style: primary
+      start: 0
+      end: 13
+    - source: "{}"
+      style: secondary
+      start: 11
+      end: 13
+  "try {} catch (e) { a() }":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 4
+      end: 6
+  "while (a) {}":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 10
+      end: 12

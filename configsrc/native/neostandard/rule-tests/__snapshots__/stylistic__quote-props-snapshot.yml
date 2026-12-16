@@ -1,0 +1,102 @@
+id: stylistic__quote-props
+snapshots:
+  "const a = { '0': 1, '1.5': 2 }":
+    labels:
+    - source: "'0': 1"
+      style: primary
+      start: 12
+      end: 18
+    - source: "'0'"
+      style: secondary
+      start: 12
+      end: 15
+  "const a = { '0.000001': 1 }":
+    labels:
+    - source: "'0.000001': 1"
+      style: primary
+      start: 12
+      end: 25
+    - source: "'0.000001'"
+      style: secondary
+      start: 12
+      end: 22
+  "const a = { '12': 1 }":
+    labels:
+    - source: "'12': 1"
+      style: primary
+      start: 12
+      end: 19
+    - source: "'12'"
+      style: secondary
+      start: 12
+      end: 16
+  "const a = { '_x$': 1 }":
+    labels:
+    - source: "'_x$': 1"
+      style: primary
+      start: 12
+      end: 20
+    - source: "'_x$'"
+      style: secondary
+      start: 12
+      end: 17
+  "const a = { 'a': 1 }":
+    labels:
+    - source: "'a': 1"
+      style: primary
+      start: 12
+      end: 18
+    - source: "'a'"
+      style: secondary
+      start: 12
+      end: 15
+  "const a = { 'a': 1, b: 2 }":
+    labels:
+    - source: "'a': 1"
+      style: primary
+      start: 12
+      end: 18
+    - source: "'a'"
+      style: secondary
+      start: 12
+      end: 15
+  "const a = { 'b-c': 1, 'd': 2 }":
+    labels:
+    - source: "'d': 2"
+      style: primary
+      start: 22
+      end: 28
+    - source: "'d'"
+      style: secondary
+      start: 22
+      end: 25
+  "const a = { 'class': 1 }":
+    labels:
+    - source: "'class': 1"
+      style: primary
+      start: 12
+      end: 22
+    - source: "'class'"
+      style: secondary
+      start: 12
+      end: 19
+  "const a = { 'null': 1, 'true': 2 }":
+    labels:
+    - source: "'null': 1"
+      style: primary
+      start: 12
+      end: 21
+    - source: "'null'"
+      style: secondary
+      start: 12
+      end: 18
+  "const { 'default': a, 'with-dash': b } = c":
+    labels:
+    - source: "'default': a"
+      style: primary
+      start: 8
+      end: 20
+    - source: "'default'"
+      style: secondary
+      start: 8
+      end: 17

@@ -1,0 +1,121 @@
+id: "@stylistic__no-mixed-operators"
+snapshots:
+  const a = !b || c && d:
+    labels:
+    - source: "!b || c && d"
+      style: primary
+      start: 10
+      end: 22
+    - source: "!b"
+      style: secondary
+      start: 10
+      end: 12
+    - source: c && d
+      style: secondary
+      start: 16
+      end: 22
+  "const a = b &&\n    c ||\n  d\n":
+    labels:
+    - source: |-
+        b &&
+            c ||
+          d
+      style: primary
+      start: 10
+      end: 27
+    - source: |-
+        b &&
+            c
+      style: secondary
+      start: 10
+      end: 20
+    - source: |-
+        b &&
+            c
+      style: secondary
+      start: 10
+      end: 20
+  const a = b && c || d:
+    labels:
+    - source: b && c || d
+      style: primary
+      start: 10
+      end: 21
+    - source: b && c
+      style: secondary
+      start: 10
+      end: 16
+    - source: b && c
+      style: secondary
+      start: 10
+      end: 16
+  const a = b && c || d && e:
+    labels:
+    - source: b && c || d && e
+      style: primary
+      start: 10
+      end: 26
+    - source: b && c
+      style: secondary
+      start: 10
+      end: 16
+    - source: b && c
+      style: secondary
+      start: 10
+      end: 16
+  const a = b < c == d:
+    labels:
+    - source: b < c == d
+      style: primary
+      start: 10
+      end: 20
+    - source: b < c
+      style: secondary
+      start: 10
+      end: 15
+    - source: b < c
+      style: secondary
+      start: 10
+      end: 15
+  const a = b == c < d:
+    labels:
+    - source: b == c < d
+      style: primary
+      start: 10
+      end: 20
+    - source: b
+      style: secondary
+      start: 10
+      end: 11
+    - source: c < d
+      style: secondary
+      start: 15
+      end: 20
+  const a = b || c && d:
+    labels:
+    - source: b || c && d
+      style: primary
+      start: 10
+      end: 21
+    - source: b
+      style: secondary
+      start: 10
+      end: 11
+    - source: c && d
+      style: secondary
+      start: 15
+      end: 21
+  "function f () {\n  return b && c || d\n}\n":
+    labels:
+    - source: b && c || d
+      style: primary
+      start: 25
+      end: 36
+    - source: b && c
+      style: secondary
+      start: 25
+      end: 31
+    - source: b && c
+      style: secondary
+      start: 25
+      end: 31

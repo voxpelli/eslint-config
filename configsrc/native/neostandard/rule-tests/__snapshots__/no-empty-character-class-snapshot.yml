@@ -1,0 +1,42 @@
+id: no-empty-character-class
+snapshots:
+  "/[]/":
+    labels:
+    - source: /[]/
+      style: primary
+      start: 0
+      end: 4
+    - source: "[]"
+      style: secondary
+      start: 1
+      end: 3
+  "/[]/g":
+    labels:
+    - source: /[]/g
+      style: primary
+      start: 0
+      end: 5
+    - source: "[]"
+      style: secondary
+      start: 1
+      end: 3
+  "/a[]b/":
+    labels:
+    - source: /a[]b/
+      style: primary
+      start: 0
+      end: 6
+    - source: a[]b
+      style: secondary
+      start: 1
+      end: 5
+  "/x[]/.test(s)":
+    labels:
+    - source: /x[]/
+      style: primary
+      start: 0
+      end: 5
+    - source: x[]
+      style: secondary
+      start: 1
+      end: 4

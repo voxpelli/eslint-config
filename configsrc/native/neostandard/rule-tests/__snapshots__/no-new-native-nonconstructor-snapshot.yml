@@ -1,0 +1,42 @@
+id: no-new-native-nonconstructor
+snapshots:
+  const b = new BigInt(1):
+    labels:
+    - source: new BigInt(1)
+      style: primary
+      start: 10
+      end: 23
+    - source: BigInt
+      style: secondary
+      start: 14
+      end: 20
+  const s = new Symbol('a'):
+    labels:
+    - source: new Symbol('a')
+      style: primary
+      start: 10
+      end: 25
+    - source: Symbol
+      style: secondary
+      start: 14
+      end: 20
+  export const symbolGlobal = () => new Symbol('b'):
+    labels:
+    - source: new Symbol('b')
+      style: primary
+      start: 34
+      end: 49
+    - source: Symbol
+      style: secondary
+      start: 38
+      end: 44
+  "function f (BigInt) {}\nconst b = new BigInt(1)\n":
+    labels:
+    - source: new BigInt(1)
+      style: primary
+      start: 33
+      end: 46
+    - source: BigInt
+      style: secondary
+      start: 37
+      end: 43

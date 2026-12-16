@@ -1,0 +1,95 @@
+id: stylistic__semi-spacing
+snapshots:
+  "for (\n  let m = () => {\n    return 1\n  };;\n  m()\n) {}\n":
+    labels:
+    - source: ;
+      style: primary
+      start: 41
+      end: 42
+    - source: |-
+        let m = () => {
+            return 1
+          };
+      style: secondary
+      start: 8
+      end: 41
+    - source: |-
+        for (
+          let m = () => {
+            return 1
+          };;
+          m()
+        ) {}
+      style: secondary
+      start: 0
+      end: 53
+  "for (a = 0, b = 1;; a++) {}":
+    labels:
+    - source: ;
+      style: primary
+      start: 18
+      end: 19
+    - source: a = 0, b = 1
+      style: secondary
+      start: 5
+      end: 17
+    - source: for (a = 0, b = 1;; a++) {}
+      style: secondary
+      start: 0
+      end: 27
+  "for (a = 0;; a++) {}":
+    labels:
+    - source: ;
+      style: primary
+      start: 11
+      end: 12
+    - source: a = 0
+      style: secondary
+      start: 5
+      end: 10
+    - source: for (a = 0;; a++) {}
+      style: secondary
+      start: 0
+      end: 20
+  "for (let i = 0;; i++) {}":
+    labels:
+    - source: ;
+      style: primary
+      start: 15
+      end: 16
+    - source: let i = 0;
+      style: secondary
+      start: 5
+      end: 15
+    - source: for (let i = 0;; i++) {}
+      style: secondary
+      start: 0
+      end: 24
+  "for (let i = 0;;) {}":
+    labels:
+    - source: ;
+      style: primary
+      start: 15
+      end: 16
+    - source: let i = 0;
+      style: secondary
+      start: 5
+      end: 15
+    - source: for (let i = 0;;) {}
+      style: secondary
+      start: 0
+      end: 20
+  "for (var i = 0;; i++) {}":
+    labels:
+    - source: ;
+      style: primary
+      start: 15
+      end: 16
+    - source: var i = 0;
+      style: secondary
+      start: 5
+      end: 15
+    - source: for (var i = 0;; i++) {}
+      style: secondary
+      start: 0
+      end: 24

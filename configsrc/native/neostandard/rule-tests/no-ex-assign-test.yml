@@ -1,6 +1,8 @@
 # no-ex-assign as neostandard sets it (no options). Cases copied from fixtures/batch-e1.js and batch-e1.cjs, and the note's scope rules.
 id: no-ex-assign
 valid:
+  - "try {} catch (e) { const f = e => { e = 1 } }"
+  - "try {} catch (e) { function inner () { var e; e = 1 } }"
   - "try {} catch (e) { var e = 1; }"
   - "try {} catch (e) { for (var e of arr); }"
   - "try {} catch (e) { e.x = 1; x = e; }"
@@ -10,6 +12,7 @@ valid:
   - "try {} catch (e) { { let e = 0; e = 1; } }"
   - "try {} catch (e) { const other = { e: 1 }; other.e = e; }"
 invalid:
+  - "try {} catch (e) { var g = () => { e = 2 } }"
   - "try {} catch (e) { e = 1; }"
   - "try {} catch (e) { e += 1; }"
   - "try {} catch (e) { e++; }"

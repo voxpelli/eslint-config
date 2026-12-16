@@ -1,0 +1,38 @@
+id: no-self-assign
+snapshots:
+  a &&= a:
+    labels:
+    - source: a &&= a
+      style: primary
+      start: 0
+      end: 7
+  a = a:
+    labels:
+    - source: a = a
+      style: primary
+      start: 0
+      end: 5
+  a ??= a:
+    labels:
+    - source: a ??= a
+      style: primary
+      start: 0
+      end: 7
+  a.b = a.b:
+    labels:
+    - source: a.b = a.b
+      style: primary
+      start: 0
+      end: 9
+  a.b.c = a.b.c:
+    labels:
+    - source: a.b.c = a.b.c
+      style: primary
+      start: 0
+      end: 13
+  "a['b'] = a['b']":
+    labels:
+    - source: a['b'] = a['b']
+      style: primary
+      start: 0
+      end: 15

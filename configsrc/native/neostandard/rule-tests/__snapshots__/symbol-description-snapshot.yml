@@ -1,0 +1,20 @@
+id: symbol-description
+snapshots:
+  c = Symbol():
+    labels:
+    - source: Symbol()
+      style: primary
+      start: 4
+      end: 12
+  "function f () { return Symbol() }":
+    labels:
+    - source: Symbol()
+      style: primary
+      start: 23
+      end: 31
+  "x = { [Symbol()]: 1 }":
+    labels:
+    - source: Symbol()
+      style: primary
+      start: 7
+      end: 15

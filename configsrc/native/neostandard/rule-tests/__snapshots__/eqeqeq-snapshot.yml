@@ -1,0 +1,52 @@
+id: eqeqeq
+snapshots:
+  "if (`x` == a) {}":
+    labels:
+    - source: "`x` == a"
+      style: primary
+      start: 4
+      end: 12
+    - source: ==
+      style: secondary
+      start: 8
+      end: 10
+  "if (a != b) {}":
+    labels:
+    - source: a != b
+      style: primary
+      start: 4
+      end: 10
+    - source: "!="
+      style: secondary
+      start: 6
+      end: 8
+  "if (a == b) {}":
+    labels:
+    - source: a == b
+      style: primary
+      start: 4
+      end: 10
+    - source: ==
+      style: secondary
+      start: 6
+      end: 8
+  "if (a == undefined) {}":
+    labels:
+    - source: a == undefined
+      style: primary
+      start: 4
+      end: 18
+    - source: ==
+      style: secondary
+      start: 6
+      end: 8
+  "if (typeof a == 'number') {}":
+    labels:
+    - source: typeof a == 'number'
+      style: primary
+      start: 4
+      end: 24
+    - source: ==
+      style: secondary
+      start: 13
+      end: 15

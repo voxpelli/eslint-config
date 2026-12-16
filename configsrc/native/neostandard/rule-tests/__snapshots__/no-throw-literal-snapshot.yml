@@ -1,0 +1,52 @@
+id: no-throw-literal
+snapshots:
+  "function f () { throw 'error' }":
+    labels:
+    - source: throw 'error'
+      style: primary
+      start: 16
+      end: 29
+    - source: "'error'"
+      style: secondary
+      start: 22
+      end: 29
+  "function f () { throw 1 + 2 }":
+    labels:
+    - source: throw 1 + 2
+      style: primary
+      start: 16
+      end: 27
+    - source: 1 + 2
+      style: secondary
+      start: 22
+      end: 27
+  "function f () { throw `x` }":
+    labels:
+    - source: throw `x`
+      style: primary
+      start: 16
+      end: 25
+    - source: "`x`"
+      style: secondary
+      start: 22
+      end: 25
+  "function f () { throw null }":
+    labels:
+    - source: throw null
+      style: primary
+      start: 16
+      end: 26
+    - source: "null"
+      style: secondary
+      start: 22
+      end: 26
+  "function f () { throw undefined }":
+    labels:
+    - source: throw undefined
+      style: primary
+      start: 16
+      end: 31
+    - source: undefined
+      style: secondary
+      start: 22
+      end: 31

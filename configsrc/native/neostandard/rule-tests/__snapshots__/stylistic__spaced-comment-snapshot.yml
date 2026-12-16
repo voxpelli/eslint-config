@@ -1,0 +1,62 @@
+id: stylistic__spaced-comment
+snapshots:
+  /*!legal */:
+    labels:
+    - source: /*!legal */
+      style: primary
+      start: 0
+      end: 11
+  "/*::type X = number */":
+    labels:
+    - source: /*::type X = number */
+      style: primary
+      start: 0
+      end: 22
+  /*@__PURE__*/ f():
+    labels:
+    - source: /*@__PURE__*/
+      style: primary
+      start: 0
+      end: 13
+  /*bad */:
+    labels:
+    - source: /*bad */
+      style: primary
+      start: 0
+      end: 8
+  /*bad*/:
+    labels:
+    - source: /*bad*/
+      style: primary
+      start: 0
+      end: 7
+  //!bad:
+    labels:
+    - source: //!bad
+      style: primary
+      start: 0
+      end: 6
+  "//,x":
+    labels:
+    - source: //,x
+      style: primary
+      start: 0
+      end: 4
+  //=x:
+    labels:
+    - source: //=x
+      style: primary
+      start: 0
+      end: 4
+  //bad:
+    labels:
+    - source: //bad
+      style: primary
+      start: 0
+      end: 5
+  f(/*a */ 1):
+    labels:
+    - source: /*a */
+      style: primary
+      start: 2
+      end: 8

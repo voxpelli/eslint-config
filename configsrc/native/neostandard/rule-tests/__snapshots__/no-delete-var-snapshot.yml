@@ -1,0 +1,30 @@
+id: no-delete-var
+snapshots:
+  delete x:
+    labels:
+    - source: delete x
+      style: primary
+      start: 0
+      end: 8
+    - source: delete
+      style: secondary
+      start: 0
+      end: 6
+    - source: x
+      style: secondary
+      start: 7
+      end: 8
+  "function f () { var y = 1; delete y }":
+    labels:
+    - source: delete y
+      style: primary
+      start: 27
+      end: 35
+    - source: delete
+      style: secondary
+      start: 27
+      end: 33
+    - source: "y"
+      style: secondary
+      start: 34
+      end: 35

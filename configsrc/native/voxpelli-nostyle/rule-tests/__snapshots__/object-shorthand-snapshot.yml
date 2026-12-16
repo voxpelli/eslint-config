@@ -1,0 +1,20 @@
+id: object-shorthand
+snapshots:
+  "({ a: a });":
+    labels:
+    - source: "a: a"
+      style: primary
+      start: 3
+      end: 7
+  "({ a: a, b });":
+    labels:
+    - source: "a: a"
+      style: primary
+      start: 3
+      end: 7
+  "({ undefined: undefined });":
+    labels:
+    - source: "undefined: undefined"
+      style: primary
+      start: 3
+      end: 23

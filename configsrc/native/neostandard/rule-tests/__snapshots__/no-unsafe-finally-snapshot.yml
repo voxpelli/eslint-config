@@ -1,0 +1,66 @@
+id: no-unsafe-finally
+snapshots:
+  "for (const x of xs) { try { g() } finally { break } }":
+    labels:
+    - source: break
+      style: primary
+      start: 44
+      end: 49
+    - source: finally { break }
+      style: secondary
+      start: 34
+      end: 51
+  "for (const x of xs) { try { g() } finally { continue } }":
+    labels:
+    - source: continue
+      style: primary
+      start: 44
+      end: 52
+    - source: finally { continue }
+      style: secondary
+      start: 34
+      end: 54
+  "function f () { try { g() } finally { if (x) { return 1 } } }":
+    labels:
+    - source: return 1
+      style: primary
+      start: 47
+      end: 55
+    - source: finally { if (x) { return 1 } }
+      style: secondary
+      start: 28
+      end: 59
+  "function f () { try { g() } finally { return 1 } }":
+    labels:
+    - source: return 1
+      style: primary
+      start: 38
+      end: 46
+    - source: finally { return 1 }
+      style: secondary
+      start: 28
+      end: 48
+  "function f () { try { g() } finally { throw e } }":
+    labels:
+    - source: throw e
+      style: primary
+      start: 38
+      end: 45
+    - source: finally { throw e }
+      style: secondary
+      start: 28
+      end: 47
+  "outer: for (;;) { try { g() } finally { break outer } }":
+    labels:
+    - source: break outer
+      style: primary
+      start: 40
+      end: 51
+    - source: outer
+      style: secondary
+      start: 46
+      end: 51
+    - source: finally { break outer }
+      style: secondary
+      start: 30
+      end: 53

@@ -1,0 +1,65 @@
+id: no-case-declarations
+snapshots:
+  "switch (a) {\n  case 1:\n    const x = 1;\n    break;\n}\n":
+    labels:
+    - source: const x = 1;
+      style: primary
+      start: 27
+      end: 39
+    - source: |-
+        case 1:
+            const x = 1;
+            break;
+      style: secondary
+      start: 15
+      end: 50
+  "switch (a) {\n  case 1:\n    function f() {}\n    break;\n}\n":
+    labels:
+    - source: function f() {}
+      style: primary
+      start: 27
+      end: 42
+    - source: |-
+        case 1:
+            function f() {}
+            break;
+      style: secondary
+      start: 15
+      end: 53
+  "switch (a) {\n  case 1:\n    let x = 1;\n    break;\n}\n":
+    labels:
+    - source: let x = 1;
+      style: primary
+      start: 27
+      end: 37
+    - source: |-
+        case 1:
+            let x = 1;
+            break;
+      style: secondary
+      start: 15
+      end: 48
+  "switch (a) {\n  default:\n    class C {}\n}\n":
+    labels:
+    - source: class C {}
+      style: primary
+      start: 28
+      end: 38
+    - source: |-
+        default:
+            class C {}
+      style: secondary
+      start: 15
+      end: 38
+  "switch (a) {\n  default:\n    let x = 1;\n}\n":
+    labels:
+    - source: let x = 1;
+      style: primary
+      start: 28
+      end: 38
+    - source: |-
+        default:
+            let x = 1;
+      style: secondary
+      start: 15
+      end: 38

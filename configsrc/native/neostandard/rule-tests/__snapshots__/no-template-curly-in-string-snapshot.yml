@@ -1,0 +1,26 @@
+id: no-template-curly-in-string
+snapshots:
+  "c = \"costs ${5}\"":
+    labels:
+    - source: "\"costs ${5}\""
+      style: primary
+      start: 4
+      end: 16
+  "c = '${a}'":
+    labels:
+    - source: "'${a}'"
+      style: primary
+      start: 4
+      end: 10
+  "c = 'Hello ${name}'":
+    labels:
+    - source: "'Hello ${name}'"
+      style: primary
+      start: 4
+      end: 19
+  "c = 'x ${a} y ${b}'":
+    labels:
+    - source: "'x ${a} y ${b}'"
+      style: primary
+      start: 4
+      end: 19

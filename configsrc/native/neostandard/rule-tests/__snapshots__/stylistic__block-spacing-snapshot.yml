@@ -1,0 +1,54 @@
+id: stylistic__block-spacing
+snapshots:
+  "class A {\n  m () {/* m */}\n}\n":
+    labels:
+    - source: "{/* m */}"
+      style: primary
+      start: 17
+      end: 26
+  "class A {\n  static {/* s */}\n}\n":
+    labels:
+    - source: "{/* s */}"
+      style: primary
+      start: 19
+      end: 28
+  "const f = () => {/* noop */}":
+    labels:
+    - source: "{/* noop */}"
+      style: primary
+      start: 16
+      end: 28
+  "function f () {/* noop */}":
+    labels:
+    - source: "{/* noop */}"
+      style: primary
+      start: 14
+      end: 26
+  "if (a) { b()}":
+    labels:
+    - source: "{ b()}"
+      style: primary
+      start: 7
+      end: 13
+  "if (a) {b() }":
+    labels:
+    - source: b()
+      style: primary
+      start: 8
+      end: 11
+    - source: "{b() }"
+      style: secondary
+      start: 7
+      end: 13
+  "switch (a) {/* sw */}":
+    labels:
+    - source: "{/* sw */}"
+      style: primary
+      start: 11
+      end: 21
+  "{/* blk */}":
+    labels:
+    - source: "{/* blk */}"
+      style: primary
+      start: 0
+      end: 11

@@ -16,8 +16,14 @@
 // Split ports (`x` and `x--suffix`, one ESLint rule) are compared together: a case valid for one
 // must be clean for its siblings too.
 //
-// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id]
+// `--snapshots` instead runs `ast-grep test -U` in each distribution, after creating the snapshot
+// subdirectories that ids with a slash need (`n/no-path-concat` is written to
+// __snapshots__/n/no-path-concat-snapshot.yml): without them ast-grep 0.51.4 says it updated the
+// snapshots but writes only some of them (UPSTREAM.md U16).
+//
+// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--snapshots]
 
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -31,9 +37,24 @@ import {
   loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
 } from './differential.js';
 
-const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' } } });
+const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, snapshots: { type: 'boolean' } } });
 const names = values.layer ? [values.layer] : ['neostandard', 'voxpelli-nostyle'];
 const only = values.only ? new Set(values.only.split(',')) : undefined;
+
+if (values.snapshots) {
+  for (const name of names) {
+    const { dir } = layerNamed(name);
+    const snapshots = path.join(dir, 'rule-tests', '__snapshots__');
+    await rm(snapshots, { force: true, recursive: true });
+    for (const port of await loadPortedRules(undefined, dir)) {
+      if (port.file.startsWith('rules/') && port.id.includes('/')) await mkdir(path.join(snapshots, path.dirname(port.id)), { recursive: true });
+    }
+    execFileSync(path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'), ['test', '-t', 'rule-tests', '-U'], { cwd: dir, stdio: 'ignore' });
+    execFileSync(path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep'), ['test', '-t', 'rule-tests'], { cwd: dir, stdio: 'ignore' });
+    console.log(`${name}: snapshots written and checked`);
+  }
+  process.exit(0);
+}
 
 /** @type {string[]} */
 const failures = [];

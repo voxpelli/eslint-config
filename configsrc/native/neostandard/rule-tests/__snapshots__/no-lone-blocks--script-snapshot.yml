@@ -1,0 +1,26 @@
+id: no-lone-blocks--script
+snapshots:
+  "with (o) {}\n{ b() }":
+    labels:
+    - source: "{ b() }"
+      style: primary
+      start: 12
+      end: 19
+    - source: |-
+        with (o) {}
+        { b() }
+      style: secondary
+      start: 0
+      end: 19
+  "with (o) {}\n{ function f () {} f() }":
+    labels:
+    - source: "{ function f () {} f() }"
+      style: primary
+      start: 12
+      end: 36
+    - source: |-
+        with (o) {}
+        { function f () {} f() }
+      style: secondary
+      start: 0
+      end: 36

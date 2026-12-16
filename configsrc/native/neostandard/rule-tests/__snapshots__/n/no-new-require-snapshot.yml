@@ -1,0 +1,32 @@
+id: n/no-new-require
+snapshots:
+  c = new require('x'):
+    labels:
+    - source: new require('x')
+      style: primary
+      start: 4
+      end: 20
+    - source: require
+      style: secondary
+      start: 8
+      end: 15
+  new require('a/b'):
+    labels:
+    - source: new require('a/b')
+      style: primary
+      start: 0
+      end: 18
+    - source: require
+      style: secondary
+      start: 4
+      end: 11
+  new require(p):
+    labels:
+    - source: new require(p)
+      style: primary
+      start: 0
+      end: 14
+    - source: require
+      style: secondary
+      start: 4
+      end: 11

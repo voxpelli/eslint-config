@@ -1,0 +1,16 @@
+# no-self-compare (neostandard sets no options). Only comparison operators; calls are never the same reference.
+id: no-self-compare
+valid:
+  - "c = a === b"
+  - "c = a + a"
+  - "c = a && a"
+  - "c = a.b === a.c"
+invalid:
+  # ESLint reports a call compared with itself too, so the port does; the calls are not the same value.
+  - "c = f() === f()"
+  - "c = x === x"
+  - "c = x !== x"
+  - "c = x == x"
+  - "c = a.b < a.b"
+  - "c = x <= x"
+  - "c = NaN === NaN"

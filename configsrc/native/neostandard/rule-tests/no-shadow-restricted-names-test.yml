@@ -1,0 +1,19 @@
+# no-shadow-restricted-names (neostandard sets reportGlobalThis: true). A bare `let undefined;` is allowed, as ESLint allows it.
+# `var eval` and `var arguments` are strict-mode errors, so these cases are retried as scripts.
+id: no-shadow-restricted-names
+valid:
+  - "let undefined;"
+  - "var NaNs = 1; use(NaNs)"
+  - "function f (Infinity2) {}"
+  - "Error = 1"
+  - "try {} catch (Error) {}"
+invalid:
+  - "var NaN = 1"
+  - "let undefined = 1"
+  - "function f (undefined) {}"
+  - "function NaN () {}"
+  - "class Infinity {}"
+  - "try {} catch (globalThis) {}"
+  - "const f = (NaN) => 1"
+  - "var eval = 1"
+  - "function f (arguments) {}"

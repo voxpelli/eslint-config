@@ -1,0 +1,114 @@
+id: no-global-assign
+snapshots:
+  "({ Object } = {})":
+    labels:
+    - source: Object
+      style: primary
+      start: 3
+      end: 9
+    - source: "{ Object } = {}"
+      style: secondary
+      start: 1
+      end: 16
+    - source: "{ Object }"
+      style: secondary
+      start: 1
+      end: 11
+  Object = null:
+    labels:
+    - source: Object
+      style: primary
+      start: 0
+      end: 6
+    - source: Object = null
+      style: secondary
+      start: 0
+      end: 13
+    - source: Object = null
+      style: secondary
+      start: 0
+      end: 13
+  String += 'a':
+    labels:
+    - source: String
+      style: primary
+      start: 0
+      end: 6
+    - source: String += 'a'
+      style: secondary
+      start: 0
+      end: 13
+    - source: String += 'a'
+      style: secondary
+      start: 0
+      end: 13
+  "[Math] = [1]":
+    labels:
+    - source: Math
+      style: primary
+      start: 1
+      end: 5
+    - source: "[Math] = [1]"
+      style: secondary
+      start: 0
+      end: 12
+    - source: "[Math]"
+      style: secondary
+      start: 0
+      end: 6
+  "for (Array of list) {}":
+    labels:
+    - source: Array
+      style: primary
+      start: 5
+      end: 10
+    - source: for (Array of list) {}
+      style: secondary
+      start: 0
+      end: 22
+    - source: for (Array of list) {}
+      style: secondary
+      start: 0
+      end: 22
+  "function f (Array) {}\nArray = 1\n":
+    labels:
+    - source: Array
+      style: primary
+      start: 22
+      end: 27
+    - source: Array = 1
+      style: secondary
+      start: 22
+      end: 31
+    - source: Array = 1
+      style: secondary
+      start: 22
+      end: 31
+  undefined++:
+    labels:
+    - source: undefined
+      style: primary
+      start: 0
+      end: 9
+    - source: undefined++
+      style: secondary
+      start: 0
+      end: 11
+    - source: undefined++
+      style: secondary
+      start: 0
+      end: 11
+  "window = {}":
+    labels:
+    - source: window
+      style: primary
+      start: 0
+      end: 6
+    - source: window = {}
+      style: secondary
+      start: 0
+      end: 11
+    - source: window = {}
+      style: secondary
+      start: 0
+      end: 11

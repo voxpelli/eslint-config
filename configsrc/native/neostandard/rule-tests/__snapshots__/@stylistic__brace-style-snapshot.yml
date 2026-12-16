@@ -1,0 +1,160 @@
+id: "@stylistic__brace-style"
+snapshots:
+  "class A\n{\n  m () {}\n}\n":
+    labels:
+    - source: |-
+        {
+          m () {}
+        }
+      style: primary
+      start: 8
+      end: 21
+    - source: |-
+        class A
+        {
+          m () {}
+        }
+      style: secondary
+      start: 0
+      end: 21
+  "const X = class Y\n{\n  m () {}\n}\n":
+    labels:
+    - source: |-
+        {
+          m () {}
+        }
+      style: primary
+      start: 18
+      end: 31
+    - source: |-
+        class Y
+        {
+          m () {}
+        }
+      style: secondary
+      start: 10
+      end: 31
+  "if (a) {\n  b()\n} // c\nelse {\n  c()\n}\n":
+    labels:
+    - source: // c
+      style: primary
+      start: 17
+      end: 21
+    - source: |-
+        if (a) {
+          b()
+        } // c
+        else {
+          c()
+        }
+      style: secondary
+      start: 0
+      end: 36
+    - source: |-
+        else {
+          c()
+        }
+      style: secondary
+      start: 22
+      end: 36
+    - source: |-
+        {
+          b()
+        }
+      style: secondary
+      start: 7
+      end: 16
+  "if (a) { b() }\nelse c()\n":
+    labels:
+    - source: "{ b() }"
+      style: primary
+      start: 7
+      end: 14
+    - source: |-
+        if (a) { b() }
+        else c()
+      style: secondary
+      start: 0
+      end: 23
+    - source: else c()
+      style: secondary
+      start: 15
+      end: 23
+  "if (a) { for (var i in o) f() }\nelse g()\n":
+    labels:
+    - source: "{ for (var i in o) f() }"
+      style: primary
+      start: 7
+      end: 31
+    - source: |-
+        if (a) { for (var i in o) f() }
+        else g()
+      style: secondary
+      start: 0
+      end: 40
+    - source: else g()
+      style: secondary
+      start: 32
+      end: 40
+  "try {\n  a()\n} // c\ncatch (e) {\n  b()\n}\n":
+    labels:
+    - source: // c
+      style: primary
+      start: 14
+      end: 18
+    - source: |-
+        try {
+          a()
+        } // c
+        catch (e) {
+          b()
+        }
+      style: secondary
+      start: 0
+      end: 38
+    - source: |-
+        catch (e) {
+          b()
+        }
+      style: secondary
+      start: 19
+      end: 38
+    - source: |-
+        {
+          a()
+        }
+      style: secondary
+      start: 4
+      end: 13
+  "try {\n  a()\n} catch (e) {\n  b()\n} // y\nfinally {\n  c()\n}\n":
+    labels:
+    - source: // y
+      style: primary
+      start: 34
+      end: 38
+    - source: |-
+        try {
+          a()
+        } catch (e) {
+          b()
+        } // y
+        finally {
+          c()
+        }
+      style: secondary
+      start: 0
+      end: 56
+    - source: |-
+        finally {
+          c()
+        }
+      style: secondary
+      start: 39
+      end: 56
+    - source: |-
+        catch (e) {
+          b()
+        }
+      style: secondary
+      start: 14
+      end: 33

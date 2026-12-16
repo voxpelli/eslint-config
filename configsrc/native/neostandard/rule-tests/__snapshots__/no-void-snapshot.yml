@@ -1,0 +1,52 @@
+id: no-void
+snapshots:
+  c = void 0:
+    labels:
+    - source: void 0
+      style: primary
+      start: 4
+      end: 10
+    - source: void
+      style: secondary
+      start: 4
+      end: 8
+  if (void x) a():
+    labels:
+    - source: void x
+      style: primary
+      start: 4
+      end: 10
+    - source: void
+      style: secondary
+      start: 4
+      end: 8
+  if (x || void 0) a():
+    labels:
+    - source: void 0
+      style: primary
+      start: 9
+      end: 15
+    - source: void
+      style: secondary
+      start: 9
+      end: 13
+  void a;:
+    labels:
+    - source: void a
+      style: primary
+      start: 0
+      end: 6
+    - source: void
+      style: secondary
+      start: 0
+      end: 4
+  void fn();:
+    labels:
+    - source: void fn()
+      style: primary
+      start: 0
+      end: 9
+    - source: void
+      style: secondary
+      start: 0
+      end: 4

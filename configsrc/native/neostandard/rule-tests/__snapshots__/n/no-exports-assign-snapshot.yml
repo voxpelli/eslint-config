@@ -1,0 +1,32 @@
+id: n/no-exports-assign
+snapshots:
+  exports = 1:
+    labels:
+    - source: exports = 1
+      style: primary
+      start: 0
+      end: 11
+    - source: exports
+      style: secondary
+      start: 0
+      end: 7
+  exports = module.foo = 1:
+    labels:
+    - source: exports = module.foo = 1
+      style: primary
+      start: 0
+      end: 24
+    - source: exports
+      style: secondary
+      start: 0
+      end: 7
+  "exports = {}":
+    labels:
+    - source: exports = {}
+      style: primary
+      start: 0
+      end: 12
+    - source: exports
+      style: secondary
+      start: 0
+      end: 7

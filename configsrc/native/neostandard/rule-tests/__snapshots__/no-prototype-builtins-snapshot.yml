@@ -1,0 +1,86 @@
+id: no-prototype-builtins
+snapshots:
+  foo.bar.hasOwnProperty('baz');:
+    labels:
+    - source: foo.bar.hasOwnProperty('baz')
+      style: primary
+      start: 0
+      end: 29
+    - source: hasOwnProperty
+      style: secondary
+      start: 8
+      end: 22
+    - source: foo.bar.hasOwnProperty
+      style: secondary
+      start: 0
+      end: 22
+  foo.hasOwnProperty('bar');:
+    labels:
+    - source: foo.hasOwnProperty('bar')
+      style: primary
+      start: 0
+      end: 25
+    - source: hasOwnProperty
+      style: secondary
+      start: 4
+      end: 18
+    - source: foo.hasOwnProperty
+      style: secondary
+      start: 0
+      end: 18
+  foo.isPrototypeOf(bar);:
+    labels:
+    - source: foo.isPrototypeOf(bar)
+      style: primary
+      start: 0
+      end: 22
+    - source: isPrototypeOf
+      style: secondary
+      start: 4
+      end: 17
+    - source: foo.isPrototypeOf
+      style: secondary
+      start: 0
+      end: 17
+  foo.propertyIsEnumerable('bar');:
+    labels:
+    - source: foo.propertyIsEnumerable('bar')
+      style: primary
+      start: 0
+      end: 31
+    - source: propertyIsEnumerable
+      style: secondary
+      start: 4
+      end: 24
+    - source: foo.propertyIsEnumerable
+      style: secondary
+      start: 0
+      end: 24
+  foo?.hasOwnProperty('bar');:
+    labels:
+    - source: foo?.hasOwnProperty('bar')
+      style: primary
+      start: 0
+      end: 26
+    - source: hasOwnProperty
+      style: secondary
+      start: 5
+      end: 19
+    - source: foo?.hasOwnProperty
+      style: secondary
+      start: 0
+      end: 19
+  "foo['hasOwnProperty']('bar');":
+    labels:
+    - source: foo['hasOwnProperty']('bar')
+      style: primary
+      start: 0
+      end: 28
+    - source: "'hasOwnProperty'"
+      style: secondary
+      start: 4
+      end: 20
+    - source: foo['hasOwnProperty']
+      style: secondary
+      start: 0
+      end: 21

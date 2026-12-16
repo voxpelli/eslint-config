@@ -1,0 +1,46 @@
+id: stylistic__spaced-comment--end
+snapshots:
+  "/*\nmulti without star*/\n":
+    labels:
+    - source: |-
+        /*
+        multi without star*/
+      style: primary
+      start: 0
+      end: 23
+  /* bad end*/:
+    labels:
+    - source: /* bad end*/
+      style: primary
+      start: 0
+      end: 12
+  /*! legal*/:
+    labels:
+    - source: /*! legal*/
+      style: primary
+      start: 0
+      end: 11
+  /** jsdoc*/:
+    labels:
+    - source: /** jsdoc*/
+      style: primary
+      start: 0
+      end: 11
+  "/*:: type X = number*/":
+    labels:
+    - source: "/*:: type X = number*/"
+      style: primary
+      start: 0
+      end: 22
+  /*bad*/:
+    labels:
+    - source: /*bad*/
+      style: primary
+      start: 0
+      end: 7
+  f(/* b*/ 1):
+    labels:
+    - source: /* b*/
+      style: primary
+      start: 2
+      end: 8

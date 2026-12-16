@@ -1,0 +1,27 @@
+id: no-multi-str
+snapshots:
+  "const s = \"a\\\nb\"\n":
+    labels:
+    - source: |-
+        "a\
+        b"
+      style: primary
+      start: 10
+      end: 16
+  "const s = 'a\\\nb\\\nc'\n":
+    labels:
+    - source: |-
+        'a\
+        b\
+        c'
+      style: primary
+      start: 10
+      end: 19
+  "const s = 'multi \\\nline'\n":
+    labels:
+    - source: |-
+        'multi \
+        line'
+      style: primary
+      start: 10
+      end: 24

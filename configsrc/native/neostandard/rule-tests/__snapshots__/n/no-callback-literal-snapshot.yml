@@ -1,0 +1,176 @@
+id: n/no-callback-literal
+snapshots:
+  callback(1):
+    labels:
+    - source: callback(1)
+      style: primary
+      start: 0
+      end: 11
+    - source: callback
+      style: secondary
+      start: 0
+      end: 8
+    - source: "1"
+      style: secondary
+      start: 9
+      end: 10
+    - source: "1"
+      style: secondary
+      start: 9
+      end: 10
+  "callback([1])":
+    labels:
+    - source: callback([1])
+      style: primary
+      start: 0
+      end: 13
+    - source: callback
+      style: secondary
+      start: 0
+      end: 8
+    - source: "[1]"
+      style: secondary
+      start: 9
+      end: 12
+    - source: "[1]"
+      style: secondary
+      start: 9
+      end: 12
+  callback(`t`):
+    labels:
+    - source: callback(`t`)
+      style: primary
+      start: 0
+      end: 13
+    - source: callback
+      style: secondary
+      start: 0
+      end: 8
+    - source: "`t`"
+      style: secondary
+      start: 9
+      end: 12
+    - source: "`t`"
+      style: secondary
+      start: 9
+      end: 12
+  "callback(ok ? 'a' : 'b')":
+    labels:
+    - source: "callback(ok ? 'a' : 'b')"
+      style: primary
+      start: 0
+      end: 24
+    - source: callback
+      style: secondary
+      start: 0
+      end: 8
+    - source: "'a'"
+      style: secondary
+      start: 14
+      end: 17
+    - source: "'b'"
+      style: secondary
+      start: 20
+      end: 23
+    - source: "ok ? 'a' : 'b'"
+      style: secondary
+      start: 9
+      end: 23
+    - source: "ok ? 'a' : 'b'"
+      style: secondary
+      start: 9
+      end: 23
+  cb('x'):
+    labels:
+    - source: cb('x')
+      style: primary
+      start: 0
+      end: 7
+    - source: cb
+      style: secondary
+      start: 0
+      end: 2
+    - source: "'x'"
+      style: secondary
+      start: 3
+      end: 6
+    - source: "'x'"
+      style: secondary
+      start: 3
+      end: 6
+  cb(('x')):
+    labels:
+    - source: cb(('x'))
+      style: primary
+      start: 0
+      end: 9
+    - source: cb
+      style: secondary
+      start: 0
+      end: 2
+    - source: "'x'"
+      style: secondary
+      start: 4
+      end: 7
+    - source: ('x')
+      style: secondary
+      start: 3
+      end: 8
+    - source: ('x')
+      style: secondary
+      start: 3
+      end: 8
+  cb(/re/):
+    labels:
+    - source: cb(/re/)
+      style: primary
+      start: 0
+      end: 8
+    - source: cb
+      style: secondary
+      start: 0
+      end: 2
+    - source: /re/
+      style: secondary
+      start: 3
+      end: 7
+    - source: /re/
+      style: secondary
+      start: 3
+      end: 7
+  cb(true):
+    labels:
+    - source: cb(true)
+      style: primary
+      start: 0
+      end: 8
+    - source: cb
+      style: secondary
+      start: 0
+      end: 2
+    - source: "true"
+      style: secondary
+      start: 3
+      end: 7
+    - source: "true"
+      style: secondary
+      start: 3
+      end: 7
+  "cb({})":
+    labels:
+    - source: cb({})
+      style: primary
+      start: 0
+      end: 6
+    - source: cb
+      style: secondary
+      start: 0
+      end: 2
+    - source: "{}"
+      style: secondary
+      start: 3
+      end: 5
+    - source: "{}"
+      style: secondary
+      start: 3
+      end: 5

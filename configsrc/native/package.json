@@ -7,12 +7,14 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "check": "npm run check:generated && npm run check:distribution",
+    "check": "npm run check:generated && npm run check:distribution && npm run check:rule-tests",
     "check:distribution": "node tools/distribution-check.js",
     "check:generated": "node tools/shadow-guard.js --check && node tools/ledger.js --check && node tools/layer.js --layer voxpelli-nostyle --check && node tools/layer.js --layer voxpelli --check",
     "differential": "node tools/differential.js --out evidence/differential.json",
     "generate": "node tools/shadow-guard.js && node tools/ledger.js && node tools/layer.js --layer voxpelli-nostyle && node tools/layer.js --layer voxpelli",
-    "stress": "node tools/stress.js"
+    "stress": "node tools/stress.js",
+    "check:rule-tests": "node tools/rule-tests.js && cd neostandard && ast-grep test -t rule-tests && cd ../voxpelli-nostyle && ast-grep test -t rule-tests",
+    "rule-tests:snapshots": "node tools/rule-tests.js --snapshots"
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.4",

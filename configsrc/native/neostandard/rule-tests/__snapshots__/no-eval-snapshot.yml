@@ -1,0 +1,94 @@
+id: no-eval
+snapshots:
+  "// ESLint reports a call of eval even when eval is a local binding (sloppy script)\nfunction evalParam (eval) {\n  return eval('1')\n}\n":
+    labels:
+    - source: eval('1')
+      style: primary
+      start: 120
+      end: 129
+    - source: eval
+      style: secondary
+      start: 120
+      end: 124
+  "const x = (0, eval)('1')":
+    labels:
+    - source: (0, eval)('1')
+      style: primary
+      start: 10
+      end: 24
+    - source: eval
+      style: secondary
+      start: 14
+      end: 18
+    - source: 0, eval
+      style: secondary
+      start: 11
+      end: 18
+    - source: (0, eval)
+      style: secondary
+      start: 10
+      end: 19
+  const x = eval('1'):
+    labels:
+    - source: eval('1')
+      style: primary
+      start: 10
+      end: 19
+    - source: eval
+      style: secondary
+      start: 10
+      end: 14
+  const x = global.eval('1'):
+    labels:
+    - source: global.eval('1')
+      style: primary
+      start: 10
+      end: 26
+    - source: global
+      style: secondary
+      start: 10
+      end: 16
+    - source: eval
+      style: secondary
+      start: 17
+      end: 21
+    - source: global.eval
+      style: secondary
+      start: 10
+      end: 21
+  const x = globalThis.eval('1'):
+    labels:
+    - source: globalThis.eval('1')
+      style: primary
+      start: 10
+      end: 30
+    - source: globalThis
+      style: secondary
+      start: 10
+      end: 20
+    - source: eval
+      style: secondary
+      start: 21
+      end: 25
+    - source: globalThis.eval
+      style: secondary
+      start: 10
+      end: 25
+  const x = window.eval('1'):
+    labels:
+    - source: window.eval('1')
+      style: primary
+      start: 10
+      end: 26
+    - source: window
+      style: secondary
+      start: 10
+      end: 16
+    - source: eval
+      style: secondary
+      start: 17
+      end: 21
+    - source: window.eval
+      style: secondary
+      start: 10
+      end: 21

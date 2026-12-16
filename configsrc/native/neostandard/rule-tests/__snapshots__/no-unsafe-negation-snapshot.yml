@@ -1,0 +1,74 @@
+id: no-unsafe-negation
+snapshots:
+  c = !a in o:
+    labels:
+    - source: "!a in o"
+      style: primary
+      start: 4
+      end: 11
+    - source: in
+      style: secondary
+      start: 7
+      end: 9
+    - source: "!"
+      style: secondary
+      start: 4
+      end: 5
+    - source: "!a"
+      style: secondary
+      start: 4
+      end: 6
+  c = !a instanceof Object:
+    labels:
+    - source: "!a instanceof Object"
+      style: primary
+      start: 4
+      end: 24
+    - source: instanceof
+      style: secondary
+      start: 7
+      end: 17
+    - source: "!"
+      style: secondary
+      start: 4
+      end: 5
+    - source: "!a"
+      style: secondary
+      start: 4
+      end: 6
+  c = !a.b in o:
+    labels:
+    - source: "!a.b in o"
+      style: primary
+      start: 4
+      end: 13
+    - source: in
+      style: secondary
+      start: 9
+      end: 11
+    - source: "!"
+      style: secondary
+      start: 4
+      end: 5
+    - source: "!a.b"
+      style: secondary
+      start: 4
+      end: 8
+  c = !o.a in b:
+    labels:
+    - source: "!o.a in b"
+      style: primary
+      start: 4
+      end: 13
+    - source: in
+      style: secondary
+      start: 9
+      end: 11
+    - source: "!"
+      style: secondary
+      start: 4
+      end: 5
+    - source: "!o.a"
+      style: secondary
+      start: 4
+      end: 8

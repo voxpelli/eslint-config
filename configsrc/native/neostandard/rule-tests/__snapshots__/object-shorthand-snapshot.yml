@@ -1,0 +1,90 @@
+id: object-shorthand
+snapshots:
+  "({ 'a': a });":
+    labels:
+    - source: "'a': a"
+      style: primary
+      start: 3
+      end: 9
+    - source: a
+      style: secondary
+      start: 4
+      end: 5
+    - source: "'a'"
+      style: secondary
+      start: 3
+      end: 6
+    - source: a
+      style: secondary
+      start: 8
+      end: 9
+  "({ 'undefined': undefined });":
+    labels:
+    - source: "'undefined': undefined"
+      style: primary
+      start: 3
+      end: 25
+    - source: "'undefined'"
+      style: secondary
+      start: 3
+      end: 14
+    - source: undefined
+      style: secondary
+      start: 16
+      end: 25
+  "({ a: a });":
+    labels:
+    - source: "a: a"
+      style: primary
+      start: 3
+      end: 7
+    - source: a
+      style: secondary
+      start: 3
+      end: 4
+    - source: a
+      style: secondary
+      start: 6
+      end: 7
+  "({ a: a, b });":
+    labels:
+    - source: "a: a"
+      style: primary
+      start: 3
+      end: 7
+    - source: a
+      style: secondary
+      start: 3
+      end: 4
+    - source: a
+      style: secondary
+      start: 6
+      end: 7
+  "({ undefined: undefined });":
+    labels:
+    - source: "undefined: undefined"
+      style: primary
+      start: 3
+      end: 23
+    - source: undefined
+      style: secondary
+      start: 3
+      end: 12
+    - source: undefined
+      style: secondary
+      start: 14
+      end: 23
+  "const o = {\n  x: x,\n  y: 2,\n};\n":
+    labels:
+    - source: "x: x"
+      style: primary
+      start: 14
+      end: 18
+    - source: x
+      style: secondary
+      start: 14
+      end: 15
+    - source: x
+      style: secondary
+      start: 17
+      end: 18

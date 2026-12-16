@@ -1,0 +1,32 @@
+id: no-regex-spaces
+snapshots:
+  c = /( )  x/:
+    labels:
+    - source: /( )  x/
+      style: primary
+      start: 4
+      end: 12
+    - source: ( )  x
+      style: secondary
+      start: 5
+      end: 11
+  c = /a   +b/:
+    labels:
+    - source: /a   +b/
+      style: primary
+      start: 4
+      end: 12
+    - source: a   +b
+      style: secondary
+      start: 5
+      end: 11
+  c = /a  b/:
+    labels:
+    - source: /a  b/
+      style: primary
+      start: 4
+      end: 10
+    - source: a  b
+      style: secondary
+      start: 5
+      end: 9

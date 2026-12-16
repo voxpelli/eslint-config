@@ -1,0 +1,32 @@
+id: default-case-last
+snapshots:
+  "switch (a) { case 1: break; default: break; case 2: break }":
+    labels:
+    - source: "default: break;"
+      style: primary
+      start: 28
+      end: 43
+    - source: "case 2: break"
+      style: secondary
+      start: 44
+      end: 57
+  "switch (a) { default: b(); case 1: c() }":
+    labels:
+    - source: "default: b();"
+      style: primary
+      start: 13
+      end: 26
+    - source: "case 1: c()"
+      style: secondary
+      start: 27
+      end: 38
+  "switch (a) { default: break; case 1: break }":
+    labels:
+    - source: "default: break;"
+      style: primary
+      start: 13
+      end: 28
+    - source: "case 1: break"
+      style: secondary
+      start: 29
+      end: 42

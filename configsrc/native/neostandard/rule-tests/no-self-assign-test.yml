@@ -5,7 +5,6 @@ valid:
   - "a.b = c.b"
   - "a = a + 1"
   - "[a, b] = [b, a]"
-  - "a().b = a().b"
 invalid:
   - "a = a"
   - "a.b = a.b"

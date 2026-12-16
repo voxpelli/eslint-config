@@ -1,0 +1,44 @@
+id: no-caller
+snapshots:
+  "function f () { g(arguments.callee) }":
+    labels:
+    - source: arguments.callee
+      style: primary
+      start: 18
+      end: 34
+    - source: arguments
+      style: secondary
+      start: 18
+      end: 27
+    - source: callee
+      style: secondary
+      start: 28
+      end: 34
+  "function f () { return arguments.callee }":
+    labels:
+    - source: arguments.callee
+      style: primary
+      start: 23
+      end: 39
+    - source: arguments
+      style: secondary
+      start: 23
+      end: 32
+    - source: callee
+      style: secondary
+      start: 33
+      end: 39
+  "function f () { return arguments.caller }":
+    labels:
+    - source: arguments.caller
+      style: primary
+      start: 23
+      end: 39
+    - source: arguments
+      style: secondary
+      start: 23
+      end: 32
+    - source: caller
+      style: secondary
+      start: 33
+      end: 39

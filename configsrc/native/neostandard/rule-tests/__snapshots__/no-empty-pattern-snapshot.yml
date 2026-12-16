@@ -1,0 +1,26 @@
+id: no-empty-pattern
+snapshots:
+  "({} = o)":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 1
+      end: 3
+  "const [] = []":
+    labels:
+    - source: "[]"
+      style: primary
+      start: 6
+      end: 8
+  "const {} = o":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 6
+      end: 8
+  "function f ({}) {}":
+    labels:
+    - source: "{}"
+      style: primary
+      start: 12
+      end: 14

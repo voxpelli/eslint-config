@@ -1,0 +1,114 @@
+id: no-useless-catch
+snapshots:
+  "function f () { try { g() } catch (err) { throw err } finally { h() } }":
+    labels:
+    - source: catch (err) { throw err }
+      style: primary
+      start: 28
+      end: 53
+    - source: err
+      style: secondary
+      start: 35
+      end: 38
+    - source: err
+      style: secondary
+      start: 48
+      end: 51
+    - source: throw err
+      style: secondary
+      start: 42
+      end: 51
+    - source: "{ throw err }"
+      style: secondary
+      start: 40
+      end: 53
+    - source: finally { h() }
+      style: secondary
+      start: 54
+      end: 69
+    - source: try { g() } catch (err) { throw err } finally { h() }
+      style: secondary
+      start: 16
+      end: 69
+  "function f () { try { g() } catch (err) { throw err } finally { } }":
+    labels:
+    - source: catch (err) { throw err }
+      style: primary
+      start: 28
+      end: 53
+    - source: err
+      style: secondary
+      start: 35
+      end: 38
+    - source: err
+      style: secondary
+      start: 48
+      end: 51
+    - source: throw err
+      style: secondary
+      start: 42
+      end: 51
+    - source: "{ throw err }"
+      style: secondary
+      start: 40
+      end: 53
+    - source: finally { }
+      style: secondary
+      start: 54
+      end: 65
+    - source: try { g() } catch (err) { throw err } finally { }
+      style: secondary
+      start: 16
+      end: 65
+  "function f () { try { g() } catch (err) { throw err } }":
+    labels:
+    - source: try { g() } catch (err) { throw err }
+      style: primary
+      start: 16
+      end: 53
+    - source: err
+      style: secondary
+      start: 35
+      end: 38
+    - source: err
+      style: secondary
+      start: 48
+      end: 51
+    - source: throw err
+      style: secondary
+      start: 42
+      end: 51
+    - source: "{ throw err }"
+      style: secondary
+      start: 40
+      end: 53
+    - source: catch (err) { throw err }
+      style: secondary
+      start: 28
+      end: 53
+  "function f () { try { return g() } catch (e) { throw e } }":
+    labels:
+    - source: try { return g() } catch (e) { throw e }
+      style: primary
+      start: 16
+      end: 56
+    - source: e
+      style: secondary
+      start: 42
+      end: 43
+    - source: e
+      style: secondary
+      start: 53
+      end: 54
+    - source: throw e
+      style: secondary
+      start: 47
+      end: 54
+    - source: "{ throw e }"
+      style: secondary
+      start: 45
+      end: 56
+    - source: catch (e) { throw e }
+      style: secondary
+      start: 35
+      end: 56

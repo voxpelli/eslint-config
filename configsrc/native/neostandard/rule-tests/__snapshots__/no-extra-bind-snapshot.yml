@@ -1,0 +1,42 @@
+id: no-extra-bind
+snapshots:
+  export const eb1 = (() => 1).bind(o):
+    labels:
+    - source: (() => 1).bind(o)
+      style: primary
+      start: 19
+      end: 36
+    - source: () => 1
+      style: secondary
+      start: 20
+      end: 27
+  "export const eb2 = (function () { return 1 }).bind(o)":
+    labels:
+    - source: (function () { return 1 }).bind(o)
+      style: primary
+      start: 19
+      end: 53
+    - source: function () { return 1 }
+      style: secondary
+      start: 20
+      end: 44
+  export const eb4 = (() => this).bind(o):
+    labels:
+    - source: (() => this).bind(o)
+      style: primary
+      start: 19
+      end: 39
+    - source: () => this
+      style: secondary
+      start: 20
+      end: 30
+  "export const eb8 = (function () { return function () { return this } }).bind(o)":
+    labels:
+    - source: (function () { return function () { return this } }).bind(o)
+      style: primary
+      start: 19
+      end: 79
+    - source: function () { return function () { return this } }
+      style: secondary
+      start: 20
+      end: 70
