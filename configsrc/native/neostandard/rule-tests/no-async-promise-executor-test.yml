@@ -1,0 +1,23 @@
+# no-async-promise-executor: an async function as the executor of new Promise; a local Promise is skipped.
+id: no-async-promise-executor
+valid:
+  - "const p = new Promise((resolve, reject) => { resolve() })"
+  - "const p = new Promise(function (resolve) { resolve() })"
+  - "const p = new Foo(async (resolve) => {})"
+  - "const p = Promise.resolve(async () => {})"
+  - "const f = async () => { await x }"
+  - |
+    export function promiseParam (Promise) {
+      return new Promise(async (resolve) => { resolve() })
+    }
+  - |
+    import Promise from 'bluebird'
+    const p = new Promise(async (resolve) => { resolve() })
+invalid:
+  - "const p = new Promise(async (resolve, reject) => { resolve() })"
+  - "const p = new Promise(async function (resolve) { resolve() })"
+  - "const p = new Promise(async resolve => resolve())"
+  - "export const promiseGlobal = new Promise(async (resolve) => { resolve() })"
+  - |
+    function f (Promise) {}
+    const p = new Promise(async (resolve) => { resolve() })

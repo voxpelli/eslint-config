@@ -1,0 +1,14 @@
+id: no-prototype-builtins
+valid:
+  - "Object.prototype.hasOwnProperty.call(foo, 'bar');"
+  - "Object.hasOwn(foo, 'bar');"
+  - "foo.hasOwnProperty;"
+  - "foo.bar();"
+  - "({}).hasOwnProperty.call(foo, 'bar');"
+invalid:
+  - "foo.hasOwnProperty('bar');"
+  - "foo.isPrototypeOf(bar);"
+  - "foo.propertyIsEnumerable('bar');"
+  - "foo['hasOwnProperty']('bar');"
+  - "foo.bar.hasOwnProperty('baz');"
+  - "foo?.hasOwnProperty('bar');"

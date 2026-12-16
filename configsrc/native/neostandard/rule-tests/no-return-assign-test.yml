@@ -1,0 +1,23 @@
+# "except-parens": a parenthesized assignment is allowed.
+id: no-return-assign
+valid:
+  - |
+    function f() { return a || (b = c) || (d = e); }
+  - |
+    function f() { return (a = b); }
+  - |
+    function f() { return a === b; }
+  - |
+    function f() { a = b; }
+  - "const f = () => (a = b);"
+  - "const f = () => { a = b; };"
+  - |
+    function f() { return ((a = b)); }
+invalid:
+  - |
+    function f() { return a = b; }
+  - |
+    function f() { return a += 1; }
+  - "const f = () => a = b;"
+  - |
+    function f() { return a = b = c; }

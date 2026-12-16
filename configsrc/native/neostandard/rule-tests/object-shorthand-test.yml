@@ -1,0 +1,23 @@
+# neostandard: ["warn", "properties"]; 'a': a and undefined: undefined are reported too.
+id: object-shorthand
+valid:
+  - "({ a });"
+  - "({ a: b });"
+  - "({ a: 1 });"
+  - "({ a: a.b });"
+  - "({ a() {} });"
+  - "({ [a]: a });"
+  - "({ 'a-b': ab });"
+  - "({ ...a });"
+  - "({ a: function () {} });"
+invalid:
+  - "({ a: a });"
+  - "({ 'a': a });"
+  - "({ a: a, b });"
+  - "({ undefined: undefined });"
+  - "({ 'undefined': undefined });"
+  - |
+    const o = {
+      x: x,
+      y: 2,
+    };

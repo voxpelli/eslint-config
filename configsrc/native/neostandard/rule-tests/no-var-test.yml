@@ -1,0 +1,20 @@
+id: no-var
+valid:
+  - "let a = 1;"
+  - "const a = 1;"
+  - "for (let i = 0; i < 1; i++) {}"
+  - "for (const x of y) {}"
+  - "const o = { var: 1 };"
+invalid:
+  - "var a = 1;"
+  - "var a, b;"
+  - "for (var i = 0; i < 1; i++) {}"
+  - "for (var x of y) {}"
+  - |
+    function f() {
+      var a;
+    }
+  - |
+    if (a) {
+      var b = 1;
+    }

@@ -1,0 +1,31 @@
+# n/no-path-concat: __dirname/__filename directly concatenated with a "/..." string or template.
+id: n/no-path-concat
+valid:
+  - "const p = path.join(__dirname, 'foo.js')"
+  - "const p = __dirname + 'foo'"
+  - "const p = __dirname + x"
+  - "const p = `${__dirname}foo`"
+  - "const p = x + '/foo'"
+  - |
+    // a parameter named __dirname is not the module global
+    export function pathParam (__dirname) {
+      return __dirname + '/x'
+    }
+  - |
+    function f () {
+      const __filename = 'a'
+      return __filename + '/y'
+    }
+invalid:
+  - "const p = __dirname + '/foo.js'"
+  - "const p = __filename + '/foo'"
+  - "const p = `${__dirname}/foo`"
+  - "const p = __dirname + `/foo`"
+  - |
+    export function pathTop () {
+      return __filename + '/y'
+    }
+  - |
+    function f (__dirname) {}
+    const p = __dirname + '/x'
+  - "const p = import.meta.dirname + '/foo'"

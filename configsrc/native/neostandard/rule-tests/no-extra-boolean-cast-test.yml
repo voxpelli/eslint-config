@@ -1,0 +1,24 @@
+# no-extra-boolean-cast with [{}]: enforceForLogicalOperands and enforceForInnerExpressions are off.
+id: no-extra-boolean-cast
+valid:
+  - "const b = Boolean(x)"
+  - "const b = !!x"
+  - "if (x) {}"
+  - "if (a || !!b) {}"
+  - "const b = !!x || y"
+  - "if (!x) {}"
+  - |
+    function f (Boolean) {
+      if (Boolean(x)) {}
+    }
+invalid:
+  - "if (!!x) {}"
+  - "if (Boolean(x)) {}"
+  - "while (!!x) {}"
+  - "do {} while (Boolean(x))"
+  - "for (;!!x;) {}"
+  - "const v = !!x ? 1 : 2"
+  - "const v = !Boolean(x)"
+  - "const v = Boolean(!!x)"
+  - "const v = new Boolean(!!x)"
+  - "if ((!!x)) {}"

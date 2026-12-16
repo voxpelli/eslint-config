@@ -1,0 +1,16 @@
+# avoidQuotes: methods keyed by a string literal must use long form; getters, setters and super users are exempt.
+id: object-shorthand--literal-method
+valid:
+  - "({ a() {} });"
+  - "({ 'a': function () {} });"
+  - "({ ['a']: function () {} });"
+  - "({ get 'a'() { return 1; } });"
+  - "({ set 'a'(v) {} });"
+  - "({ 'a'() { super.a(); } });"
+  - "({ [a]() {} });"
+invalid:
+  - "({ 'a'() {} });"
+  - "({ ['a']() {} });"
+  - "({ 'a-b'() {} });"
+  - "({ async 'a'() {} });"
+  - "({ *'a'() {} });"

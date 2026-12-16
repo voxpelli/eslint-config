@@ -1,0 +1,15 @@
+# no-unneeded-ternary, as neostandard sets it: defaultAssignment false, so `x ? x : y` is reported.
+# Fixture: module.js (lines 65-67).
+id: no-unneeded-ternary
+valid:
+  - "c = a ? b : c"
+  - "c = a ? b : fn()"
+  - "c = a ? fn() : (b ? c : fn())"
+  - "c = a ? !b : b"
+  - "c = a ? 1 : 2"
+  - "c = a ? true : b"
+  - "c = a ? b : b"
+invalid:
+  - "c = a ? true : false"
+  - "c = a ? false : true"
+  - "c = a ? a : b"

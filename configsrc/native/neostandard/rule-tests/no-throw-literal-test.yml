@@ -1,0 +1,14 @@
+# no-throw-literal, as neostandard sets it (no options). Fixture: expressions.js (t1-t7).
+id: no-throw-literal
+valid:
+  - "function f () { throw new Error('x') }"
+  - "function f () { throw e }"
+  - "function f () { throw a || e }"
+  - "function f () { throw foo() }"
+  - "function f () { try { g() } catch (err) { throw err } }"
+invalid:
+  - "function f () { throw 'error' }"
+  - "function f () { throw 1 + 2 }"
+  - "function f () { throw `x` }"
+  - "function f () { throw undefined }"
+  - "function f () { throw null }"

@@ -1,0 +1,24 @@
+# no-eval, as neostandard sets it (allowIndirect false): direct and member eval are reported.
+id: no-eval
+valid:
+  - "const x = foo.eval('1')"
+  - "const x = evaluate('1')"
+  - |
+    export function evalMember (window) {
+      return window.eval('4')
+    }
+  - |
+    export function f (globalThis) {
+      return globalThis.eval('1')
+    }
+invalid:
+  - "const x = eval('1')"
+  - "const x = window.eval('1')"
+  - "const x = globalThis.eval('1')"
+  - "const x = global.eval('1')"
+  - "const x = (0, eval)('1')"
+  - |
+    // ESLint reports a call of eval even when eval is a local binding (sloppy script)
+    function evalParam (eval) {
+      return eval('1')
+    }
