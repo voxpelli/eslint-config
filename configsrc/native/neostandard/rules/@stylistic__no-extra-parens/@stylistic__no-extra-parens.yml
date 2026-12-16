@@ -16,7 +16,8 @@ note: >-
   Never reported, as in ESLint: a function that is the callee of a call (the IIFE form), a function
   expression that starts an expression statement or `export default`, and an arrow function in
   operator operands. Two pairs of parentheses are always reported, at the inner one, which also
-  covers `if ((function () {}))` and the other statement heads. Gaps: only the contexts listed in
+  covers `if ((function () {}))` and the other statement heads (except an arrow function that is
+  a member object, `((() => {})).x`, where ESLint accepts any number of pairs). Gaps: only the contexts listed in
   the rule are covered (not for/for-in heads other than the right side, import(), JSX); the
   statement-start exception is a text test (the statement starts with `(function`), so a parenthesized
   function elsewhere in such a statement is wrongly skipped in the operator and member contexts;
@@ -64,6 +65,15 @@ utils:
       - inside: { kind: subscript_expression, field: object }
       - inside: { kind: new_expression, field: constructor }
       - inside: { kind: class_heritage }
+  # a member or subscript object, however many parentheses stand around it; ESLint reports an
+  # arrow function there with no precedence (it needs one pair) and not for a second pair
+  object-position:
+    any:
+      - inside: { kind: member_expression, field: object }
+      - inside: { kind: subscript_expression, field: object }
+      - inside:
+          kind: parenthesized_expression
+          matches: object-position
 rule:
   kind: parenthesized_expression
   all:
@@ -97,4 +107,10 @@ rule:
             - has: { kind: arrow_function }
             - inside: { kind: expression_statement }
         # two pairs of parentheses (also the head of if/while/switch/do-while)
-        - inside: { kind: parenthesized_expression }
+        # (not for an arrow function that is a member object: it keeps one pair, however many)
+        - all:
+            - inside: { kind: parenthesized_expression }
+            - not:
+                all:
+                  - has: { kind: arrow_function }
+                  - matches: object-position

@@ -5,13 +5,17 @@ severity: error
 message: Invalid typeof comparison value.
 note: >-
   neostandard sets requireStringLiterals, so typeof may only be compared with valid
-  type-name string literals or another typeof expression.
+  type-name string literals or another typeof expression. Parentheses around either operand are
+  looked through to any depth (`typeof x === ('string')`), as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/valid-typeof
 metadata: { eslint: valid-typeof }
 utils:
   typeof:
-    kind: unary_expression
-    has: { field: operator, regex: '^typeof$' }
+    any:
+      - kind: unary_expression
+        has: { field: operator, regex: '^typeof$' }
+      - kind: parenthesized_expression
+        has: { matches: typeof }
   valid-other:
     any:
       - kind: string
@@ -19,6 +23,8 @@ utils:
       - kind: template_string
         regex: "^`(symbol|undefined|object|boolean|number|string|function|bigint)`$"
       - matches: typeof
+      - kind: parenthesized_expression
+        has: { matches: valid-other }
 rule:
   any:
     - kind: binary_expression

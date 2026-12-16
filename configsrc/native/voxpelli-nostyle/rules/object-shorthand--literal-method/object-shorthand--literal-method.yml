@@ -8,8 +8,16 @@ message: Expected longform method syntax for string literal keys.
 note: >-
   avoidQuotes also requires long form for object methods whose key is a string literal,
   computed or not ('a'() {}, ['a']() {}), except getters, setters and methods that use super.
+  Parentheses around a computed string key are looked through to any depth (`[('a')]() {}`), as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/object-shorthand
 metadata: { eslint: object-shorthand }
+utils:
+  # a string literal, in parentheses to any depth
+  string-literal:
+    any:
+      - kind: string
+      - kind: parenthesized_expression
+        has: { matches: string-literal }
 rule:
   kind: method_definition
   inside: { kind: object }
@@ -17,7 +25,7 @@ rule:
     field: name
     any:
       - kind: string
-      - { kind: computed_property_name, has: { kind: string } }
+      - { kind: computed_property_name, has: { matches: string-literal } }
   not:
     any:
       - regex: '^(?:get|set)\s'

@@ -8,7 +8,8 @@ note: >-
   are both off. Reports (a) Boolean(x) and (b) !!x, where the target sits in a boolean context:
   the test of if, while, do-while or for, or of a ternary; the operand of a `!`; or the first
   argument of Boolean(...) or new Boolean(...). Reported at the start of the Boolean call, or
-  of the outer `!`. Parentheses around the target are transparent, as in ESLint. Boolean means
+  of the outer `!`. Parentheses are looked through to any depth (around the target, the callee `(Boolean)(x)`, the
+  inner `!`), as in ESLint, where ESTree drops them. Boolean means
   the global only when the shadow guard (tools/shadow-guard.js) finds no local binding; gaps
   are those of the guard.
 url: https://eslint.org/docs/latest/rules/no-extra-boolean-cast
@@ -334,6 +335,19 @@ utils:
                     - regex: ^Boolean$
       stopBy: end
   # shadow-guard: end
+  # the callee identifier, in parentheses to any depth
+  boolean-id:
+    any:
+      - { kind: identifier, regex: '^Boolean$' }
+      - kind: parenthesized_expression
+        has: { matches: boolean-id }
+  # a `!` expression, in parentheses to any depth
+  not-expr:
+    any:
+      - kind: unary_expression
+        has: { field: operator, regex: '^!$' }
+      - kind: parenthesized_expression
+        has: { matches: not-expr }
   in-test-of:
     inside:
       field: condition
@@ -342,21 +356,8 @@ utils:
     any:
       - matches: in-test-of
       - inside:
-          kind: parenthesized_expression
-          matches: in-test-of
-      - inside:
-          kind: parenthesized_expression
-          inside:
-            kind: parenthesized_expression
-            matches: in-test-of
-      - inside:
           kind: unary_expression
           has: { field: operator, regex: '^!$' }
-      - inside:
-          kind: parenthesized_expression
-          inside:
-            kind: unary_expression
-            has: { field: operator, regex: '^!$' }
       - all:
           - nthChild: 1
           - inside:
@@ -364,30 +365,23 @@ utils:
               inside:
                 any:
                   - kind: call_expression
-                    has: { field: function, regex: '^Boolean$' }
+                    has: { field: function, matches: boolean-id }
                     not: { matches: shadowed-boolean }
                   - kind: new_expression
-                    has: { field: constructor, regex: '^Boolean$' }
+                    has: { field: constructor, matches: boolean-id }
                     not: { matches: shadowed-boolean }
+      - inside:
+          kind: parenthesized_expression
+          matches: in-boolean-context
 rule:
   any:
     - all:
         - kind: call_expression
-        - has: { field: function, regex: '^Boolean$' }
+        - has: { field: function, matches: boolean-id }
         - not: { matches: shadowed-boolean }
         - matches: in-boolean-context
     - all:
         - kind: unary_expression
         - has: { field: operator, regex: '^!$' }
-        - any:
-            - has:
-                field: argument
-                kind: unary_expression
-                has: { field: operator, regex: '^!$' }
-            - has:
-                field: argument
-                kind: parenthesized_expression
-                has:
-                  kind: unary_expression
-                  has: { field: operator, regex: '^!$' }
+        - has: { field: argument, matches: not-expr }
         - matches: in-boolean-context

@@ -5,7 +5,8 @@ severity: error
 message: It's not necessary to initialize a variable to undefined.
 note: >-
   A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring
-  declarators are reported too, as ESLint does (without a fix).
+  declarators are reported too, as ESLint does (without a fix). Parentheses around the undefined are looked
+  through to any depth.
 url: https://eslint.org/docs/latest/rules/no-undef-init
 metadata: { eslint: no-undef-init }
 utils:
@@ -393,17 +394,18 @@ utils:
                     - regex: ^undefined$
       stopBy: end
   # shadow-guard: end
+  # undefined in parentheses to any depth (e.g. a JSDoc cast): ESLint sees through parentheses.
+  undef:
+    any:
+      - kind: undefined
+      - kind: parenthesized_expression
+        has: { matches: undef }
 rule:
   kind: variable_declarator
   all:
     - has:
         field: value
-        any:
-          - kind: undefined
-          # (undefined), e.g. a JSDoc cast: ESLint sees through parentheses.
-          - kind: parenthesized_expression
-            has: { kind: undefined }
-            not: { has: { nthChild: 2 } }
+        matches: undef
     - inside:
         any:
           - kind: variable_declaration

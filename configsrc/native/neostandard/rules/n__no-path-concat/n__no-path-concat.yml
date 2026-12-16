@@ -8,7 +8,8 @@ note: >-
   followed by + with a right operand whose first character is "/" (string literal or template
   literal), or a template literal that starts with `${__dirname}/`, reported on the
   concatenation like ESLint. path.sep on the right counts only in a file that imports or
-  requires the path module (ESLint tracks path.sep references). A locally bound __dirname or __filename is
+  requires the path module (ESLint tracks path.sep references). Parentheses are looked through to
+  any depth, as ESTree drops them (`(__dirname) + ('/x')`, `${(__dirname)}/x`). A locally bound __dirname or __filename is
   skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture
   edge-scope-notes.js), with the guard's gaps (declarations modelled syntactically, /* global */
   comments ignored). Other gaps: a right operand
@@ -32,6 +33,22 @@ utils:
         pattern: $G
         not: { matches: shadowed }
       - regex: '^import\.meta\.(dirname|filename)$'
+      - kind: parenthesized_expression
+        has: { matches: module-path }
+  # a string or template literal starting with "/", in parentheses to any depth
+  slash-literal:
+    any:
+      - kind: string
+        regex: '^(\x27|")/'
+      - kind: template_string
+        regex: '^`/'
+      - kind: parenthesized_expression
+        has: { matches: slash-literal }
+  path-sep:
+    any:
+      - regex: '^path\.sep$'
+      - kind: parenthesized_expression
+        has: { matches: path-sep }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -357,18 +374,12 @@ rule:
     - kind: binary_expression
       all:
         - has: { field: left, matches: module-path }
-        - has:
-            field: right
-            any:
-              - kind: string
-                regex: '^(\x27|")/'
-              - kind: template_string
-                regex: '^`/'
+        - has: { field: right, matches: slash-literal }
     - kind: binary_expression
       all:
         - has: { field: left, matches: module-path }
-        - has: { field: right, regex: '^path\.sep$' }
+        - has: { field: right, matches: path-sep }
         - matches: path-module-imported
     - kind: template_string
-      regex: '^`\$\{(__dirname|__filename)\}/'
+      regex: '^`\$\{[\s(]*(__dirname|__filename)[\s)]*\}/'
       has: { kind: template_substitution, has: { matches: module-path } }

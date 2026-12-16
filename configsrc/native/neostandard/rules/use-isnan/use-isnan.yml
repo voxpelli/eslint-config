@@ -5,14 +5,28 @@ severity: error
 message: Use the isNaN function to compare with NaN.
 note: >-
   neostandard enables enforceForSwitchCase and enforceForIndexOf. Parentheses around the NaN are looked through
-  to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint.
+  to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`, `(Number).NaN`, `(arr.indexOf)(NaN)`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint.
 url: https://eslint.org/docs/latest/rules/use-isnan
 metadata: { eslint: use-isnan }
 utils:
+  number:
+    any:
+      - { kind: identifier, regex: '^Number$' }
+      - kind: parenthesized_expression
+        has: { matches: number }
+  index-of:
+    any:
+      - kind: member_expression
+        has: { field: property, regex: '^(indexOf|lastIndexOf)$' }
+      - kind: parenthesized_expression
+        has: { matches: index-of }
   nan:
     any:
       - { kind: identifier, regex: '^NaN$' }
-      - pattern: Number.NaN
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: number }
+          - has: { field: property, regex: '^NaN$' }
       - kind: parenthesized_expression
         has: { matches: nan }
       - kind: sequence_expression
@@ -33,10 +47,7 @@ rule:
       has: { field: value, matches: nan }
     - kind: call_expression
       all:
-        - has:
-            field: function
-            kind: member_expression
-            has: { field: property, regex: '^(indexOf|lastIndexOf)$' }
+        - has: { field: function, matches: index-of }
         - has:
             field: arguments
             has: { nthChild: 1, matches: nan }

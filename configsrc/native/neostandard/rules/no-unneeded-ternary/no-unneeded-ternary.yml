@@ -4,18 +4,40 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unnecessary use of conditional expression.
 note: >-
-  neostandard sets defaultAssignment to false, so `x ? x : y` is reported too.
+  neostandard sets defaultAssignment to false, so `x ? x : y` is reported too. Parentheses around
+  the operands are looked through to any depth, as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/no-unneeded-ternary
 metadata: { eslint: no-unneeded-ternary }
+utils:
+  # each operand, in parentheses to any depth
+  is-true:
+    any:
+      - kind: 'true'
+      - kind: parenthesized_expression
+        has: { matches: is-true }
+  is-false:
+    any:
+      - kind: 'false'
+      - kind: parenthesized_expression
+        has: { matches: is-false }
+  is-bool:
+    any:
+      - matches: is-true
+      - matches: is-false
+  same-id:
+    any:
+      - { kind: identifier, pattern: $X }
+      - kind: parenthesized_expression
+        has: { matches: same-id }
 rule:
   kind: ternary_expression
   any:
     - all:
-        - has: { field: consequence, kind: 'true' }
-        - has: { field: alternative, any: [{ kind: 'true' }, { kind: 'false' }] }
+        - has: { field: consequence, matches: is-true }
+        - has: { field: alternative, matches: is-bool }
     - all:
-        - has: { field: consequence, kind: 'false' }
-        - has: { field: alternative, any: [{ kind: 'true' }, { kind: 'false' }] }
+        - has: { field: consequence, matches: is-false }
+        - has: { field: alternative, matches: is-bool }
     - all:
-        - has: { field: condition, kind: identifier, pattern: $X }
-        - has: { field: consequence, kind: identifier, pattern: $X }
+        - has: { field: condition, matches: same-id }
+        - has: { field: consequence, matches: same-id }

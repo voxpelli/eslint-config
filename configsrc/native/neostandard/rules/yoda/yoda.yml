@@ -4,12 +4,20 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Expected literal to be on the right side of the comparison.
 note: >-
-  neostandard configures yoda "never" (exceptRange false, onlyEquality false).
+  neostandard configures yoda "never" (exceptRange false, onlyEquality false). Parentheses around
+  the operands are looked through to any depth, as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/yoda
 metadata: { eslint: yoda }
 utils:
+  num:
+    any:
+      - kind: number
+      - kind: parenthesized_expression
+        has: { matches: num }
   literal-like:
     any:
+      - kind: parenthesized_expression
+        has: { matches: literal-like }
       - kind: string
       - kind: number
       - kind: 'true'
@@ -21,7 +29,7 @@ utils:
       - kind: unary_expression
         all:
           - has: { field: operator, regex: '^-$' }
-          - has: { field: argument, kind: number }
+          - has: { field: argument, matches: num }
 rule:
   kind: binary_expression
   all:

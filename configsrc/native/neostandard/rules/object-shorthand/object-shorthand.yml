@@ -6,8 +6,21 @@ message: Expected property shorthand.
 note: >-
   neostandard configures object-shorthand ["warn", "properties"]. A string key naming the
   same identifier ('a': a) and undefined: undefined are reported too, as ESLint does.
+  Parentheses around the value are looked through to any depth (`a: (a)`), as ESTree drops them.
 url: https://eslint.org/docs/latest/rules/object-shorthand
 metadata: { eslint: object-shorthand }
+utils:
+  # the value identifier, in parentheses to any depth
+  same-id:
+    any:
+      - { kind: identifier, pattern: $K }
+      - kind: parenthesized_expression
+        has: { matches: same-id }
+  undef:
+    any:
+      - kind: undefined
+      - kind: parenthesized_expression
+        has: { matches: undef }
 rule:
   kind: pair
   any:
@@ -17,7 +30,7 @@ rule:
             any:
               - { kind: property_identifier, pattern: $K }
               - { kind: string, has: { kind: string_fragment, pattern: $K } }
-        - has: { field: value, kind: identifier, pattern: $K }
+        - has: { field: value, matches: same-id }
     - all:
         - has: { field: key, regex: "^(undefined|'undefined'|\"undefined\")$" }
-        - has: { field: value, kind: undefined }
+        - has: { field: value, matches: undef }

@@ -6,7 +6,7 @@ files:
   - "**/*.mjs"
 severity: error
 message: Unexpected constant condition.
-note: "checkLoops: false, as neostandard configures it: the test of an if statement or a ternary is checked, loops are not. ESLint's isConstant() is ported as two mutually recursive utils, cb (in a boolean position) and cv (not), with its logical-expression identities (`x || true`, `x && false`) in id-or and id-and; undefined and Boolean count as globals only when the shadow guard (tools/shadow-guard.js) finds no local binding. Each recursive util is evaluated once per tree level: evaluating it twice blows up exponentially on long `||` chains. Gaps: those of the guard."
+note: "checkLoops: false, as neostandard configures it: the test of an if statement or a ternary is checked, loops are not. ESLint's isConstant() is ported as two mutually recursive utils, cb (in a boolean position) and cv (not), with its logical-expression identities (`x || true`, `x && false`) in id-or and id-and; undefined and Boolean count as globals only when the shadow guard (tools/shadow-guard.js) finds no local binding. Each recursive util is evaluated once per tree level: evaluating it twice blows up exponentially on long `||` chains. The callee of Boolean(x) is looked through parentheses to any depth. Gaps: those of the guard."
 url: https://eslint.org/docs/latest/rules/no-constant-condition
 metadata:
   eslint: no-constant-condition
@@ -719,14 +719,21 @@ utils:
     kind: undefined
     not:
       matches: shadowed-undefined
+  # the callee, in parentheses to any depth (`(Boolean)(x)`), as ESTree drops them
+  boolean-id:
+    any:
+      - kind: identifier
+        regex: ^Boolean$
+        not:
+          matches: shadowed-boolean
+      - kind: parenthesized_expression
+        has:
+          matches: boolean-id
   boolean-call:
     kind: call_expression
     has:
       field: function
-      kind: identifier
-      regex: ^Boolean$
-      not:
-        matches: shadowed-boolean
+      matches: boolean-id
   truthy-literal:
     any:
       - kind: "true"
