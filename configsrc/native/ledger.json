@@ -788,7 +788,7 @@
       ],
       "owner": "ast-grep",
       "rule": "eqeqeq",
-      "knownGaps": "neostandard configures eqeqeq \"always\" with { null: \"ignore\" }. Parenthesized shapes: `eqeqeq` not yet sweep-clean (paren-gaps.yml). Known divergences (rule-divergences.yml): `export const c = (null) == x` (port over-reports); `export const c = x == (null)` (port over-reports)."
+      "knownGaps": "neostandard configures eqeqeq \"always\" with { null: \"ignore\" }."
     },
     {
       "candidates": [],
@@ -912,8 +912,7 @@
       "evidence": "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-compare-neg-zero",
-      "knownGaps": "Parenthesized shapes: `no-compare-neg-zero` not yet sweep-clean (paren-gaps.yml). Known divergences (rule-divergences.yml): `export const c = x === (-0)` (port misses); `export const c = x === (-(0))` (port misses)."
+      "rule": "no-compare-neg-zero"
     },
     {
       "candidates": [],
@@ -1147,7 +1146,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-global-assign",
-      "knownGaps": "Read-only globals are neostandard's languageOptions.globals with value false/readonly (ES builtins, Node.js, browser subset: navigator, document, window, Web API classes); `exports` is writable and not listed. Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to such a name at the written identifier. Scope is approximated syntactically: any enclosing function whose parameters or var declarations bind the name, block declaring it with let/const/class/function, catch parameter, named function/class expression, or a file that declares it at top level (var/let/const/function/class/import) counts as shadowing (ESLint sees module/commonjs top-level declarations as local). for-in/of headers that declare it (let/const for the loop, var for the enclosing function or file) count too. Gaps: /* global */ comments are not modelled; destructuring targets also match identifiers that are only default values or computed keys; exceptions option is [] and therefore not modelled. Parenthesized shapes: `no-global-assign` not yet sweep-clean (paren-gaps.yml)."
+      "knownGaps": "Read-only globals are neostandard's languageOptions.globals with value false/readonly (ES builtins, Node.js, browser subset: navigator, document, window, Web API classes); `exports` is writable and not listed. Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to such a name at the written identifier. Scope is approximated syntactically: any enclosing function whose parameters or var declarations bind the name, block declaring it with let/const/class/function, catch parameter, named function/class expression, or a file that declares it at top level (var/let/const/function/class/import) counts as shadowing (ESLint sees module/commonjs top-level declarations as local). for-in/of headers that declare it (let/const for the loop, var for the enclosing function or file) count too. Gaps: /* global */ comments are not modelled; destructuring targets also match identifiers that are only default values or computed keys; exceptions option is [] and therefore not modelled. Known divergences (rule-divergences.yml): `[(Math)] = [1]` (engine defect); `[((Math))] = [1]` (engine defect)."
     },
     {
       "candidates": [],
@@ -1283,7 +1282,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-new-wrappers",
-      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Parenthesized shapes: `no-new-wrappers` not yet sweep-clean (paren-gaps.yml). Known divergences (rule-divergences.yml): `export const c = new (String)(\"a\")` (port misses); `new (Number)(1)` (port misses); `export const c = new ((Boolean))(1)` (port misses)."
+      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [
@@ -1797,8 +1796,7 @@
       "evidence": "neostandard/rules/symbol-description/symbol-description.yml: exact on fixtures and real corpus",
       "options": [],
       "owner": "ast-grep",
-      "rule": "symbol-description",
-      "knownGaps": "Parenthesized shapes: `symbol-description` not yet sweep-clean (paren-gaps.yml)."
+      "rule": "symbol-description"
     },
     {
       "candidates": [],
