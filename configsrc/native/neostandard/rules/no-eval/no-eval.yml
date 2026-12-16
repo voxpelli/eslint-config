@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: eval can be harmful.
 note: >-
-  A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). In the member form, a locally bound globalThis, window, global or self is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js).
+  A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). A bare reference to eval (an argument, (0, eval), { eval }, window.eval without a call) is reported too (allowIndirect false), unless a local binding shadows it (the shadow guard, tools/shadow-guard.js; only a sloppy script can bind eval). In the member form, a locally bound globalThis, window or global is skipped, as ESLint does. self is not a global object here: neostandard does not declare it, so ESLint ignores self.eval.
 url: https://eslint.org/docs/latest/rules/no-eval
 metadata: { eslint: no-eval }
 utils:
@@ -328,15 +328,36 @@ utils:
                     - pattern: $G
       stopBy: end
   # shadow-guard: end
-rule:
-  kind: call_expression
-  has:
-    field: function
+  # The member form of eval on a global object: window.eval, globalThis['eval'].
+  global-eval-member:
     any:
-      - { kind: identifier, regex: '^eval$' }
       - kind: member_expression
         all:
-          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global|self)$', pattern: $G, not: { matches: shadowed } }
+          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
           - has: { field: property, regex: '^eval$' }
-      - kind: parenthesized_expression
-        has: { kind: sequence_expression, has: { kind: identifier, regex: '^eval$', nthChild: { position: 1, reverse: true } } }
+      - kind: subscript_expression
+        all:
+          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
+          - has: { field: index, kind: string, regex: '^(''eval''|"eval")$' }
+rule:
+  any:
+    # A call of a name eval, or of a global object's eval, is reported once.
+    - kind: call_expression
+      has:
+        field: function
+        any:
+          - { kind: identifier, regex: '^eval$' }
+          - matches: global-eval-member
+    # Any other reference to the global eval or to a global object's eval (allowIndirect false):
+    # an argument, an operand, (0, eval), { eval }.
+    - all:
+        - kind: identifier
+        - regex: '^eval$'
+        - pattern: $G
+        - not: { matches: shadowed }
+        - not: { inside: { field: function, kind: call_expression } }
+    - kind: shorthand_property_identifier
+      regex: '^eval$'
+    - all:
+        - matches: global-eval-member
+        - not: { inside: { field: function, kind: call_expression } }
