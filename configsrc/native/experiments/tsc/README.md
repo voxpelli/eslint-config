@@ -225,6 +225,36 @@ node native/experiments/tsc/challenge.mjs --out native/experiments/tsc/challenge
   nothing for either to find. So for these rules, "close on clean code" is not established; there is
   little for them to find there.
 
+### Intent verdicts
+
+Where tsc and ESLint differ, the question is what the rule is for, not only who matches. Each
+class of difference gets one verdict: **match ESLint** (tsc must be filtered or fixed),
+**policy** (a deliberate choice either way; the maintainer decides), **improvement** (tsc
+catches what the rule exists to catch, and ESLint misses it), **engine defect** (tsc is wrong),
+or **moot** (code neostandard already forbids). Checked against each rule's purpose and options.
+
+| Rule | Class | Intent of the rule | Verdict |
+|---|---|---|---|
+| `no-undef` | bare `hasOwnProperty` (12 real) | catch names that throw a ReferenceError; ESLint lists `hasOwnProperty`, `isPrototypeOf` and `propertyIsEnumerable` as ES5 globals on purpose, and they resolve | match ESLint: declare them |
+| `no-undef` | `typeof x` operands (5 real) | neostandard sets `typeof: false`: probing a global is not using it | match ESLint: filter |
+| `no-undef` | names in JSDoc types (1,784 on `var`-free files) | outside the rule; voxpelli turns `jsdoc/no-undefined-types` off | policy: filter in neostandard-native |
+| `no-undef` | `self` not reported (6 real) | neostandard does not declare `self`; cause in tsc not established | match ESLint: open |
+| `no-redeclare` | `const x = require()` in sibling blocks, TS2300 (104) | not a redeclaration in JavaScript | engine defect |
+| `no-redeclare`, `no-use-before-define` | `var` cases | | moot under `no-var` |
+| `no-use-before-define` | `(async () => u6)(); const u6 = 1` (spike fixture) | catch reads in the temporal dead zone; this one throws, but `variables: false` lets ESLint pass it | improvement |
+| `no-use-before-define` | parameter default reading a later parameter (spike fixture) | the same; tsc reports it as TS2373, which the mapping lacks | match ESLint: add the code |
+| `no-fallthrough` | "falls through" comments (21 real) | the author's explicit opt-out | policy: a suppression to migrate, not a mismatch |
+| `no-fallthrough` | empty clause after a blank line (22 real) | catch a forgotten `break`; an empty clause has none to forget | policy: candidate improvement |
+| `no-unreachable` | `catch` after a `try` that cannot throw (11 fixture lines, 0 real) | dead code | match ESLint: a documented miss |
+| `no-unreachable` | `if (x && false) a()` (2 fixture lines) | dead code; neostandard's `no-constant-condition` already reports the condition | moot: double reporting |
+| `constructor-super` | `this` before `super()` (1 fixture line) | `no-this-before-super` already reports it | moot: double reporting |
+| `no-func-assign` | Babel helpers that replace themselves (17 real) | catch accidental overwrites; these are deliberate | match ESLint: low value |
+| `no-unused-vars` | `_`-prefixed destructured names (3 real) | neostandard sets no ignore pattern, so they count | match ESLint: filter |
+| `no-unused-vars` | unused private members, unused JSDoc imports | dead code; neostandard does not enable `no-unused-private-class-members` | policy: candidate improvement |
+
+Not yet read: the 5 unclassified `no-unreachable` fixture lines and the 2 `constructor-super`
+misses in source-map.
+
 ### The corrected sentence
 
 The first summary said TypeScript "allows var redeclaration, ignores // falls through comments,
