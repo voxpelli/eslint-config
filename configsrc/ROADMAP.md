@@ -75,14 +75,15 @@ key. Still open:
   each until something needs it.
 
 **ast-grep's own rule tests: done for every shipped port (2026-12-16).** Each port has
-`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,116
+`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,281
 cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
 be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
 are compared, not columns. Differences the tests found are kept in
-`<distribution>/rule-divergences.yml` (24 so far) with both counts and a verdict, and the check
+`<distribution>/rule-divergences.yml` (48 today: 47 open, mostly parenthesized operands, and 1 accepted;
+the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
 fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
-only). Not done: the divergences themselves (fix the ports by cause: parentheses, `self`, shadow
-guards, destructuring), cases for `formatted` ports that are not dprint output, and testing
+only). Not done: the 47 open divergences (fix the ports by cause, or per ADR 0020 §4 move a port that
+cannot be fixed back to ESLint), cases for `formatted` ports that are not dprint output, and testing
 inherited ports under a layer's own options. Snapshots are not used: they would pin the ports'
 own columns, which nothing compares with ESLint. ast-grep's agent skill advises always setting
 `stopBy: end` on relational rules; the shipped ports keep the default `neighbor` in 1,269 of
