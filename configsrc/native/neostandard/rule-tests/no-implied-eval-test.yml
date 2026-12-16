@@ -1,0 +1,18 @@
+# no-implied-eval (neostandard sets no options). Cases from fixtures/expressions.js lines 56-64.
+id: no-implied-eval
+valid:
+  - "setTimeout(f, 1)"
+  - "setInterval(() => f(), 1)"
+  - "c = eval('1')"
+  - "c = globalThis.eval('1')"
+  - "c = o.eval('1')"
+  - "setTimeout(f('x'), 1)"
+  - "setTimeout()"
+invalid:
+  - "setTimeout('f()', 1)"
+  - "setInterval('f' + 'x', 1)"
+  - "setTimeout(`f()`, 1)"
+  - "globalThis.setTimeout('f()', 1)"
+  - "setTimeout('f' + x, 1)"
+  - "window.setTimeout('f()', 1)"
+  - "global.setTimeout('f()', 1)"

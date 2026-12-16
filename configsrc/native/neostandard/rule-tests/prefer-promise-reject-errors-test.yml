@@ -1,0 +1,15 @@
+# prefer-promise-reject-errors, as neostandard sets it: allowEmptyReject false. Fixture: batch-b.js
+# lines 29-36.
+id: prefer-promise-reject-errors
+valid:
+  - "function f () { Promise.reject(new Error('x')) }"
+  - "function f () { Promise.reject(e) }"
+  - "function f () { new Promise(function (res, reject) { reject(new Error('x')) }) }"
+  - "function f () { new Promise((resolve, reject) => reject(e)) }"
+invalid:
+  - "function f () { Promise.reject() }"
+  - "function f () { Promise.reject('x') }"
+  - "function f () { Promise.reject(undefined) }"
+  - "function f () { new Promise(function (res, reject) { reject() }) }"
+  - "function f () { new Promise((resolve, reject) => reject(42)) }"
+  - "function f () { new Promise((resolve, reject) => reject(`x`)) }"

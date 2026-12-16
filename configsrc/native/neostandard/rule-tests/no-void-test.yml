@@ -1,0 +1,14 @@
+# no-void, as neostandard sets it (no options: a void statement is reported too).
+# Fixtures: module.js line 48, edge-ncc.js lines 25, 40-41.
+id: no-void
+valid:
+  - "c = undefined"
+  - "c = typeof x"
+  - "const voidness = 1"
+  - "c = { void: 1 }"
+invalid:
+  - "c = void 0"
+  - "if (void x) a()"
+  - "if (x || void 0) a()"
+  - "void a;"
+  - "void fn();"

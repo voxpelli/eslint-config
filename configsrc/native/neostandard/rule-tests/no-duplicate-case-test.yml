@@ -1,0 +1,13 @@
+# no-duplicate-case, as neostandard sets it (no options): a case label whose test is the same
+# source text as an earlier case label in the same switch is reported.
+id: no-duplicate-case
+valid:
+  - "switch (a) { case 1: break; case 2: break }"
+  - "switch (a) { case 1: case 2: break }"
+  - "switch (a) { case b: break; case c: break }"
+  - "switch (a) { case 1: break; default: break }"
+invalid:
+  - "switch (a) { case 1: break; case 1: break }"
+  - "switch (a) { case x: break; case 2: break; case x: break }"
+  - "switch (a) { case 'a': break; case 'a': break }"
+  - "switch (a) { case x.y: break; case x.y: break }"

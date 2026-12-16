@@ -1,0 +1,14 @@
+# no-iterator (neostandard sets no options). Cases from fixtures/module.js line 15, with near misses.
+id: no-iterator
+valid:
+  - "c = o.iterator"
+  - "c = Symbol.iterator"
+  - "c = o['__iterator']"
+  - "c = o.__iterator_"
+  - "c = __iterator__"
+  - "c = o[key]"
+invalid:
+  - "c = o.__iterator__"
+  - "c = o['__iterator__']"
+  - "c = o[`__iterator__`]"
+  - "o.__iterator__ = f"

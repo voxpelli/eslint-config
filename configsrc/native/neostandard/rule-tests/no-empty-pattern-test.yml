@@ -1,0 +1,14 @@
+# no-empty-pattern, as neostandard sets it (no options): an empty object or array destructuring
+# pattern is reported (fixtures: module.js lines 71-72).
+id: no-empty-pattern
+valid:
+  - "const { a } = o"
+  - "const [a] = o"
+  - "function f ({ a }) {}"
+  - "const [, b] = o"
+  - "const { a = {} } = o"
+invalid:
+  - "const {} = o"
+  - "const [] = []"
+  - "function f ({}) {}"
+  - "({} = o)"

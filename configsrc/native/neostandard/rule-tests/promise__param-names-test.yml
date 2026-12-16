@@ -1,0 +1,16 @@
+# promise/param-names, default patterns (^_?resolve$ and ^_?reject$). Fixture: batch-c.js 97-105.
+# The file is named after the rule directory (promise__param-names); the id is the real port id.
+id: promise/param-names
+valid:
+  - "new Promise((resolve, reject) => {})"
+  - "new Promise((_resolve, _reject) => {})"
+  - "new Promise(function (resolve, reject) {})"
+  - "new Promise(resolve => 1)"
+  - "new Promise((resolve, reject, extra) => 1)"
+invalid:
+  - "new Promise((res, rej) => {})"
+  - "new Promise(function (ok, fail) {})"
+  - "new Promise(r => 1)"
+  - "new Promise((resolve, x) => 1)"
+  - "new Promise((r) => { r(1) })"
+  - "new Promise(({ a }, b) => 1)"
