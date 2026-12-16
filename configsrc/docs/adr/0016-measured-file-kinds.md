@@ -107,3 +107,7 @@ is the upstream's own `noStyle` option: `@voxpelli/eslint-config` with `{ noStyl
 - `native/` has npm scripts for generation and checks (`npm run check` in `native/`). They need
   `native/node_modules` and the measured evidence, which CI does not install. They are not
   enforced in CI.
+
+**Note (2026-12-16):** [ADR 0021](0021-post-eslint-direction.md) extends the first native
+neostandard release to TypeScript. The principle of §1 stands: a kind is handed off only once it
+is measured. TypeScript needs neostandard's `ts: true` effective config and its own ledger.

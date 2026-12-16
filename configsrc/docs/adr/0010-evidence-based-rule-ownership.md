@@ -53,5 +53,10 @@ real-corpus runs disproved several of them:
 - Line-grain comparison can hide a same-line difference in column or count, which the
   fixtures guard against by keeping one construct per line.
 
+**Note (2026-12-16):** [ADR 0021](0021-post-eslint-direction.md) supersedes §2: a rule may leave
+ESLint with documented differences, once the ledger has an `approximate` owner status. Until that
+is built, exactness is still enforced. It also reopens §5: tsc is measured first for the rules
+needing scope or control flow, and whether it may own any in neostandard-native is undecided.
+
 **Note (2026-12-15):** "exact" means exact on the measured fixtures and corpus. Edge-case fixtures later
 showed five ports counted as exact had gaps; see ADR 0020.

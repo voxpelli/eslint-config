@@ -8,6 +8,19 @@ or the SPEC. Every claim carries one of these labels:
 - **scouted**: a heuristic grep classification of rule source (see [Method](#method))
 - **proposal**: an idea, not built
 
+**Decided since (2026-12-16, [ADR 0021](../../adr/0021-post-eslint-direction.md)):** no
+all-in-one linter (oxlint, Biome) becomes an engine, so the oxlint counts below are data, not a
+recommendation. The other decisions:
+
+- Scope and control flow: measure tsc first, then a spike of our own.
+- Documented approximation replaces exact agreement, once the ledger supports it.
+- voxpelli aims for full parity eventually.
+- Each distribution ships its own command.
+- The first release covers JavaScript and TypeScript.
+- The work is split into separate repositories later.
+
+The next steps at the end follow these decisions.
+
 ## Summary
 
 The native distributions remove ESLint rule by rule, and only where another engine agrees with
@@ -18,9 +31,9 @@ eslint-plugin-unicorn alone. Hand-writing ast-grep ports for those is not a plan
 
 Moving fully past ESLint needs three things this setup does not have yet:
 
-1. **A semantic engine** for scope, control flow and regular expressions, with a large existing
-   rule set. On paper, oxlint is the only candidate that covers most of the residual. It is not
-   measured here.
+1. **A semantic engine** for scope, control flow and regular expressions. On paper oxlint covers
+   most of the residual, but it is another all-in-one linter, and ADR 0021 rules those out. tsc is
+   measured first, then a spike of our own.
 2. **A platform**, not just rules: autofix, one runner and reporter, editor
    integration, every file kind, and a way for consumers to adjust options. All of these exist in
    ESLint today, and each one this setup lacks is a regression for its users. Suppression comments
@@ -124,7 +137,8 @@ by rule name. Options and behaviour were not compared.
 
 If oxlint agreed exactly with ESLint on these rules, most of our hand-written ports would be
 redundant, and the scope workarounds of the last rounds with them. That is the one result here
-that could change the direction of the native work, so measuring it is the first proposal below.
+that could change the direction of the native work. ADR 0021 decided against it: oxlint is another
+all-in-one linter, so these counts stay as data and are not measured.
 
 ## Platform gaps
 
@@ -150,9 +164,7 @@ that could change the direction of the native work, so measuring it is the first
 - `--fix` in CI or a pre-commit hook silently does less.
 - A port is exact on our corpus but not on a consumer's code. Fixtures found 15 such ports in the
   last two rounds; the real corpus showed none of them.
-- oxlint is adopted for its coverage, and its unicorn rules differ from the JS plugin's in options
-  or messages. Matching by name is not matching by behaviour.
-- Four engines (five with oxlint), each pinned per distribution: the lockfile digests (ADR 0016) make every
+- Four engines, each pinned per distribution: the lockfile digests (ADR 0016) make every
   bump re-run the evidence, which takes minutes per distribution.
 - The voxpelli residual keeps growing: unicorn alone exports 399 rules and adds more each major
   release. Ports cannot keep up by hand.
@@ -170,9 +182,8 @@ that could change the direction of the native work, so measuring it is the first
 
 ### Opportunistic: cheap moves with large effect
 
-- **Measure oxlint** with the existing differential: one adapter, like the polint comparison. If
-  most of the 72 overlapping ports and the 26 neostandard residual rules are exact, the native
-  distributions become "oxlint plus dprint plus a few ports", not "89 ports".
+- **Measure tsc** on the 16 scope and control-flow rules with the existing differential. tsc is
+  already an engine here, so this needs no install.
 - **Use upstream rule tests as fixtures.** ESLint's and each plugin's `RuleTester` cases state
   valid and invalid code per rule. Running them through every engine gives a corpus that already
   contains the edge cases we found one by one.
@@ -188,12 +199,12 @@ that could change the direction of the native work, so measuring it is the first
 ### Visionary: where this could go
 
 - **ConfigSrc owns the policy, engines are interchangeable.** A rule id maps to an owner per file
-  kind, with the evidence that justified it, as the ledgers already do. Swapping ast-grep for
-  oxlint, or adding polint for repository policy, is a change of owner backed by a new
+  kind, with the evidence that justified it, as the ledgers already do. Adding an engine, or
+  polint for repository policy, is a change of owner backed by a new
   differential, not a rewrite.
 - **Evidence as a published artefact.** The distribution ships its ledger and evidence, so a
   consumer can see why a rule left ESLint and on what corpus.
-- **Policy rules next to style rules.** polint (or oxlint's plugins) for what only one repository
+- **Policy rules next to style rules.** polint for what only one repository
   knows, wired through the same `.config-src`, so local policy sits beside the shared preset.
 
 ## Specification: what a complete post-ESLint setup needs
@@ -203,9 +214,10 @@ Each item is a requirement, with what would show it is met.
 1. **Coverage:** every enabled rule of the preset has an owner per file kind, or is dropped by an
    explicit maintainer decision recorded in the ledger. *Met when* the ledger has no `eslint`
    owners for any file kind the preset lints.
-2. **Exactness:** each owner agrees with ESLint on fixtures, the real corpus and the upstream
-   `RuleTester` cases, per (file, line). *Met when* the evidence for every owned rule includes all
-   three, and the differential runs them.
+2. **Measured agreement:** each owner agrees with ESLint on fixtures, the real corpus and the
+   upstream `RuleTester` cases, per (file, line). Any difference is documented by class, pinned by a
+   fixture and recorded with its numbers (ADR 0021). *Met when* the evidence for every owned rule
+   includes all three, and the differential runs them.
 3. **Suppressions:** every owner has its own suppression comment and reports stale ones, and an
    `eslint-disable` comment left for a moved rule is reported. No translation between engines.
    *Met when* a fixture with both comment forms for every moved rule shows the new form suppressing
@@ -230,13 +242,19 @@ Each item is a requirement, with what would show it is met.
 
 ## Proposed next steps
 
-1. **Measure oxlint** on the 26 neostandard residual rules and the 72 overlapping ports with the
-   differential (needs approval to install it). This decides whether the port work continues.
-2. **Suppressions as migration:** a fixture with both comment forms for every moved rule (one is
+1. **Measure tsc** on neostandard's 16 scope and control-flow rules, including the cost of
+   type-checking. Whether tsc may own any of them in neostandard is open (ADR 0010 §5).
+2. **Spike our own scope and control-flow analysis** for what tsc does not cover, partly to learn
+   what is actually needed, and whether it could host rules like unicorn's.
+3. **Add the `approximate` owner status** to the ledger. Then present each of the six approximate
+   candidates with its differences, for a decision rule by rule.
+4. **TypeScript:** a ledger from neostandard's `ts: true` config, and one port measured on the
+   corpus's 357 TypeScript sources.
+5. **Suppressions as migration:** a fixture with both comment forms for every moved rule (one is
    measured), and the upgrade notes listing the comments to move.
-3. **Import upstream `RuleTester` cases** as fixtures for the rules already owned.
-4. **Add fixes** to the 25 fixable ports, measured against ESLint's output.
-5. Keep **polint** in view for repository policy, not for the preset.
+6. **Import upstream `RuleTester` cases** as fixtures for the rules already owned.
+7. **Add fixes** to the 25 fixable ports, measured against ESLint's output.
+8. Keep **polint** in view for repository policy, not for the preset.
 
 ## Method
 

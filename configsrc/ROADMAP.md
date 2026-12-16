@@ -83,8 +83,8 @@ key. Still open:
 | Should a managed output count as "managed" by content hash alone, without an ownership record? Matters for tools that read `.config-src` natively | SPEC §5.1, §11, ADR 0005 | No; an ownership record is the evidence that the bytes were generated |
 | Exit code for `UNSUPPORTED_COMPOSITION` (2) vs drift (1) | ADR 0007, ADR 0017 | Keep 2. Now pinned by `configsrc-check/1` (`status: "error"`); changing it needs a new contract version |
 | Manifest name and `version` key | RFC-C §02 | Unchanged until C6 |
-| Does oxlint agree exactly with ESLint on the residual rules and the rules our ast-grep ports cover? 72 of the 89 ported rules and 26 of neostandard's 33 residual rules exist in oxlint by name | [post-ESLint proposal](docs/proposals/post-eslint/README.md) | Measure it with the differential before writing more ports |
-| Who runs the native distributions' engines and chooses their report format? ast-grep's default report is slow when many findings share one long line (UPSTREAM.md U11), and `sgconfig.yml` cannot change it | STATUS.md proposals | A `standard`-style runner package beside the distributions, not ConfigSrc core, which has no task runner |
+| May tsc own rules in neostandard-native? ADR 0010 §5 says no, because users would get every `checkJs` diagnostic. A distribution command could filter tsc's output to the codes mapped to rules, but users would still pay for type-checking | ADR 0010 §5, ADR 0021 | Measure tsc on the scope and control-flow rules first; decide with the numbers and the type-checking cost |
+| How do ast-grep ports serve TypeScript files? Every port declares `language: JavaScript`, and neostandard's `ts: true` config swaps rules for `@typescript-eslint/` variants | ADR 0021, ADR 0016 | Measure one port on the corpus's 357 TypeScript sources before choosing between variants per port and another mechanism |
 
 ## Not planned
 
