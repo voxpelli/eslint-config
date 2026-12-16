@@ -65,21 +65,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: prefer-promise-reject-errors
-  code: (Promise).reject(1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: prefer-promise-reject-errors
-  code: new Promise(((_, r) => { r(1) }))
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: prefer-promise-reject-errors
-  code: new Promise((_, r) => { (r)(1) })
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-throw-literal
   code: throw (1)
   eslint: 1
@@ -137,11 +122,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-eval
-  code: (window).eval("1")
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-iterator
   code: export const c = a[("__iterator__")]
   eslint: 1
@@ -154,31 +134,6 @@
   verdict: port misses
 - id: no-caller
   code: export function f () { return (arguments).callee }
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-implied-eval
-  code: setTimeout(("a"), 1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-implied-eval
-  code: (setTimeout)("a", 1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-implied-eval
-  code: setTimeout(("a" + "b"), 1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-new-func
-  code: export const c = new (Function)("a")
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-new-func
-  code: export const c = (Function)("a")
   eslint: 1
   port: 0
   verdict: port misses

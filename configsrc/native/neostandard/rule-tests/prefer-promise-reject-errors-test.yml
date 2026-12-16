@@ -40,3 +40,6 @@ invalid:
   - "Promise.reject((1))"
   - "Promise.reject(((1)))"
   - "new Promise((_, r) => { r((1)) })"
+  - "(Promise).reject(1)"
+  - "new Promise(((_, r) => { r(1) }))"
+  - "new Promise((_, r) => { (r)(1) })"

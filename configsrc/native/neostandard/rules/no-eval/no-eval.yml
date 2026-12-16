@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: eval can be harmful.
 note: >-
-  A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). A bare reference to eval (an argument, (0, eval), { eval }, window.eval without a call) is reported too (allowIndirect false), unless a local binding shadows it (the shadow guard, tools/shadow-guard.js; only a sloppy script can bind eval). In the member form, a locally bound globalThis, window or global is skipped, as ESLint does. self is not a global object here: neostandard does not declare it, so ESLint ignores self.eval.
+  A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). A bare reference to eval (an argument, (0, eval), { eval }, window.eval without a call) is reported too (allowIndirect false), unless a local binding shadows it (the shadow guard, tools/shadow-guard.js; only a sloppy script can bind eval). In the member form, a locally bound globalThis, window or global is skipped, as ESLint does. self is not a global object here: neostandard does not declare it, so ESLint ignores self.eval. Parentheses are looked through to any depth, as ESTree drops them: (eval)('1'), (window).eval, window[('eval')].
 url: https://eslint.org/docs/latest/rules/no-eval
 metadata: { eslint: no-eval }
 utils:
@@ -328,26 +328,52 @@ utils:
                     - pattern: $G
       stopBy: end
   # shadow-guard: end
+  # A global object name, in parentheses to any depth (`(window).eval`), as ESTree drops them.
+  global-object:
+    any:
+      - kind: identifier
+        regex: '^(globalThis|window|global)$'
+        pattern: $G
+        not: { matches: shadowed }
+      - kind: parenthesized_expression
+        has: { matches: global-object }
+  # The computed property name 'eval', in parentheses to any depth (`window[('eval')]`).
+  eval-string:
+    any:
+      - kind: string
+        regex: '^(''eval''|"eval")$'
+      - kind: parenthesized_expression
+        has: { matches: eval-string }
   # The member form of eval on a global object: window.eval, globalThis['eval'].
   global-eval-member:
     any:
       - kind: member_expression
         all:
-          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
+          - has: { field: object, matches: global-object }
           - has: { field: property, regex: '^eval$' }
       - kind: subscript_expression
         all:
-          - has: { field: object, kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
-          - has: { field: index, kind: string, regex: '^(''eval''|"eval")$' }
+          - has: { field: object, matches: global-object }
+          - has: { field: index, matches: eval-string }
+  # The callee of a direct eval call, in parentheses to any depth (`(eval)('1')`, `(window.eval)('1')`).
+  eval-callee:
+    any:
+      - { kind: identifier, regex: '^eval$' }
+      - matches: global-eval-member
+      - kind: parenthesized_expression
+        has: { matches: eval-callee }
+  # The node is the callee of a call, possibly through parentheses.
+  called:
+    any:
+      - inside: { field: function, kind: call_expression }
+      - inside: { kind: parenthesized_expression, matches: called }
 rule:
   any:
     # A call of a name eval, or of a global object's eval, is reported once.
     - kind: call_expression
       has:
         field: function
-        any:
-          - { kind: identifier, regex: '^eval$' }
-          - matches: global-eval-member
+        matches: eval-callee
     # Any other reference to the global eval or to a global object's eval (allowIndirect false):
     # an argument, an operand, (0, eval), { eval }.
     - all:
@@ -355,9 +381,9 @@ rule:
         - regex: '^eval$'
         - pattern: $G
         - not: { matches: shadowed }
-        - not: { inside: { field: function, kind: call_expression } }
+        - not: { matches: called }
     - kind: shorthand_property_identifier
       regex: '^eval$'
     - all:
         - matches: global-eval-member
-        - not: { inside: { field: function, kind: call_expression } }
+        - not: { matches: called }

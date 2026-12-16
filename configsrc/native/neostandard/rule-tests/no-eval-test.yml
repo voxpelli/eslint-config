@@ -85,3 +85,4 @@ invalid:
       const global = {}
     }
     export const e = global['eval']('1')
+  - "(window).eval(\"1\")"

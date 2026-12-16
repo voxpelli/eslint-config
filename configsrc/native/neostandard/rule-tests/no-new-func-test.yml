@@ -24,3 +24,5 @@ invalid:
   - |
     function f (Function) {}
     const g = new Function('a')
+  - "export const c = new (Function)(\"a\")"
+  - "export const c = (Function)(\"a\")"

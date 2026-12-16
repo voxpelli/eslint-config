@@ -4,10 +4,38 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Implied eval. Consider passing a function instead of a string.
 note: >-
-  A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member such as window['setTimeout']('f()') is not reported.
+  A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member such as window['setTimeout']('f()') is not reported. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does.
 url: https://eslint.org/docs/latest/rules/no-implied-eval
 metadata: { eslint: no-implied-eval }
 utils:
+  # A global object name, in parentheses to any depth (`(window).setTimeout`), as ESTree drops them.
+  global-object:
+    any:
+      - { kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
+      - kind: parenthesized_expression
+        has: { matches: global-object }
+  # The callee, in parentheses to any depth (`(setTimeout)('f()')`, `(window.setTimeout)('f()')`).
+  callee:
+    any:
+      - { kind: identifier, regex: '^(setTimeout|setInterval|execScript)$', pattern: $G, not: { matches: shadowed } }
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: global-object }
+          - has: { field: property, regex: '^(setTimeout|setInterval|execScript)$' }
+      - kind: parenthesized_expression
+        has: { matches: callee }
+  # An argument that is evaluated as code: a string, a template, or an addition with one inside,
+  # in parentheses to any depth.
+  code-string:
+    any:
+      - kind: string
+      - kind: template_string
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^\+$' }
+          - has: { matches: code-string }
+      - kind: parenthesized_expression
+        has: { matches: code-string }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -331,22 +359,9 @@ utils:
 rule:
   kind: call_expression
   all:
-    - has:
-        field: function
-        any:
-          - { kind: identifier, regex: '^(setTimeout|setInterval|execScript)$', pattern: $G, not: { matches: shadowed } }
-          - kind: member_expression
-            all:
-              - has: { field: object, kind: identifier, regex: '^(globalThis|window|global)$', pattern: $G, not: { matches: shadowed } }
-              - has: { field: property, regex: '^(setTimeout|setInterval|execScript)$' }
+    - has: { field: function, matches: callee }
     - has:
         field: arguments
         has:
           nthChild: 1
-          any:
-            - kind: string
-            - kind: template_string
-            - kind: binary_expression
-              all:
-                - has: { field: operator, regex: '^\+$' }
-                - has: { any: [{ kind: string }, { kind: template_string }] }
+          matches: code-string

@@ -79,3 +79,6 @@ invalid:
     }
     setTimeout('f()')
   - "setTimeout?.('f()', 1)"
+  - "setTimeout((\"a\"), 1)"
+  - "(setTimeout)(\"a\", 1)"
+  - "setTimeout((\"a\" + \"b\"), 1)"

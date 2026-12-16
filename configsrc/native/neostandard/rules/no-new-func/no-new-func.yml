@@ -6,7 +6,7 @@ files:
   - "**/*.mjs"
 severity: error
 message: The Function constructor is eval.
-note: "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard."
+note: "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Parentheses are looked through to any depth, as ESTree drops them: `new (Function)('a')`, `(Function.call)()`, `(Function)['call']()`, `Function[('call')]()`. Gaps: those of the guard."
 url: https://eslint.org/docs/latest/rules/no-new-func
 metadata:
   eslint: no-new-func
@@ -14,6 +14,33 @@ constraints:
   G:
     regex: ^Function$
 utils:
+  # The name Function, in parentheses to any depth (`new (Function)('a')`), as ESTree drops them.
+  fn:
+    any:
+      - kind: identifier
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: fn }
+  # The computed property name call, apply or bind, in parentheses to any depth.
+  method-string:
+    any:
+      - regex: ^(?:'(?:call|apply|bind)'|"(?:call|apply|bind)"|`(?:call|apply|bind)`)$
+      - kind: parenthesized_expression
+        has: { matches: method-string }
+  # The callee of a call: Function, Function.call, Function['call'], in parentheses to any depth.
+  callee:
+    any:
+      - matches: fn
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: fn }
+          - has: { field: property, regex: '^(call|apply|bind)$' }
+      - kind: subscript_expression
+        all:
+          - has: { field: object, matches: fn }
+          - has: { field: index, matches: method-string }
+      - kind: parenthesized_expression
+        has: { matches: callee }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -341,38 +368,8 @@ rule:
     - regex: Function
     - any:
         - kind: new_expression
-          has:
-            field: constructor
-            kind: identifier
-            pattern: $G
+          has: { field: constructor, matches: fn }
         - kind: call_expression
-          has:
-            field: function
-            kind: identifier
-            pattern: $G
-        - kind: call_expression
-          has:
-            field: function
-            kind: member_expression
-            all:
-              - has:
-                  field: object
-                  kind: identifier
-                  pattern: $G
-              - has:
-                  field: property
-                  regex: ^(call|apply|bind)$
-        - kind: call_expression
-          has:
-            field: function
-            kind: subscript_expression
-            all:
-              - has:
-                  field: object
-                  kind: identifier
-                  pattern: $G
-              - has:
-                  field: index
-                  regex: ^(?:'(?:call|apply|bind)'|"(?:call|apply|bind)"|`(?:call|apply|bind)`)$
+          has: { field: function, matches: callee }
     - not:
         matches: shadowed
