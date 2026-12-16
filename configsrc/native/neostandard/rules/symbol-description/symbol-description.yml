@@ -17,4 +17,5 @@ rule:
   kind: call_expression
   all:
     - has: { field: function, matches: symbol }
-    - has: { field: arguments, regex: '^\(\s*\)$' }
+    # No argument: only whitespace and comments between the parentheses.
+    - has: { field: arguments, regex: '^\((\s|/\*[\s\S]*?\*/|//[^\n]*)*\)$' }

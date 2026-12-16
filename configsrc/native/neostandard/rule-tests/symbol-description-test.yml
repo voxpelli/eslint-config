@@ -11,3 +11,5 @@ invalid:
   - "c = Symbol()"
   - "function f () { return Symbol() }"
   - "x = { [Symbol()]: 1 }"
+  - "Symbol(/* c */)"
+  - "Symbol(// x\n)"

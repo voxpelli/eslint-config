@@ -181,3 +181,53 @@
   eslint: 1
   port: 0
   verdict: engine defect
+
+# Found probing the behaviour the parenthesis round changed (2026-12-16); each is a gap the
+# port's note already states.
+- id: no-self-assign
+  code: "[a, b] = [a, b]"
+  eslint: 2
+  port: 1
+  verdict: port misses
+- id: no-self-assign
+  code: "[x, x, x, x, x, x, a] = [y, y, y, y, y, y, a]"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-self-assign
+  code: "({ a } = { a })"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: "n/no-callback-literal"
+  code: "function f (cb) { cb((0, \"x\")) }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-unreachable-loop
+  code: "for (;;) { { { { { { { { return } } } } } } } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+# Two or more parameters passed on with a parenthesized argument: matching them position by
+# position would need one rule per parameter count.
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super((a), b); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(((a)), b); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(a, (b)); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(a, ((b))); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
