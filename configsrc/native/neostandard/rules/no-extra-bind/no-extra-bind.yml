@@ -5,7 +5,7 @@ severity: error
 message: The function binding is unnecessary.
 note: >-
   Reports `.bind(x)` called directly on a function expression or arrow function (any depth of
-  parentheses allowed) when the bind has one non-spread argument. Arrow functions are always reported, as
+  parentheses allowed, also around the `.bind` callee) when the bind has one non-spread argument. Arrow functions are always reported, as
   in ESLint. A function expression is reported only when its body has no `this` belonging to it:
   nested function bodies, including object and class methods, are skipped, nested arrows are not, as in ESLint. Reported at the `bind`
   identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a
@@ -33,12 +33,26 @@ utils:
           - matches: own-this-free
       - kind: parenthesized_expression
         has: { matches: bindable }
+  # The callee `FN.bind`, in parentheses to any depth (`((() => 1).bind)(o)`), as ESTree drops them.
+  bind-access:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: bindable }
+          - has: { field: property, regex: '^bind$', pattern: $BIND }
+      - kind: parenthesized_expression
+        has: { matches: bind-access }
 constraints:
   BIND:
     regex: '^bind$'
   ARG:
     not: { kind: spread_element }
-  FN:
-    matches: bindable
 rule:
-  pattern: $FN.$BIND($ARG)
+  kind: call_expression
+  all:
+    - has: { field: function, matches: bind-access }
+    - has:
+        field: arguments
+        all:
+          - has: { nthChild: 1, pattern: $ARG }
+          - not: { has: { nthChild: 2 } }

@@ -3,14 +3,27 @@ language: JavaScript
 files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Do not access Object.prototype methods directly from the target object.
+note: >-
+  Parentheses are looked through to any depth, around the callee and around a string index.
 url: https://eslint.org/docs/latest/rules/no-prototype-builtins
 metadata: { eslint: no-prototype-builtins }
-rule:
-  kind: call_expression
-  has:
-    field: function
+utils:
+  # A quoted property name, in parentheses to any depth (`foo[('hasOwnProperty')]`), as ESTree drops them.
+  builtin-name:
+    any:
+      - kind: string
+        regex: '^.(hasOwnProperty|isPrototypeOf|propertyIsEnumerable).$'
+      - kind: parenthesized_expression
+        has: { matches: builtin-name }
+  # The callee, in parentheses to any depth (`(foo.hasOwnProperty)('bar')`).
+  builtin-access:
     any:
       - kind: member_expression
         has: { field: property, regex: '^(hasOwnProperty|isPrototypeOf|propertyIsEnumerable)$' }
       - kind: subscript_expression
-        has: { field: index, kind: string, regex: '^.(hasOwnProperty|isPrototypeOf|propertyIsEnumerable).$' }
+        has: { field: index, matches: builtin-name }
+      - kind: parenthesized_expression
+        has: { matches: builtin-access }
+rule:
+  kind: call_expression
+  has: { field: function, matches: builtin-access }

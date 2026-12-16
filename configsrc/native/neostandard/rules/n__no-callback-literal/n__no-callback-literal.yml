@@ -6,14 +6,21 @@ message: Unexpected literal in error position of callback.
 note: >-
   Reports a call of an identifier named callback or cb whose first argument cannot be an
   error object, following ESLint's couldBeError: string, number, boolean, regex, template,
-  array and object literals (also in one level of parentheses, of an assignment's right side,
-  or of both sides of a logical or conditional expression). Not reported for null, undefined,
+  array and object literals (also in parentheses, as an assignment's right side, or as both sides of a logical or
+  conditional expression, recursively; parentheses are looked through to any depth, also around the callee). Not reported for null, undefined,
   identifiers, calls, member access, new, await, unary, binary and function arguments, which
-  may be errors. Reported on the call expression. Approximate: the nested checks go one level
-  deep instead of recursing, and the sequence-expression case is not matched.
+  may be errors. Reported on the call expression. Approximate: the sequence-expression case is not matched.
 url: https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/no-callback-literal.md
 metadata: { eslint: n/no-callback-literal }
 utils:
+  # The callee, in parentheses to any depth (`(cb)('x')`), as ESTree drops them.
+  callee:
+    any:
+      - kind: identifier
+        regex: '^(callback|cb)$'
+      - kind: parenthesized_expression
+        has: { matches: callee }
+  # ESLint's negated couldBeError, recursive; parentheses are transparent at every level.
   non-error:
     any:
       - kind: string
@@ -24,26 +31,25 @@ utils:
       - kind: template_string
       - kind: array
       - kind: object
+      - kind: parenthesized_expression
+        has: { matches: non-error }
+      - kind: assignment_expression
+        has: { field: right, matches: non-error }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(\|\||&&|\?\?)$' }
+          - has: { field: left, matches: non-error }
+          - has: { field: right, matches: non-error }
+      - kind: ternary_expression
+        all:
+          - has: { field: consequence, matches: non-error }
+          - has: { field: alternative, matches: non-error }
 rule:
   kind: call_expression
   all:
-    - has: { field: function, regex: '^(callback|cb)$' }
+    - has: { field: function, matches: callee }
     - has:
         field: arguments
         has:
           nthChild: 1
-          any:
-            - matches: non-error
-            - kind: parenthesized_expression
-              has: { matches: non-error }
-            - kind: assignment_expression
-              has: { field: right, matches: non-error }
-            - kind: binary_expression
-              all:
-                - has: { field: operator, regex: '^(\|\||&&|\?\?)$' }
-                - has: { field: left, matches: non-error }
-                - has: { field: right, matches: non-error }
-            - kind: ternary_expression
-              all:
-                - has: { field: consequence, matches: non-error }
-                - has: { field: alternative, matches: non-error }
+          matches: non-error

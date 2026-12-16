@@ -10,7 +10,7 @@ note: >-
   separately), and a property-descriptor object (second argument of Object.defineProperty or
   Reflect.defineProperty, the third argument (index 2), or a value of the map passed to
   Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Accessor keys are compared
-  by name, so 'a', "a" and a pair (a key with an escape in it is compared as written). Gaps: computed keys and string-literal descriptor keys
+  by name, so 'a', "a" and a pair (a key with an escape in it is compared as written). Parentheses are looked through to any depth (around the callee, its object, and the descriptor). Gaps: computed keys and string-literal descriptor keys
   are only partly handled; the descriptor check is limited to the documented call shapes.
 url: https://eslint.org/docs/latest/rules/accessor-pairs
 metadata: { eslint: accessor-pairs }
@@ -31,6 +31,49 @@ utils:
         regex: '^get$'
       - kind: method_definition
         regex: '^get\s*\('
+  # `Object` or `Reflect`, in parentheses to any depth, as ESTree drops them.
+  descriptor-host:
+    any:
+      - kind: identifier
+        regex: '^(Object|Reflect)$'
+      - kind: parenthesized_expression
+        has: { matches: descriptor-host }
+  object-host:
+    any:
+      - kind: identifier
+        regex: '^Object$'
+      - kind: parenthesized_expression
+        has: { matches: object-host }
+  # The callee `Object.defineProperty` / `Reflect.defineProperty`, in parentheses to any depth.
+  define-callee:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: descriptor-host }
+          - has: { field: property, regex: '^defineProperty$' }
+      - kind: parenthesized_expression
+        has: { matches: define-callee }
+  # The callee `Object.create` / `Object.defineProperties`, in parentheses to any depth.
+  map-callee:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: object-host }
+          - has: { field: property, regex: '^(create|defineProperties)$' }
+      - kind: parenthesized_expression
+        has: { matches: map-callee }
+  # The node is the second argument of Object.create / Object.defineProperties, possibly in parentheses.
+  map-argument:
+    any:
+      - all:
+          - nthChild: 2
+          - inside:
+              kind: arguments
+              inside:
+                kind: call_expression
+                has: { field: function, matches: map-callee }
+      - inside: { kind: parenthesized_expression, matches: map-argument }
+  # The node is a property descriptor position, possibly in parentheses.
   descriptor-argument:
     any:
       - all:
@@ -39,17 +82,13 @@ utils:
               kind: arguments
               inside:
                 kind: call_expression
-                has: { field: function, regex: '^(Object|Reflect)\.defineProperty$' }
+                has: { field: function, matches: define-callee }
       - inside:
           kind: pair
           inside:
             kind: object
-            nthChild: 2
-            inside:
-              kind: arguments
-              inside:
-                kind: call_expression
-                has: { field: function, regex: '^Object\.(create|defineProperties)$' }
+            matches: map-argument
+      - inside: { kind: parenthesized_expression, matches: descriptor-argument }
 rule:
   any:
     - all:

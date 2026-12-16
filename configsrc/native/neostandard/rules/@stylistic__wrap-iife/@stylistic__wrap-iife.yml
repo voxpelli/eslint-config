@@ -11,12 +11,31 @@ note: >-
   head of if/while/switch/do-while, or as the only argument of a call (ESLint's isParenthesised
   only looks at the tokens before and after, so `f(function () {}())` counts as wrapped). The
   function expression being the parenthesized callee, `(function () {})()`, is a different
-  tree shape and not matched. Gap: a template literal subscript such as `` function () {}[`call`]() ``.
+  tree shape and not matched. Parentheses around the callee member or its string index are looked through to any depth. Gap: a template literal subscript such as `` function () {}[`call`]() ``.
 url: https://eslint.org/docs/latest/rules/wrap-iife
 metadata: { eslint: '@stylistic/wrap-iife', corpus: formatted }
 utils:
   func:
     any: [{ kind: function_expression }, { kind: generator_function }]
+  call-name:
+    any:
+      - kind: string
+        regex: '^[''"](?:call|apply)[''"]$'
+      - kind: parenthesized_expression
+        has: { matches: call-name }
+  # `function () {}.call` and the like, itself in parentheses to any depth (`(function () {}.call)(this)`).
+  proto-method:
+    any:
+      - all:
+          - kind: member_expression
+          - has: { field: object, matches: func }
+          - has: { field: property, regex: '^(?:call|apply)$' }
+      - all:
+          - kind: subscript_expression
+          - has: { field: object, matches: func }
+          - has: { field: index, matches: call-name }
+      - kind: parenthesized_expression
+        has: { matches: proto-method }
 rule:
   kind: call_expression
   all:
@@ -24,14 +43,7 @@ rule:
         field: function
         any:
           - matches: func
-          - all:
-              - kind: member_expression
-              - has: { field: object, matches: func }
-              - has: { field: property, regex: '^(?:call|apply)$' }
-          - all:
-              - kind: subscript_expression
-              - has: { field: object, matches: func }
-              - has: { field: index, kind: string, regex: '^[''"](?:call|apply)[''"]$' }
+          - matches: proto-method
     - not:
         inside: { kind: parenthesized_expression }
     - not:

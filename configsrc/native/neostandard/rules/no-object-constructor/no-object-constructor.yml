@@ -4,10 +4,18 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The object literal notation {} is preferable.
 note: >-
-  A locally bound Object is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
+  Parentheses around the callee are looked through to any depth. A locally bound Object is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
 url: https://eslint.org/docs/latest/rules/no-object-constructor
 metadata: { eslint: no-object-constructor }
 utils:
+  # The constructor, in parentheses to any depth (`new (Array)()`), as ESTree drops them.
+  ctor:
+    any:
+      - kind: identifier
+        regex: '^Object$'
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: ctor }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -334,11 +342,11 @@ rule:
   any:
     - kind: new_expression
       all:
-        - has: { field: constructor, kind: identifier, regex: '^Object$', pattern: $G }
+        - has: { field: constructor, matches: ctor }
         - matches: no-arguments
         - not: { matches: shadowed }
     - kind: call_expression
       all:
-        - has: { field: function, kind: identifier, regex: '^Object$', pattern: $G }
+        - has: { field: function, matches: ctor }
         - matches: no-arguments
         - not: { matches: shadowed }

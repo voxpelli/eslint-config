@@ -4,6 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Unexpected control character(s) in regular expression.
 note: >-
+  Parentheses around the RegExp callee or its first argument are looked through to any depth.
   Mirrors ESLint's collector. Reported: a raw control character (0x00-0x1f) in the pattern,
   a \x0N / \x1N escape, a \u00NN escape with NN <= 1f, and a \u{N} escape with value <= 1f
   (escaped backslashes are skipped). Not reported, as in ESLint: \t, \n and the other
@@ -15,6 +16,21 @@ note: >-
   the u/v flag semantics of \u{...}, which are matched regardless of flags.
 url: https://eslint.org/docs/latest/rules/no-control-regex
 metadata: { eslint: no-control-regex }
+utils:
+  # `RegExp`, in parentheses to any depth (`(RegExp)("\x1f")`), as ESTree drops them.
+  regexp-name:
+    any:
+      - kind: identifier
+        regex: '^RegExp$'
+      - kind: parenthesized_expression
+        has: { matches: regexp-name }
+  # The first argument, a string holding a control escape, in parentheses to any depth.
+  control-string:
+    any:
+      - kind: string
+        regex: '(?:^|[^\\])(?:(?:\\\\)*\\(?:[tnrvf0]|x[01][0-9a-fA-F]|u00[01][0-9a-fA-F])|\\\\(?:x[01][0-9a-fA-F]|u00[01][0-9a-fA-F]))|[\x00-\x1f]'
+      - kind: parenthesized_expression
+        has: { matches: control-string }
 rule:
   any:
     - kind: regex
@@ -30,19 +46,17 @@ rule:
             regex: '(?:^|[^\\])(?:\\\\)*\\u\{0*1?[0-9a-fA-F]\}'
     - all:
         - kind: call_expression
-        - has: { field: function, regex: '^RegExp$' }
+        - has: { field: function, matches: regexp-name }
         - has:
             field: arguments
             has:
               nthChild: 1
-              kind: string
-              regex: '(?:^|[^\\])(?:(?:\\\\)*\\(?:[tnrvf0]|x[01][0-9a-fA-F]|u00[01][0-9a-fA-F])|\\\\(?:x[01][0-9a-fA-F]|u00[01][0-9a-fA-F]))|[\x00-\x1f]'
+              matches: control-string
     - all:
         - kind: new_expression
-        - has: { field: constructor, regex: '^RegExp$' }
+        - has: { field: constructor, matches: regexp-name }
         - has:
             field: arguments
             has:
               nthChild: 1
-              kind: string
-              regex: '(?:^|[^\\])(?:(?:\\\\)*\\(?:[tnrvf0]|x[01][0-9a-fA-F]|u00[01][0-9a-fA-F])|\\\\(?:x[01][0-9a-fA-F]|u00[01][0-9a-fA-F]))|[\x00-\x1f]'
+              matches: control-string

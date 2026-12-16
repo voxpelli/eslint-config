@@ -6,22 +6,104 @@ message: Unnecessary '.call()' or '.apply()'.
 note: >-
   Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object
   (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined.
-  Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually
+  Reported at the call start, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them (around the callee, its object and the this argument; a parenthesized this argument equals the same expression without parentheses). A callee whose object is a subscript expression is treated as a member expression, as in ESLint. Gaps: null and undefined are matched textually
   (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality
   is textual, not token-based.
 url: https://eslint.org/docs/latest/rules/no-useless-call
 metadata: { eslint: no-useless-call }
-constraints:
-  F:
-    not: { kind: member_expression }
+utils:
+  # The expression, outside parentheses; the metavariable $A binds the unparenthesized text.
+  unparen-a:
+    any:
+      - all:
+          - pattern: $A
+          - not: { kind: parenthesized_expression }
+      - kind: parenthesized_expression
+        has: { matches: unparen-a }
+  # `X.b` or `X['b']` with X the expression bound to $A, in parentheses to any depth.
+  member-a:
+    any:
+      - any:
+          - kind: member_expression
+          - kind: subscript_expression
+        has: { field: object, matches: unparen-a }
+      - kind: parenthesized_expression
+        has: { matches: member-a }
+  # An object that is not a member expression, in parentheses to any depth.
+  plain:
+    any:
+      - not:
+          any:
+            - kind: member_expression
+            - kind: subscript_expression
+            - kind: parenthesized_expression
+      - kind: parenthesized_expression
+        has: { matches: plain }
+  nullish:
+    any:
+      - kind: 'null'
+      - kind: undefined
+      - kind: parenthesized_expression
+        has: { matches: nullish }
+  array-arg:
+    any:
+      - kind: array
+      - kind: parenthesized_expression
+        has: { matches: array-arg }
+  call-of-member:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: property, regex: '^call$' }
+          - has: { field: object, matches: member-a }
+      - kind: parenthesized_expression
+        has: { matches: call-of-member }
+  apply-of-member:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: property, regex: '^apply$' }
+          - has: { field: object, matches: member-a }
+      - kind: parenthesized_expression
+        has: { matches: apply-of-member }
+  call-of-plain:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: property, regex: '^call$' }
+          - has: { field: object, matches: plain }
+      - kind: parenthesized_expression
+        has: { matches: call-of-plain }
+  apply-of-plain:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: property, regex: '^apply$' }
+          - has: { field: object, matches: plain }
+      - kind: parenthesized_expression
+        has: { matches: apply-of-plain }
 rule:
+  kind: call_expression
   any:
-    - pattern: '$A.$B.call($A, $$$R)'
-    - pattern: '$A.$B.call($A)'
-    - pattern: '$A.$B.apply($A, [$$$E])'
-    - pattern: '$F.call(null, $$$R)'
-    - pattern: '$F.call(null)'
-    - pattern: '$F.call(undefined)'
-    - pattern: '$F.call(undefined, $$$R)'
-    - pattern: '$F.apply(null, [$$$E])'
-    - pattern: '$F.apply(undefined, [$$$E])'
+    - all:
+        - has: { field: function, matches: call-of-member }
+        - has: { field: arguments, has: { nthChild: 1, matches: unparen-a } }
+    - all:
+        - has: { field: function, matches: apply-of-member }
+        - has:
+            field: arguments
+            all:
+              - has: { nthChild: 1, matches: unparen-a }
+              - has: { nthChild: 2, matches: array-arg }
+              - not: { has: { nthChild: 3 } }
+    - all:
+        - has: { field: function, matches: call-of-plain }
+        - has: { field: arguments, has: { nthChild: 1, matches: nullish } }
+    - all:
+        - has: { field: function, matches: apply-of-plain }
+        - has:
+            field: arguments
+            all:
+              - has: { nthChild: 1, matches: nullish }
+              - has: { nthChild: 2, matches: array-arg }
+              - not: { has: { nthChild: 3 } }

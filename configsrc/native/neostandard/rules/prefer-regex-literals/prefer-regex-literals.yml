@@ -4,11 +4,20 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Use a regular expression literal instead of the RegExp constructor.
 note: >-
+  Parentheses are looked through to any depth (callee, constructor and arguments).
   Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping
   (new RegExp(/x/)) is ported too. A locally bound RegExp is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
 url: https://eslint.org/docs/latest/rules/prefer-regex-literals
 metadata: { eslint: prefer-regex-literals }
 utils:
+  # The constructor, in parentheses to any depth (`new (RegExp)('a')`), as ESTree drops them.
+  ctor:
+    any:
+      - kind: identifier
+        regex: '^RegExp$'
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: ctor }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -334,20 +343,27 @@ utils:
       - kind: string
       - kind: template_string
         not: { has: { kind: template_substitution, stopBy: end } }
+      - kind: parenthesized_expression
+        has: { matches: static-string }
+  static-regex:
+    any:
+      - kind: regex
+      - kind: parenthesized_expression
+        has: { matches: static-regex }
   static-args:
     all:
-      - has: { nthChild: 1, any: [{ matches: static-string }, { kind: regex }] }
+      - has: { nthChild: 1, any: [{ matches: static-string }, { matches: static-regex }] }
       - not: { has: { nthChild: 2, not: { matches: static-string } } }
       - not: { has: { nthChild: 3 } }
 rule:
   any:
     - kind: new_expression
       all:
-        - has: { field: constructor, kind: identifier, regex: '^RegExp$', pattern: $G }
+        - has: { field: constructor, matches: ctor }
         - has: { field: arguments, matches: static-args }
         - not: { matches: shadowed }
     - kind: call_expression
       all:
-        - has: { field: function, kind: identifier, regex: '^RegExp$', pattern: $G }
+        - has: { field: function, matches: ctor }
         - has: { field: arguments, matches: static-args }
         - not: { matches: shadowed }

@@ -4,10 +4,18 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: The array literal notation [] is preferable.
 note: >-
-  A locally bound Array is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
+  Parentheses around the callee are looked through to any depth. A locally bound Array is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments.
 url: https://eslint.org/docs/latest/rules/no-array-constructor
 metadata: { eslint: no-array-constructor }
 utils:
+  # The constructor, in parentheses to any depth (`new (Array)()`), as ESTree drops them.
+  ctor:
+    any:
+      - kind: identifier
+        regex: '^Array$'
+        pattern: $G
+      - kind: parenthesized_expression
+        has: { matches: ctor }
   # shadow-guard: begin $G
   shadowed:
     inside:
@@ -338,11 +346,11 @@ rule:
   any:
     - kind: new_expression
       all:
-        - has: { field: constructor, kind: identifier, regex: '^Array$', pattern: $G }
+        - has: { field: constructor, matches: ctor }
         - matches: not-length-form
         - not: { matches: shadowed }
     - kind: call_expression
       all:
-        - has: { field: function, kind: identifier, regex: '^Array$', pattern: $G }
+        - has: { field: function, matches: ctor }
         - matches: not-length-form
         - not: { matches: shadowed }
