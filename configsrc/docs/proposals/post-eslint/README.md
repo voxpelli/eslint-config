@@ -21,9 +21,11 @@ Moving fully past ESLint needs three things this setup does not have yet:
 1. **A semantic engine** for scope, control flow and regular expressions, with a large existing
    rule set. On paper, oxlint is the only candidate that covers most of the residual. It is not
    measured here.
-2. **A platform**, not just rules: suppression comments, autofix, one runner and reporter, editor
+2. **A platform**, not just rules: autofix, one runner and reporter, editor
    integration, every file kind, and a way for consumers to adjust options. All of these exist in
-   ESLint today, and each one this setup lacks is a regression for its users.
+   ESLint today, and each one this setup lacks is a regression for its users. Suppression comments
+   are not one of them: a consumer moves each comment to the new owner's own form, and both
+   engines point at the comments to move (measured, below).
 3. **ESLint as a permanent oracle for maintainers**, even after consumers stop running it. The
    whole method rests on comparing with ESLint, and on a corpus that decides what "exact" means.
 
@@ -128,7 +130,7 @@ that could change the direction of the native work, so measuring it is the first
 
 | Gap | Evidence | Why it matters |
 |---|---|---|
-| **Suppression comments** | measured: `configsrc/src/core/paths.js` line 7 has `// eslint-disable-next-line no-control-regex`. That rule moved to ast-grep, which reports line 8 as an error, because ast-grep reads only its own `ast-grep-ignore: <rule-id>` comments (read in its source, `crates/config/src/combined.rs`, which also reports unused ones). The differential ignores inline disables by design, so it never showed this | Every consumer with an `eslint-disable` for a moved rule gets new errors on upgrade |
+| **Suppression comments: a migration step, not a gap** | measured on a two-line fixture: `// eslint-disable-next-line no-control-regex` no longer suppresses the ast-grep port, and `// ast-grep-ignore: no-control-regex` does. The residual ESLint of both neostandard and voxpelli reports the old comment as an unused directive (a warning by default, an error with `--report-unused-disable-directives-severity error`), and ast-grep reports unused `ast-grep-ignore` comments (read in `crates/config/src/combined.rs`). `configsrc/src/core/paths.js` line 7 is a real instance | A consumer upgrading sees a new finding and a warning naming the comment to move. Translating `eslint-disable` comments is not needed; the move is the consumer's, as for any engine change |
 | **Autofix** | measured: 25 of the 89 rules moved to ast-grep are autofixable in ESLint and 13 have suggestions; none of the 92 port files has a `fix:`. 11 of the 25 are `@stylistic` rules that check what dprint leaves behind, so formatting does not fix their findings either (738 `spaced-comment`, 288 `quotes` on formatted code); 14 are core rules (`eqeqeq`, `no-var`, `object-shorthand`, `yoda`, `one-var`, …) | `--fix` stops fixing all 25 |
 | **One runner and one report** | measured earlier: ast-grep's default report reprints the source line per finding (UPSTREAM.md U11) | Consumers would run four tools and read four formats (STATUS proposal) |
 | **File kinds** | measured: no rule moved for `.jsx`, `.ts`, `.tsx`, `.mts`, `.cts`, `package.json` or mocha's test globs | The preset lints all of them today |
@@ -142,8 +144,9 @@ that could change the direction of the native work, so measuring it is the first
 
 ### Adversarial: what breaks first
 
-- A consumer upgrades and gets errors on lines their `eslint-disable` comments covered. Measured
-  in this repository's own code.
+- A consumer upgrades and gets errors on lines their `eslint-disable` comments covered, until they
+  move each comment to `ast-grep-ignore`. The residual ESLint names each one as unused, but only
+  as a warning by default, so a consumer who ignores warnings learns of it from the new errors.
 - `--fix` in CI or a pre-commit hook silently does less.
 - A port is exact on our corpus but not on a consumer's code. Fixtures found 15 such ports in the
   last two rounds; the real corpus showed none of them.
@@ -162,7 +165,8 @@ that could change the direction of the native work, so measuring it is the first
   a real corpus and the upstream rule tests.
 - ESLint is a dev dependency of the distribution's maintainers only, run in their CI to keep the
   evidence fresh, never installed by consumers.
-- Suppression comments keep working, whichever engine owns the rule.
+- Each suppression is written in the owning engine's own form, and stale ones are reported by
+  whichever engine no longer needs them.
 
 ### Opportunistic: cheap moves with large effect
 
@@ -172,9 +176,9 @@ that could change the direction of the native work, so measuring it is the first
 - **Use upstream rule tests as fixtures.** ESLint's and each plugin's `RuleTester` cases state
   valid and invalid code per rule. Running them through every engine gives a corpus that already
   contains the edge cases we found one by one.
-- **Translate suppressions.** For moved rules, a generated ast-grep rule (or the runner) can read
-  `eslint-disable-next-line <id>` and drop the matching finding. Or report the comment as stale,
-  as ESLint's `reportUnusedDisableDirectives` does.
+- **Document the suppression move** in the distribution's upgrade notes: which rule ids moved,
+  and that `// eslint-disable-next-line <id>` becomes `// ast-grep-ignore: <id>`. No translation
+  layer: ESLint and ast-grep already report the stale comments.
 - **Add `fix:` to the 14 fixable core ports** whose ESLint fix is a plain rewrite (`no-var`,
   `yoda`, `object-shorthand`), and measure the fixed output against ESLint's. The 11 `@stylistic`
   ones need fixes too, since dprint leaves their findings in place.
@@ -189,8 +193,6 @@ that could change the direction of the native work, so measuring it is the first
   differential, not a rewrite.
 - **Evidence as a published artefact.** The distribution ships its ledger and evidence, so a
   consumer can see why a rule left ESLint and on what corpus.
-- **One suppression vocabulary.** A ConfigSrc-level ignore comment, translated to each engine's,
-  with stale-suppression reporting across all of them.
 - **Policy rules next to style rules.** polint (or oxlint's plugins) for what only one repository
   knows, wired through the same `.config-src`, so local policy sits beside the shared preset.
 
@@ -204,9 +206,10 @@ Each item is a requirement, with what would show it is met.
 2. **Exactness:** each owner agrees with ESLint on fixtures, the real corpus and the upstream
    `RuleTester` cases, per (file, line). *Met when* the evidence for every owned rule includes all
    three, and the differential runs them.
-3. **Suppressions:** an `eslint-disable` comment for a moved rule still suppresses that rule's
-   findings, or is reported as needing a change. *Met when* a fixture of disable comments, one per
-   moved rule, produces the same findings as under ESLint.
+3. **Suppressions:** every owner has its own suppression comment and reports stale ones, and an
+   `eslint-disable` comment left for a moved rule is reported. No translation between engines.
+   *Met when* a fixture with both comment forms for every moved rule shows the new form suppressing
+   and the old form reported as unused.
 4. **Fixes:** every ESLint autofix of a moved rule has an equivalent in its owner, or the ledger
    records that it is dropped. *Met when* `--fix` output matches ESLint's on the corpus, rule by
    rule.
@@ -229,8 +232,8 @@ Each item is a requirement, with what would show it is met.
 
 1. **Measure oxlint** on the 26 neostandard residual rules and the 72 overlapping ports with the
    differential (needs approval to install it). This decides whether the port work continues.
-2. **Fix the suppression gap** before anything ships: a fixture of disable comments, then a
-   translation or a stale-comment report.
+2. **Suppressions as migration:** a fixture with both comment forms for every moved rule (one is
+   measured), and the upgrade notes listing the comments to move.
 3. **Import upstream `RuleTester` cases** as fixtures for the rules already owned.
 4. **Add fixes** to the 25 fixable ports, measured against ESLint's output.
 5. Keep **polint** in view for repository policy, not for the preset.
