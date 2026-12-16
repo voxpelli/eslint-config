@@ -49,7 +49,7 @@ export const MAPPING = {
   'no-obj-calls': { codes: [2349, 2351], messageFilter: /\b(?:Math|JSON|Reflect|Atomics|Intl)\b/, note: 'TS2349 not callable, TS2351 not constructable, restricted to the global non-callable objects' },
   'no-redeclare': { codes: [2451, 2300], note: 'TS2451 cannot redeclare block-scoped variable; TypeScript allows var redeclaration' },
   'no-this-before-super': { codes: [17_009, 17_011], note: 'TS17009 this before super, TS17011 super property before super' },
-  'no-undef': { codes: [2304, 2552, 2580, 2582, 2583, 2584, 2591, 2662], note: 'TS2304 cannot find name, and its "did you mean / install types" variants' },
+  'no-undef': { codes: [2304, 2552, 2580, 2581, 2582, 2583, 2584, 2591, 2592, 2593, 2662], note: 'TS2304 cannot find name, and its "did you mean / install types" variants' },
   'no-unreachable': { codes: [7027], compilerOptions: { allowUnreachableCode: false }, note: 'TS7027 unreachable code (allowUnreachableCode: false)' },
   'no-unused-vars': { codes: [6133, 6196, 6198, 6199, 6205], compilerOptions: { noUnusedLocals: true }, note: 'noUnusedLocals; neostandard sets args: none, so noUnusedParameters stays off' },
   'no-use-before-define': { codes: [2448, 2449, 2450], note: 'TS2448/2449/2450 used before declaration (block-scoped, class, enum)' },
@@ -81,10 +81,11 @@ const neutralizeSuppressions = (/** @type {string} */ text) => text.replaceAll(/
  * @param {string[]} files
  * @param {typeof MAPPING} [mapping]
  * @param {{ diagnostics: number, mapped: number }} [stats] counts every diagnostic in the corpus files, and those with a mapped code
+ * @param {{ options?: ts.CompilerOptions, roots?: string[] }} [setup] option overrides, and extra root files (such as a globals declaration)
  * @returns {Promise<Map<string, Map<string, number>>>} rule -> "file:line" -> count
  */
-export async function runTsc (files, mapping = MAPPING, stats) {
-  const options = { ...BASE_OPTIONS };
+export async function runTsc (files, mapping = MAPPING, stats, setup = {}) {
+  const options = { ...BASE_OPTIONS, ...setup.options };
   for (const { compilerOptions } of Object.values(mapping)) Object.assign(options, compilerOptions);
   /** @type {Map<number, string[]>} */
   const byCode = new Map();
@@ -103,7 +104,7 @@ export async function runTsc (files, mapping = MAPPING, stats) {
   };
   for (let index = 0; index < files.length; index += 400) {
     const chunk = files.slice(index, index + 400);
-    const program = ts.createProgram(chunk, options, host);
+    const program = ts.createProgram([...chunk, ...(setup.roots ?? [])], options, host);
     for (const file of chunk) {
       const source = program.getSourceFile(file);
       if (!source) continue;
