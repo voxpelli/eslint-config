@@ -81,7 +81,7 @@ const parseJs = (code, sourceType) => {
       plugins: { sweep: { rules: { ast: { create: (context) => { ast = context.sourceCode.ast; return {}; } } } } },
       rules: { 'sweep/ast': 'error' },
     });
-    if (ast && !messages.some(message => message.fatal)) return { ast, sourceType: type };
+    if (ast && messages.every(message => !message.fatal)) return { ast, sourceType: type };
   }
 };
 /** @param {unknown} ast */
