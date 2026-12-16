@@ -3,7 +3,7 @@
     {
       "corpus": {
         "excludedUnparsable": 0,
-        "files": 37,
+        "files": 38,
         "name": "fixtures"
       },
       "perRule": {
@@ -165,18 +165,25 @@
           "tscOnlyLines": 0
         },
         "no-undef": {
-          "agree": 377,
-          "eslint": 378,
+          "agree": 379,
+          "eslint": 383,
           "eslintOnly": [
-            "configsrc/native/fixtures/edge-dupe.js:12"
+            "configsrc/native/fixtures/edge-dupe.js:12",
+            "configsrc/native/fixtures/edge-no-undef.js:10",
+            "configsrc/native/fixtures/edge-no-undef.js:5",
+            "configsrc/native/fixtures/edge-no-undef.js:8"
           ],
-          "eslintOnlyLines": 1,
+          "eslintOnlyLines": 4,
           "tscOnly": [
             "configsrc/native/fixtures/batch-e1.js:199",
+            "configsrc/native/fixtures/edge-no-undef.js:11",
+            "configsrc/native/fixtures/edge-no-undef.js:2",
+            "configsrc/native/fixtures/edge-no-undef.js:3",
+            "configsrc/native/fixtures/edge-no-undef.js:4",
             "configsrc/native/fixtures/expressions.js:133",
             "configsrc/native/fixtures/scope.js:27"
           ],
-          "tscOnlyLines": 3
+          "tscOnlyLines": 7
         },
         "no-unreachable": {
           "agree": 13,
@@ -677,6 +684,7 @@
     "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
     "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
     "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-no-undef.js": "sha256:914eef5524086778a87dc2b11e16ba47321ceb18176ba77cc5ec256896d5aec1",
     "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
     "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
     "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",

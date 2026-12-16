@@ -89,10 +89,15 @@ const {
  * Rules the maintainer decided a filtered TypeScript checker may own in neostandard-native, with
  * the checker and its evidence. The checker still has to be exact.
  *
- * @type {Record<string, { checker: string, decided: string, evidence: { corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
+ * @type {Record<string, { checker: string, decided: string, gaps: string, evidence: { corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
  */
 const DECIDED = {
-  'no-undef': { checker: 'neostandard/no-undef.js', decided: '2026-12-16, ADR 0022', evidence: noUndef },
+  'no-undef': {
+    checker: 'neostandard/no-undef.js',
+    decided: '2026-12-16, ADR 0022',
+    evidence: noUndef,
+    gaps: 'Globals a project adds (languageOptions.globals, /* global */ comments) and eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed.',
+  },
 };
 
 // neostandard's setting for each rule in every measured file kind and path pattern it lints.
@@ -160,6 +165,7 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
     if (exactly && !varies) {
       entry.owner = 'tsc';
       entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on fixtures (${corpora[0]?.eslint}) and real corpus (${corpora[1]?.eslint}); maintainer decision ${decision.decided}`;
+      entry.knownGaps = decision.gaps;
     } else {
       entry.candidates.push({ detail: decision.checker, engine: 'tsc', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });
     }

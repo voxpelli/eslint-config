@@ -146,7 +146,7 @@ See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),
 | `no-template-curly-in-string` | ast-grep | neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml: exact on fixtures and real corpus |  |  |
 | `no-this-before-super` | eslint |  |  | tsc: exact |
 | `no-throw-literal` | ast-grep | neostandard/rules/no-throw-literal/no-throw-literal.yml: exact on fixtures and real corpus |  |  |
-| `no-undef` | tsc | neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (378) and real corpus (587); maintainer decision 2026-12-16, ADR 0022 |  | tsc: partial |
+| `no-undef` | tsc | neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (383) and real corpus (587); maintainer decision 2026-12-16, ADR 0022 | Globals a project adds (languageOptions.globals, /* global */ comments) and eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed. | tsc: partial |
 | `no-undef-init` | ast-grep | neostandard/rules/no-undef-init/no-undef-init.yml: exact on fixtures and real corpus | A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix). |  |
 | `no-unexpected-multiline` | eslint |  |  | ast-grep: approximate |
 | `no-unmodified-loop-condition` | eslint |  |  |  |

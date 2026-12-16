@@ -22,6 +22,9 @@ import {
   mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile,
 } from 'node:fs/promises';
 
+import ts from 'typescript';
+
+import { CODES as NO_UNDEF_CODES } from '../neostandard/no-undef.js';
 import { NATIVE_DIR, REPO_ROOT } from './differential.js';
 
 const run = promisify(execFile);
@@ -64,6 +67,11 @@ if (n > 3)
 // undefined names, including a top-level var of another file (ESLint lints each file alone), and
 // nothing ESLint's no-undef accepts: a JSDoc type, a typeof operand, a builtin ESLint declares
 // (hasOwnProperty).
+// TypeScript's own catalogue: every value-name diagnostic, which the checker must all list.
+const NAME_DIAGNOSTICS = Object.values(/** @type {Record<string, { code: number, category: number, message: string }>} */ (Reflect.get(ts, 'Diagnostics')))
+  .filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error && /^(?:Cannot find name '|No value exists in scope|'\{0\}' only refers to a type, but is being used as a value)/.test(diagnostic.message))
+  .map(diagnostic => diagnostic.code);
+
 const BASE_FILES = {
   'other.js': 'var fromOtherFile = 1\n',
   'undef.js': "/** @type {NotAValue} */\nexport const u = typeof gone === 'undefined' && hasOwnProperty.call({}, 'x')\nexport const v = [missing, fromOtherFile]\n",
@@ -185,6 +193,7 @@ try {
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
     ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
+    ['checker: no-undef.js lists every name diagnostic of the installed TypeScript', NAME_DIAGNOSTICS.every(code => NO_UNDEF_CODES.has(code))],
     ['base: the no-undef checker reports the two undefined names only', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef"],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],

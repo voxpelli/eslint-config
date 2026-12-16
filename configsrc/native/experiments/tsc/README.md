@@ -1,7 +1,8 @@
 # Experiment: tsc on neostandard's scope and control-flow rules
 
 **Status:** 🧪 measured 2026-12-16, for [ADR 0021](../../../docs/adr/0021-post-eslint-direction.md) point 2.
-No ledger, evidence file or distribution changes.
+The measurement changed no ledger, evidence file or distribution. Its challenge led to one
+later change: a filtered checker owns `no-undef` in neostandard-native ([ADR 0022](../../../docs/adr/0022-tsc-owns-no-undef.md)).
 
 ## Question
 

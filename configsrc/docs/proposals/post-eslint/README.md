@@ -24,8 +24,9 @@ The next steps at the end follow these decisions.
 ## Summary
 
 The native distributions remove ESLint rule by rule, and only where another engine agrees with
-ESLint exactly (ADR 0010). That works for neostandard: 33 of its 154 rules are left, 16 of them
-needing scope or control-flow analysis, which ast-grep does not have. It does not scale to
+ESLint exactly (ADR 0010). That works for neostandard: 33 of its 154 rules were left (32 since a
+filtered TypeScript checker took `no-undef`, ADR 0022), 16 of them needing scope or control-flow
+analysis, which ast-grep does not have. It does not scale to
 `@voxpelli/eslint-config`: 491 of 615 rules are left, 463 of them from plugins, and 325 from
 eslint-plugin-unicorn alone. Hand-writing ast-grep ports for those is not a plan.
 
@@ -57,7 +58,7 @@ files: those keep the full upstream ESLint config (ADR 0016).
 
 ## What is left, by the analysis it needs
 
-### neostandard's 33 (scouted)
+### neostandard's 33 (scouted, before `no-undef` moved)
 
 | Need | Rules | Count |
 |---|---|---|

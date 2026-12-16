@@ -20,6 +20,8 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U10](#u10-ast-grep-inside-with-field-and-nthchild-cost-time-per-sibling) | ast-grep | `inside` with `field` and `nthChild` each cost time in proportion to the node's siblings, so a rule can turn quadratic on a long array, argument list, file or `switch` | Yes: six shipped ports were (13 to 27 s on one stress file); rewritten, now under 0.2 s | Behaves so in 0.51.4 (latest) | No; performance report or documentation request |
 | [U11](#u11-ast-grep-the-default-report-reprints-the-source-line-per-finding) | ast-grep | The default (rich) report reprints the source line for every finding, so many findings on one long line (minified code) are slow to print | Only through the default reporter; a runner can choose another ([STATUS proposals](STATUS.md#proposals-not-applied)) | Behaves so in 0.51.4 (latest) | No; related open request: ast-grep/ast-grep#2800 (per-rule timing) |
 | [U12](#u12-ast-grep-global-utilities-cannot-see-the-callers-metavariables) | ast-grep | A global utility cannot see the calling rule's metavariables; parameterized utilities (0.42) are the designed answer but are marked experimental | Yes: the shadow guard is copied into each port by `native/tools/shadow-guard.js` | Behaves so in 0.51.4 (latest) | No; by design (ast-grep/ast-grep#1994) |
+| [U13](#u13-typescript-checkjs-ts2300-duplicate-identifier-on-const-x--require-in-sibling-blocks) | TypeScript | TS2300 "duplicate identifier" for `const x = require()` in sibling blocks of a JavaScript file | Yes: TS2300 owns no rule here | Behaves so in 6.0.3 | Possibly microsoft/TypeScript#45223 (not confirmed) |
+| [U14](#u14-typescript-checkjs-selfx--declares-an-otherwise-undeclared-self) | TypeScript | In JavaScript, `self.x = …` makes an undeclared `self` resolve, so no "cannot find name" | Yes: the no-undef checker reports expando-only names | Behaves so in 6.0.3 | None found |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -332,6 +334,42 @@ on 0.51.4, but the release notes mark them experimental ("may change, break, or 
 entirely") and a parameter disables kind-based pruning. This repository therefore copies its
 shadow guard into each port that needs it, from one source, with `native/tools/shadow-guard.js`
 and a `--check` in `npm run check:generated`.
+
+
+## U13: TypeScript (checkJs): TS2300 "duplicate identifier" on `const x = require()` in sibling blocks
+
+**Found:** 2026-12-16, measuring tsc against `no-redeclare` (TypeScript 6.0.3, `checkJs`).
+**Status:** logged here only. Nothing filed.
+
+Two `const binding = require('…')` declarations in separate `try { … }` blocks of one function
+are reported as TS2300 "Duplicate identifier 'binding'". They are block-scoped and do not
+collide in JavaScript. Seen in the generated NAPI-RS loaders of `oxc-parser` and
+`oxc-resolver` (104 lines, once their `@ts-nocheck` is stripped). TypeScript appears to bind a
+`require` call assigned to a `const` as an import alias at module level.
+
+**Existing upstream reports (searched 2026-12-16, read-only):** microsoft/TypeScript#45223,
+"Bogus 'duplicate identifier' when checking JS code", open under the `checkJs` label. Whether it
+is this case was not confirmed.
+
+**Effect here:** TS2300 is not mapped to `no-redeclare` as an owner; it stays a measured
+candidate only.
+
+## U14: TypeScript (checkJs): `self.x = …` declares an otherwise undeclared `self`
+
+**Found:** 2026-12-16, building neostandard-native's `no-undef` checker (ADR 0022).
+**Status:** logged here only. Nothing filed.
+
+In a JavaScript file, with no TypeScript lib loaded and nothing declaring `self`, an assignment
+such as `self.Flatted = …` makes the checker resolve `self` to a symbol whose only declaration is
+that identifier, so `Cannot find name 'self'` is never reported. At runtime it throws a
+ReferenceError where `self` is undefined. It also holds with `moduleDetection: force`. Seen in
+`flatted` and `fast-levenshtein` (6 lines).
+
+**Existing upstream reports (searched 2026-12-16, read-only):** none found. microsoft/TypeScript#32437
+("Not reporting errors of undeclared variables in js file") was a missing `checkJs`, not this.
+
+**Effect here:** `native/neostandard/no-undef.js` reports names whose only declarations are bare
+identifiers (and that the globals file does not declare); fixture `edge-no-undef.js` covers it.
 
 ---
 

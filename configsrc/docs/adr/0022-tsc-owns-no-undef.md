@@ -17,19 +17,23 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
 
 1. **The owner is a filtered checker, not plain tsc.** `native/neostandard/no-undef.js` runs
    the TypeScript checker and reports only what ESLint's `no-undef` means under neostandard:
-   - only "cannot find name" diagnostics and their variants (13 codes, including TS2693 for a
-     type used as a value and TS18004 for a shorthand property), at an identifier;
+   - only "cannot find name" diagnostics and their variants, at an identifier: 19 codes,
+     including TS2693 for a type used as a value and TS18004 for a shorthand property, but not
+     TS2503 and TS2833 ("cannot find namespace"), which plain JavaScript cannot produce. The
+     distribution check fails if the installed TypeScript has a name diagnostic the list lacks;
    - against exactly ESLint's globals: `neostandard/globals.d.ts`, generated from ESLint's
      builtins for neostandard's `ecmaVersion` plus neostandard's `globals`, with no TypeScript
      lib and no `@types` loaded;
-   - each file as its own module, as ESLint lints files one at a time;
-   - not in JSDoc comments, and not the operand of `typeof` (neostandard sets `typeof: false`);
+   - each file as its own module, as ESLint lints files one at a time; the generator fails if
+     neostandard's globals differ between `.js`, `.cjs` and `.mjs` files, since the checker
+     declares one set for all of them;
+   - not in JSDoc comments, and not the operand of `typeof`, also through parentheses (neostandard sets `typeof: false`);
    - plus names whose only "declaration" is a JavaScript expando assignment (`self.x = …`),
      which tsc accepts and which declare nothing at runtime.
 
 2. **It still has to be exact.** `tools/no-undef-evidence.js` runs the shipped checker against
-   ESLint on the differential's corpora (`evidence/no-undef.json`): 378 of 378 findings on the
-   fixtures and 587 of 587 on the real corpus, with no misses and no extras. `tools/ledger.js`
+   ESLint on the differential's corpora (`evidence/no-undef.json`): 383 of 383 findings on the
+   fixtures (38 files, `fixtures/edge-no-undef.js` among them) and 587 of 587 on the real corpus, with no misses and no extras. `tools/ledger.js`
    moves the rule only for a maintainer decision listed in its `DECIDED` table and only while
    the evidence is exact and fresh.
 
