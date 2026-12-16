@@ -6,8 +6,12 @@ valid:
   - "export const eb6 = (() => 1).bind(o, 1)"
   - "export const eb7 = f.bind(o)"
   - "export const p2 = (() => 1).bind()"
+  - "export const p3 = ((function () { return this })).bind(o)"
 invalid:
   - "export const eb1 = (() => 1).bind(o)"
   - "export const eb2 = (function () { return 1 }).bind(o)"
+  - "export const p4 = ((function () { return 1 })).bind(o)"
+  - "export const p5 = (function () { return { m () { return this } } }).bind(o)"
+  - "export const p6 = (function () { return function* () { return this } }).bind(o)"
   - "export const eb4 = (() => this).bind(o)"
   - "export const eb8 = (function () { return function () { return this } }).bind(o)"

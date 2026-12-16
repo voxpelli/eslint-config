@@ -5,6 +5,10 @@ valid:
   - "delete obj.x"
   - "delete obj[k]"
   - "x = delete o.p"
+  - "delete (o.p)"
+  - "delete ((x, y))"
 invalid:
   - "delete x"
+  - "delete (x)"
+  - "delete ((x))"
   - "function f () { var y = 1; delete y }"

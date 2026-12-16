@@ -5,10 +5,14 @@ severity: error
 message: Do not use 'new' for side effects.
 url: https://eslint.org/docs/latest/rules/no-new
 metadata: { eslint: no-new }
-rule:
-  kind: expression_statement
-  has:
+note: >-
+  Parentheses around the `new` are looked through to any depth (`(new Foo());`, `((new Foo()));`), as ESTree drops them.
+utils:
+  new-value:
     any:
       - kind: new_expression
       - kind: parenthesized_expression
-        has: { kind: new_expression }
+        has: { matches: new-value }
+rule:
+  kind: expression_statement
+  has: { matches: new-value }

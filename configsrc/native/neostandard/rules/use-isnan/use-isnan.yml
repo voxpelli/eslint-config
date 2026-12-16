@@ -4,7 +4,8 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Use the isNaN function to compare with NaN.
 note: >-
-  neostandard enables enforceForSwitchCase and enforceForIndexOf.
+  neostandard enables enforceForSwitchCase and enforceForIndexOf. Parentheses around the NaN are looked through
+  to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint.
 url: https://eslint.org/docs/latest/rules/use-isnan
 metadata: { eslint: use-isnan }
 utils:
@@ -12,6 +13,12 @@ utils:
     any:
       - { kind: identifier, regex: '^NaN$' }
       - pattern: Number.NaN
+      - kind: parenthesized_expression
+        has: { matches: nan }
+      - kind: sequence_expression
+        has:
+          nthChild: { position: 1, reverse: true }
+          matches: nan
 rule:
   any:
     - kind: binary_expression

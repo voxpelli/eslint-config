@@ -5,9 +5,21 @@ severity: error
 message: Comparing to itself is potentially pointless.
 url: https://eslint.org/docs/latest/rules/no-self-compare
 metadata: { eslint: no-self-compare }
+note: >-
+  Parentheses around either operand are looked through to any depth (`(x) === x`, `x === (x)`),
+  as ESTree drops them; parentheses inside an operand (`(a).b === a.b`) still count, as ESLint
+  compares tokens.
+utils:
+  operand-A:
+    any:
+      - all:
+          - not: { kind: parenthesized_expression }
+          - pattern: $A
+      - kind: parenthesized_expression
+        has: { matches: operand-A }
 rule:
   kind: binary_expression
   all:
     - has: { field: operator, regex: '^(===|==|!==|!=|>|<|>=|<=)$' }
-    - has: { field: left, pattern: $A }
-    - has: { field: right, pattern: $A }
+    - has: { field: left, matches: operand-A }
+    - has: { field: right, matches: operand-A }

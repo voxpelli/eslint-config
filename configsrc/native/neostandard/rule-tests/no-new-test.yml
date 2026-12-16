@@ -5,7 +5,10 @@ valid:
   - "new Foo().bar()"
   - "function f () { return new Foo() }"
   - "use(new Foo())"
+  - "((new Foo(), 1));"
+  - "(new Foo()).bar();"
 invalid:
   - "new Foo();"
   - "new Foo"
   - "(new Foo());"
+  - "((new Foo()));"
