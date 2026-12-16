@@ -183,15 +183,20 @@ node native/experiments/tsc/challenge.mjs --out native/experiments/tsc/challenge
   - The extras are almost all names in JSDoc types, which ESLint's `no-undef` never reads.
     They share TS2304 with real findings, so owning the rule needs a position filter.
   - The 17 extras in code, all read (the same 17 in both setups):
-    - 12 are css-tree lines calling `hasOwnProperty.call(…)`. neostandard declares
-      `hasOwnProperty` as a global, and these remain with it declared; the cause is not
-      established.
+    - 12 are css-tree lines calling a bare `hasOwnProperty.call(…)`. ESLint's `no-undef` never
+      reports names the global object inherits from `Object.prototype` (`hasOwnProperty`,
+      `toString`, `constructor`; checked with an empty globals list), and they do resolve at
+      runtime. tsc reports them.
     - 4 are `typeof`-guarded test-runner names in ESLint's RuleTester (`it`, `describe`), which
       neostandard exempts with `typeof: false`.
     - 1 is webpack's `__non_webpack_require__`, behind a `typeof` check of another name.
-- **`lib.dom` was not the reason.** Swapping it for neostandard's own globals moved real misses
-  from 19 to 13, and not at all on `var`-free files. All 13 remaining misses were read:
-  6 `self`, 6 in tslib's helpers, 1 other.
+- **`lib.dom` was a small part of the reason.** 10 of the 19 remaining real misses in the
+  original setup are `self`, which `lib.dom` declares and neostandard does not. Swapping
+  `lib.dom` for neostandard's own globals moved misses from 19 to 13, and not at all on
+  `var`-free files. The 13 left: 6 `self` lines that tsc does not report even with no DOM types
+  loaded (cause not established), 6 in tslib's helpers, 1 other.
+  - The swap is not complete: one of the 13 batches of 400 files still loads `lib.dom`, through
+    the `/// <reference lib="dom" />` in highlight.js's type declarations.
 - **`no-redeclare` on `var`-free files:** 1 ESLint finding, which tsc agrees on. tsc adds 110:
   - 104 are `const x = require(…)` in sibling blocks, reported as TS2300 "duplicate identifier".
     They come from generated NAPI-RS loaders (oxc-parser, oxc-resolver) whose `@ts-nocheck` the
@@ -210,10 +215,14 @@ node native/experiments/tsc/challenge.mjs --out native/experiments/tsc/challenge
     2 are not classified.
   - tsc only (5): 2 are calls behind a constant `false` (`if (x && false) a()`); 3 are not
     classified.
+- **The spike's fixtures, three ways.** On its 3 fixture files the scope spike matches ESLint
+  exactly (`no-redeclare` 5 of 5, `no-use-before-define` 10 of 10). tsc matches 1 of 5 and 8 of
+  10.
 - **Little left to test on clean code.** On `var`-free files, `no-redeclare` has 1 ESLint
   finding and `no-use-before-define` and `no-unreachable` have none. This repository's own 116
   files have no findings from either tool for `no-undef`, `no-redeclare`, `no-unreachable` or
-  `no-fallthrough`. So for these rules, "close on clean code" is not established; there is
+  `no-fallthrough`; it type-checks clean under its own `tsconfig.json`, so this corpus has
+  nothing for either to find. So for these rules, "close on clean code" is not established; there is
   little for them to find there.
 
 ### The corrected sentence
@@ -223,12 +232,12 @@ and knows browser globals neostandard doesn't declare". Corrected:
 
 - `var` redeclaration: true, but it differs only on code neostandard already forbids.
 - falls-through comments: true, and tsc also accepts empty clauses ESLint reports.
-- browser globals: wrong. neostandard declares `window` and `document`; the harness chose
-  `lib.dom`, and that choice changed little. The real cause was the missing mapping codes.
+- browser globals: true but small. `self` explains about half of the 19 misses left once the
+  mapping was fixed. The missing mapping codes explained 440 of the 459 first reported.
 
 neostandard's globals are themselves a historical choice: `globals.es2022` and `globals.node`,
 plus `document`, `navigator` and `window`, inherited from `standard`. Two open neostandard issues
-propose changing that: #131 (an opt-out for the Node.js globals, and dropping the three browser
+propose changing that: #131 (an opt-out for the Node.js globals, and removing the three browser
 ones) and #130 (`globals.nodeBuiltin` for ES modules). The aligned setup copies today's list,
 for parity. ROADMAP tracks the choice.
 

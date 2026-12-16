@@ -59,9 +59,9 @@ they change earlier ADRs, and what is still open.
    - **Note (2026-12-16):** tsc challenged ([experiment](../../native/experiments/tsc/README.md#challenge)).
      The `no-undef` mapping lacked three codes. With them, tsc agrees on 497 of 498 findings in
      `var`-free real files. Its extras are names in JSDoc types, which ESLint's rule does not read.
-     The earlier figure above (129 of 587) came from the incomplete mapping. `lib.dom` was not the
-     cause: neostandard already declares `window` and `document`, kept from `standard`
-     (neostandard#131). The working default stands until the maintainer decides; type-checking
+     The earlier figure above (129 of 587) came from the incomplete mapping. `lib.dom` was a small
+     part: it declares `self`, about half of the 19 misses left. neostandard's own `window`,
+     `document` and `navigator` are kept from `standard` (neostandard#131). The working default stands until the maintainer decides; type-checking
      cost and a JSDoc position filter remain the arguments against.
 
 3. **"Close enough, documented" replaces exact agreement as the bar** (supersedes ADR 0010 §2).

@@ -282,3 +282,20 @@ imported but not used for the rule at hand. A sixth scout, on platform gaps, was
 runaway command filled the disk; its questions were measured directly instead (suppressions,
 autofix, file kinds, parse errors); a second, read-only platform scout then answered editor
 integration, caching, option variance, overrides and speed.
+
+## Related open neostandard issues
+
+Read 2026-12-16 from neostandard's open issue list, as context; nothing is filed or commented.
+
+- **Globals:** neostandard#131 (opt out of the Node.js globals; remove `document`, `navigator`
+  and `window`, kept from `standard`) and neostandard#130 (`globals.nodeBuiltin` for ES
+  modules). They decide what `no-undef` means, whichever engine owns it. ROADMAP tracks the
+  choice.
+- **Other engines:** neostandard#77 (Biome), neostandard#221 (an oxlint-based config) and
+  neostandard#264 (`deno lint`). ADR 0021 rules out all-in-one linters as engines here; these
+  issues ask for configs for them, which is a different question.
+- **A command:** neostandard#205 (a neostandard CLI) and neostandard#170 (a GitHub Action). ADR
+  0021's command per distribution is the same shape.
+- **TypeScript:** neostandard#248 (more TypeScript rules) and neostandard#288 (rules for `.d.ts`
+  files), next to ROADMAP's question on how ast-grep ports serve TypeScript.
+- **Why not ESLint alone:** neostandard#368 asks this directly.
