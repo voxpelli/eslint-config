@@ -251,7 +251,7 @@ every rule in ESLint, and the ast-grep ports and dprint do not read it. Candidat
 stricter, partial or approximate are listed, and ESLint keeps those rules. "Exact" means no
 difference on the measured corpora, not equivalence: ${zeroReal} of the ${shippedCount} shipped
 ports have no finding on the real corpus, so their evidence is the fixtures alone, and the rule
-tests have since found ${divergences.length} snippets where a port and ESLint differ
+tests record ${divergences.length} snippets where a port and ESLint differ today, ${divergences.filter(divergence => divergence.verdict === 'accepted improvement').length} of them accepted
 (\`neostandard/rule-divergences.yml\`, listed next to each port). An ast-grep port cannot see
 scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
 which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.

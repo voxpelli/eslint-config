@@ -36,3 +36,7 @@ invalid:
   - "function f (err) { return Promise.reject(this) }"
   - "function f (err) { return Promise.reject(...err) }"
   - "function f (err) { return Promise.reject((1, 2, 'x')) }"
+  # Parentheses around the argument, found by a sweep.
+  - "Promise.reject((1))"
+  - "Promise.reject(((1)))"
+  - "new Promise((_, r) => { r((1)) })"

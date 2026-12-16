@@ -317,7 +317,7 @@
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "neostandard/dprint.json": "sha256:34ae26e44abc4cafec570bb7ecc78cc3530d6f7fecad5a9968d4da01923c0e67",
     "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml": "sha256:b967a963cf6172e4a489f1b677095de39a1ca7dc1e14aad4bbfa7d093f8419ab",
-    "neostandard/rules/@stylistic__block-spacing--switch/@stylistic__block-spacing--switch.yml": "sha256:21de48755c728112ac4d4b72988f7bbe24cd2fe454b19b94818410a85ddd24a6",
+    "neostandard/rules/@stylistic__block-spacing--switch/@stylistic__block-spacing--switch.yml": "sha256:207acec2231076e20f238f56f23fb4fd3914c69c86448f76b2e92c7897d50a5b",
     "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml": "sha256:6ac242047b51358a2526941c21a70845ec7d6d7c66cf305b04eb1d4da52a4f1e",
     "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml": "sha256:5ade8333c33246e3b2bb0fa7e5589b081fce2997bf3a9fd128f976488c6920ce",
     "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml": "sha256:7fce27fb44b44baa4d08b3dbe0334baeb4b7e0f3f3ad5162744b4f51a0cae37f",

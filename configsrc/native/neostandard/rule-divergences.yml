@@ -7,132 +7,265 @@
 # maintainer chose the port's behaviour over ESLint's; it stays here so a change is still caught).
 #
 # None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
-# exact. Grouped by cause.
+# exact. The first 24 entries (2026-12-16) were fixed the same day; these were found by the fixing
+# agents' sweeps. Grouped by cause.
 
-# Parentheses: tree-sitter keeps them as a node, ESTree drops them.
-- id: no-delete-var
-  code: "delete (x)"
+# Parentheses: tree-sitter keeps them as a node, ESTree drops them (sweep of the parentheses fix).
+- id: no-compare-neg-zero
+  code: export const c = x === (-0)
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-new
-  code: "class Foo {}\n((new Foo()))"
+- id: no-compare-neg-zero
+  code: export const c = x === (-(0))
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-extra-bind
-  code: "const o = {}\nexport const p = ((function () { return 1 })).bind(o)"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-self-compare
-  code: "let x = 1\nexport const c = (x) === x"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: use-isnan
-  code: "let x = 1\nexport const c = x === (NaN)"
-  eslint: 1
-  port: 0
-  verdict: port misses
-
-# `self` taken as a global object, which neostandard does not declare.
-- id: no-eval
-  code: "export const x = self.eval('1')"
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-- id: no-implied-eval
-  code: "self.setInterval('f()', 1)"
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-
-# No shadow guard: a local binding of the global's name.
-- id: no-implied-eval
-  code: "const setTimeout = (s) => s\nsetTimeout('f()')"
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-- id: no-object-constructor
-  code: "const Object = Map\nexport const c = new Object()"
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-
-# Destructuring and patterns.
-- id: no-self-assign
-  code: "let a = 1\nlet b = 2\nconst c = 3\n;[a, b] = [a, c]"
+- id: valid-typeof
+  code: export const c = (typeof x) === 'strnig'
   eslint: 1
   port: 0
   verdict: port misses
 - id: no-self-assign
-  code: "let a = 1\n;[a] = [a]"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-useless-rename
-  code: "const o = {}\nexport const { x: x = 1 } = o"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-shadow-restricted-names
-  code: "const x = {}\nexport const { NaN } = x"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-shadow-restricted-names
-  code: "export const f = ({ undefined }) => 1"
-  eslint: 1
-  port: 0
-  verdict: port misses
+  code: 'let a = 1
 
-# One rule each.
-- id: no-eval
-  code: "export const e = eval"
+    a = (a)'
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-useless-constructor
-  code: "export class A { static constructor () {} }"
-  eslint: 0
-  port: 1
-  verdict: port over-reports
-- id: no-useless-constructor
-  code: "export class A { 'constructor' () {} }"
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;(a) = a'
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-useless-computed-key
-  code: "export class K { ['prototype'] = 1 }"
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;[a] = [(a)]'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;({ a } = { a: (a) })'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: yoda
+  code: export const c = (1) === x
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: yoda
+  code: export const c = ("a") == x
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: yoda
+  code: export const c = (1) < x
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: yoda
+  code: export const c = (-1) === x
   eslint: 1
   port: 0
   verdict: port misses
 - id: prefer-promise-reject-errors
-  code: "export function f (err, e) { return Promise.reject(err || e) }"
+  code: (Promise).reject(1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: prefer-promise-reject-errors
+  code: new Promise(((_, r) => { r(1) }))
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: prefer-promise-reject-errors
+  code: new Promise((_, r) => { (r)(1) })
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-throw-literal
+  code: throw (1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-throw-literal
+  code: throw ((("a")))
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-throw-literal
+  code: throw (a, 1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-throw-literal
+  code: 'let a
+
+    throw (a = 1)'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-unneeded-ternary
+  code: 'export const c = x ? (true) : (false)'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-unneeded-ternary
+  code: 'export const c = (x) ? x : y'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-unneeded-ternary
+  code: 'export const c = x ? (x) : y'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new-wrappers
+  code: export const c = new (String)("a")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new-wrappers
+  code: new (Number)(1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new-wrappers
+  code: export const c = new ((Boolean))(1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-call
+  code: f.call((null))
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-call
+  code: (a.b).call(a)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-call
+  code: a.b.call((a))
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-call
+  code: f.apply(undefined, ([]))
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-eval
+  code: (window).eval("1")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-iterator
+  code: export const c = a[("__iterator__")]
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-proto
+  code: export const c = a[("__proto__")]
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-caller
+  code: export function f () { return (arguments).callee }
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-implied-eval
+  code: setTimeout(("a"), 1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-implied-eval
+  code: (setTimeout)("a", 1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-implied-eval
+  code: setTimeout(("a" + "b"), 1)
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new-func
+  code: export const c = new (Function)("a")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-new-func
+  code: export const c = (Function)("a")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-prototype-builtins
+  code: (a.hasOwnProperty)("x")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-prototype-builtins
+  code: a[("hasOwnProperty")]("x")
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: object-shorthand
+  code: 'const a = 1
+
+    export const c = { a: (a) }'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-undef-init
+  code: 'var a = ((undefined))
+
+    export { a }'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: eqeqeq
+  code: export const c = (null) == x
   eslint: 0
   port: 1
   verdict: port over-reports
-- id: no-extra-bind
-  code: "const o = {}\nexport const v = (function () { return { m () { return this } } }).bind(o)"
+- id: eqeqeq
+  code: export const c = x == (null)
+  eslint: 0
+  port: 1
+  verdict: port over-reports
+
+# Found while fixing the first entries.
+- id: no-implied-eval
+  code: window['setTimeout']('f()')
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-regex-spaces
-  code: "export const c = /a\\  b/"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: stylistic__block-spacing--switch
-  code: "switch ((function () { return 1 })) {}"
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: stylistic__block-spacing--switch
-  code: "switch ((function () {})) {}"
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;[a, a] = [a, a]'
   eslint: 2
   port: 1
   verdict: port misses
+- id: no-self-assign
+  code: 'let x = 1, y = 2, b = []
+
+    ;[x, ...b] = [y, ...b]'
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: stylistic__block-spacing--switch
+  code: switch (({}), {}) {}
+  eslint: 2
+  port: 3
+  verdict: port over-reports
 
 # neostandard parses .cjs files as modules (UPSTREAM.md U15); this port follows Node.js, which
 # runs them as scripts, where a function declaration does not make its block necessary. The

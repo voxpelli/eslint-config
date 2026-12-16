@@ -48,7 +48,7 @@
       ],
       "owner": "ast-grep",
       "rule": "@stylistic/block-spacing",
-      "knownGaps": "block-spacing \"always\", checked on dprint output (dprint leaves \"{/* noop */}\" bodies). ESLint reports each side separately, so there are two matches per bad block: the left side (no whitespace between \"{\" and the first token or comment) matches the block's first child, the right side (no whitespace between the last token or comment and \"}\") matches the block. The harness reports both at the end line of the captured node ($A.end): exact for the right side; for the left side it is the \"{\" line only when the first child is on one line. Gaps: a multi-line comment or statement directly after \"{\" without whitespace is reported on its last line instead of the \"{\" line; for a switch whose discriminant contains \"{\" ESLint takes that brace as the opening one. Known divergences (rule-divergences.yml): `switch ((function () { return 1 })) {}` (port misses); `switch ((function () {})) {}` (port misses)."
+      "knownGaps": "block-spacing \"always\", checked on dprint output (dprint leaves \"{/* noop */}\" bodies). ESLint reports each side separately, so there are two matches per bad block: the left side (no whitespace between \"{\" and the first token or comment) matches the block's first child, the right side (no whitespace between the last token or comment and \"}\") matches the block. The harness reports both at the end line of the captured node ($A.end): exact for the right side; for the left side it is the \"{\" line only when the first child is on one line. Gaps: a multi-line comment or statement directly after \"{\" without whitespace is reported on its last line instead of the \"{\" line; for a switch whose discriminant contains \"{\" ESLint takes that brace as the opening one. Known divergences (rule-divergences.yml): `switch (({}), {}) {}` (port over-reports)."
     },
     {
       "candidates": [
@@ -788,7 +788,7 @@
       ],
       "owner": "ast-grep",
       "rule": "eqeqeq",
-      "knownGaps": "neostandard configures eqeqeq \"always\" with { null: \"ignore\" }."
+      "knownGaps": "neostandard configures eqeqeq \"always\" with { null: \"ignore\" }. Known divergences (rule-divergences.yml): `export const c = (null) == x` (port over-reports); `export const c = x == (null)` (port over-reports)."
     },
     {
       "candidates": [],
@@ -881,7 +881,8 @@
       "evidence": "neostandard/rules/no-caller/no-caller.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-caller"
+      "rule": "no-caller",
+      "knownGaps": "Known divergences (rule-divergences.yml): `export function f () { return (arguments).callee }` (port misses)."
     },
     {
       "candidates": [],
@@ -909,7 +910,8 @@
       "evidence": "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-compare-neg-zero"
+      "rule": "no-compare-neg-zero",
+      "knownGaps": "Known divergences (rule-divergences.yml): `export const c = x === (-0)` (port misses); `export const c = x === (-(0))` (port misses)."
     },
     {
       "candidates": [],
@@ -967,7 +969,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-delete-var",
-      "knownGaps": "Known divergences (rule-divergences.yml): `delete (x)` (port misses)."
+      "knownGaps": "Parentheses around the identifier are looked through (`delete (x)`, `delete ((x))`), as ESTree drops them."
     },
     {
       "candidates": [
@@ -1061,7 +1063,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-eval",
-      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). In the member form, a locally bound globalThis, window, global or self is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). Known divergences (rule-divergences.yml): `export const x = self.eval('1')` (port over-reports); `export const e = eval` (port misses)."
+      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). A bare reference to eval (an argument, (0, eval), { eval }, window.eval without a call) is reported too (allowIndirect false), unless a local binding shadows it (the shadow guard, tools/shadow-guard.js; only a sloppy script can bind eval). In the member form, a locally bound globalThis, window or global is skipped, as ESLint does. self is not a global object here: neostandard does not declare it, so ESLint ignores self.eval. Known divergences (rule-divergences.yml): `(window).eval(\"1\")` (port misses)."
     },
     {
       "candidates": [],
@@ -1089,7 +1091,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-extra-bind",
-      "knownGaps": "Reports `.bind(x)` called directly on a function expression or arrow function (parentheses allowed) when the bind has one non-spread argument. Arrow functions are always reported, as in ESLint. A function expression is reported only when its body has no `this` belonging to it: nested function bodies are skipped, nested arrows are not, as in ESLint. Reported at the `bind` identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a `this` in a class field initializer or static block nested in the function is counted for the outer function, which ESLint does not do. Known divergences (rule-divergences.yml): `const o = {} export const p = ((function () { return 1 })).bind(o)` (port misses); `const o = {} export const v = (function () { return { m () { return this } } }).bind(o)` (port misses)."
+      "knownGaps": "Reports `.bind(x)` called directly on a function expression or arrow function (any depth of parentheses allowed) when the bind has one non-spread argument. Arrow functions are always reported, as in ESLint. A function expression is reported only when its body has no `this` belonging to it: nested function bodies, including object and class methods, are skipped, nested arrows are not, as in ESLint. Reported at the `bind` identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a `this` in a class field initializer or static block nested in the function is counted for the outer function, which ESLint does not do."
     },
     {
       "candidates": [],
@@ -1150,7 +1152,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-implied-eval",
-      "knownGaps": "Known divergences (rule-divergences.yml): `self.setInterval('f()', 1)` (port over-reports); `const setTimeout = (s) => s setTimeout('f()')` (port over-reports)."
+      "knownGaps": "A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member such as window['setTimeout']('f()') is not reported. Known divergences (rule-divergences.yml): `setTimeout((\"a\"), 1)` (port misses); `(setTimeout)(\"a\", 1)` (port misses); `setTimeout((\"a\" + \"b\"), 1)` (port misses); `window['setTimeout']('f()')` (port misses)."
     },
     {
       "candidates": [
@@ -1200,7 +1202,8 @@
       "evidence": "neostandard/rules/no-iterator/no-iterator.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-iterator"
+      "rule": "no-iterator",
+      "knownGaps": "Known divergences (rule-divergences.yml): `export const c = a[(\"__iterator__\")]` (port misses)."
     },
     {
       "candidates": [],
@@ -1253,7 +1256,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-new",
-      "knownGaps": "Known divergences (rule-divergences.yml): `class Foo {} ((new Foo()))` (port misses)."
+      "knownGaps": "Parentheses around the `new` are looked through to any depth (`(new Foo());`, `((new Foo()));`), as ESTree drops them."
     },
     {
       "candidates": [],
@@ -1261,7 +1264,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-new-func",
-      "knownGaps": "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard."
+      "knownGaps": "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard. Known divergences (rule-divergences.yml): `export const c = new (Function)(\"a\")` (port misses); `export const c = (Function)(\"a\")` (port misses)."
     },
     {
       "candidates": [],
@@ -1277,7 +1280,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-new-wrappers",
-      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
+      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Known divergences (rule-divergences.yml): `export const c = new (String)(\"a\")` (port misses); `new (Number)(1)` (port misses); `export const c = new ((Boolean))(1)` (port misses)."
     },
     {
       "candidates": [
@@ -1298,7 +1301,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-object-constructor",
-      "knownGaps": "Known divergences (rule-divergences.yml): `const Object = Map export const c = new Object()` (port over-reports)."
+      "knownGaps": "A locally bound Object is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
     },
     {
       "candidates": [],
@@ -1320,14 +1323,16 @@
       "evidence": "neostandard/rules/no-proto/no-proto.yml: exact on fixtures and real corpus",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-proto"
+      "rule": "no-proto",
+      "knownGaps": "Known divergences (rule-divergences.yml): `export const c = a[(\"__proto__\")]` (port misses)."
     },
     {
       "candidates": [],
       "evidence": "neostandard/rules/no-prototype-builtins/no-prototype-builtins.yml: exact on fixtures and real corpus",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-prototype-builtins"
+      "rule": "no-prototype-builtins",
+      "knownGaps": "Known divergences (rule-divergences.yml): `(a.hasOwnProperty)(\"x\")` (port misses); `a[(\"hasOwnProperty\")](\"x\")` (port misses)."
     },
     {
       "candidates": [
@@ -1352,7 +1357,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-regex-spaces",
-      "knownGaps": "Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap. Known divergences (rule-divergences.yml): `export const c = /a\\  b/` (port misses)."
+      "knownGaps": "Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap. Like ESLint, counts an escaped space (`\\ `) as one of the spaces of a run."
     },
     {
       "candidates": [],
@@ -1374,7 +1379,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-self-assign",
-      "knownGaps": "Known divergences (rule-divergences.yml): `let a = 1 let b = 2 const c = 3 ;[a, b] = [a, c]` (port misses); `let a = 1 ;[a] = [a]` (port misses)."
+      "knownGaps": "props: true, as neostandard sets it. Besides `a = a`, reports positional self-assignment in array destructuring (`[a, b] = [a, c]`), for the first six positions, once per assignment (ESLint reports once per self-assigned element). Gaps: nested patterns, object patterns and rest or spread elements other than a lone `[...a] = [...a]` are not followed, and an array with a spread element before the self-assigned position is skipped. Known divergences (rule-divergences.yml): `let a = 1 a = (a)` (port misses); `let a = 1 ;(a) = a` (port misses); `let a = 1 ;[a] = [(a)]` (port misses); `let a = 1 ;({ a } = { a: (a) })` (port misses); `let a = 1 ;[a, a] = [a, a]` (port misses); `let x = 1, y = 2, b = [] ;[x, ...b] = [y, ...b]` (port misses)."
     },
     {
       "candidates": [],
@@ -1382,7 +1387,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-self-compare",
-      "knownGaps": "Known divergences (rule-divergences.yml): `let x = 1 export const c = (x) === x` (port misses)."
+      "knownGaps": "Parentheses around either operand are looked through to any depth (`(x) === x`, `x === (x)`), as ESTree drops them; parentheses inside an operand (`(a).b === a.b`) still count, as ESLint compares tokens."
     },
     {
       "candidates": [],
@@ -1406,7 +1411,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-shadow-restricted-names",
-      "knownGaps": "reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable, parameter, function or class name, catch parameter, single-parameter arrow) whose name is undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Gaps: destructuring patterns (`const { eval } = x`), and `let undefined;` followed by a write to undefined (ESLint reports that; this rule does not track writes), are not covered. Import bindings are not covered. Known divergences (rule-divergences.yml): `const x = {} export const { NaN } = x` (port misses); `export const f = ({ undefined }) => 1` (port misses)."
+      "knownGaps": "reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable, parameter, function or class name, catch parameter, single-parameter arrow) whose name is undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Destructuring patterns in declarations, parameters, catch parameters and for-in/of declarations are covered too (`const { NaN } = x`, `({ undefined }) => 1`, `[eval] = ...` in a declaration). Gaps: `let undefined;` followed by a write to undefined (ESLint reports that; this rule does not track writes), and import bindings, are not covered."
     },
     {
       "candidates": [],
@@ -1440,7 +1445,8 @@
       "evidence": "neostandard/rules/no-throw-literal/no-throw-literal.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
       "options": [],
       "owner": "ast-grep",
-      "rule": "no-throw-literal"
+      "rule": "no-throw-literal",
+      "knownGaps": "Known divergences (rule-divergences.yml): `throw (1)` (port misses); `throw (((\"a\")))` (port misses); `throw (a, 1)` (port misses); `let a throw (a = 1)` (port misses)."
     },
     {
       "candidates": [
@@ -1466,7 +1472,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-undef-init",
-      "knownGaps": "A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix)."
+      "knownGaps": "A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix). Known divergences (rule-divergences.yml): `var a = ((undefined)) export { a }` (port misses)."
     },
     {
       "candidates": [
@@ -1502,7 +1508,7 @@
       ],
       "owner": "ast-grep",
       "rule": "no-unneeded-ternary",
-      "knownGaps": "neostandard sets defaultAssignment to false, so `x ? x : y` is reported too."
+      "knownGaps": "neostandard sets defaultAssignment to false, so `x ? x : y` is reported too. Known divergences (rule-divergences.yml): `export const c = x ? (true) : (false)` (port misses); `export const c = (x) ? x : y` (port misses); `export const c = x ? (x) : y` (port misses)."
     },
     {
       "candidates": [
@@ -1623,7 +1629,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-useless-call",
-      "knownGaps": "Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined. Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality is textual, not token-based."
+      "knownGaps": "Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined. Reported at the call start, as in ESLint. Gaps: null and undefined are matched textually (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality is textual, not token-based. Known divergences (rule-divergences.yml): `f.call((null))` (port misses); `(a.b).call(a)` (port misses); `a.b.call((a))` (port misses); `f.apply(undefined, ([]))` (port misses)."
     },
     {
       "candidates": [],
@@ -1641,8 +1647,7 @@
         }
       ],
       "owner": "ast-grep",
-      "rule": "no-useless-computed-key",
-      "knownGaps": "Known divergences (rule-divergences.yml): `export class K { ['prototype'] = 1 }` (port misses)."
+      "rule": "no-useless-computed-key"
     },
     {
       "candidates": [],
@@ -1650,7 +1655,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-useless-constructor",
-      "knownGaps": "An empty constructor in a base class, or a derived-class constructor whose only statement passes its simple parameters (or a rest parameter, or arguments) to super unchanged. Known divergences (rule-divergences.yml): `export class A { static constructor () {} }` (port over-reports); `export class A { 'constructor' () {} }` (port misses)."
+      "knownGaps": "A static method named constructor is not a constructor, as in ESLint. An empty constructor in a base class, or a derived-class constructor whose only statement passes its simple parameters (or a rest parameter, or arguments) to super unchanged."
     },
     {
       "candidates": [
@@ -1680,8 +1685,7 @@
         }
       ],
       "owner": "ast-grep",
-      "rule": "no-useless-rename",
-      "knownGaps": "Known divergences (rule-divergences.yml): `const o = {} export const { x: x = 1 } = o` (port misses)."
+      "rule": "no-useless-rename"
     },
     {
       "candidates": [],
@@ -1724,7 +1728,7 @@
       ],
       "owner": "ast-grep",
       "rule": "object-shorthand",
-      "knownGaps": "neostandard configures object-shorthand [\"warn\", \"properties\"]. A string key naming the same identifier ('a': a) and undefined: undefined are reported too, as ESLint does."
+      "knownGaps": "neostandard configures object-shorthand [\"warn\", \"properties\"]. A string key naming the same identifier ('a': a) and undefined: undefined are reported too, as ESLint does. Known divergences (rule-divergences.yml): `const a = 1 export const c = { a: (a) }` (port misses)."
     },
     {
       "candidates": [],
@@ -1760,7 +1764,7 @@
       ],
       "owner": "ast-grep",
       "rule": "prefer-promise-reject-errors",
-      "knownGaps": "allowEmptyReject: false, as ESLint implements it. Reports a call to Promise.reject(...) or to the second (reject) parameter of a Promise executor, when it has no arguments, or its first argument cannot be an Error: a literal, template, object, array, function, binary or unary expression, or the global undefined. The reported line is the call's line. The reject parameter is matched by name against the executor's second parameter; calls anywhere in the executor, including nested functions, are checked. Gaps: scope shadowing of Promise or of the reject name is not analysed; a conditional or sequence argument is treated as possibly an Error (ESLint looks at its branches). Known divergences (rule-divergences.yml): `export function f (err, e) { return Promise.reject(err || e) }` (port over-reports)."
+      "knownGaps": "allowEmptyReject: false, as ESLint implements it. Reports a call to Promise.reject(...) or to the second (reject) parameter of a Promise executor, when it has no arguments, or its first argument cannot be an Error, by ESLint's own rule: a literal, template, object, array, function, class, `this`, spread, arithmetic or unary expression, or the global undefined; looking through parentheses, the last of a sequence, both branches of a conditional, `&&` (its right side), `||` and `??` (both sides) and assignments (`=`, `&&=` on the right, `||=` and `??=` on both sides), nested up to three levels deep. The reported line is the call's line. The reject parameter is matched by name against the executor's second parameter; calls anywhere in the executor, including nested functions, are checked. Gaps: scope shadowing of Promise or of the reject name is not analysed; an argument nested deeper than three levels is treated as possibly an Error. Known divergences (rule-divergences.yml): `(Promise).reject(1)` (port misses); `new Promise(((_, r) => { r(1) }))` (port misses); `new Promise((_, r) => { (r)(1) })` (port misses)."
     },
     {
       "candidates": [],
@@ -1809,7 +1813,7 @@
       ],
       "owner": "ast-grep",
       "rule": "use-isnan",
-      "knownGaps": "neostandard enables enforceForSwitchCase and enforceForIndexOf. Known divergences (rule-divergences.yml): `let x = 1 export const c = x === (NaN)` (port misses)."
+      "knownGaps": "neostandard enables enforceForSwitchCase and enforceForIndexOf. Parentheses around the NaN are looked through to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint."
     },
     {
       "candidates": [],
@@ -1821,7 +1825,7 @@
       ],
       "owner": "ast-grep",
       "rule": "valid-typeof",
-      "knownGaps": "neostandard sets requireStringLiterals, so typeof may only be compared with valid type-name string literals or another typeof expression."
+      "knownGaps": "neostandard sets requireStringLiterals, so typeof may only be compared with valid type-name string literals or another typeof expression. Known divergences (rule-divergences.yml): `export const c = (typeof x) === 'strnig'` (port misses)."
     },
     {
       "candidates": [],
@@ -1835,7 +1839,7 @@
       ],
       "owner": "ast-grep",
       "rule": "yoda",
-      "knownGaps": "neostandard configures yoda \"never\" (exceptRange false, onlyEquality false)."
+      "knownGaps": "neostandard configures yoda \"never\" (exceptRange false, onlyEquality false). Known divergences (rule-divergences.yml): `export const c = (1) === x` (port misses); `export const c = (\"a\") == x` (port misses); `export const c = (1) < x` (port misses); `export const c = (-1) === x` (port misses)."
     }
   ],
   "offFiles": [
