@@ -1,12 +1,12 @@
 # ConfigSrc manifest and resolution: draft specification (C0 subset)
 
-**Draft 0.3 · experimental · 15 December 2026 · not a stable format**
+**Draft 0.3.1 · experimental · 17 December 2026 · not a stable format**
 
 ## Status of this document
 
-This document specifies what the prototype in this directory implements. It is derived from
-RFC-C Alternative 2, Revision 3 (embedded in the implementation handover). Where the RFC left a
-detail open, the choice made here is marked **[prototype decision]** and linked to its ADR.
+This document specifies what the ConfigSrc prototype in this repository implements. It is
+derived from RFC-C Alternative 2, Revision 3, a design proposal that is not public. Where the RFC
+left a detail open, the choice made here is marked **(prototype decision)** and linked to its ADR.
 
 The executable truth is the [conformance corpus](conformance/README.md): 58 fixtures that three
 independent implementations (JavaScript, Go, Rust) pass. Where this text and a fixture disagree,
@@ -15,8 +15,8 @@ the fixture wins and this text has a bug.
 Version 1 of the format is **not frozen**. The manifest name `.config-src` and `version = 1` are
 provisional (RFC-C §02). Nothing here has been proposed to, or adopted by, any tool.
 
-The key words MUST, MUST NOT, REQUIRED, SHOULD and MAY are used as in RFC 2119 when they appear
-in capitals.
+The key words MUST, MUST NOT, REQUIRED, SHOULD and MAY are to be interpreted as described in
+BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in capitals.
 
 ## Overview
 
@@ -87,7 +87,7 @@ new LSP methods.
 ## 2. Encoding
 
 1. A manifest MUST be valid UTF-8. Invalid UTF-8 MUST be rejected with `PARSE_ERROR`.
-2. One leading U+FEFF byte order mark MUST be ignored. [prototype decision, ADR 0004]
+2. One leading U+FEFF byte order mark MUST be ignored. (prototype decision, [ADR 0004](docs/adr/0004-determinism-and-toml.md))
 3. The content MUST be a TOML document. Duplicate keys are TOML errors (`PARSE_ERROR`).
    The RFC names TOML 1.0. Whether TOML 1.1-only syntax is accepted is **unspecified** in this
    draft: all three reference parsers accept it ([ADR 0004](docs/adr/0004-determinism-and-toml.md)).
@@ -120,7 +120,7 @@ families. A filename containing a dot must be quoted in TOML (`"eslint.config.js
 A reference MUST start with `./` or `../` and use `/` separators. It MUST NOT contain `\`, a
 control character, a URI scheme, a drive letter, a UNC prefix, an empty segment, or a `.` segment
 after the first. It MUST NOT end with `/`, `.` or `..`. Violations: `INVALID_PATH`.
-[prototype decision, ADR 0003]
+(prototype decision, [ADR 0003](docs/adr/0003-path-reference-rules.md))
 
 A reference is resolved against the **logical** directory of the declaring manifest: the path as
 reached, before symlinks are resolved. `..` segments are allowed; containment is the access
@@ -266,7 +266,7 @@ mapping it was generated from. The core:
 - never infers the answer itself.
 
 A predicate MUST return true only for a file whose current bytes it can show it wrote, and that
-has not been changed since. [prototype decision, [ADR 0005](docs/adr/0005-eslint-adapter-stub.md)]
+has not been changed since. (prototype decision, [ADR 0005](docs/adr/0005-eslint-adapter-stub.md))
 Otherwise a hand-written file would be silently overridden by the
 delegation. The reference ponyfill keeps an ownership record (`.config-src.state.json`): a file
 is managed when it lies in the project root, the record lists it, and its SHA-256 matches the
@@ -347,7 +347,7 @@ A tool that reads `.config-src` natively would have to choose its own behaviour 
 An implementation of the read-only core conforms to this draft when it passes every fixture in
 the [conformance corpus](conformance/README.md) that its platform can run. A fixture that requires
 a capability the platform lacks (currently only symlinks) MUST be reported as skipped, not passed.
-The JavaScript, Go and Rust implementations in this directory each pass all 58 fixtures.
+The JavaScript, Go and Rust implementations in this repository each pass all 58 fixtures.
 
 Conformance includes §4.3: artifact contents are never read or executed. In addition, resolution
 neither accesses the network nor writes to the filesystem. Each implementation checks this
@@ -394,6 +394,9 @@ this text alone. Draft 0.3 closes one and narrows two; one stays open:
 
 ## Appendix A. Changes
 
+- **0.3.1 (17 December 2026):** editorial. Every prototype decision now links its ADR (ADRs 0003
+  and 0004 were not linked), the key words cite BCP 14, and the status no longer points at a
+  directory or a handover a reader cannot see. No rule changed.
 - **0.3 (15 December 2026):** §5 specifies the discovery request, result and trace, which
   were fixed only by the fixtures; §5.1 specifies the managed-output predicate; §3.3 states what
   happens to a newer manifest; §8.1 records, informatively, how each engine treats a delegated

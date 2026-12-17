@@ -55,7 +55,7 @@ only, not applied · ⛔ blocked or not supported · ⬜ not started
 | Read-only commands write nothing | ✅ | Run under `node --permission` without write grants, plus a control test showing `sync` is refused there |
 | Lock never stolen; parallel syncs converge | ✅ | *locking and crash recovery* |
 | Crash recovery at 4 injection points + interrupted delete + third-party change | ✅ | 6 crash tests (subprocess `process.exit` at hook points) |
-| Adapters other than ESLint | ⬜ | Mapped filenames without an adapter are warnings, never written |
+| Adapters other than ESLint: dprint, tsconfig, ast-grep ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) | ✅ | `test/unit/adapters.test.js`; a mapped filename without an adapter is a warning, never written |
 | ESLint TypeScript configs (`eslint.config.ts`), layers | ⛔ | `UNSUPPORTED_COMPOSITION`, exit 2 (ADR 0005) |
 
 ### Real-engine parity (`test/integration/eslint-parity.test.js`)

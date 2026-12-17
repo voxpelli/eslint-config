@@ -55,6 +55,8 @@ nav a:hover{opacity:1;text-decoration:underline}
 .btn.blue{background:var(--blue);color:#fff}
 .btn.blue:hover{filter:brightness(1.1)}
 .btn.line{color:var(--link);border:1px solid var(--link)}
+.sub{margin-top:20px;font-size:24px}
+.sub.later{margin-top:40px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .diagram{width:100%;height:auto;display:block}
 
@@ -105,6 +107,7 @@ footer{padding:32px max(5vw,16px);font-size:14px;color:var(--soft)}
 footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-between}
 
 @media(max-width:900px){
+  html{scroll-padding-top:120px}
   .hero .wrap{grid-template-columns:minmax(0,1fr)}
   .steps,.sdks{grid-template-columns:minmax(0,1fr)}
   .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -175,7 +178,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <h1 id="title">Configuration by reference</h1>
       <p class="lede">One <code>.config-src</code> file tells your tools where their configuration lives: linters, formatters and language servers, written in any language. Each tool still decides what its configuration means.</p>
       <div class="cta">
-        <a class="btn solid" href="#how">See how it works</a>
+        <a class="btn solid" href="#how">See how to use it</a>
         <a class="btn ghost" href="spec.html">Read the draft spec</a>
       </div>
     </div>
@@ -259,7 +262,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
 <section class="band" id="vision" aria-labelledby="vis-t">
   <div class="wrap">
     <h2 id="vis-t">Vision</h2>
-    <h3 style="margin-top:20px;font-size:24px">Where this is going</h3>
+    <h3 class="sub">Where this is going</h3>
     <p class="lede">ConfigSrc’s north star has two sides, one for each audience: the projects that use a policy, and the maintainers who build one. Neither ranks above the other.</p>
     <ol class="tiers">
       <li class="tier">
@@ -270,7 +273,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <li class="tier">
         <span class="scope">For policy maintainers · converting a policy to general engines</span>
         <p class="say">Each rule moves to a small engine only with evidence. The old linter becomes the referee.</p>
-        <p>When the policy is built, a rule moves to ast-grep, dprint or tsc only if it reports nothing ESLint would not, bar accepted improvements, and every miss is written down. ESLint referees the move and keeps what has not moved.</p>
+        <p>When the policy is built, a rule may move to a general engine only if it reports nothing the reference linter would not, bar accepted improvements, and every miss is written down. The reference linter referees each move and keeps what has not moved. Today, 15 moved rules still break this and are being fixed or sent back.</p>
       </li>
     </ol>
     <p class="ctas"><a class="btn blue" href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the full vision →</a> <a class="btn line" href="#native">See the case studies</a></p>
@@ -280,7 +283,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
 <section class="band" id="how" aria-labelledby="how-t">
   <div class="wrap">
     <h2 id="how-t">How to use</h2>
-    <h3 style="margin-top:20px;font-size:24px">Declare once, materialize safely, check in CI</h3>
+    <h3 class="sub">Declare once, materialize safely, check in CI</h3>
     <p class="lede">Tools that cannot read <code>.config-src</code> yet get a generated native stub. Tools that adopt ConfigSrc can call a library in their own discovery loop, and the stub retires itself. The CLI is not published yet: run <code>bin/configsrc.js</code> from the repository.</p>
     <div class="steps">
       <div class="step">
@@ -321,7 +324,7 @@ status: drift        (exit 1)</code></pre>
     <div class="figs">
       <div class="fig"><b>58</b><span>conformance fixtures, shared by all cores</span></div>
       <div class="fig"><b>3</b><span>independent cores: JS, Go and Rust, each passing every fixture</span></div>
-      <div class="fig hot"><b>0</b><span>user files overwritten across 28 filesystem and crash tests</span></div>
+      <div class="fig hot"><b>9</b><span>ownership tests: a handwritten or unmanaged file is never overwritten</span></div>
       <div class="fig"><b>6</b><span>crash scenarios recovered, or stopped safely, by the journal</span></div>
     </div>
     <div class="surfaces" role="list">
@@ -382,7 +385,8 @@ status: drift        (exit 1)</code></pre>
 <section class="band" id="native" aria-labelledby="nat-t">
   <div class="wrap">
     <h2 id="nat-t">Case studies</h2>
-    <h3 style="margin-top:20px;font-size:24px">neostandard</h3>
+    <p class="lede">Two ESLint policies being converted to general engines, in JavaScript. Nothing here is published, and neither is ready for projects to switch to: there is no autofix, editor integration or single command yet. <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/ROADMAP.md">The distributions track</a>.</p>
+    <h3 class="sub">neostandard</h3>
     <p class="lede">An experiment, in progress: neostandard rebuilt from ast-grep rules, dprint and the TypeScript checker, with ESLint only for what remains. Every ported rule is graded against the ESLint rule it replaces, line by line, over the same files. On the 5,110 real files, the native engines already produce 98.7% of ESLint’s findings, leaving out two indentation rules that conflict with dprint; with them, 43%.</p>
     <div class="figs">
       <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>
@@ -396,8 +400,8 @@ status: drift        (exit 1)</code></pre>
       <div class="row" role="listitem"><strong>dprint</strong><div class="bar" style="width:20.8%"></div><em><!--t:dprint-->owns 31 of 47 @stylistic rules and <code>curly</code>; 2 are true conflicts (generator and yield star spacing)<!--/t--></em></div>
       <div class="row" role="listitem"><strong>Residual ESLint</strong><div class="bar" style="width:20.8%"></div><em><!--t:residual-->32 rules ESLint still enforces<!--/t--></em></div>
     </div>
-    <h3 style="margin-top:40px;font-size:24px">@voxpelli/eslint-config</h3>
-    <p>A thin layer, voxpelli-native, builds on neostandard-native and moves 124 of its 615 rules, in JavaScript files: 85 to ast-grep (all inherited ports, ten of them measured again on its own formatting, and one set differently from neostandard, whose port rebinds the base port without copying it), 32 to its own dprint settings, 7 to the TypeScript checker. It now layers over a no-style layer from the same generator, <code>{ noStyle: true }</code>, which moves 82 of 563 rules and ships no formatter: one copy of the <code>object-shorthand</code> ports serves both, and the style ports still come from the root. Rules leave ESLint only in the file kinds that were measured (<code>.js</code>, <code>.cjs</code>, <code>.mjs</code>); every engine is held to that, and evidence measured on other inputs, lockfiles included, is refused. A check syncs four projects with the real CLI and runs all four engines: 30 of 30 pass. Nothing here is published, and it is not yet ready for projects to switch to: there is no autofix, editor integration or single command, and false reports that ESLint’s own tests found are still being fixed or handed back. <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/ROADMAP.md#distributions-track-d0d5">The distributions track</a></p>
+    <h3 class="sub later">@voxpelli/eslint-config</h3>
+    <p>voxpelli-native layers on neostandard-native and moves 124 of its 615 rules: 85 to ast-grep, 32 to dprint and 7 to the TypeScript checker. A no-style variant moves 82 of 563 and ships no formatter. Rules leave ESLint only in <code>.js</code>, <code>.cjs</code> and <code>.mjs</code> files, the kinds that were measured. A check syncs four projects with the real CLI and runs all four engines: 30 of 30 pass.</p>
   </div>
 </section>
 

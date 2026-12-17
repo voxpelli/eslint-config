@@ -319,7 +319,7 @@ ${VIEW_TRANSITION_SCRIPT}
       <a href="index.html">Overview</a>
       <a href="spec.html" aria-current="page">Specification</a>
       <a href="${SOURCE_BASE}conformance/README.md">Conformance corpus</a>
-      <a href="${SOURCE_BASE}">Source</a>
+      <a href="${SOURCE_BASE}">GitHub</a>
     </nav>
   </div>
 </header>
