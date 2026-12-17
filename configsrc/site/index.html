@@ -52,6 +52,8 @@ nav a:hover{opacity:1;text-decoration:underline}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none}
 .btn.solid{background:#fff;color:#0b1a66}
 .btn.ghost{color:#fff;border:1px solid #ffffffa0}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.blue:hover{filter:brightness(1.1)}
 .diagram{width:100%;height:auto;display:block}
 
 /* steps */
@@ -271,7 +273,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
         <p>When the policy is built, a rule moves to ast-grep, dprint or tsc only if it reports nothing ESLint would not, bar accepted improvements, and every miss is written down. ESLint referees the move and keeps what has not moved. <a href="#native">See the case studies</a>.</p>
       </li>
     </ol>
-    <p style="margin-top:20px"><a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the vision: the metric, the guardrails, and what could prove it wrong</a></p>
+    <p style="margin-top:28px"><a class="btn blue" href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the full vision →</a></p>
   </div>
 </section>
 
