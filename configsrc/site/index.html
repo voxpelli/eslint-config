@@ -14,6 +14,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--soft:light-dark(#3b4253,#b6bdd3);
   --blue:light-dark(#1240e0,#2a4ff0);--link:light-dark(#1240e0,#7d97ff);--zone:light-dark(#eef2ff,#141a2e);
+  --hl-c:light-dark(#5f6880,#8b93ab);--hl-s:light-dark(#0f7a4a,#6fd3a0);--hl-k:light-dark(#1240e0,#8aa2ff);--hl-n:light-dark(#c2361f,#ff8a73);--hl-f:light-dark(#7a2fb8,#d2a8ff);
   --line:light-dark(#d5dcf5,#2a3352);--coral:light-dark(#e8452c,#ff6a4d);
   --display:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,6 +26,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offse
 code,pre{font-family:var(--mono);font-size:14px}
 code{overflow-wrap:anywhere}
 pre{overflow-x:auto;margin:0;padding:16px 18px;background:var(--zone);border-radius:10px;line-height:1.55}
+.t-c{color:var(--hl-c)}.t-s{color:var(--hl-s)}.t-k{color:var(--hl-k)}.t-n{color:var(--hl-n)}.t-f{color:var(--hl-f)}.t-h{color:var(--hl-k);font-weight:600}.t-p{color:var(--hl-c);user-select:none}.t-e{color:var(--hl-n);font-weight:600}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;margin:0}
 h1{font-size:clamp(36px,5.4vw,56px);letter-spacing:-.02em}
 h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.01em;margin-bottom:12px}
@@ -290,28 +292,28 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
         <span class="n">Declare</span>
         <h3>Point a filename at a file</h3>
         <p>Keys are the filenames tools already look for. Values are local relative paths. There are no package lookups and no downloads.</p>
-<pre><code># .config-src
-version = 1
-root = true
-extends = "./policy-deps/eslint-config/.config-src"</code></pre>
+<pre data-lang="toml"><code><span class="t-c"># .config-src</span>
+<span class="t-k">version</span> = <span class="t-n">1</span>
+<span class="t-k">root</span> = <span class="t-n">true</span>
+<span class="t-k">extends</span> = <span class="t-s">&quot;./policy-deps/eslint-config/.config-src&quot;</span></code></pre>
       </div>
       <div class="step">
         <span class="n">Sync</span>
         <h3>Write only what it owns</h3>
         <p>A one-line re-export that the unmodified tool finds. A re-run changes nothing, not even the file's timestamp.</p>
-<pre><code>$ configsrc sync
+<pre data-lang="console"><code><span class="t-p">$</span> <span class="t-f">configsrc sync</span>
 create  eslint.config.mjs
         &lt;- policy-deps/eslint-config/index.js
-status: synced</code></pre>
+<span class="t-k">status:</span> synced</code></pre>
       </div>
       <div class="step">
         <span class="n">Check</span>
         <h3>Catch drift, never overwrite it</h3>
         <p>Hand edits, stale outputs and changed inputs fail CI with stable codes. Nothing is destroyed to fix them.</p>
-<pre><code>$ configsrc check
-DIRTY_OUTPUT  eslint.config.mjs: owned
+<pre data-lang="console"><code><span class="t-p">$</span> <span class="t-f">configsrc check</span>
+<span class="t-e">DIRTY_OUTPUT</span>  eslint.config.mjs: owned
   output was edited since it was generated
-status: drift        (exit 1)</code></pre>
+<span class="t-k">status:</span> drift        <span class="t-c">(exit 1)</span></code></pre>
       </div>
     </div>
   </div>
@@ -358,24 +360,24 @@ status: drift        (exit 1)</code></pre>
     <p class="lede">Call ConfigSrc where you already look for your config file, with your own candidate names and boundary. Load the returned path natively and watch the returned inputs. No new LSP methods.</p>
     <div class="sdks">
       <div class="sdk"><h3>JavaScript <small>core + ponyfill</small></h3>
-<pre><code>const r = await resolveConfigSource({
+<pre data-lang="js"><code><span class="t-k">const</span> r = <span class="t-k">await</span> <span class="t-f">resolveConfigSource</span>({
   directory, boundary,
-  filename: 'eslint.config.js',
+  filename: <span class="t-s">'eslint.config.js'</span>,
   accessPolicy: { readRoots: [root] },
 });</code></pre></div>
       <div class="sdk"><h3>Go <small>read-only core</small></h3>
-<pre><code>r, err := configsrc.ResolveConfigSource(
+<pre data-lang="go"><code>r, <span class="t-k">err</span> := configsrc.<span class="t-f">ResolveConfigSource</span>(
   configsrc.LookupOptions{
     Directory: dir, Boundary: root,
-    Filename:  "ruff.toml",
+    Filename:  <span class="t-s">&quot;ruff.toml&quot;</span>,
     AccessPolicy: policy,
   })</code></pre></div>
       <div class="sdk"><h3>Rust <small>read-only core</small></h3>
-<pre><code>let r = resolve_config_source(&amp;LookupOptions {
+<pre data-lang="rust"><code><span class="t-k">let</span> r = <span class="t-f">resolve_config_source</span>(&amp;LookupOptions {
     directory, boundary,
-    filename: "dprint.json".into(),
+    filename: <span class="t-s">&quot;dprint.json&quot;</span>.<span class="t-f">into</span>(),
     access_policy,
-    // candidates, limits, …
+    <span class="t-c">// candidates, limits, …</span>
 })?;</code></pre></div>
     </div>
     <p style="margin-top:20px">The snippets are abbreviated. <a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/docs/sdk.md">Read the integration guide</a>. None of the libraries is published.</p>

@@ -3,13 +3,28 @@ import { readFile } from 'node:fs/promises';
 import { describe, it } from 'node:test';
 
 import {
-  inline, PAGE_PATH, renderBlocks, renderSpecPage, slug, SOURCE_BASE, SPEC_PATH, VIEW_TRANSITION_CSS, VIEW_TRANSITION_SCRIPT,
+  inline, LANDING_PATH, PAGE_PATH, renderBlocks, renderSpecPage, slug, SOURCE_BASE, SPEC_PATH, VIEW_TRANSITION_CSS, VIEW_TRANSITION_SCRIPT,
 } from '../../tools/spec-page.js';
+import { HIGHLIGHT_CSS, HIGHLIGHT_VARS, highlight, highlightPage } from '../../tools/highlight.js';
 
 describe('specification page', () => {
   it('is generated from the current SPEC.md (run npm run build:site)', async () => {
     const [spec, page] = await Promise.all([readFile(SPEC_PATH, 'utf8'), readFile(PAGE_PATH, 'utf8')]);
     assert.equal(page, renderSpecPage(spec));
+  });
+
+  it('highlights the landing page code blocks (run npm run build:site)', async () => {
+    const landing = await readFile(LANDING_PATH, 'utf8');
+    assert.equal(landing, highlightPage(landing));
+    assert.ok(landing.includes(HIGHLIGHT_CSS) && landing.includes(HIGHLIGHT_VARS), 'site/index.html: copy HIGHLIGHT_CSS and HIGHLIGHT_VARS from tools/highlight.js');
+  });
+
+  it('highlights tokens and escapes everything else', () => {
+    assert.equal(highlight('version = 1 # x', 'toml'), '<span class="t-k">version</span> = <span class="t-n">1</span> <span class="t-c"># x</span>');
+    assert.equal(highlight('"a<b" = "./c"', 'toml'), '<span class="t-k">&quot;a&lt;b&quot;</span> = <span class="t-s">&quot;./c&quot;</span>');
+    assert.equal(highlight('const x = f(1);', 'js'), '<span class="t-k">const</span> x = <span class="t-f">f</span>(<span class="t-n">1</span>);');
+    assert.equal(highlight('<b>', 'unknown'), '&lt;b&gt;');
+    assert.equal(highlightPage(highlightPage('<pre data-lang="js"><code>let a</code></pre>')), '<pre data-lang="js"><code><span class="t-k">let</span> a</code></pre>');
   });
 
   it('keeps the anchors other documents link to', async () => {

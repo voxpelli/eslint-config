@@ -8,6 +8,8 @@
 
 import { fileURLToPath } from 'node:url';
 
+import { HIGHLIGHT_CSS, HIGHLIGHT_VARS, highlight } from './highlight.js';
+
 const PACKAGE_ROOT = new URL('../', import.meta.url);
 /** Where relative links in SPEC.md point: the files on the branch this prototype lives on. */
 export const SOURCE_BASE = 'https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/';
@@ -135,7 +137,7 @@ export function renderBlocks (markdown) {
       while (index < lines.length && !peek().startsWith('```')) code.push(lines[index++] ?? '');
       if (index >= lines.length) throw new Error('Unterminated code fence in SPEC.md');
       index++;
-      out.push(`<pre${language ? ` data-lang="${escapeHtml(language)}"` : ''}><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+      out.push(`<pre${language ? ` data-lang="${escapeHtml(language)}"` : ''}><code>${highlight(code.join('\n'), language)}</code></pre>`);
       continue;
     }
     if (line.startsWith('|')) {
@@ -244,6 +246,7 @@ export function renderSpecPage (markdown) {
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--soft:light-dark(#3b4253,#b6bdd3);
   --blue:light-dark(#1240e0,#2a4ff0);--link:light-dark(#1240e0,#7d97ff);--zone:light-dark(#eef2ff,#141a2e);
+  ${HIGHLIGHT_VARS}
   --line:light-dark(#d5dcf5,#2a3352);--coral:light-dark(#e8452c,#ff6a4d);
   --display:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -255,6 +258,7 @@ code,pre{font-family:var(--mono);font-size:14px}
 code{overflow-wrap:anywhere;background:var(--zone);padding:1px 5px;border-radius:4px}
 pre{overflow-x:auto;margin:0 0 16px;padding:16px 18px;background:var(--zone);border-radius:10px;line-height:1.55}
 pre code{background:none;padding:0}
+${HIGHLIGHT_CSS}
 h1,h2,h3{font-family:var(--display);font-weight:600;margin:0}
 h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;max-width:22ch}
 h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--ink)}
@@ -354,3 +358,4 @@ ${body}
 
 export const SPEC_PATH = fileURLToPath(new URL('SPEC.md', PACKAGE_ROOT));
 export const PAGE_PATH = fileURLToPath(new URL('site/spec.html', PACKAGE_ROOT));
+export const LANDING_PATH = fileURLToPath(new URL('site/index.html', PACKAGE_ROOT));

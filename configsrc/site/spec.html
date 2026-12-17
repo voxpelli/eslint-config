@@ -15,6 +15,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#eef1fb);--soft:light-dark(#3b4253,#b6bdd3);
   --blue:light-dark(#1240e0,#2a4ff0);--link:light-dark(#1240e0,#7d97ff);--zone:light-dark(#eef2ff,#141a2e);
+  --hl-c:light-dark(#5f6880,#8b93ab);--hl-s:light-dark(#0f7a4a,#6fd3a0);--hl-k:light-dark(#1240e0,#8aa2ff);--hl-n:light-dark(#c2361f,#ff8a73);--hl-f:light-dark(#7a2fb8,#d2a8ff);
   --line:light-dark(#d5dcf5,#2a3352);--coral:light-dark(#e8452c,#ff6a4d);
   --display:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
@@ -26,6 +27,7 @@ code,pre{font-family:var(--mono);font-size:14px}
 code{overflow-wrap:anywhere;background:var(--zone);padding:1px 5px;border-radius:4px}
 pre{overflow-x:auto;margin:0 0 16px;padding:16px 18px;background:var(--zone);border-radius:10px;line-height:1.55}
 pre code{background:none;padding:0}
+.t-c{color:var(--hl-c)}.t-s{color:var(--hl-s)}.t-k{color:var(--hl-k)}.t-n{color:var(--hl-n)}.t-f{color:var(--hl-f)}.t-h{color:var(--hl-k);font-weight:600}.t-p{color:var(--hl-c);user-select:none}.t-e{color:var(--hl-n);font-weight:600}
 h1,h2,h3{font-family:var(--display);font-weight:600;margin:0}
 h1{font-size:clamp(32px,4.6vw,48px);line-height:1.08;letter-spacing:-.02em;max-width:22ch}
 h2{font-size:clamp(24px,3vw,30px);line-height:1.15;margin:48px 0 14px;padding-top:20px;border-top:2px solid var(--ink)}
@@ -131,19 +133,19 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
 <p>The key words <span class="kw">MUST</span>, <span class="kw">MUST NOT</span>, <span class="kw">REQUIRED</span>, <span class="kw">SHOULD</span> and <span class="kw">MAY</span> are to be interpreted as described in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in capitals.</p>
 <h2 id="overview"><a class="anchor" href="#overview">Overview</a></h2>
 <p>A tool that reads a conventional configuration file, such as <code>eslint.config.js</code>, looks for it by walking up from a directory. A <code>.config-src</code> manifest in the same directory can <strong>delegate</strong> that filename to a native configuration file elsewhere: in a shared policy package, or in another manifest's sources. ConfigSrc defines only that indirection. It never reads, merges or runs the native configuration itself.</p>
-<pre data-lang="toml"><code># ./.config-src
-version = 1
-root = true
-extends = &quot;./node_modules/@acme/policy/.config-src&quot;
+<pre data-lang="toml"><code><span class="t-c"># ./.config-src</span>
+<span class="t-k">version</span> = <span class="t-n">1</span>
+<span class="t-k">root</span> = <span class="t-n">true</span>
+<span class="t-k">extends</span> = <span class="t-s">&quot;./node_modules/@acme/policy/.config-src&quot;</span>
 
-[sources]
-&quot;eslint.config.js&quot; = &quot;./eslint.local.js&quot;</code></pre>
-<pre data-lang="toml"><code># ./node_modules/@acme/policy/.config-src
-version = 1
+<span class="t-h">[sources]</span>
+<span class="t-k">&quot;eslint.config.js&quot;</span> = <span class="t-s">&quot;./eslint.local.js&quot;</span></code></pre>
+<pre data-lang="toml"><code><span class="t-c"># ./node_modules/@acme/policy/.config-src</span>
+<span class="t-k">version</span> = <span class="t-n">1</span>
 
-[sources]
-&quot;eslint.config.js&quot; = &quot;./eslint.config.js&quot;
-&quot;dprint.json&quot; = &quot;./dprint.json&quot;</code></pre>
+<span class="t-h">[sources]</span>
+<span class="t-k">&quot;eslint.config.js&quot;</span> = <span class="t-s">&quot;./eslint.config.js&quot;</span>
+<span class="t-k">&quot;dprint.json&quot;</span> = <span class="t-s">&quot;./dprint.json&quot;</span></code></pre>
 <p>Resolving the project manifest yields one plan entry per filename. <code>dprint.json</code> resolves to the policy's <code>dprint.json</code>. <code>eslint.config.js</code> resolves to <code>./eslint.local.js</code>, because a manifest's own sources are applied after everything it extends. The policy's <code>eslint.config.js</code> stays in the plan as an earlier, replaced operation, so <code>explain</code> can show where each choice came from.</p>
 <h3 id="terms"><a class="anchor" href="#terms">Terms</a></h3>
 <div class="table"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td data-label="Term"><strong>manifest</strong></td><td data-label="Meaning">A <code>.config-src</code> file (§2, §3).</td></tr><tr><td data-label="Term"><strong>reference</strong></td><td data-label="Meaning">A relative path in a manifest, to another manifest (<code>extends</code>) or to an artifact (<code>sources</code>) (§3.2).</td></tr><tr><td data-label="Term"><strong>artifact</strong></td><td data-label="Meaning">A native configuration file a reference points to. ConfigSrc checks that it exists; it never reads or runs it.</td></tr><tr><td data-label="Term"><strong>filename key</strong></td><td data-label="Meaning">A conventional filename a tool looks for, such as <code>eslint.config.js</code> (§3.1).</td></tr><tr><td data-label="Term"><strong>logical path</strong></td><td data-label="Meaning">A path as reached by following references, before symlinks are resolved. Used for resolution and reporting.</td></tr><tr><td data-label="Term"><strong>canonical path</strong></td><td data-label="Meaning">The real path after symlinks are resolved. Used for identity (cycles) and access checks.</td></tr><tr><td data-label="Term"><strong>read root</strong></td><td data-label="Meaning">A canonical directory that manifests and artifacts must lie within (§4.3).</td></tr><tr><td data-label="Term"><strong>binding</strong></td><td data-label="Meaning">A directory outside the project root that the user explicitly trusts as a read root, typically an installed policy package.</td></tr><tr><td data-label="Term"><strong>operation</strong></td><td data-label="Meaning">One <code>REPLACE</code> contributed by one manifest for one filename (§4.1).</td></tr><tr><td data-label="Term"><strong>plan</strong></td><td data-label="Meaning">The result of expansion: the ordered operations, folded per filename, plus the inputs read (§4.5).</td></tr><tr><td data-label="Term"><strong>candidates</strong></td><td data-label="Meaning">The filenames one native tool accepts in one directory, in the tool's own order (§5).</td></tr></tbody></table></div>
