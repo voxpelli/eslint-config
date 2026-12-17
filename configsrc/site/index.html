@@ -54,6 +54,8 @@ nav a:hover{opacity:1;text-decoration:underline}
 .btn.ghost{color:#fff;border:1px solid #ffffffa0}
 .btn.blue{background:var(--blue);color:#fff}
 .btn.blue:hover{filter:brightness(1.1)}
+.btn.line{color:var(--link);border:1px solid var(--link)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .diagram{width:100%;height:auto;display:block}
 
 /* steps */
@@ -267,10 +269,10 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <li class="tier">
         <span class="scope">For policy maintainers · converting a policy to general engines</span>
         <p class="say">Each rule moves to a small engine only with evidence. The old linter becomes the referee.</p>
-        <p>When the policy is built, a rule moves to ast-grep, dprint or tsc only if it reports nothing ESLint would not, bar accepted improvements, and every miss is written down. ESLint referees the move and keeps what has not moved. <a href="#native">See the case studies</a>.</p>
+        <p>When the policy is built, a rule moves to ast-grep, dprint or tsc only if it reports nothing ESLint would not, bar accepted improvements, and every miss is written down. ESLint referees the move and keeps what has not moved.</p>
       </li>
     </ol>
-    <p style="margin-top:28px"><a class="btn blue" href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the full vision →</a></p>
+    <p class="ctas"><a class="btn blue" href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the full vision →</a> <a class="btn line" href="#native">See the case studies</a></p>
   </div>
 </section>
 
