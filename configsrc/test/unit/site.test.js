@@ -6,6 +6,7 @@ import {
   inline, LANDING_PATH, PAGE_PATH, renderBlocks, renderSpecPage, slug, SOURCE_BASE, SPEC_PATH, VIEW_TRANSITION_CSS, VIEW_TRANSITION_SCRIPT,
 } from '../../tools/spec-page.js';
 import { HIGHLIGHT_CSS, HIGHLIGHT_VARS, highlight, highlightPage } from '../../tools/highlight.js';
+import { insertTools, renderTools } from '../../tools/tools-section.js';
 
 describe('specification page', () => {
   it('is generated from the current SPEC.md (run npm run build:site)', async () => {
@@ -17,6 +18,19 @@ describe('specification page', () => {
     const landing = await readFile(LANDING_PATH, 'utf8');
     assert.equal(landing, highlightPage(landing));
     assert.ok(landing.includes(HIGHLIGHT_CSS) && landing.includes(HIGHLIGHT_VARS), 'site/index.html: copy HIGHLIGHT_CSS and HIGHLIGHT_VARS from tools/highlight.js');
+  });
+
+  it('renders "Are we ConfigSrc yet?" from site/tools.json (run npm run build:site)', async () => {
+    const landing = await readFile(LANDING_PATH, 'utf8');
+    const data = JSON.parse(await readFile(new URL('../../site/tools.json', import.meta.url), 'utf8'));
+    assert.equal(landing, insertTools(landing, data));
+  });
+
+  it('lists upstream issues and PRs under their tool', () => {
+    const html = renderTools({ tools: [{ ecosystem: 'Python', files: 'ruff.toml', name: 'Ruff', note: 'n', status: 'native', upstream: [{ kind: 'pr', state: 'merged', title: 'Read <.config-src>', url: 'https://example.com/1' }] }] });
+    assert.ok(html.includes('1 of 1 tools read'));
+    assert.ok(html.includes('<a href="https://example.com/1">PR: Read &lt;.config-src&gt;</a> <span class="state">merged</span>'));
+    assert.ok(renderTools({ tools: [] }).includes('Not yet'));
   });
 
   it('highlights tokens and escapes everything else', () => {

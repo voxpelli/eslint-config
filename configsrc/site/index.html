@@ -59,6 +59,19 @@ nav a:hover{opacity:1;text-decoration:underline}
 .btn.line{color:var(--link);border:1px solid var(--link)}
 .sub{margin-top:20px;font-size:24px}
 .sub.later{margin-top:40px}
+.tools{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.tool{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.tool .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.tool h3{font-size:20px;margin:0}
+.tool p{margin:6px 0 0;font-size:15px}
+.tool .meta{color:var(--soft);font-size:14px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;border:1px solid var(--line);color:var(--soft)}
+.tool.native .badge{background:var(--hl-s);border-color:transparent;color:var(--bg)}
+.tool.sync .badge{background:var(--blue);border-color:transparent;color:#fff}
+.tool.proposed .badge{border-color:var(--coral);color:var(--coral)}
+.up{margin:10px 0 0;padding:10px 0 0;border-top:1px solid var(--line);font-size:14px;list-style:none}
+.up.none{color:var(--soft)}
+.up .state{color:var(--soft);font-size:12px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 .diagram{width:100%;height:auto;display:block}
 
@@ -404,6 +417,16 @@ create  eslint.config.mjs
     </div>
     <h3 class="sub later">@voxpelli/eslint-config</h3>
     <p>voxpelli-native layers on neostandard-native and moves 124 of its 615 rules: 85 to ast-grep, 32 to dprint and 7 to the TypeScript checker. A no-style variant moves 82 of 563 and ships no formatter. Rules leave ESLint only in <code>.js</code>, <code>.cjs</code> and <code>.mjs</code> files, the kinds that were measured. A check syncs four projects with the real CLI and runs all four engines: 30 of 30 pass.</p>
+  </div>
+</section>
+
+<section class="band evidence" id="yet" aria-labelledby="yet-t">
+  <div class="wrap">
+    <h2 id="yet-t">Are we ConfigSrc yet?</h2>
+    <!--tools:start-->
+    <p class="lede">Not yet: no tool reads <code>.config-src</code> itself, so <code>configsrc sync</code> writes each tool's own config file. Issues and pull requests filed with a tool will be listed under it.</p>
+    <ul class="tools"><li class="tool sync"><div class="head"><h3>ESLint</h3><span class="badge">Via configsrc sync</span></div><p class="meta">JavaScript · <code>eslint.config.{js,mjs,cjs,ts,mts,cts}</code></p><p>Verified identical through the CLI, the Node API and the vscode-eslint server.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>TypeScript</h3><span class="badge">Via configsrc sync</span></div><p class="meta">JavaScript · <code>tsconfig.json</code></p><p>Rendered as extends. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>dprint</h3><span class="badge">Via configsrc sync</span></div><p class="meta">Rust, for many languages · <code>dprint.json, .dprint.json(c)</code></p><p>Rendered as extends. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>ast-grep</h3><span class="badge">Via configsrc sync</span></div><p class="meta">Rust, for many languages · <code>sgconfig.yml</code></p><p>Rule and util directories rebased. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool proposed"><div class="head"><h3>Ruff</h3><span class="badge">Adapter proposed</span></div><p class="meta">Python · <code>ruff.toml</code></p><p>Ruff's extend key would make the adapter small (VISION.md).</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool none"><div class="head"><h3>rustfmt</h3><span class="badge">Not yet</span></div><p class="meta">Rust · <code>rustfmt.toml</code></p><p>No adapter yet.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool none"><div class="head"><h3>golangci-lint</h3><span class="badge">Not yet</span></div><p class="meta">Go · <code>.golangci.yml</code></p><p>No adapter yet.</p><p class="up none">No upstream issue or PR yet</p></li></ul>
+    <!--tools:end-->
   </div>
 </section>
 
