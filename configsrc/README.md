@@ -41,6 +41,10 @@ configsrc sync    # write eslint.config.mjs, a one-line re-export the unmodified
 configsrc check   # CI: exit 1 on drift, edits or stale outputs
 ```
 
+`sync` and `check` are only for tools that do not read `.config-src` themselves. A tool that
+resolves it natively (through the [SDKs](docs/sdk.md)) needs no generated file. No tool does yet,
+so today every tool goes through `sync`.
+
 ## What is here
 
 | Path | Contents |

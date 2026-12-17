@@ -300,7 +300,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <div class="step">
         <span class="n">Sync</span>
         <h3>Write only what it owns</h3>
-        <p>A one-line re-export that the unmodified tool finds. A re-run changes nothing, not even the file's timestamp.</p>
+        <p>Only for tools that do not read <code>.config-src</code> themselves, which today is every tool. A one-line re-export that the unmodified tool finds. A re-run changes nothing, not even the file's timestamp.</p>
 <pre data-lang="console"><code><span class="t-p">$</span> <span class="t-f">configsrc sync</span>
 create  eslint.config.mjs
         &lt;- policy-deps/eslint-config/index.js
