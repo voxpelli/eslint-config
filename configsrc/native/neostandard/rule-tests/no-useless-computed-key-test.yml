@@ -1,0 +1,21 @@
+# no-useless-computed-key, as neostandard sets it (no options). Fixtures: expressions.js lines 40-45, 129.
+id: no-useless-computed-key
+valid:
+  - "c = { k: 1 }"
+  - "c = { [k]: 1 }"
+  - "c = { ['__proto__']: 1 }"
+  - "class K { ['constructor'] () {} }"
+  - "class K { ['constructor'] = 1 }"
+  - "class K { static ['constructor'] = 1 }"
+  - "class K { static ['prototype'] () {} }"
+  - "class K { static ['prototype'] = 1 }"
+invalid:
+  - "c = { ['k']: 1 }"
+  - "c = { ['k'] () {} }"
+  - "class K { ['m'] () {} }"
+  - "class K { ['x'] = 1 }"
+  - "c = { [1]: 'a' }"
+  - "const { ['k']: kk } = o"
+  - "class K { ['prototype'] = 1 }"
+  - "class K { ['prototype'] () {} }"
+  - "class K { static ['constructor'] () {} }"

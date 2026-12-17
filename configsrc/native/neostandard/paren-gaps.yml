@@ -1,0 +1,7 @@
+# Ports of neostandard that do not yet agree with ESLint on every parenthesis variant of their
+# rule tests (`node tools/rule-tests.js --parens`). ESTree has no node for parentheses, so ESLint's
+# rules see `(a) = a` or `new (Promise)(...)` as `a = a` and `new Promise(...)`; tree-sitter keeps
+# a parenthesized_expression node, and these ports miss (or, a few, over-report) such shapes. No
+# such shape occurs in the fixtures or the real corpus. The list is a ratchet: the sweep fails when
+# an unlisted port disagrees or a listed one has become clean. First measured 2026-12-16: 920 of
+# 7,999 variants.

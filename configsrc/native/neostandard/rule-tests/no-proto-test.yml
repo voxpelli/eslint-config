@@ -1,0 +1,14 @@
+# no-proto (neostandard sets no options). Cases from fixtures/module.js lines 13-14. Object literal keys are not member accesses.
+id: no-proto
+valid:
+  - "c = { __proto__: null }"
+  - "c = { ['__proto__']: 1 }"
+  - "c = __proto__"
+  - "c = o.protoype"
+invalid:
+  - "c = o.__proto__"
+  - "c = o['__proto__']"
+  - "c = o[`__proto__`]"
+  - "o.__proto__ = p"
+  - "c = o?.__proto__"
+  - "export const c = a[(\"__proto__\")]"

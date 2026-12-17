@@ -1,0 +1,59 @@
+id: no-extra-bind
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: The function binding is unnecessary.
+note: >-
+  Reports `.bind(x)` called directly on a function expression or arrow function (any depth of
+  parentheses allowed, also around the `.bind` callee) when the bind has one non-spread argument. Arrow functions are always reported, as
+  in ESLint. A function expression is reported only when its body has no `this` belonging to it:
+  nested function bodies, including object and class methods, are skipped, nested arrows are not, as in ESLint. Reported at the `bind`
+  identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a
+  `this` in a class field initializer or static block nested in the function is counted for the
+  outer function, which ESLint does not do.
+url: https://eslint.org/docs/latest/rules/no-extra-bind
+metadata: { eslint: no-extra-bind, reportAt: BIND.start }
+utils:
+  own-this-free:
+    not:
+      has:
+        kind: this
+        stopBy:
+          any:
+            - kind: function_expression
+            - kind: function_declaration
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+  bindable:
+    any:
+      - kind: arrow_function
+      - all:
+          - kind: function_expression
+          - matches: own-this-free
+      - kind: parenthesized_expression
+        has: { matches: bindable }
+  # The callee `FN.bind`, in parentheses to any depth (`((() => 1).bind)(o)`), as ESTree drops them.
+  bind-access:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: bindable }
+          - has: { field: property, regex: '^bind$', pattern: $BIND }
+      - kind: parenthesized_expression
+        has: { matches: bind-access }
+constraints:
+  BIND:
+    regex: '^bind$'
+  ARG:
+    not: { kind: spread_element }
+rule:
+  kind: call_expression
+  all:
+    - has: { field: function, matches: bind-access }
+    - has:
+        field: arguments
+        all:
+          # Exactly one argument; comments between the parentheses do not count.
+          - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, not: { kind: comment }, pattern: $ARG }
+          - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, not: { kind: comment } } }

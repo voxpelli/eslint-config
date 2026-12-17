@@ -1,0 +1,29 @@
+# END half of @stylistic/spaced-comment "always" with balanced: true; the START half is stylistic__spaced-comment.
+# Every valid case here must have a good start too. Line comments have no end check.
+id: stylistic__spaced-comment--end
+valid:
+  - "/* ok */"
+  - "/** jsdoc */"
+  - "/**/"
+  - "/***/"
+  - "/*! legal */"
+  - "/*:*/"
+  - "// no end check*/"
+  - |
+    /*
+     * multi
+     */
+  - |
+    /**
+     * doc
+     */
+invalid:
+  - "/* bad end*/"
+  - "/*bad*/"
+  - "/** jsdoc*/"
+  - "/*! legal*/"
+  - "/*:: type X = number*/"
+  - |
+    /*
+    multi without star*/
+  - "f(/* b*/ 1)"

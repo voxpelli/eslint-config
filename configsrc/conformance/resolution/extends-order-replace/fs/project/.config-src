@@ -1,0 +1,5 @@
+version = 1
+extends = ["./a/.config-src", "./b/.config-src"]
+
+[sources]
+"tool.json" = "./local.json"

@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "Manifest size is bounded before parsing",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ],
+    "limits": {
+      "maxManifestBytes": 64
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "LIMIT_EXCEEDED",
+      "path": "project/.config-src"
+    }
+  }
+}

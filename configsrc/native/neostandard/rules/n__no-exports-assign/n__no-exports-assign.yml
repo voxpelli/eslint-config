@@ -1,0 +1,52 @@
+id: n/no-exports-assign
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected assignment to 'exports' variable. Use 'module.exports' instead.
+note: >-
+  Reports an assignment to `exports` unless it is part of `module.exports = exports = ...` (or
+  `exports = module.exports = ...`). Parentheses are looked through to any depth, as ESLint does
+  (`(exports) = {}`, `(module).exports = exports = {}`, `module.exports = (exports = {})`).
+url: https://github.com/eslint-community/eslint-plugin-n/blob/master/docs/rules/no-exports-assign.md
+metadata: { eslint: n/no-exports-assign }
+utils:
+  # `exports`, `module` and `module.exports`, in parentheses to any depth, as ESTree drops them.
+  exports:
+    any:
+      - kind: identifier
+        regex: '^exports$'
+      - kind: parenthesized_expression
+        has: { matches: exports }
+  module:
+    any:
+      - kind: identifier
+        regex: '^module$'
+      - kind: parenthesized_expression
+        has: { matches: module }
+  module-exports:
+    any:
+      - kind: member_expression
+        has: { field: object, matches: module }
+        all:
+          - has: { field: property, regex: '^exports$' }
+      - kind: parenthesized_expression
+        has: { matches: module-exports }
+  # The node is, through parentheses, inside an assignment to module.exports.
+  in-module-exports:
+    any:
+      - inside: { kind: assignment_expression, has: { field: left, matches: module-exports } }
+      - inside: { kind: parenthesized_expression, matches: in-module-exports }
+  # An assignment to module.exports, in parentheses to any depth.
+  module-exports-assign:
+    any:
+      - kind: assignment_expression
+        has: { field: left, matches: module-exports }
+      - kind: parenthesized_expression
+        has: { matches: module-exports-assign }
+rule:
+  kind: assignment_expression
+  has: { field: left, matches: exports }
+  not:
+    any:
+      - matches: in-module-exports
+      - has: { field: right, matches: module-exports-assign }

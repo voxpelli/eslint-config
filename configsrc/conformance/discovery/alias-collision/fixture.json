@@ -1,0 +1,27 @@
+{
+  "fixtureVersion": 1,
+  "description": "A physical alias of the same native family collides with a delegated alias",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ],
+    "candidates": [
+      "eslint.config.js",
+      "eslint.config.mjs",
+      "eslint.config.cjs",
+      "eslint.config.ts",
+      "eslint.config.mts",
+      "eslint.config.cts"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "CONFIG_CONFLICT",
+      "path": "project/eslint.config.mjs"
+    }
+  }
+}

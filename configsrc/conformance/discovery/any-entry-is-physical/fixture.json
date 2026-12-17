@@ -1,0 +1,18 @@
+{
+  "fixtureVersion": 1,
+  "description": "Any directory entry named like a candidate counts as physically present, even a directory: discovery never delegates past it",
+  "request": {
+    "kind": "lookup",
+    "directory": "project/pkg",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "native",
+    "path": "project/pkg/eslint.config.js",
+    "directory": "project/pkg"
+  }
+}

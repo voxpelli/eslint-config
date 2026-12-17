@@ -1,0 +1,14 @@
+# no-delete-var, as neostandard sets it (no options). `delete x` on a bare identifier is a syntax
+# error in a module, so these cases are retried as scripts (see fixtures script.cjs).
+id: no-delete-var
+valid:
+  - "delete obj.x"
+  - "delete obj[k]"
+  - "x = delete o.p"
+  - "delete (o.p)"
+  - "delete ((x, y))"
+invalid:
+  - "delete x"
+  - "delete (x)"
+  - "delete ((x))"
+  - "function f () { var y = 1; delete y }"

@@ -1,0 +1,24 @@
+# neostandard: properties never, ignoreGlobals, ignoreDestructuring false, ignoreImports false, allow ^UNSAFE_.
+id: camelcase
+valid:
+  - "const myVar = 1;"
+  - "const MY_CONST = 1;"
+  - "const _private = 1;"
+  - "const __dunder__ = 1;"
+  - "obj.my_prop = 1;"
+  - "const o = { my_key: 1 };"
+  - "class A { my_method() {} }"
+  - "foo(my_var);"
+  - "UNSAFE_componentWillMount();"
+  - "const $my = 1;"
+invalid:
+  - "const my_var = 1;"
+  - "let first_name;"
+  - "function my_func() {}"
+  - "function f(my_arg) {}"
+  - "class my_class {}"
+  - "const { my_key } = obj;"
+  - "const { a: my_alias } = obj;"
+  - "import { a_b } from 'x';"
+  - "try {} catch (my_err) {}"
+  - "const x = my_var + 1;"

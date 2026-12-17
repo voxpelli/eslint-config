@@ -1,0 +1,66 @@
+{
+  "fixtureVersion": 1,
+  "description": "Validation order: version, unknown fields, deferred fields, root, extends, sources; the first failure is reported (each case has two errors)",
+  "cases": [
+    {
+      "name": "version before unknown fields",
+      "request": {
+        "kind": "parse",
+        "text": "version = 2\nbogus = 1\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_VERSION"
+        }
+      }
+    },
+    {
+      "name": "unknown fields before deferred fields",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nbogus = 1\nlayers = []\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "deferred fields before root",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nlayers = []\nroot = \"yes\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "root before extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nroot = \"yes\"\nextends = \"no-dot-slash\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "extends before sources",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = \"no-dot-slash\"\nsources = 5\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "fixtureVersion": 1,
+  "description": "An access policy without read roots is ACCESS_DENIED when a manifest is expanded",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": []
+  },
+  "expected": {
+    "error": {
+      "code": "ACCESS_DENIED"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+# no-with, as neostandard sets it (no options). `with` is a syntax error in modules, so these
+# cases are parsed as scripts (ESLint and ast-grep retry them as CommonJS).
+id: no-with
+valid:
+  - "c = o.a"
+  - "function f (o) { return o.a }"
+  - "if (a) { b() }"
+invalid:
+  - "with (o) { a }"
+  - "with (o) {}"
+  - "with (o) { let x = 1; use(x) }"

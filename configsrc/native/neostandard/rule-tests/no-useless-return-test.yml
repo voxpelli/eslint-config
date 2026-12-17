@@ -1,0 +1,24 @@
+id: no-useless-return
+valid:
+  - "function f() { return 5; }"
+  - "function f() { if (a) { return; } foo(); }"
+  - "function f() { for (;;) { return; } }"
+  - |
+    function f() {
+      if (a) return;
+      b();
+    }
+invalid:
+  - "function f() { return; }"
+  - "function f() { try { return; } finally { foo(); } }"
+  - "function f() { foo(); return; }"
+  - "function f() { if (a) { foo(); return; } }"
+  - "function f() { if (a) { return; } else { foo(); return; } }"
+  - "function f() { switch (a) { case 1: foo(); return; } }"
+  - "const f = () => { foo(); return; };"
+  - |
+    function f() {
+      if (a) {
+        return;
+      }
+    }

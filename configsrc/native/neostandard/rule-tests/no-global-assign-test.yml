@@ -1,0 +1,36 @@
+# no-global-assign with exceptions []: writes to read-only globals (ES builtins, Node, browser subset).
+id: no-global-assign
+valid:
+  - "exports = {}"
+  - "foo = 1"
+  - "obj.Object = 1"
+  - "const x = Object"
+  - |
+    function f (Object) {
+      Object = 1
+    }
+  - |
+    {
+      let Array = 1
+      Array = 2
+    }
+  - |
+    try {} catch (Promise) {
+      Promise = 1
+    }
+  - |
+    import window from './w.js'
+    window = 1
+  - |
+    for (const String of list) {}
+invalid:
+  - "Object = null"
+  - "String += 'a'"
+  - "undefined++"
+  - "window = {}"
+  - "for (Array of list) {}"
+  - "({ Object } = {})"
+  - "[Math] = [1]"
+  - |
+    function f (Array) {}
+    Array = 1

@@ -1,0 +1,61 @@
+{
+  "$comment": "Source of the landing page's 'Are we ConfigSrc yet?' section (npm run build:site). status: native (the tool reads .config-src itself), sync (through configsrc sync and an adapter here), proposed (an adapter is proposed), none. upstream: issues and pull requests filed with the tool, each { \"kind\": \"issue\" | \"pr\", \"title\", \"url\", \"state\": \"open\" | \"merged\" | \"closed\" }. None is filed without the maintainer's approval.",
+  "tools": [
+    {
+      "name": "ESLint",
+      "ecosystem": "JavaScript",
+      "files": "eslint.config.{js,mjs,cjs,ts,mts,cts}",
+      "status": "sync",
+      "note": "Verified identical through the CLI, the Node API and the vscode-eslint server.",
+      "upstream": []
+    },
+    {
+      "name": "TypeScript",
+      "ecosystem": "JavaScript",
+      "files": "tsconfig.json",
+      "status": "sync",
+      "note": "Rendered as extends. Tested, and used by the native distributions.",
+      "upstream": []
+    },
+    {
+      "name": "dprint",
+      "ecosystem": "Rust, for many languages",
+      "files": "dprint.json, .dprint.json(c)",
+      "status": "sync",
+      "note": "Rendered as extends. Tested, and used by the native distributions.",
+      "upstream": []
+    },
+    {
+      "name": "ast-grep",
+      "ecosystem": "Rust, for many languages",
+      "files": "sgconfig.yml",
+      "status": "sync",
+      "note": "Rule and util directories rebased. Tested, and used by the native distributions.",
+      "upstream": []
+    },
+    {
+      "name": "Ruff",
+      "ecosystem": "Python",
+      "files": "ruff.toml",
+      "status": "proposed",
+      "note": "Ruff's extend key would make the adapter small (VISION.md).",
+      "upstream": []
+    },
+    {
+      "name": "rustfmt",
+      "ecosystem": "Rust",
+      "files": "rustfmt.toml",
+      "status": "none",
+      "note": "No adapter yet.",
+      "upstream": []
+    },
+    {
+      "name": "golangci-lint",
+      "ecosystem": "Go",
+      "files": ".golangci.yml",
+      "status": "none",
+      "note": "No adapter yet.",
+      "upstream": []
+    }
+  ]
+}

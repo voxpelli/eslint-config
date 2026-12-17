@@ -1,0 +1,12 @@
+# @voxpelli/eslint-config: ["error", "properties", { "avoidQuotes": true }]; string keys stay long form.
+id: object-shorthand
+valid:
+  - "({ a });"
+  - "({ a: b });"
+  - "({ 'a': a });"
+  - "({ 'a-b': ab });"
+  - "({ 'undefined': undefined });"
+invalid:
+  - "({ a: a });"
+  - "({ a: a, b });"
+  - "({ undefined: undefined });"

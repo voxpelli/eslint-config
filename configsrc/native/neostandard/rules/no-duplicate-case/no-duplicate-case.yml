@@ -1,0 +1,26 @@
+id: no-duplicate-case
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Duplicate case label.
+url: https://eslint.org/docs/latest/rules/no-duplicate-case
+metadata: { eslint: no-duplicate-case }
+note: >-
+  Parentheses around a case value are looked through to any depth (`case (1):` repeats `case 1:`),
+  as ESTree drops them.
+utils:
+  # the case value without its parentheses, bound to $V
+  bare-value:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: bare-value }
+      - all:
+          - not: { kind: parenthesized_expression }
+          - pattern: $V
+rule:
+  kind: switch_case
+  has: { field: value, matches: bare-value }
+  follows:
+    stopBy: end
+    kind: switch_case
+    has: { field: value, matches: bare-value }

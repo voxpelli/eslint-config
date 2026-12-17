@@ -1,0 +1,70 @@
+# @stylistic/brace-style "1tbs", allowSingleLine: true, on dprint output: only the shapes dprint leaves.
+id: '@stylistic__brace-style'
+valid:
+  - |
+    if (a) {
+      b()
+    } else {
+      c()
+    }
+  - |
+    try {
+      a()
+    } catch (e) {
+      b()
+    } finally {
+      c()
+    }
+  - |
+    if (a) b()
+    else c()
+  - |
+    class A extends B {
+      m () {}
+    }
+  - |
+    if (a) {
+      b()
+    } /* c */ else {
+      c()
+    }
+invalid:
+  - |
+    if (a) {
+      b()
+    } // c
+    else {
+      c()
+    }
+  - |
+    try {
+      a()
+    } // c
+    catch (e) {
+      b()
+    }
+  - |
+    try {
+      a()
+    } catch (e) {
+      b()
+    } // y
+    finally {
+      c()
+    }
+  - |
+    if (a) { b() }
+    else c()
+  - |
+    if (a) { for (var i in o) f() }
+    else g()
+  - |
+    class A
+    {
+      m () {}
+    }
+  - |
+    const X = class Y
+    {
+      m () {}
+    }

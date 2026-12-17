@@ -1,0 +1,15 @@
+# no-empty, as neostandard sets it: allowEmptyCatch. Empty function bodies are allowed, and a block
+# that contains a comment is not empty (see the port's note).
+id: no-empty
+valid:
+  - "function f () {}"
+  - "const g = () => {}"
+  - "try { a() } catch (e) {}"
+  - "if (a) { /* not empty */ }"
+  - "class A { m () {} }"
+invalid:
+  - "if (a) {}"
+  - "while (a) {}"
+  - "try {} catch (e) { a() }"
+  - "switch (a) {}"
+  - "for (;;) {}"

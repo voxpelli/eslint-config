@@ -1,0 +1,18 @@
+# A rebinding (ADR 0013): neostandard-native's port is loaded unchanged, as a utility, from
+# the layer's utilDirs; this rule keeps its id and changes only what @voxpelli/eslint-config configures
+# differently. No matcher is copied.
+id: object-shorthand
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected property shorthand.
+note: >-
+  @voxpelli/eslint-config configures object-shorthand ["error", "properties", { "avoidQuotes": true }]:
+  neostandard's ["warn", "properties"] port, without string keys ('a': a), which avoidQuotes
+  leaves in long form.
+url: https://eslint.org/docs/latest/rules/object-shorthand
+metadata: { eslint: object-shorthand }
+rule:
+  all:
+    - matches: object-shorthand
+    - not: { has: { field: key, kind: string } }

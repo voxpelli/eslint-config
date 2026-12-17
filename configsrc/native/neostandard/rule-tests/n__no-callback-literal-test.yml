@@ -1,0 +1,22 @@
+# n/no-callback-literal (plugin n), as neostandard sets it: no options. The first argument of a
+# call to `callback` or `cb` must not be a literal that cannot be an error object. Fixtures in
+# batch-c.js; the nested checks in the port are one level deep (see its note).
+id: n/no-callback-literal
+valid:
+  - "cb(null, 1)"
+  - "callback(new Error('x'))"
+  - "callback(err)"
+  - "callback()"
+  - "callback(undefined)"
+  - "cb(f())"
+  - "other('x')"
+invalid:
+  - "cb('x')"
+  - "callback(1)"
+  - "cb(true)"
+  - "cb(/re/)"
+  - "callback([1])"
+  - "cb({})"
+  - "callback(`t`)"
+  - "cb(('x'))"
+  - "callback(ok ? 'a' : 'b')"

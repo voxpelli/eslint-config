@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"a.json" = "./a.json"

@@ -1,0 +1,64 @@
+id: no-throw-literal
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected an error object to be thrown.
+note: >-
+  Reports a thrown value that cannot be an error, following ESLint's couldBeError recursively:
+  identifiers, calls, new, member access, yield and await may be errors; an assignment (=, &&=)
+  is judged by its right side, ||= and ??= and || and ?? by either side, && by its right side, a
+  sequence by its last expression and a conditional by either branch. Everything else, `this`,
+  `undefined`, functions and classes included, is reported. Parentheses and comments around the
+  thrown expression are looked through to any depth (ESTree drops them).
+url: https://eslint.org/docs/latest/rules/no-throw-literal
+metadata: { eslint: no-throw-literal }
+utils:
+  # ESLint's couldBeError, recursively; parentheses are looked through to any depth.
+  could-be-error:
+    any:
+      - kind: identifier
+      - kind: call_expression
+      - kind: new_expression
+      - kind: member_expression
+      - kind: subscript_expression
+      - kind: yield_expression
+      - kind: await_expression
+      - kind: parenthesized_expression
+        has: { matches: could-be-error }
+      - kind: assignment_expression
+        has: { field: right, matches: could-be-error }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^&&=$' }
+          - has: { field: right, matches: could-be-error }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^(\|\|=|\?\?=)$' }
+          - any:
+              - has: { field: left, matches: could-be-error }
+              - has: { field: right, matches: could-be-error }
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: could-be-error }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^&&$' }
+          - has: { field: right, matches: could-be-error }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(\|\||\?\?)$' }
+          - any:
+              - has: { field: left, matches: could-be-error }
+              - has: { field: right, matches: could-be-error }
+      - kind: ternary_expression
+        any:
+          - has: { field: consequence, matches: could-be-error }
+          - has: { field: alternative, matches: could-be-error }
+rule:
+  kind: throw_statement
+  has:
+    # The thrown expression: the first named child that is not a comment.
+    nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+    not:
+      any:
+        - kind: comment
+        - matches: could-be-error

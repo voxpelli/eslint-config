@@ -1,0 +1,29 @@
+# no-extend-native with exceptions []: assigning to or defining on a builtin's prototype.
+id: no-extend-native
+valid:
+  - "Foo.prototype.bar = 1"
+  - "Array.foo = 1"
+  - "Object.defineProperty(Foo.prototype, 'x', { value: 1 })"
+  - "const a = Array.prototype.slice"
+  - |
+    export function extendParam (Object) {
+      Object.prototype.foo = 1
+    }
+  - |
+    export function extendLocal () {
+      const Map = function () {}
+      Map.prototype.bar = 2
+      Object.defineProperty(Map.prototype, 'baz', { value: 3 })
+    }
+  - |
+    import { Array } from './a.js'
+    Array.prototype.x = 1
+invalid:
+  - "Array.prototype.qux = 4"
+  - "Object.prototype.foo = 1"
+  - "String.prototype.trim2 += 1"
+  - "Object.defineProperty(Array.prototype, 'x', { value: 1 })"
+  - "Object.defineProperties(Object.prototype, { x: { value: 1 } })"
+  - |
+    function f (Map) {}
+    Map.prototype.bar = 1

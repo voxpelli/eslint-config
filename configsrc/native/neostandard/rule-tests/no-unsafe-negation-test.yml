@@ -1,0 +1,14 @@
+# no-unsafe-negation, as neostandard sets it (no options). Fixture: module.js lines 39-42.
+id: no-unsafe-negation
+valid:
+  - "c = !(a in o)"
+  - "c = !(a instanceof Object)"
+  - "c = !a === b"
+  - "c = a in o"
+  # Parenthesized negation is an explicit choice: ESLint does not report it.
+  - "c = (!a) in o"
+invalid:
+  - "c = !a in o"
+  - "c = !a instanceof Object"
+  - "c = !a.b in o"
+  - "c = !o.a in b"

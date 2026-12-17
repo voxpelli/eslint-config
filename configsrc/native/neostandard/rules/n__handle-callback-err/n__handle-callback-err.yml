@@ -1,0 +1,76 @@
+id: n/handle-callback-err
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected error to be handled.
+note: >-
+  Option fixed to ESLint's neostandard value "^(err|error)$". Reports a function (declaration,
+  expression, generator, object or class method, arrow) whose first parameter is a plain
+  identifier named err or error that is never read or written in its body, reported at the
+  function, like ESLint. Approximate: no scope analysis. The unused check looks for any
+  identifier or shorthand property with the same name in the body, so a shadowing inner
+  binding or nested function that uses the name hides a real miss; a first parameter that is
+  destructured more deeply, or bound inside a rest or nested pattern, is not checked; and
+  a parameter shadowed by a var declaration is not considered. The regex option is
+  supported only for these two concrete names.
+url: https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/handle-callback-err.md
+metadata: { eslint: n/handle-callback-err }
+utils:
+  fn:
+    any:
+      - kind: function_declaration
+      - kind: function_expression
+      - kind: generator_function_declaration
+      - kind: generator_function
+      - kind: method_definition
+      - kind: arrow_function
+  shadow-err:
+    all:
+      - matches: fn
+      - any:
+          - has: { field: parameters, has: { kind: identifier, regex: '^err$' } }
+          - has: { field: parameter, kind: identifier, regex: '^err$' }
+  shadow-error:
+    all:
+      - matches: fn
+      - any:
+          - has: { field: parameters, has: { kind: identifier, regex: '^error$' } }
+          - has: { field: parameter, kind: identifier, regex: '^error$' }
+  uses-err:
+    any:
+      - kind: identifier
+        regex: '^err$'
+      - kind: shorthand_property_identifier
+        regex: '^err$'
+      - has: { kind: identifier, regex: '^err$', stopBy: { matches: shadow-err } }
+      - has: { kind: shorthand_property_identifier, regex: '^err$', stopBy: { matches: shadow-err } }
+  uses-error:
+    any:
+      - kind: identifier
+        regex: '^error$'
+      - kind: shorthand_property_identifier
+        regex: '^error$'
+      - has: { kind: identifier, regex: '^error$', stopBy: { matches: shadow-error } }
+      - has: { kind: shorthand_property_identifier, regex: '^error$', stopBy: { matches: shadow-error } }
+  first-err:
+    any:
+      - has: { field: parameters, has: { nthChild: 1, kind: identifier, regex: '^err$' } }
+      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^err$' } } }
+      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^err$' } } } }
+      - has: { field: parameter, kind: identifier, regex: '^err$' }
+  first-error:
+    any:
+      - has: { field: parameters, has: { nthChild: 1, kind: identifier, regex: '^error$' } }
+      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^error$' } } }
+      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^error$' } } } }
+      - has: { field: parameter, kind: identifier, regex: '^error$' }
+rule:
+  all:
+    - matches: fn
+    - any:
+        - all:
+            - matches: first-err
+            - not: { has: { field: body, matches: uses-err } }
+        - all:
+            - matches: first-error
+            - not: { has: { field: body, matches: uses-error } }

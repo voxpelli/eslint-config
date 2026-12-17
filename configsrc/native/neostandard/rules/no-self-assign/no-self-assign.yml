@@ -1,0 +1,243 @@
+id: no-self-assign
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Variable is assigned to itself.
+note: >-
+  props: true, as neostandard sets it. Besides `a = a`, reports positional self-assignment in
+  array destructuring (`[a, b] = [a, c]`), for the first six positions, once per assignment (ESLint
+  reports once per self-assigned element). Parentheses are looked through to any depth, as ESLint
+  does, on both sides and between the links of a member chain (`(a).b = a.b`, `a[('b')] = a['b']`);
+  the links are compared one by one for the first three links and as text below that (parentheses
+  inside the fourth link and beyond are not looked through). A parenthesized target inside an
+  array pattern (`[(a)] = [a]`) is not parsed by tree-sitter (UPSTREAM.md U16), so those are not
+  seen. Gaps: nested patterns, object patterns and rest or spread elements other than a lone
+  `[...a] = [...a]` are not followed, an array with a spread element or a hole is skipped, and
+  `a.b` is not taken to be `a['b']`.
+url: https://eslint.org/docs/latest/rules/no-self-assign
+metadata: { eslint: no-self-assign }
+utils:
+  # Parentheses are looked through to any depth, as ESTree drops them (`(a).b = a.b`,
+  # `a[('b')] = a['b']`, `a = ((a))`). refN is one reference: an identifier, `this`, or a
+  # member/subscript link whose object is refN+1. Both sides run through the same utils, so the
+  # metavariables unify them link by link; $Dn is the tag of the link ("." or "[" for a link, the
+  # name for a leaf), which keeps `a = a.a` apart from `a = a`. Below the third link the chain is
+  # compared as text.
+  ref1:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: ref1 }
+      - all:
+          - any:
+            - kind: identifier
+            - kind: this
+            - kind: super
+          - pattern: $D1
+      - kind: member_expression
+        has: { field: object, matches: ref2 }
+        all:
+          - has: { regex: '^\.$', pattern: $$D1 }
+          - has: { field: property, pattern: $P1 }
+      - kind: subscript_expression
+        has: { field: object, matches: ref2 }
+        all:
+          - has: { regex: '^\[$', pattern: $$D1 }
+          - has: { field: index, matches: idx1 }
+  idx1:
+    any:
+      - all:
+          - not: { kind: parenthesized_expression }
+          - pattern: $I1
+      - kind: parenthesized_expression
+        has: { matches: idx1 }
+  ref2:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: ref2 }
+      - all:
+          - any:
+            - kind: identifier
+            - kind: this
+            - kind: super
+          - pattern: $D2
+      - kind: member_expression
+        has: { field: object, matches: ref3 }
+        all:
+          - has: { regex: '^\.$', pattern: $$D2 }
+          - has: { field: property, pattern: $P2 }
+      - kind: subscript_expression
+        has: { field: object, matches: ref3 }
+        all:
+          - has: { regex: '^\[$', pattern: $$D2 }
+          - has: { field: index, matches: idx2 }
+  idx2:
+    any:
+      - all:
+          - not: { kind: parenthesized_expression }
+          - pattern: $I2
+      - kind: parenthesized_expression
+        has: { matches: idx2 }
+  ref3:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: ref3 }
+      - all:
+          - any:
+            - kind: identifier
+            - kind: this
+            - kind: super
+          - pattern: $D3
+      - kind: member_expression
+        has: { field: object, matches: ref4 }
+        all:
+          - has: { regex: '^\.$', pattern: $$D3 }
+          - has: { field: property, pattern: $P3 }
+      - kind: subscript_expression
+        has: { field: object, matches: ref4 }
+        all:
+          - has: { regex: '^\[$', pattern: $$D3 }
+          - has: { field: index, matches: idx3 }
+  idx3:
+    any:
+      - all:
+          - not: { kind: parenthesized_expression }
+          - pattern: $I3
+      - kind: parenthesized_expression
+        has: { matches: idx3 }
+  ref4:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: ref4 }
+      - all:
+          - any:
+            - kind: identifier
+            - kind: this
+            - kind: super
+            - kind: member_expression
+            - kind: subscript_expression
+          - pattern: $D4
+  # A hole in an array (`[, a]`): ESLint compares by index, so holes are not modelled.
+  hole:
+    regex: '^,$'
+    follows: { regex: '^(,|\[)$' }
+  restarr:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: restarr }
+      - kind: array
+        has: { nthChild: 1, kind: spread_element, has: { matches: ref1 } }
+        not: { has: { nthChild: 2 } }
+  arr1:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr1 }
+      - kind: array
+        has: { nthChild: 1, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+  arr2:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr2 }
+      - kind: array
+        has: { nthChild: 2, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+  arr3:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr3 }
+      - kind: array
+        has: { nthChild: 3, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+  arr4:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr4 }
+      - kind: array
+        has: { nthChild: 4, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+  arr5:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr5 }
+      - kind: array
+        has: { nthChild: 5, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+  arr6:
+    any:
+      - kind: parenthesized_expression
+        has: { matches: arr6 }
+      - kind: array
+        has: { nthChild: 6, matches: ref1 }
+        not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
+
+rule:
+  any:
+    - kind: assignment_expression
+      all:
+        - has: { field: left, matches: ref1 }
+        - has: { field: right, matches: ref1 }
+    - kind: augmented_assignment_expression
+      all:
+        - has: { field: operator, regex: '^(&&|\|\||\?\?)=$' }
+        - has: { field: left, matches: ref1 }
+        - has: { field: right, matches: ref1 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            all:
+              - has: { nthChild: 1, kind: rest_pattern, has: { matches: ref1 } }
+              - not: { has: { nthChild: 2 } }
+        - has:
+            field: right
+            matches: restarr
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 1, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr1 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 2, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr2 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 3, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr3 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 4, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr4 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 5, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr5 }
+    - kind: assignment_expression
+      all:
+        - has:
+            field: left
+            kind: array_pattern
+            has: { nthChild: 6, matches: ref1 }
+            not: { has: { matches: hole } }
+        - has: { field: right, matches: arr6 }
+

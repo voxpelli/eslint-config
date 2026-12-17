@@ -1,0 +1,14 @@
+# no-labels as neostandard sets it: { allowLoop: false, allowSwitch: false }, so every label is reported,
+# including on loops and switches. The port file has no note; this follows neostandard's base config.
+id: no-labels
+valid:
+  - "for (;;) { break }"
+  - "switch (x) { case 1: break }"
+  - "const label = 1; use(label)"
+  - "o.outer = 1; use(o.outer)"
+invalid:
+  - "outer: for (;;) { break }"
+  - "outer: for (;;) { for (;;) { break outer } }"
+  - "block: { break block }"
+  - "outer: while (a) { for (;;) { continue outer } }"
+  - "sw: switch (x) { case 1: break sw }"

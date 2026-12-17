@@ -1,0 +1,870 @@
+{
+  "corpora": [
+    {
+      "corpus": {
+        "excludedUnparsable": 0,
+        "files": 38,
+        "name": "fixtures"
+      },
+      "perRule": {
+        "constructor-super": {
+          "agree": 2,
+          "eslint": 2,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "configsrc/native/fixtures/scope.js:18"
+          ],
+          "tscOnlyLines": 1
+        },
+        "no-class-assign": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-const-assign": {
+          "agree": 20,
+          "eslint": 20,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-dupe-args": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26",
+            "configsrc/native/fixtures/edge-dupe-neg.js:4",
+            "configsrc/native/fixtures/edge-dupe.js:10",
+            "configsrc/native/fixtures/edge-dupe.js:18",
+            "configsrc/native/fixtures/edge-dupe.js:20",
+            "configsrc/native/fixtures/edge-g.js:2",
+            "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:3",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:5"
+          ],
+          "tscOnlyLines": 12
+        },
+        "no-dupe-class-members": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26",
+            "configsrc/native/fixtures/edge-dupe-neg.js:4",
+            "configsrc/native/fixtures/edge-dupe.js:10",
+            "configsrc/native/fixtures/edge-dupe.js:18",
+            "configsrc/native/fixtures/edge-dupe.js:20",
+            "configsrc/native/fixtures/edge-g.js:2",
+            "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:3",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:5",
+            "configsrc/native/fixtures/scope.cjs:3"
+          ],
+          "tscOnlyLines": 13
+        },
+        "no-dupe-keys": {
+          "agree": 21,
+          "eslint": 35,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-a.js:19",
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:22",
+            "configsrc/native/fixtures/batch-a.js:24",
+            "configsrc/native/fixtures/batch-a.js:26",
+            "configsrc/native/fixtures/edge-dupe-neg.js:4",
+            "configsrc/native/fixtures/edge-dupe-neg.js:6",
+            "configsrc/native/fixtures/edge-dupe-neg.js:7",
+            "configsrc/native/fixtures/edge-dupe.js:10",
+            "configsrc/native/fixtures/edge-dupe.js:15",
+            "configsrc/native/fixtures/edge-dupe.js:20",
+            "configsrc/native/fixtures/edge-dupe.js:9",
+            "configsrc/native/fixtures/edge-g.js:4"
+          ],
+          "eslintOnlyLines": 13,
+          "tscOnly": [
+            "configsrc/native/fixtures/edge-dupe.js:14"
+          ],
+          "tscOnlyLines": 1
+        },
+        "no-func-assign": {
+          "agree": 2,
+          "eslint": 2,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-import-assign": {
+          "agree": 2,
+          "eslint": 2,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-c.js:10",
+            "configsrc/native/fixtures/batch-e1.js:275"
+          ],
+          "tscOnlyLines": 2
+        },
+        "no-obj-calls": {
+          "agree": 4,
+          "eslint": 4,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-redeclare": {
+          "agree": 3,
+          "eslint": 12,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:44",
+            "configsrc/native/fixtures/batch-e1.cjs:45",
+            "configsrc/native/fixtures/batch-e1.cjs:46",
+            "configsrc/native/fixtures/batch-e1.js:141",
+            "configsrc/native/fixtures/batch-e1.js:241",
+            "configsrc/native/fixtures/edge-scope-notes.js:10",
+            "configsrc/native/fixtures/edge-scope-notes.js:14",
+            "configsrc/native/fixtures/edge-scope-notes.js:5",
+            "configsrc/native/fixtures/scope.js:15"
+          ],
+          "eslintOnlyLines": 9,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-a.js:21",
+            "configsrc/native/fixtures/batch-a.js:26",
+            "configsrc/native/fixtures/edge-dupe-neg.js:4",
+            "configsrc/native/fixtures/edge-dupe.js:10",
+            "configsrc/native/fixtures/edge-dupe.js:18",
+            "configsrc/native/fixtures/edge-dupe.js:20",
+            "configsrc/native/fixtures/edge-g.js:2",
+            "configsrc/native/fixtures/edge-g.js:4",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:2",
+            "configsrc/native/fixtures/edge-scope-notes.cjs:4"
+          ],
+          "tscOnlyLines": 10
+        },
+        "no-this-before-super": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-undef": {
+          "agree": 379,
+          "eslint": 389,
+          "eslintOnly": [
+            "configsrc/native/fixtures/edge-dupe.js:12",
+            "configsrc/native/fixtures/edge-no-undef.js:10",
+            "configsrc/native/fixtures/edge-no-undef.js:14",
+            "configsrc/native/fixtures/edge-no-undef.js:16",
+            "configsrc/native/fixtures/edge-no-undef.js:18",
+            "configsrc/native/fixtures/edge-no-undef.js:20",
+            "configsrc/native/fixtures/edge-no-undef.js:21",
+            "configsrc/native/fixtures/edge-no-undef.js:22",
+            "configsrc/native/fixtures/edge-no-undef.js:5",
+            "configsrc/native/fixtures/edge-no-undef.js:8"
+          ],
+          "eslintOnlyLines": 10,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.js:199",
+            "configsrc/native/fixtures/edge-no-undef.js:11",
+            "configsrc/native/fixtures/edge-no-undef.js:2",
+            "configsrc/native/fixtures/edge-no-undef.js:3",
+            "configsrc/native/fixtures/edge-no-undef.js:4",
+            "configsrc/native/fixtures/expressions.js:133",
+            "configsrc/native/fixtures/scope.js:27"
+          ],
+          "tscOnlyLines": 7
+        },
+        "no-unreachable": {
+          "agree": 13,
+          "eslint": 26,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.js:212",
+            "configsrc/native/fixtures/batch-e1.js:235",
+            "configsrc/native/fixtures/batch-e1.js:245",
+            "configsrc/native/fixtures/batch-e1.js:246",
+            "configsrc/native/fixtures/batch-e1.js:247",
+            "configsrc/native/fixtures/batch-e1.js:250",
+            "configsrc/native/fixtures/batch-e1.js:268",
+            "configsrc/native/fixtures/batch-e1.js:290",
+            "configsrc/native/fixtures/batch-e2.js:168",
+            "configsrc/native/fixtures/batch-e2.js:359",
+            "configsrc/native/fixtures/batch-e2.js:360",
+            "configsrc/native/fixtures/edge-scope-notes.js:52",
+            "configsrc/native/fixtures/edge-shadowed-names.js:29"
+          ],
+          "eslintOnlyLines": 13,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.js:215",
+            "configsrc/native/fixtures/batch-e1.js:288",
+            "configsrc/native/fixtures/batch-e1.js:289",
+            "configsrc/native/fixtures/edge-ncc.js:10",
+            "configsrc/native/fixtures/edge-ncc.js:8"
+          ],
+          "tscOnlyLines": 5
+        },
+        "no-unused-vars": {
+          "agree": 235,
+          "eslint": 246,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:50",
+            "configsrc/native/fixtures/batch-e1.cjs:54",
+            "configsrc/native/fixtures/batch-e1.js:208",
+            "configsrc/native/fixtures/batch-e1.js:254",
+            "configsrc/native/fixtures/batch-e2.cjs:18",
+            "configsrc/native/fixtures/edge-sparse.js:16",
+            "configsrc/native/fixtures/edge-um2.js:6",
+            "configsrc/native/fixtures/edge-um2.js:9",
+            "configsrc/native/fixtures/scope.js:9",
+            "configsrc/native/fixtures/script.cjs:13"
+          ],
+          "eslintOnlyLines": 10,
+          "tscOnly": [
+            "configsrc/native/fixtures/batch-e1.cjs:43",
+            "configsrc/native/fixtures/batch-e1.cjs:44",
+            "configsrc/native/fixtures/batch-e1.cjs:49",
+            "configsrc/native/fixtures/batch-e1.cjs:53",
+            "configsrc/native/fixtures/batch-e1.js:186",
+            "configsrc/native/fixtures/batch-e1.js:192",
+            "configsrc/native/fixtures/batch-e1.js:207",
+            "configsrc/native/fixtures/batch-e1.js:241",
+            "configsrc/native/fixtures/batch-e1.js:253",
+            "configsrc/native/fixtures/batch-e2.cjs:7",
+            "configsrc/native/fixtures/batch-e2.js:295",
+            "configsrc/native/fixtures/batch-e2.js:389",
+            "configsrc/native/fixtures/edge-accessor-keys.js:6",
+            "configsrc/native/fixtures/edge-accessor-keys.js:9",
+            "configsrc/native/fixtures/edge-sparse.js:15",
+            "configsrc/native/fixtures/edge-um2.js:1",
+            "configsrc/native/fixtures/scope.js:3",
+            "configsrc/native/fixtures/script.cjs:3"
+          ],
+          "tscOnlyLines": 18
+        },
+        "no-use-before-define": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        }
+      }
+    },
+    {
+      "corpus": {
+        "excludedUnparsable": 85,
+        "files": 5110,
+        "name": "real"
+      },
+      "perRule": {
+        "constructor-super": {
+          "agree": 0,
+          "eslint": 2,
+          "eslintOnly": [
+            "node_modules/source-map/lib/source-map-consumer.js:175",
+            "node_modules/source-map/lib/source-map-consumer.js:732"
+          ],
+          "eslintOnlyLines": 2,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-class-assign": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "node_modules/graceful-fs/graceful-fs.js:236",
+            "node_modules/graceful-fs/graceful-fs.js:237",
+            "node_modules/graceful-fs/graceful-fs.js:257",
+            "node_modules/graceful-fs/graceful-fs.js:267"
+          ],
+          "tscOnlyLines": 4
+        },
+        "no-const-assign": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-dupe-args": {
+          "agree": 1,
+          "eslint": 1,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "node_modules/@babel/runtime/helpers/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:93",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:93",
+            "node_modules/@eslint-community/eslint-utils/index.js:1211",
+            "node_modules/@eslint-community/eslint-utils/index.js:1212",
+            "node_modules/@eslint-community/eslint-utils/index.js:1213",
+            "node_modules/@eslint-community/eslint-utils/index.js:1214",
+            "node_modules/@eslint-community/eslint-utils/index.js:1252",
+            "node_modules/@eslint-community/eslint-utils/index.js:1253",
+            "node_modules/@eslint-community/eslint-utils/index.js:1254",
+            "node_modules/@eslint-community/eslint-utils/index.js:1255",
+            "node_modules/@eslint-community/eslint-utils/index.js:1256",
+            "node_modules/@eslint-community/eslint-utils/index.js:1257",
+            "node_modules/@eslint-community/eslint-utils/index.js:1294",
+            "node_modules/@eslint-community/eslint-utils/index.js:1295",
+            "node_modules/@eslint-community/eslint-utils/index.js:1296",
+            "node_modules/@eslint-community/eslint-utils/index.js:1297",
+            "node_modules/@eslint-community/eslint-utils/index.js:1298",
+            "node_modules/@eslint-community/eslint-utils/index.js:1299",
+            "node_modules/@eslint-community/eslint-utils/index.js:1410",
+            "node_modules/@eslint-community/eslint-utils/index.js:1411",
+            "node_modules/@eslint-community/eslint-utils/index.js:1414"
+          ],
+          "tscOnlyLines": 233
+        },
+        "no-dupe-class-members": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "node_modules/@babel/runtime/helpers/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:93",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:93",
+            "node_modules/@eslint-community/eslint-utils/index.js:1211",
+            "node_modules/@eslint-community/eslint-utils/index.js:1212",
+            "node_modules/@eslint-community/eslint-utils/index.js:1213",
+            "node_modules/@eslint-community/eslint-utils/index.js:1214",
+            "node_modules/@eslint-community/eslint-utils/index.js:1252",
+            "node_modules/@eslint-community/eslint-utils/index.js:1253",
+            "node_modules/@eslint-community/eslint-utils/index.js:1254",
+            "node_modules/@eslint-community/eslint-utils/index.js:1255",
+            "node_modules/@eslint-community/eslint-utils/index.js:1256",
+            "node_modules/@eslint-community/eslint-utils/index.js:1257",
+            "node_modules/@eslint-community/eslint-utils/index.js:1294",
+            "node_modules/@eslint-community/eslint-utils/index.js:1295",
+            "node_modules/@eslint-community/eslint-utils/index.js:1296",
+            "node_modules/@eslint-community/eslint-utils/index.js:1297",
+            "node_modules/@eslint-community/eslint-utils/index.js:1298",
+            "node_modules/@eslint-community/eslint-utils/index.js:1299",
+            "node_modules/@eslint-community/eslint-utils/index.js:1410",
+            "node_modules/@eslint-community/eslint-utils/index.js:1411",
+            "node_modules/@eslint-community/eslint-utils/index.js:1414"
+          ],
+          "tscOnlyLines": 234
+        },
+        "no-dupe-keys": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-func-assign": {
+          "agree": 29,
+          "eslint": 46,
+          "eslintOnly": [
+            "node_modules/@babel/runtime/helpers/applyDecs2203R.js:189",
+            "node_modules/@babel/runtime/helpers/applyDecs2301.js:220",
+            "node_modules/@babel/runtime/helpers/extends.js:2",
+            "node_modules/@babel/runtime/helpers/get.js:3",
+            "node_modules/@babel/runtime/helpers/getPrototypeOf.js:2",
+            "node_modules/@babel/runtime/helpers/isNativeReflectConstruct.js:5",
+            "node_modules/@babel/runtime/helpers/regenerator.js:82",
+            "node_modules/@babel/runtime/helpers/regeneratorDefine.js:8",
+            "node_modules/@babel/runtime/helpers/regeneratorRuntime.js:58",
+            "node_modules/@babel/runtime/helpers/setPrototypeOf.js:2",
+            "node_modules/@babel/runtime/helpers/typeof.js:4",
+            "node_modules/@babel/runtime/helpers/wrapNativeSuper.js:7",
+            "node_modules/@babel/runtime/helpers/wrapRegExp.js:5",
+            "node_modules/graceful-fs/graceful-fs.js:236",
+            "node_modules/graceful-fs/graceful-fs.js:237",
+            "node_modules/graceful-fs/graceful-fs.js:257",
+            "node_modules/graceful-fs/graceful-fs.js:267"
+          ],
+          "eslintOnlyLines": 17,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-import-assign": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "node_modules/ajv/lib/ajv.js:449",
+            "node_modules/comment-parser/lib/index.cjs:30",
+            "node_modules/eslint-type-tracer/lib/index.cjs:25",
+            "node_modules/tsutils/util/util.js:1231",
+            "node_modules/tsutils/util/util.js:1232",
+            "node_modules/zod/v4/classic/checks.cjs:3",
+            "node_modules/zod/v4/classic/compat.cjs:27",
+            "node_modules/zod/v4/classic/external.cjs:32",
+            "node_modules/zod/v4/core/index.cjs:29",
+            "node_modules/zod/v4/core/schemas.cjs:26",
+            "node_modules/zod/v4/locales/index.cjs:6",
+            "node_modules/zod/v4/locales/index.cjs:7",
+            "node_modules/zod/v4/mini/checks.cjs:3",
+            "node_modules/zod/v4/mini/external.cjs:29",
+            "node_modules/zod/v4/mini/parse.cjs:3"
+          ],
+          "tscOnlyLines": 15
+        },
+        "no-obj-calls": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-redeclare": {
+          "agree": 1,
+          "eslint": 133,
+          "eslintOnly": [
+            "node_modules/@npmcli/map-workspaces/node_modules/brace-expansion/index.js:195",
+            "node_modules/@npmcli/map-workspaces/node_modules/brace-expansion/index.js:196",
+            "node_modules/@npmcli/map-workspaces/node_modules/brace-expansion/index.js:197",
+            "node_modules/@ts-morph/common/node_modules/brace-expansion/index.js:195",
+            "node_modules/@ts-morph/common/node_modules/brace-expansion/index.js:196",
+            "node_modules/@ts-morph/common/node_modules/brace-expansion/index.js:197",
+            "node_modules/ajv/lib/dotjs/_limit.js:111",
+            "node_modules/ajv/lib/dotjs/_limit.js:120",
+            "node_modules/ajv/lib/dotjs/_limit.js:146",
+            "node_modules/ajv/lib/dotjs/_limit.js:26",
+            "node_modules/ajv/lib/dotjs/_limit.js:43",
+            "node_modules/ajv/lib/dotjs/_limit.js:83",
+            "node_modules/ajv/lib/dotjs/_limit.js:84",
+            "node_modules/ajv/lib/dotjs/_limit.js:86",
+            "node_modules/ajv/lib/dotjs/_limitItems.js:29",
+            "node_modules/ajv/lib/dotjs/_limitLength.js:34",
+            "node_modules/ajv/lib/dotjs/_limitProperties.js:29",
+            "node_modules/ajv/lib/dotjs/custom.js:136",
+            "node_modules/ajv/lib/dotjs/custom.js:139",
+            "node_modules/ajv/lib/dotjs/custom.js:65",
+            "node_modules/ajv/lib/dotjs/dependencies.js:102",
+            "node_modules/ajv/lib/dotjs/dependencies.js:103",
+            "node_modules/ajv/lib/dotjs/dependencies.js:104",
+            "node_modules/ajv/lib/dotjs/dependencies.js:144",
+            "node_modules/ajv/lib/dotjs/dependencies.js:145"
+          ],
+          "eslintOnlyLines": 130,
+          "tscOnly": [
+            "node_modules/@babel/runtime/helpers/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/applyDecs.js:93",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:89",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:91",
+            "node_modules/@babel/runtime/helpers/esm/applyDecs.js:93",
+            "node_modules/@eslint-community/eslint-utils/index.js:1211",
+            "node_modules/@eslint-community/eslint-utils/index.js:1212",
+            "node_modules/@eslint-community/eslint-utils/index.js:1213",
+            "node_modules/@eslint-community/eslint-utils/index.js:1214",
+            "node_modules/@eslint-community/eslint-utils/index.js:1252",
+            "node_modules/@eslint-community/eslint-utils/index.js:1253",
+            "node_modules/@eslint-community/eslint-utils/index.js:1254",
+            "node_modules/@eslint-community/eslint-utils/index.js:1255",
+            "node_modules/@eslint-community/eslint-utils/index.js:1256",
+            "node_modules/@eslint-community/eslint-utils/index.js:1257",
+            "node_modules/@eslint-community/eslint-utils/index.js:1294",
+            "node_modules/@eslint-community/eslint-utils/index.js:1295",
+            "node_modules/@eslint-community/eslint-utils/index.js:1296",
+            "node_modules/@eslint-community/eslint-utils/index.js:1297",
+            "node_modules/@eslint-community/eslint-utils/index.js:1298",
+            "node_modules/@eslint-community/eslint-utils/index.js:1299",
+            "node_modules/@eslint-community/eslint-utils/index.js:1410",
+            "node_modules/@eslint-community/eslint-utils/index.js:1411",
+            "node_modules/@eslint-community/eslint-utils/index.js:1414"
+          ],
+          "tscOnlyLines": 233
+        },
+        "no-this-before-super": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        },
+        "no-undef": {
+          "agree": 568,
+          "eslint": 587,
+          "eslintOnly": [
+            "node_modules/@eslint-community/eslint-utils/index.js:306",
+            "node_modules/@eslint-community/eslint-utils/index.mjs:302",
+            "node_modules/esprima/bin/esparse.js:47",
+            "node_modules/esprima/bin/esvalidate.js:68",
+            "node_modules/fast-levenshtein/levenshtein.js:128",
+            "node_modules/fast-levenshtein/levenshtein.js:129",
+            "node_modules/flatted/es.js:1",
+            "node_modules/flatted/index.js:1",
+            "node_modules/flatted/min.js:1",
+            "node_modules/sort-package-json/index.cjs:710",
+            "node_modules/tslib/tslib.es6.js:126",
+            "node_modules/tslib/tslib.es6.js:231",
+            "node_modules/tslib/tslib.es6.mjs:126",
+            "node_modules/tslib/tslib.es6.mjs:231",
+            "node_modules/tslib/tslib.js:175",
+            "node_modules/tslib/tslib.js:280",
+            "node_modules/tslib/tslib.js:49",
+            "node_modules/tsutils/node_modules/tslib/tslib.js:41"
+          ],
+          "eslintOnlyLines": 18,
+          "tscOnly": [
+            "node_modules/@eslint-community/eslint-utils/index.js:398",
+            "node_modules/@eslint-community/eslint-utils/index.mjs:394",
+            "node_modules/@eslint/css-tree/cjs/lexer/Lexer.cjs:463",
+            "node_modules/@eslint/css-tree/cjs/lexer/Lexer.cjs:486",
+            "node_modules/@eslint/css-tree/cjs/syntax/node/Atrule.cjs:65",
+            "node_modules/@eslint/css-tree/cjs/syntax/node/AtrulePrelude.cjs:20",
+            "node_modules/@eslint/css-tree/cjs/syntax/node/PseudoClassSelector.cjs:27",
+            "node_modules/@eslint/css-tree/cjs/syntax/node/PseudoElementSelector.cjs:28",
+            "node_modules/@eslint/css-tree/lib/lexer/Lexer.js:459",
+            "node_modules/@eslint/css-tree/lib/lexer/Lexer.js:482",
+            "node_modules/@eslint/css-tree/lib/syntax/node/Atrule.js:68",
+            "node_modules/@eslint/css-tree/lib/syntax/node/AtrulePrelude.js:21",
+            "node_modules/@eslint/css-tree/lib/syntax/node/PseudoClassSelector.js:31",
+            "node_modules/@eslint/css-tree/lib/syntax/node/PseudoElementSelector.js:31",
+            "node_modules/ajv/lib/ajv.js:86",
+            "node_modules/ajv/lib/compile/async.js:11",
+            "node_modules/ajv/lib/compile/index.js:25",
+            "node_modules/ajv/lib/compile/index.js:316",
+            "node_modules/ajv/lib/compile/index.js:338",
+            "node_modules/ajv/lib/compile/index.js:352",
+            "node_modules/ajv/lib/compile/index.js:356",
+            "node_modules/ajv/lib/compile/resolve.js:20",
+            "node_modules/ajv/lib/compile/resolve.js:63",
+            "node_modules/ajv/lib/keyword.js:105",
+            "node_modules/ajv/lib/keyword.js:107"
+          ],
+          "tscOnlyLines": 1839
+        },
+        "no-unreachable": {
+          "agree": 0,
+          "eslint": 0,
+          "eslintOnly": [],
+          "eslintOnlyLines": 0,
+          "tscOnly": [
+            "node_modules/@eslint-community/eslint-utils/index.js:1291",
+            "node_modules/@eslint-community/eslint-utils/index.mjs:1287"
+          ],
+          "tscOnlyLines": 2
+        },
+        "no-unused-vars": {
+          "agree": 92,
+          "eslint": 121,
+          "eslintOnly": [
+            "node_modules/ajv/lib/dotjs/const.js:18",
+            "node_modules/ajv/lib/dotjs/enum.js:18",
+            "node_modules/ajv/lib/dotjs/required.js:18",
+            "node_modules/enhanced-resolve/lib/TsconfigPathsPlugin.js:11",
+            "node_modules/fast-glob/out/index.js:73",
+            "node_modules/fast-glob/out/index.js:86",
+            "node_modules/optionator/lib/help.js:102",
+            "node_modules/optionator/lib/help.js:26",
+            "node_modules/optionator/lib/help.js:4",
+            "node_modules/optionator/lib/index.js:197",
+            "node_modules/optionator/lib/index.js:5",
+            "node_modules/optionator/lib/util.js:24",
+            "node_modules/source-map-js/lib/source-map-consumer.js:638",
+            "node_modules/tsutils/util/control-flow.js:225",
+            "node_modules/tsutils/util/usage.js:13",
+            "node_modules/tsutils/util/usage.js:22",
+            "node_modules/tsutils/util/util.js:1026",
+            "node_modules/tsutils/util/util.js:1255",
+            "node_modules/tsutils/util/util.js:282",
+            "node_modules/tsutils/util/util.js:338",
+            "node_modules/tsutils/util/util.js:345",
+            "node_modules/tsutils/util/util.js:692",
+            "node_modules/zod/v4/core/json-schema-processors.cjs:614",
+            "node_modules/zod/v4/core/json-schema-processors.js:571"
+          ],
+          "eslintOnlyLines": 24,
+          "tscOnly": [
+            "node_modules/@eslint/css-tree/lib/data-patch.js:3",
+            "node_modules/@eslint/css-tree/lib/data.js:4",
+            "node_modules/ajv/lib/dotjs/const.js:13",
+            "node_modules/ajv/lib/dotjs/enum.js:13",
+            "node_modules/ajv/lib/dotjs/required.js:13",
+            "node_modules/eslint-plugin-unicorn/rules/no-accidental-bitwise-operator.js:5",
+            "node_modules/eslint-plugin-unicorn/rules/no-loop-iterable-mutation.js:18",
+            "node_modules/eslint-plugin-unicorn/rules/no-unnecessary-default-arguments.js:19",
+            "node_modules/eslint-plugin-unicorn/rules/no-unnecessary-splice.js:32",
+            "node_modules/eslint-plugin-unicorn/rules/no-useless-logical-operand.js:19",
+            "node_modules/eslint-plugin-unicorn/rules/prefer-iterable-in-constructor.js:20",
+            "node_modules/eslint-plugin-unicorn/rules/rule/index.js:2",
+            "node_modules/eslint-plugin-unicorn/rules/rule/index.js:3",
+            "node_modules/eslint-plugin-unicorn/rules/rule/index.js:4",
+            "node_modules/eslint-plugin-unicorn/rules/rule/index.js:5",
+            "node_modules/eslint-plugin-unicorn/rules/rule/index.js:6",
+            "node_modules/eslint/lib/shared/traverser.js:176",
+            "node_modules/fast-glob/out/index.js:61",
+            "node_modules/fast-glob/out/index.js:74",
+            "node_modules/installed-check/cli.js:15",
+            "node_modules/micromark-core-commonmark/dev/lib/list.js:3",
+            "node_modules/micromark-core-commonmark/lib/list.js:3",
+            "node_modules/micromark/lib/compile.js:25",
+            "node_modules/micromark/lib/compile.js:26",
+            "node_modules/micromark/lib/parse.js:4"
+          ],
+          "tscOnlyLines": 43
+        },
+        "no-use-before-define": {
+          "agree": 0,
+          "eslint": 40,
+          "eslintOnly": [
+            "node_modules/@babel/runtime/helpers/esm/regenerator.js:30",
+            "node_modules/@babel/runtime/helpers/regenerator.js:30",
+            "node_modules/ajv/lib/dotjs/_limit.js:44",
+            "node_modules/ajv/lib/dotjs/_limitItems.js:30",
+            "node_modules/ajv/lib/dotjs/_limitLength.js:35",
+            "node_modules/ajv/lib/dotjs/_limitProperties.js:30",
+            "node_modules/ajv/lib/dotjs/const.js:24",
+            "node_modules/ajv/lib/dotjs/contains.js:46",
+            "node_modules/ajv/lib/dotjs/custom.js:76",
+            "node_modules/ajv/lib/dotjs/dependencies.js:19",
+            "node_modules/ajv/lib/dotjs/dependencies.js:20",
+            "node_modules/ajv/lib/dotjs/dependencies.js:21",
+            "node_modules/ajv/lib/dotjs/dependencies.js:23",
+            "node_modules/ajv/lib/dotjs/dependencies.js:61",
+            "node_modules/ajv/lib/dotjs/enum.js:34",
+            "node_modules/ajv/lib/dotjs/format.js:100",
+            "node_modules/ajv/lib/dotjs/items.js:29",
+            "node_modules/ajv/lib/dotjs/multipleOf.js:37",
+            "node_modules/ajv/lib/dotjs/not.js:33",
+            "node_modules/ajv/lib/dotjs/pattern.js:35",
+            "node_modules/ajv/lib/dotjs/properties.js:95",
+            "node_modules/ajv/lib/dotjs/ref.js:26",
+            "node_modules/ajv/lib/dotjs/required.js:69",
+            "node_modules/ajv/lib/dotjs/uniqueItems.js:43",
+            "node_modules/ajv/lib/dotjs/validate.js:43"
+          ],
+          "eslintOnlyLines": 33,
+          "tscOnly": [],
+          "tscOnlyLines": 0
+        }
+      }
+    }
+  ],
+  "requires": {
+    "allowJs": true,
+    "checkJs": true
+  },
+  "inputs": {
+    "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
+    "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
+    "fixtures/batch-b.js": "sha256:1ca9fafe52bcf44ef889e2f7681622a647db95bfd12e446c980268cb67234a53",
+    "fixtures/batch-c.cjs": "sha256:13511153387dac59c6dc0f5e151118eb39feff5f5fac4d28200f362242c3eb58",
+    "fixtures/batch-c.js": "sha256:dc36f94acd4203717a1e8141fb24353deed2aaa093b26e7fc0f3ef9c28e132d0",
+    "fixtures/batch-e1.cjs": "sha256:262a79527505502ad8d0a878507f610a930f65a6e4492eb5df7159da7e5be801",
+    "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
+    "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
+    "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/edge-accessor-keys.js": "sha256:85da64b66f4a19ffc862864eaf80dc6dbdb30423c59e6b4984a800915a1db1f6",
+    "fixtures/edge-curly.js": "sha256:0229b8d312de3cdf320eab3afa90b45713c6b4ca37a181815f042624d6fe3b30",
+    "fixtures/edge-curly2.js": "sha256:7249d44f9f6fb5d30f303133a27ee6bb1592e64cb94b35ec468529173d03d8e7",
+    "fixtures/edge-dupe-neg.js": "sha256:447ddf4a9848acd5edf2b6cd2ef3c139efc51755b2f6df3ade8daab30609f621",
+    "fixtures/edge-dupe.js": "sha256:35fa02602a91303c4dad58d35abf69e87eb33ce82a9cbfa0613ae05d46467215",
+    "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
+    "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
+    "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-no-undef.js": "sha256:b1f72e2e849649207a9c38428a6e878ea20179596c9f899a1cede0a906ee9aa2",
+    "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
+    "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
+    "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",
+    "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
+    "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
+    "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shadowed-eval.cjs": "sha256:89078a94dba654b4529af5c6bb310c5663a1cdc2691d5df131dd4c20fab2ce40",
+    "fixtures/edge-shadowed-names.cjs": "sha256:588930500ca0d71d004e4d918fe8cbc95b71014e85df5f9b5d800ff5b9af070a",
+    "fixtures/edge-shadowed-names.js": "sha256:402c77f4dbbc14f9df6f8eee2e979263804f70161f4841f9c04dccdcebe9748b",
+    "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
+    "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
+    "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
+    "fixtures/edge-um.js": "sha256:4bcc231ce2f375cefaff40aeebea65d85cee5ed5a052d4b5805e48b46aab2137",
+    "fixtures/edge-um2.js": "sha256:2b7554544982c5e4f5f70fc9e548a9592a2d138bdfe3a254bb75d150248bec12",
+    "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
+    "fixtures/layer-voxpelli.js": "sha256:1f23d784860155ca868dbf548877550ffa156a9530e6cd290bcc222855db7274",
+    "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
+    "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
+    "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
+  },
+  "rules": {
+    "constructor-super": {
+      "codes": [
+        2377,
+        17009
+      ],
+      "compilerOptions": {},
+      "note": "TS2377 derived constructor without super(); TS17009 this before super",
+      "status": "partial"
+    },
+    "no-class-assign": {
+      "codes": [
+        2629
+      ],
+      "compilerOptions": {},
+      "note": "TS2629 cannot assign to a class",
+      "status": "covers"
+    },
+    "no-const-assign": {
+      "codes": [
+        2588
+      ],
+      "compilerOptions": {},
+      "note": "TS2588 cannot assign to a constant",
+      "status": "exact"
+    },
+    "no-dupe-args": {
+      "codes": [
+        2300
+      ],
+      "compilerOptions": {},
+      "note": "TS2300 duplicate identifier (parameters)",
+      "status": "covers"
+    },
+    "no-dupe-class-members": {
+      "codes": [
+        2393,
+        2300
+      ],
+      "compilerOptions": {},
+      "note": "TS2393 duplicate function implementation, TS2300 duplicate identifier; TypeScript reports both declarations",
+      "status": "covers"
+    },
+    "no-dupe-keys": {
+      "codes": [
+        1117
+      ],
+      "compilerOptions": {},
+      "note": "TS1117 object literal with duplicate properties",
+      "status": "partial"
+    },
+    "no-func-assign": {
+      "codes": [
+        2630
+      ],
+      "compilerOptions": {},
+      "note": "TS2630 cannot assign to a function",
+      "status": "partial"
+    },
+    "no-import-assign": {
+      "codes": [
+        2632,
+        2540
+      ],
+      "compilerOptions": {},
+      "note": "TS2632 cannot assign to an import; TS2540 read-only property (namespace import member)",
+      "status": "covers"
+    },
+    "no-obj-calls": {
+      "codes": [
+        2349,
+        2351
+      ],
+      "compilerOptions": {},
+      "note": "TS2349 not callable, TS2351 not constructable, restricted to the global non-callable objects",
+      "status": "exact"
+    },
+    "no-redeclare": {
+      "codes": [
+        2451,
+        2300
+      ],
+      "compilerOptions": {},
+      "note": "TS2451 cannot redeclare block-scoped variable; TypeScript allows var redeclaration",
+      "status": "partial"
+    },
+    "no-this-before-super": {
+      "codes": [
+        17009,
+        17011
+      ],
+      "compilerOptions": {},
+      "note": "TS17009 this before super, TS17011 super property before super",
+      "status": "exact"
+    },
+    "no-undef": {
+      "codes": [
+        2304,
+        2552,
+        2580,
+        2581,
+        2582,
+        2583,
+        2584,
+        2591,
+        2592,
+        2593,
+        2662
+      ],
+      "compilerOptions": {},
+      "note": "TS2304 cannot find name, and its \"did you mean / install types\" variants",
+      "status": "partial"
+    },
+    "no-unreachable": {
+      "codes": [
+        7027
+      ],
+      "compilerOptions": {
+        "allowUnreachableCode": false
+      },
+      "note": "TS7027 unreachable code (allowUnreachableCode: false)",
+      "status": "partial"
+    },
+    "no-unused-vars": {
+      "codes": [
+        6133,
+        6196,
+        6198,
+        6199,
+        6205
+      ],
+      "compilerOptions": {
+        "noUnusedLocals": true
+      },
+      "note": "noUnusedLocals; neostandard sets args: none, so noUnusedParameters stays off",
+      "status": "partial"
+    },
+    "no-use-before-define": {
+      "codes": [
+        2448,
+        2449,
+        2450
+      ],
+      "compilerOptions": {},
+      "note": "TS2448/2449/2450 used before declaration (block-scoped, class, enum)",
+      "status": "partial"
+    }
+  },
+  "versions": {
+    "eslint": "10.16.0",
+    "neostandard": "0.14.1",
+    "typescript": "6.0.3"
+  }
+}

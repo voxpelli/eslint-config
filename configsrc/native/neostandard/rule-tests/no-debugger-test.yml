@@ -1,0 +1,11 @@
+# no-debugger, as neostandard sets it (no options): a debugger statement is reported.
+id: no-debugger
+valid:
+  - "const s = 'debugger'"
+  - "o.debugger()"
+  - "const debuggerName = 1"
+  - "// debugger"
+invalid:
+  - "debugger"
+  - "function f () { debugger }"
+  - "if (a) { debugger; b() }"

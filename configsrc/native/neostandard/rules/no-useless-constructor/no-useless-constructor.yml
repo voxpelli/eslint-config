@@ -1,0 +1,129 @@
+id: no-useless-constructor
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Useless constructor.
+note: >-
+  A static method named constructor is not a constructor, as in ESLint. An empty constructor in a base class, or a derived-class constructor whose only
+  statement passes its simple parameters (or a rest parameter, or arguments) to super
+  unchanged. Parentheses around the call statement and around the forwarded arguments
+  are looked through to any depth (ESTree drops them), except that a plain argument list of
+  two or more parameters is compared textually (tree-sitter offers no per-position
+  comparison), so `super((a), b)` is missed there; a single argument is compared through
+  parentheses.
+url: https://eslint.org/docs/latest/rules/no-useless-constructor
+metadata: { eslint: no-useless-constructor }
+utils:
+  base-class-member:
+    inside: { kind: class_body, inside: { not: { has: { kind: class_heritage } } } }
+  derived-class-member:
+    inside: { kind: class_body, inside: { has: { kind: class_heritage } } }
+  # super(<the parameters>), in parentheses to any depth.
+  list-call:
+    any:
+      - pattern: super($$$P)
+      - kind: parenthesized_expression
+        has: { matches: list-call }
+  # The one identifier $A, in parentheses to any depth.
+  named-a:
+    any:
+      - kind: identifier
+        pattern: $A
+      - kind: parenthesized_expression
+        has: { matches: named-a }
+  # super(<the single parameter>), in parentheses to any depth.
+  one-call:
+    any:
+      - kind: call_expression
+        all:
+          - has: { field: function, kind: super }
+          - has:
+              field: arguments
+              all:
+                - has: { matches: named-a }
+                - not: { has: { nthChild: 2 } }
+      - kind: parenthesized_expression
+        has: { matches: one-call }
+  # The rest identifier $R, in parentheses to any depth.
+  named-r:
+    any:
+      - kind: identifier
+        pattern: $R
+      - kind: parenthesized_expression
+        has: { matches: named-r }
+  # super(...<the rest parameter>), in parentheses to any depth.
+  rest-call:
+    any:
+      - kind: call_expression
+        all:
+          - has: { field: function, kind: super }
+          - has:
+              field: arguments
+              all:
+                - has: { kind: spread_element, has: { matches: named-r } }
+                - not: { has: { nthChild: 2 } }
+      - kind: parenthesized_expression
+        has: { matches: rest-call }
+  # `arguments`, in parentheses to any depth.
+  arguments-name:
+    any:
+      - kind: identifier
+        regex: ^arguments$
+      - kind: parenthesized_expression
+        has: { matches: arguments-name }
+  # super(...arguments), in parentheses to any depth.
+  arguments-call:
+    any:
+      - kind: call_expression
+        all:
+          - has: { field: function, kind: super }
+          - has:
+              field: arguments
+              all:
+                - has: { kind: spread_element, has: { matches: arguments-name } }
+                - not: { has: { nthChild: 2 } }
+      - kind: parenthesized_expression
+        has: { matches: arguments-call }
+rule:
+  kind: method_definition
+  has: { field: name, regex: "^(?:constructor|'constructor'|\\\"constructor\\\")$" }
+  not: { has: { regex: '^static$' } }
+  any:
+    - all:
+        - matches: base-class-member
+        - has: { field: body, regex: '^\{\s*\}$' }
+    - all:
+        - matches: derived-class-member
+        - any:
+            - all:
+                - has:
+                    field: parameters
+                    pattern: { context: 'function f($$$P) {}', selector: formal_parameters }
+                - has:
+                    field: body
+                    all:
+                      - has: { kind: expression_statement, has: { matches: list-call } }
+                      - not: { has: { nthChild: 2 } }
+            - all:
+                - has:
+                    field: parameters
+                    pattern: { context: 'function f($A) {}', selector: formal_parameters }
+                - has:
+                    field: body
+                    all:
+                      - has: { kind: expression_statement, has: { matches: one-call } }
+                      - not: { has: { nthChild: 2 } }
+            - all:
+                - has:
+                    field: parameters
+                    pattern: { context: 'function f(...$R) {}', selector: formal_parameters }
+                - has:
+                    field: body
+                    all:
+                      - has: { kind: expression_statement, has: { matches: rest-call } }
+                      - not: { has: { nthChild: 2 } }
+            - has:
+                field: body
+                all:
+                  - has: { kind: expression_statement, has: { matches: arguments-call } }
+                  - not: { has: { nthChild: 2 } }

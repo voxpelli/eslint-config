@@ -1,0 +1,34 @@
+# START half of @stylistic/spaced-comment "always" (line markers * package ! / , =; block markers * package ! , : :: flow-include, exceptions "*", balanced).
+# The END half is stylistic__spaced-comment--end: every valid case here must have a good end too.
+id: stylistic__spaced-comment
+valid:
+  - "// ok"
+  - "//"
+  - "///"
+  - "/// plain"
+  - "/// <reference path=\"x\" />"
+  - "//! marker"
+  - "// = x"
+  - "//* x"
+  - "/* ok */"
+  - "/** jsdoc */"
+  - "/**/"
+  - "/***/"
+  - "/*! legal */"
+  - "/*:*/"
+  - "/*:: type X = number */"
+  - |
+    /*
+     * multi
+     */
+invalid:
+  - "//bad"
+  - "//!bad"
+  - "//=x"
+  - "//,x"
+  - "/*bad */"
+  - "/*bad*/"
+  - "/*@__PURE__*/ f()"
+  - "/*!legal */"
+  - "/*::type X = number */"
+  - "f(/*a */ 1)"

@@ -1,0 +1,27 @@
+# prefer-regex-literals: static string (or regex) arguments only; disallowRedundantWrapping is on.
+id: prefer-regex-literals
+valid:
+  - "const r = new RegExp('a' + 'b')"
+  - "const r = /abc/"
+  - "const r = new RegExp(pattern)"
+  - "const r = new RegExp('a' + b)"
+  - "const r = RegExp(`a${b}`)"
+  - "const r = new Foo('abc')"
+  - |
+    export function regexpParam (RegExp) {
+      return new RegExp('abc')
+    }
+  - |
+    export function regexpCatch () {
+      try { return 1 } catch (RegExp) { return RegExp('abc') }
+    }
+invalid:
+  - "const r = new RegExp(/abc/, 'g')"
+  - "export const regexpGlobal = new RegExp('abc')"
+  - "const r = RegExp('abc', 'g')"
+  - "const r = new RegExp(`abc`)"
+  - "const r = new RegExp('\\\\d+')"
+  - "const r = new RegExp(/abc/)"
+  - |
+    function f (RegExp) {}
+    const r = new RegExp('abc')

@@ -1,0 +1,9 @@
+export const a1 = { get x () { return 1 }, set x (v) {} }
+export const a2 = { a: 1, get b () { return 1 }, set c (v) {} }
+export const a3 = { set x (v) {}, get x () { return 1 }, y: 2 }
+export const a4 = { get: 1, set: 2, get get () { return 1 } }
+export const a5 = { get () {}, set () {} }
+export const a6 = { get () {}, get: 1 }
+export const a7 = { async x () {}, *y () {}, x: 1 }
+export const a8 = { x: 1, ...o, x: 2 }
+export const a9 = { 'a b': 1, 'a b': 2, 'a\x62': 3, ab: 4 }

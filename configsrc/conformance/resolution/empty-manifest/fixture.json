@@ -1,0 +1,22 @@
+{
+  "fixtureVersion": 1,
+  "description": "A manifest with only a version resolves to an empty plan (no mappings, not an error)",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "root": false,
+    "files": {},
+    "inputs": [
+      {
+        "kind": "manifest",
+        "path": "project/.config-src"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+id: curly
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected { after control statement body (multi-line).
+note: >-
+  "multi-line", as neostandard configures it: a body that is not a block is reported when
+  it does not sit on the same line as the token before it (the ')' of an if/while/for head,
+  'else', or 'do'), or spans several lines. Reported at the body, as ESLint does.
+  Implemented with regular expressions on the head of the statement's text, since ast-grep
+  cannot compare token lines; the head match skips strings and comments and balances
+  parentheses up to five levels deep. Gaps (each in fixtures/edge-curly*.js): a '(' or a quote
+  inside a regex literal in the head, and heads nested more than five levels deep. ESLint
+  keeps owning curly; dprint owns it in the formatted distributions (ADR 0019).
+url: https://eslint.org/docs/latest/rules/curly
+metadata: { eslint: curly, reportAt: BODY.start }
+rule:
+  any:
+    - all:
+        - any: [{ kind: if_statement }]
+        - has: { field: consequence, pattern: $BODY }
+        - not: { has: { field: consequence, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: "^if\\s*\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`)*\\))*\\))*\\))*\\))*\\))*\\)(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)"
+            - has: { field: consequence, regex: "\\n[\\s\\S]*[^\\s;]" }
+    - all:
+        - any: [{ kind: while_statement }]
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: "^while\\s*\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`)*\\))*\\))*\\))*\\))*\\))*\\)(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)"
+            - has: { field: body, regex: "\\n[\\s\\S]*[^\\s;]" }
+    - all:
+        - any: [{ kind: for_statement }, { kind: for_in_statement }]
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: "^for(?:\\s+await)?\\s*\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|\\((?:[^()'\\\"`]|'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`)*\\))*\\))*\\))*\\))*\\))*\\)(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)"
+            - has: { field: body, regex: "\\n[\\s\\S]*[^\\s;]" }
+    - all:
+        - kind: do_statement
+        - has: { field: body, pattern: $BODY }
+        - not: { has: { field: body, any: [{ kind: statement_block }, { kind: empty_statement }] } }
+        - any:
+            - regex: "^do(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)"
+            - has: { field: body, regex: "\\n[\\s\\S]*[^\\s;]" }
+    - all:
+        - kind: else_clause
+        - has: { pattern: $BODY, not: { kind: comment } }
+        - not: { has: { any: [{ kind: statement_block }, { kind: if_statement }, { kind: empty_statement }] } }
+        - any:
+            - regex: "^else(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)"
+            - has: { not: { kind: comment }, regex: "\\n[\\s\\S]*[^\\s;]" }

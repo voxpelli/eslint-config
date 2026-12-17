@@ -1,0 +1,35 @@
+id: no-useless-catch
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unnecessary try/catch wrapper.
+note: The rethrown identifier may be parenthesized to any depth (`throw (err)`), as ESTree drops parentheses.
+url: https://eslint.org/docs/latest/rules/no-useless-catch
+metadata: { eslint: no-useless-catch }
+utils:
+  # The thrown identifier (the catch parameter, $E), in parentheses to any depth, as ESTree drops them.
+  rethrown:
+    any:
+      - kind: identifier
+        pattern: $E
+      - kind: parenthesized_expression
+        has: { matches: rethrown }
+  rethrow-only:
+    kind: catch_clause
+    all:
+      - has: { field: parameter, kind: identifier, pattern: $E }
+      - has:
+          field: body
+          kind: statement_block
+          all:
+            - has: { kind: throw_statement, has: { matches: rethrown } }
+            - not: { has: { nthChild: 2 } }
+rule:
+  any:
+    # ESLint reports the try statement when there is no finalizer, else the catch clause.
+    - kind: try_statement
+      all:
+        - has: { field: handler, matches: rethrow-only }
+        - not: { has: { field: finalizer, kind: finally_clause } }
+    - matches: rethrow-only
+      inside: { kind: try_statement, has: { field: finalizer, kind: finally_clause } }

@@ -1,0 +1,11 @@
+# no-useless-catch, as neostandard sets it (no options). Fixture: expressions.js lines 52-55.
+id: no-useless-catch
+valid:
+  - "function f () { try { g() } catch (err) { console.log(err); throw err } }"
+  - "function f () { try { g() } catch (err) { throw e } }"
+  - "function f () { try { g() } catch (err) { throw new Error('x') } }"
+invalid:
+  - "function f () { try { g() } catch (err) { throw err } }"
+  - "function f () { try { return g() } catch (e) { throw e } }"
+  - "function f () { try { g() } catch (err) { throw err } finally { h() } }"
+  - "function f () { try { g() } catch (err) { throw err } finally { } }"

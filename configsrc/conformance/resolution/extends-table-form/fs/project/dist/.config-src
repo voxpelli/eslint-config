@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"x.toml" = "./x.toml"

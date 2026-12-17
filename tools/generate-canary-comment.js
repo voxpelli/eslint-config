@@ -10,7 +10,7 @@ import path from 'node:path';
 
 /** @typedef {{ errors: number, warnings: number, fixable: number, files: string[] }} RuleBucket */
 
-const BIDI_ZW_CTRL = /[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
+const BIDI_ZW_CTRL = /[\u{200B}-\u{200F}\u{202A}-\u{202E}\u{2060}-\u{2069}\u{FEFF}]/gu;
 /**
  * @param {unknown} s
  * @returns {string}
@@ -123,15 +123,15 @@ for (const r of results) {
     const overflow = (rule.files || []).length - shownFiles.length;
 
     const fileSpans = shownFiles.map(f => {
-      const [pathAndLine, detail] = f.split('\t', 2);
-      const m = /^(.+):(\d+)$/.exec(pathAndLine ?? '');
+      const [pathAndLine = '', detail] = f.split('\t', 2);
+      const m = /^(.+):(\d+)$/.exec(pathAndLine);
       const detailSuffix = detail ? ' <sub>' + escapeHtml(detail) + '</sub>' : '';
       if (m && isValidSlug) {
-        const [, filePath, line] = m;
-        const encodedPath = (filePath ?? '').split('/').map(seg => encodeURIComponent(seg)).join('/');
-        return '<a href="https://github.com/' + slug + '/blob/HEAD/' + encodedPath + '#L' + line + '"><code>' + escapeHtml(pathAndLine ?? '') + '</code></a>' + detailSuffix;
+        const [, filePath = '', line] = m;
+        const encodedPath = filePath.split('/').map(seg => encodeURIComponent(seg)).join('/');
+        return '<a href="https://github.com/' + slug + '/blob/HEAD/' + encodedPath + '#L' + line + '"><code>' + escapeHtml(pathAndLine) + '</code></a>' + detailSuffix;
       }
-      return '<code>' + escapeHtml(pathAndLine ?? '') + '</code>' + detailSuffix;
+      return '<code>' + escapeHtml(pathAndLine) + '</code>' + detailSuffix;
     });
 
     const fileBlock = fileSpans.join('<br>') + (overflow > 0 ? '<br><em>... and ' + overflow + ' more</em>' : '');

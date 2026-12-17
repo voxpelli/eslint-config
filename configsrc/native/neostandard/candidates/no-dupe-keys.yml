@@ -1,0 +1,70 @@
+id: no-dupe-keys
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Duplicate key.
+note: >-
+  APPROXIMATE. Reports a property of an object literal whose static key name equals that of an
+  earlier property of the same object, using ESLint's accessor rules (a getter and a setter of
+  one name pair up; anything else conflicts). The key's name is bound as a leaf, so 'x', "x", x,
+  ['x'] and [`x`] are the same key, and the __proto__ setter is exempt as in ESLint. Reported at
+  the later property. Gaps (in fixtures/edge-dupe*.js): numeric keys written differently (1 and
+  1.0) and keys with escapes in them ('a\x62' and ab) are compared as text, so they are missed.
+url: https://eslint.org/docs/latest/rules/no-dupe-keys
+metadata: { eslint: no-dupe-keys, reportAt: R.start }
+utils:
+  # Binds $K to the key's static name as a leaf, so 'x', "x", x, ['x'] and [`x`] unify by text.
+  key-leaf:
+    any:
+      - { kind: property_identifier, pattern: $K }
+      - { kind: number, pattern: $K }
+      - { kind: string, has: { kind: string_fragment, pattern: $K }, not: { has: { kind: escape_sequence } } }
+      - { kind: string, regex: "^(''|\"\")$", pattern: $K }
+      - kind: computed_property_name
+        has:
+          any:
+            - { kind: number, pattern: $K }
+            - { kind: string, has: { kind: string_fragment, pattern: $K }, not: { has: { kind: escape_sequence } } }
+            - { kind: string, regex: "^(''|\"\")$", pattern: $K }
+            - kind: template_string
+              has: { kind: string_fragment, pattern: $K }
+              not: { has: { any: [{ kind: template_substitution }, { kind: escape_sequence }] } }
+  accessor-get:
+    kind: method_definition
+    has: { field: name, follows: { regex: '^get$', stopBy: neighbor } }
+  accessor-set:
+    kind: method_definition
+    has: { field: name, follows: { regex: '^set$', stopBy: neighbor } }
+  # init-kind properties; a non-computed __proto__: value pair is a proto setter and is skipped.
+  init-prop:
+    any:
+      - kind: pair
+        has: { field: key, matches: key-leaf }
+        not: { has: { field: key, not: { kind: computed_property_name }, regex: "^(__proto__|'__proto__'|\"__proto__\")$" } }
+      - { kind: shorthand_property_identifier, pattern: $K }
+      - kind: method_definition
+        has: { field: name, matches: key-leaf }
+        not: { any: [{ matches: accessor-get }, { matches: accessor-set }] }
+  get-prop:
+    matches: accessor-get
+    has: { field: name, matches: key-leaf }
+  set-prop:
+    matches: accessor-set
+    has: { field: name, matches: key-leaf }
+rule:
+  inside: { kind: object, stopBy: neighbor }
+  all:
+    - any:
+        - { kind: pair, has: { field: key, pattern: $R } }
+        - { kind: shorthand_property_identifier, pattern: $R }
+        - { kind: method_definition, has: { field: name, pattern: $R } }
+    - any:
+        - all:
+            - matches: init-prop
+            - follows: { stopBy: end, any: [{ matches: init-prop }, { matches: get-prop }, { matches: set-prop }] }
+        - all:
+            - matches: get-prop
+            - follows: { stopBy: end, any: [{ matches: init-prop }, { matches: get-prop }] }
+        - all:
+            - matches: set-prop
+            - follows: { stopBy: end, any: [{ matches: init-prop }, { matches: set-prop }] }

@@ -1,0 +1,30 @@
+{
+  "fixtureVersion": 1,
+  "description": "An explicitly trusted read root permits a binding outside the project",
+  "requires": [
+    "symlinks"
+  ],
+  "symlinks": [
+    {
+      "path": "project/link.json",
+      "target": "../outside/x.json"
+    }
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project",
+      "outside"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "x.json": {
+        "source": "project/link.json",
+        "layers": []
+      }
+    }
+  }
+}

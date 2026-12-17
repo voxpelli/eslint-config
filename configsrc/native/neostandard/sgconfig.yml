@@ -1,0 +1,4 @@
+# neostandard-native's ast-grep rules: one directory per exact port (ADR 0010). Candidates
+# in ./candidates are measured but not shipped.
+ruleDirs:
+  - rules

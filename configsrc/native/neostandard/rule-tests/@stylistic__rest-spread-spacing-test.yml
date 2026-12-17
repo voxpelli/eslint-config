@@ -1,0 +1,23 @@
+# @stylistic/rest-spread-spacing "never". dprint removes the spaces; it leaves "... /** @type */ (x)".
+id: stylistic__rest-spread-spacing
+valid:
+  - "const a = [...b, ...c]"
+  - "const a = { ...b }"
+  - "const [a, ...b] = c"
+  - "const { a, ...b } = c"
+  - "function f (...args) {}"
+  - "f(...args)"
+  # No whitespace around the comment.
+  - "const a = [.../* c */b]"
+  - "const a = [.../*a*//*b*/b]"
+invalid:
+  - "const a = [... b]"
+  - "const a = { ... b }"
+  - "const [a, ... b] = c"
+  - "const { a, ... b } = c"
+  - "function f (... args) {}"
+  - "f(... args)"
+  - "const a = [.../* c */ b]"
+  - "const a = [.../** @type {number[]} */ (b)]"
+  - "const a = [.../* a */ /* b */ b]"
+  - "const { a, .../* c */ b } = c"

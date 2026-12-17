@@ -1,0 +1,14 @@
+# no-empty-character-class, as neostandard sets it (no options). An empty class [] in a regex
+# literal is reported; [^] is allowed, as in ESLint (fixtures: batch-b.js r1-r4, r15).
+id: no-empty-character-class
+valid:
+  - "/a/"
+  - "/[a]/"
+  - "/[^]/"
+  - "/\\[]/"
+  - "/[[]]/"
+invalid:
+  - "/[]/"
+  - "/[]/g"
+  - "/a[]b/"
+  - "/x[]/.test(s)"

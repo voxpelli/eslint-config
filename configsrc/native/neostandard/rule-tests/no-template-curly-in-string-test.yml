@@ -1,0 +1,13 @@
+# no-template-curly-in-string, as neostandard sets it (no options). Fixture: module.js.
+id: no-template-curly-in-string
+valid:
+  - "c = `Hello ${s}`"
+  - "c = 'Hello name'"
+  - "c = `${a}${b}`"
+  - "c = 'a $ {b}'"
+  - "c = \"costs $5\""
+invalid:
+  - "c = 'Hello ${name}'"
+  - "c = \"costs ${5}\""
+  - "c = '${a}'"
+  - "c = 'x ${a} y ${b}'"

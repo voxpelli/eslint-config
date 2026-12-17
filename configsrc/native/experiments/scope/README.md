@@ -1,0 +1,108 @@
+# Experiment: our own scope analysis
+
+**Status:** 🧪 spike, measured 2026-12-16, for
+[ADR 0021](../../../docs/adr/0021-post-eslint-direction.md) point 2. No ledger, evidence file or
+distribution changes. Nothing was installed.
+
+## Question
+
+tsc has no diagnostic for `prefer-const`, the residual rule that fires most, and only partial
+ones for `no-redeclare` and `no-use-before-define` ([tsc experiment](../tsc/README.md)). How
+much scope analysis do these three rules actually need, and can a small model of our own match
+ESLint exactly?
+
+## What was built
+
+- **`scope.mjs`** (about 440 lines): a scope model over TypeScript's parser. It uses
+  `createSourceFile` only: no program, no type checker and no lib globals. TypeScript is already
+  an engine here, and its parser also reads TypeScript files, which ADR 0021 point 6 needs.
+- **`rules.mjs`** (about 330 lines): the three rules with neostandard's options.
+  - The rules are ported from ESLint 10's rule source (MIT), and one resolution rule from
+    eslint-scope (BSD-2-Clause).
+  - Neither is imported at run time; the file headers carry the attribution.
+- **`compare.mjs`**: compares each rule with ESLint per rule, as multisets of (file, line).
+  - It runs on three corpora:
+    - the differential's fixtures;
+    - three fixture files of this spike (`fixtures/`), which add cases the shared fixtures
+      lacked;
+    - 5,110 real files from the lockfile-pinned `node_modules`.
+  - ESLint lints each file as a module, or as CommonJS where it must (`runEslint` now reports
+    which). The spike applies the same scoping to both, which held for these rules.
+
+```bash
+node native/experiments/scope/compare.mjs --out native/experiments/scope/results.json
+```
+
+## Results
+
+| Rule (neostandard's options) | Fixtures | Spike fixtures | Real corpus |
+|---|---:|---:|---:|
+| `prefer-const` (`destructuring: all`) | 43 of 43 | 10 of 10 | 2,437 of 2,437 |
+| `no-redeclare` (`builtinGlobals: false`) | 12 of 12 | 5 of 5 | 133 of 133 |
+| `no-use-before-define` (functions, classes and variables `false`) | 1 of 1 | 10 of 10 | 40 of 40 |
+
+All three agree exactly with ESLint, with no extra findings, on every corpus.
+- **The comparison can fail.** Two deliberate breaks in `prefer-const` produced 60 and 600 extra
+  findings on the real corpus:
+  - accepting partly reassigned destructuring;
+  - accepting a write from a nested scope.
+
+  The shared fixtures caught neither break. The spike's own fixtures catch both (1 and 3
+  extras).
+- **`no-redeclare`** gets the case polint got wrong: `catch (e) { var e }`. The `var` belongs to
+  the function scope, and ESLint does not check catch scopes.
+- **`no-use-before-define`** needed one resolution rule beyond the obvious one, found by its only
+  disagreement. A parameter default cannot see a variable declared only in the function body
+  (`function f (a = b) { var b }`), so the reference resolves further out. This matches
+  eslint-scope's `FunctionScope.__isValidResolution`, read in its source.
+- **Speed:** parsing and all three rules took 4.2 to 4.7 s over the 5,110 files across runs, in
+  one process. No ESLint timing for the same three rules was taken, so there is no comparison.
+
+## What the rules needed
+
+This is the deliverable ADR 0021 asked for: what our own analysis must provide. It lists what
+ESLint's algorithms use, so it is an upper bound: a simpler rule might need less.
+
+| Fact | `prefer-const` | `no-redeclare` | `no-use-before-define` |
+|---|:-:|:-:|:-:|
+| Scopes: module, function, block, `for`, `switch`, `catch` | ✔ | ✔ | ✔ |
+| Scopes: named function expression, class, class field, static block | resolution only | excluded by kind | ✔ |
+| Declarations with kind: `var`, `let`, `const`, function, class, parameter, catch, import | ✔ | ✔ | ✔ |
+| `var` hoisted to the function scope; function declarations block-scoped | ✔ | ✔ | ✔ |
+| References marked read, write, read-write and initializing | ✔ | | ✔ |
+| References in source order, the target before the assigned value | ✔ | | |
+| Static resolution to the innermost declaring scope, plus the parameter-default rule | ✔ | | ✔ |
+| References that leave a scope unresolved there (`through`) | ✔ | | |
+| Node shapes: destructuring patterns, statement position, `for` heads | ✔ | | ✔ |
+| Positions: source ranges | | | ✔ |
+| Immediately invoked functions, `static` members | | | ✔ |
+| Types, control flow, a list of globals | | | |
+
+None of the three needed types or control flow. A list of globals is not needed either, because
+none of these rules reports undeclared names. So the core is one scope model, about 440 lines,
+that the three rules share.
+
+## Not covered
+
+- **TypeScript syntax:** type-only declarations, enums and namespaces. TypeScript files are not
+  in the corpus yet.
+- **Other kinds of code:**
+  - JSX identifiers;
+  - `with` and `eval`, where ESLint resolves dynamically;
+  - global-scope scripts and implicit globals;
+  - `arguments`.
+
+  None of these occurred in a way that changed a result.
+- **Other rules:** `no-undef` needs neostandard's globals, `no-unused-vars` needs its ignore
+  options, and `no-unmodified-loop-condition` needs loop analysis.
+- **Control flow:** `no-unreachable`, `no-fallthrough`, `array-callback-return` and
+  `constructor-super` are the next question, and a different kind of analysis.
+
+## What it means
+
+- The scope part of what tsc cannot do is small, and exact agreement is reachable without
+  ESLint's own scope analysis.
+- Whether it becomes an engine, and in what form, is not decided. Options include a library
+  beside the ast-grep ports, run by the distribution's command (ADR 0021 point 5).
+- `prefer-const` alone accounts for 2,437 real findings, more than the other 15 scope and
+  control-flow rules together (tsc experiment).

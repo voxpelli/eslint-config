@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "References may traverse \"..\" while staying within an approved read root",
+  "request": {
+    "kind": "expand",
+    "manifest": "ws/project/.config-src",
+    "readRoots": [
+      "ws"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "a.json": {
+        "source": "ws/shared/a.json",
+        "layers": []
+      }
+    }
+  }
+}

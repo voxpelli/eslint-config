@@ -1,0 +1,21 @@
+id: stylistic__rest-spread-spacing
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected whitespace after spread/rest operator.
+note: >-
+  rest-spread-spacing "never", checked on dprint output. ESLint's sourceCode.isSpaceBetween(operator,
+  nextToken) is true when whitespace separates "..." from the next token, or the comments in between
+  from each other or from the next token; what dprint leaves is mostly "... /** @type */ (x)". The
+  regex walks the text after "..." through comments (block and line) and reports when it meets
+  whitespace outside a comment first. JSX spread attributes and spread children are not SpreadElement
+  in ESTree, so spreads directly inside a jsx_expression are skipped. No known gaps.
+url: https://eslint.style/rules/rest-spread-spacing
+metadata: { eslint: "@stylistic/rest-spread-spacing", corpus: formatted }
+rule:
+  any:
+    - kind: spread_element
+    - kind: rest_pattern
+  regex: '^\.\.\.(?:/\*(?:[^*]|\*+[^*/])*\*+/|//[^\n]*)*\s'
+  not:
+    inside: { kind: jsx_expression }

@@ -1,0 +1,35 @@
+id: stylistic__spaced-comment
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected space or tab after the comment opener.
+note: >-
+  START check, half 1 of 2 (the END check is stylistic__spaced-comment--end in
+  @stylistic__spaced-comment--end.yml; both belong to ESLint's @stylistic/spaced-comment and
+  differential.js --rules only loads this file). spaced-comment ["always", {line: {markers: [*package ! / , =]}, block: {balanced: true,
+  markers: [*package ! , : :: flow-include], exceptions: ["*"]}}] (ESLint appends "*" to both marker lists),
+  checked on dprint output. The port is split in two files because ESLint reports the start and the end
+  of one block comment separately (two reports on one line, such as /*@__PURE__*/) while ast-grep reports
+  one match per node: this file reports the start. Line comment: fine
+  when empty, exactly a marker, "/// <reference" or "/// <amd", or marker-or-nothing followed by
+  whitespace. Block comment: fine when empty or exactly a marker, or marker-or-nothing followed by
+  whitespace, or by one or more "*" and then the end of the comment or a line break. Whitespace is
+  JavaScript's \s. Gaps: none known; hashbang lines are not comment nodes.
+url: https://eslint.style/rules/spaced-comment
+metadata: { eslint: "@stylistic/spaced-comment", corpus: formatted }
+rule:
+  kind: comment
+  any:
+    - all:
+        - regex: '^//'
+        - not:
+            any:
+              - regex: '^//(?:\*package|!|/|,|=|\*)?$'
+              - regex: '^/// <(?:reference|amd)'
+              - regex: '^//(?:\*package|!|/|,|=|\*)?[\t\n\x{0B}\x{0C}\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]'
+    - all:
+        - regex: '^/\*'
+        - not:
+            any:
+              - regex: '^/\*(?:\*package|!|,|::|:|flow-include|\*)?\*/$'
+              - regex: '^/\*(?:\*package|!|,|::|:|flow-include|\*)?(?:[\t\n\x{0B}\x{0C}\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]|\*+(?:\*/$|[\n\r\x{2028}\x{2029}]))'

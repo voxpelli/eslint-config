@@ -1,0 +1,23 @@
+# @stylistic/semi-spacing {before: false, after: true}: after dprint only for-loop semicolons are left.
+id: stylistic__semi-spacing
+valid:
+  - "for (;;) {}"
+  - "for (let i = 0; i < 3; i++) {}"
+  - "for (; a < 3; a++) {}"
+  - "for (; a < 3;) {}"
+  - "for (let i = 0; i < 3;) {}"
+  # A comment between the semicolons counts as separator.
+  - "for (let i = 0; /* no condition */; i++) {}"
+invalid:
+  - "for (let i = 0;; i++) {}"
+  - "for (let i = 0;;) {}"
+  - "for (var i = 0;; i++) {}"
+  - "for (a = 0;; a++) {}"
+  - "for (a = 0, b = 1;; a++) {}"
+  - |
+    for (
+      let m = () => {
+        return 1
+      };;
+      m()
+    ) {}

@@ -1,0 +1,83 @@
+id: '@stylistic__multiline-ternary'
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected newline between the operands of a multi-line ternary expression.
+note: >-
+  "always-multiline", checked on dprint output (metadata.corpus: formatted). A ternary that
+  spans several lines must have a newline between test and consequent and between consequent
+  and alternate. ast-grep cannot compare the lines of two tokens, so the check works on the
+  first line of the ternary's text: dprint writes `a ? b : c` on one line when it can, and
+  breaks only the last operand (a function, object or nested ternary). Reported at the ternary
+  (test and consequent on the same line) and at the consequent (consequent and alternate on
+  the same line), the two nodes ESLint reports. Covered: a single-line test (without ` ? `)
+  whose `?` is on the first line, and a single-line consequent (without ` : `), both in the
+  `test ? cons : alt` layout and in the layout with `? cons : alt` on the second line.
+  Gaps (never reported here): a test that spans several lines, a consequent that spans several
+  lines, a test or consequent that contains ` ? ` or ` : ` (also inside a string), a comment
+  after `?` or `:`, and a `?` that is the last token of its line.
+url: https://eslint.org/docs/latest/rules/multiline-ternary
+metadata: { eslint: '@stylistic/multiline-ternary', corpus: formatted }
+utils:
+  # A multi-line ternary with a single-line test that has no ` ? ` of its own.
+  multiline-simple-test:
+    kind: ternary_expression
+    regex: '\n'
+    has:
+      field: condition
+      all:
+        - regex: '^[^\n]*$'
+        - not: { regex: ' \? ' }
+  # The kinds an operand can have (a rule needs a positive kind to anchor on the consequent).
+  operand:
+    any:
+      - { kind: identifier }
+      - { kind: number }
+      - { kind: string }
+      - { kind: template_string }
+      - { kind: regex }
+      - { kind: 'true' }
+      - { kind: 'false' }
+      - { kind: 'null' }
+      - { kind: undefined }
+      - { kind: this }
+      - { kind: super }
+      - { kind: array }
+      - { kind: object }
+      - { kind: function_expression }
+      - { kind: generator_function }
+      - { kind: arrow_function }
+      - { kind: class }
+      - { kind: call_expression }
+      - { kind: new_expression }
+      - { kind: member_expression }
+      - { kind: subscript_expression }
+      - { kind: parenthesized_expression }
+      - { kind: unary_expression }
+      - { kind: update_expression }
+      - { kind: binary_expression }
+      - { kind: ternary_expression }
+      - { kind: assignment_expression }
+      - { kind: augmented_assignment_expression }
+      - { kind: await_expression }
+      - { kind: yield_expression }
+      - { kind: meta_property }
+      - { kind: jsx_element }
+      - { kind: jsx_self_closing_element }
+rule:
+  any:
+    # Test and consequent on the same line: reported at the ternary.
+    - matches: multiline-simple-test
+      regex: '^[^\n]* \? (?:[^\s/]|/[^/])'
+    # Consequent and alternate on the same line: reported at the consequent.
+    # `inside` with `field` costs time in proportion to the parent's children in ast-grep
+    # 0.51.4 (UPSTREAM.md U10), so the parent's kind is tested first, in an ordered `all`.
+    - all:
+        - matches: operand
+        - regex: '^[^\n]*$'
+        - not: { regex: ' : ' }
+        - inside: { kind: ternary_expression }
+        - inside:
+            field: consequence
+            matches: multiline-simple-test
+            regex: '^[^\n]*(?: |\r?\n[ \t]*)\? [^\n]*? : \S'

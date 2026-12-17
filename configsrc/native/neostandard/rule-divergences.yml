@@ -1,0 +1,220 @@
+# Known differences between neostandard-native's ast-grep ports and ESLint (neostandard's
+# config), found by the rule tests and two adversarial reviews (2026-12-16). Each entry is one
+# snippet with the number of findings each tool gives it; tools/rule-tests.js fails when either
+# count changes, so a fixed port moves its snippet into rule-tests/. The ledger lists them next to
+# each port. Verdicts: "port misses" (ESLint reports, the port does not), "port over-reports",
+# "pending maintainer" (an intent verdict is open, ADR 0022 point 4), "accepted improvement" (the
+# maintainer chose the port's behaviour over ESLint's; it stays here so a change is still caught),
+# "engine defect" (the parser cannot express the shape, so no port can match ESLint: UPSTREAM.md).
+#
+# None of these shapes occurs in the fixtures or the real corpus, where every port listed here is
+# exact. History (2026-12-16): the first 24 entries were fixed the same day; the parenthesis sweep
+# (`rule-tests.js --parens`) then found 920 disagreements across 50 ports, all fixed with recursive
+# utils except what is recorded here. Grouped by cause. A port may ship with entries here as long
+# as its note states the gap ("close enough, documented"; the maintainer confirmed keeping gaps
+# recorded rather than demoting ports on 2026-12-17, ADR 0020 note).
+
+# Parentheses: tree-sitter keeps them as a node, ESTree drops them (sweep of the parentheses fix).
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;({ a } = { a: (a) })'
+  eslint: 1
+  port: 0
+  verdict: port misses
+
+# Found while fixing the first entries.
+- id: no-self-assign
+  code: 'let a = 1
+
+    ;[a, a] = [a, a]'
+  eslint: 2
+  port: 1
+  verdict: port misses
+- id: no-self-assign
+  code: 'let x = 1, y = 2, b = []
+
+    ;[x, ...b] = [y, ...b]'
+  eslint: 1
+  port: 0
+  verdict: port misses
+
+# neostandard parses .cjs files as modules (UPSTREAM.md U15); this port follows Node.js, which
+# runs them as scripts, where a function declaration does not make its block necessary. The
+# maintainer chose Node.js's semantics for .cjs files (2026-12-16, ADR 0022 point 4).
+- id: no-lone-blocks--script
+  code: "{ function f () {} f() }"
+  eslint: 0
+  port: 1
+  verdict: accepted improvement
+# tree-sitter-javascript parses a parenthesized element of an array destructuring target as an
+# array subscripted by the right-hand side, with an ERROR node for the `=` (UPSTREAM.md U16).
+- id: no-global-assign
+  code: '[(Math)] = [1]'
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-global-assign
+  code: '[((Math))] = [1]'
+  eslint: 1
+  port: 0
+  verdict: engine defect
+
+# tree-sitter-javascript cannot parse a parenthesized element of an array or object destructuring
+# target either (U16), so these writes are invisible to the ports. Found by the sweep, 2026-12-16.
+- id: no-ex-assign
+  code: "try {} catch (e) { [(e)] = arr; }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { [((e))] = arr; }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { ({ x: (e) } = obj); }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { ({ x: ((e)) } = obj); }"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a), b] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a)), b] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[a, (b)] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[a, ((b))] = [a, c]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a)] = [a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a))] = [a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(x), a] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((x)), a] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[x, (a)] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[x, ((a))] = [y, a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[(a.b)] = [a.b]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[((a.b))] = [a.b]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[...(a)] = [...a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "[...((a))] = [...a]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "let a = 1\n;[(a)] = [(a)]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+- id: no-self-assign
+  code: "let a = 1\n;[((a))] = [(a)]"
+  eslint: 1
+  port: 0
+  verdict: engine defect
+
+# Found probing the behaviour the parenthesis round changed (2026-12-16); each is a gap the
+# port's note already states.
+- id: no-self-assign
+  code: "[a, b] = [a, b]"
+  eslint: 2
+  port: 1
+  verdict: port misses
+- id: no-self-assign
+  code: "[x, x, x, x, x, x, a] = [y, y, y, y, y, y, a]"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-self-assign
+  code: "({ a } = { a })"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: "n/no-callback-literal"
+  code: "function f (cb) { cb((0, \"x\")) }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-unreachable-loop
+  code: "for (;;) { { { { { { { { return } } } } } } } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+# Two or more parameters passed on with a parenthesized argument: matching them position by
+# position would need one rule per parameter count.
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super((a), b); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(((a)), b); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(a, (b)); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+- id: no-useless-constructor
+  code: "class A extends B { constructor(a, b) { super(a, ((b))); } }"
+  eslint: 1
+  port: 0
+  verdict: port misses
+# A parenthesized optional chain as a member object (found by ESLint's own tests, 2026-12-17).
+- id: no-self-assign
+  code: "(a?.b).c = (a?.b).c"
+  eslint: 1
+  port: 0
+  verdict: port misses

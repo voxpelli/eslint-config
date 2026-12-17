@@ -1,0 +1,100 @@
+{
+  "corpora": [
+    {
+      "digest": "sha256:8dafd18fe33c9304c2d9a070be2d90c0a7607ca3c713128f924b7f483ec46758",
+      "excludedUnparsable": 0,
+      "files": 38,
+      "name": "fixtures",
+      "perRule": {
+        "object-shorthand": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:52bb106d4e4a23333ab7e0cd3d445696b4c6702a405b5cfcb4fb02b16e6784cc",
+      "excludedUnparsable": 0,
+      "files": 5195,
+      "name": "real",
+      "perRule": {
+        "object-shorthand": {
+          "agree": 1051,
+          "astGrep": 1051,
+          "astGrepOnly": [],
+          "eslint": 1051,
+          "eslintOnly": []
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
+    "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
+    "fixtures/batch-b.js": "sha256:1ca9fafe52bcf44ef889e2f7681622a647db95bfd12e446c980268cb67234a53",
+    "fixtures/batch-c.cjs": "sha256:13511153387dac59c6dc0f5e151118eb39feff5f5fac4d28200f362242c3eb58",
+    "fixtures/batch-c.js": "sha256:dc36f94acd4203717a1e8141fb24353deed2aaa093b26e7fc0f3ef9c28e132d0",
+    "fixtures/batch-e1.cjs": "sha256:262a79527505502ad8d0a878507f610a930f65a6e4492eb5df7159da7e5be801",
+    "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
+    "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
+    "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/edge-accessor-keys.js": "sha256:85da64b66f4a19ffc862864eaf80dc6dbdb30423c59e6b4984a800915a1db1f6",
+    "fixtures/edge-curly.js": "sha256:0229b8d312de3cdf320eab3afa90b45713c6b4ca37a181815f042624d6fe3b30",
+    "fixtures/edge-curly2.js": "sha256:7249d44f9f6fb5d30f303133a27ee6bb1592e64cb94b35ec468529173d03d8e7",
+    "fixtures/edge-dupe-neg.js": "sha256:447ddf4a9848acd5edf2b6cd2ef3c139efc51755b2f6df3ade8daab30609f621",
+    "fixtures/edge-dupe.js": "sha256:35fa02602a91303c4dad58d35abf69e87eb33ce82a9cbfa0613ae05d46467215",
+    "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
+    "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
+    "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-no-undef.js": "sha256:b1f72e2e849649207a9c38428a6e878ea20179596c9f899a1cede0a906ee9aa2",
+    "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
+    "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
+    "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",
+    "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
+    "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
+    "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shadowed-eval.cjs": "sha256:89078a94dba654b4529af5c6bb310c5663a1cdc2691d5df131dd4c20fab2ce40",
+    "fixtures/edge-shadowed-names.cjs": "sha256:588930500ca0d71d004e4d918fe8cbc95b71014e85df5f9b5d800ff5b9af070a",
+    "fixtures/edge-shadowed-names.js": "sha256:402c77f4dbbc14f9df6f8eee2e979263804f70161f4841f9c04dccdcebe9748b",
+    "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
+    "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
+    "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
+    "fixtures/edge-um.js": "sha256:4bcc231ce2f375cefaff40aeebea65d85cee5ed5a052d4b5805e48b46aab2137",
+    "fixtures/edge-um2.js": "sha256:2b7554544982c5e4f5f70fc9e548a9592a2d138bdfe3a254bb75d150248bec12",
+    "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
+    "fixtures/formatted/batch-d1.js": "sha256:e3c7779ea6b56be3d76e9882449dcc69aea40cf0b0b17c7e2d686fca9809b424",
+    "fixtures/formatted/batch-d2.js": "sha256:932b0acba0380a4f4915b2b7b552683ed639ac8c78eeafb90d064d441c1b3c87",
+    "fixtures/layer-voxpelli.js": "sha256:1f23d784860155ca868dbf548877550ffa156a9530e6cd290bcc222855db7274",
+    "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
+    "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
+    "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
+    "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:3fc3db0d145dce69411880c4f2c59e23beef19d01af78d8e6bf35b6d35381097",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "voxpelli-nostyle/rules/object-shorthand--literal-method/object-shorthand--literal-method.yml": "sha256:9e6d9e24f05f6c04d9a4f5e8f43e93aad75e143404222a641303b7c38e03ca51",
+    "voxpelli-nostyle/rules/object-shorthand/object-shorthand.yml": "sha256:449e4ec692a3262681cff221dd05579e8cffc6c807350a0976e7da37e95c5300",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
+  },
+  "rules": {
+    "object-shorthand": {
+      "astGrepRule": "voxpelli-nostyle/rules/object-shorthand/object-shorthand.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "properties",
+        {
+          "avoidQuotes": true
+        }
+      ],
+      "status": "exact"
+    }
+  },
+  "versions": {
+    "astGrep": "ast-grep 0.51.4",
+    "eslint": "10.16.0",
+    "neostandard": "0.14.1"
+  }
+}

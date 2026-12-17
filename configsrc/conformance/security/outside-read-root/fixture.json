@@ -1,0 +1,17 @@
+{
+  "fixtureVersion": 1,
+  "description": "A \"..\" reference leaving every read root is denied",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "ACCESS_DENIED",
+      "path": "secret.json"
+    }
+  }
+}

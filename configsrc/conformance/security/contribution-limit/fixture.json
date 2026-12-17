@@ -1,0 +1,19 @@
+{
+  "fixtureVersion": 1,
+  "description": "Expanded contributions are bounded",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ],
+    "limits": {
+      "maxContributions": 2
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "LIMIT_EXCEEDED"
+    }
+  }
+}

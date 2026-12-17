@@ -1,0 +1,8 @@
+# neostandard-native: neostandard's policy, enforced by the engine that verifiably matches
+# each rule. See ../LEDGER.md.
+version = 1
+
+[sources]
+"dprint.json" = "./dprint.json"
+"eslint.config.js" = "./eslint.config.js"
+"sgconfig.yml" = "./sgconfig.yml"

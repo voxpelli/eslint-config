@@ -1,0 +1,88 @@
+# no-eval, as neostandard sets it (allowIndirect false): direct and member eval are reported.
+id: no-eval
+valid:
+  - "const x = foo.eval('1')"
+  - "const x = evaluate('1')"
+  - |
+    export function evalMember (window) {
+      return window.eval('4')
+    }
+  - |
+    export function f (globalThis) {
+      return globalThis.eval('1')
+    }
+  - "export const x = self.eval('1')"
+  - "export const x = self.eval"
+  - "export const x = { eval: 1 }"
+  - "export const x = class { eval () {} }"
+  - "export const x = this.eval"
+  - |
+    export function f (window) {
+      return window.eval
+    }
+  - |
+    export function f (globalThis) {
+      return globalThis['eval']('1')
+    }
+  - |
+    export function f () {
+      {
+        const window = {}
+        return window.eval('1')
+      }
+    }
+  - |
+    export function f () {
+      function global () {}
+      return () => global.eval
+    }
+  - |
+    import globalThis from './global.js'
+    export const e = globalThis.eval('1')
+  - |
+    const window = {}
+    export const e = window.eval
+invalid:
+  - "export const e = eval"
+  - "export const e = [eval]"
+  - "export const e = { eval }"
+  - "export default eval"
+  - "export const e = typeof eval"
+  - "export const e = eval.call"
+  - "export const e = eval('1', eval)"
+  - "export const e = (0, eval)"
+  - "export const e = eval?.('1')"
+  - "export const e = window.eval"
+  - "export const e = window?.eval"
+  - "export const e = window.eval.call(globalThis)"
+  - "export const e = [window.eval, eval]"
+  - "export const e = globalThis['eval']('1')"
+  - "export const e = window[\"eval\"]"
+  - |
+    export function f () {
+      return global.eval('1')
+    }
+  - "const x = eval('1')"
+  - "const x = window.eval('1')"
+  - "const x = globalThis.eval('1')"
+  - "const x = global.eval('1')"
+  - "const x = (0, eval)('1')"
+  - |
+    // ESLint reports a call of eval even when eval is a local binding (sloppy script)
+    function evalParam (eval) {
+      return eval('1')
+    }
+  - |
+    export function f (window) {}
+    export const e = window.eval('1')
+  - |
+    {
+      const globalThis = {}
+    }
+    export const e = globalThis.eval
+  - |
+    export function f () {
+      const global = {}
+    }
+    export const e = global['eval']('1')
+  - "(window).eval(\"1\")"

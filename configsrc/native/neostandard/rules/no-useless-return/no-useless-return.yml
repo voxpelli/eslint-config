@@ -1,0 +1,110 @@
+id: no-useless-return
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unnecessary return statement.
+note: >-
+  ESLint's rule follows code paths; this port approximates them syntactically by tail
+  position. A `return;` (no argument, not inside a loop or a `finally` block) is reported when
+  nothing that "uses" control follows it on the way out of the function: no later sibling,
+  at any enclosing statement level up to the function, is a statement other than a
+  function declaration, break, bare return or comment (a later block counts when it holds such
+  a statement; a `return value;` counts); after a switch clause the later clauses' bodies are
+  checked too (fallthrough, up to a clause that breaks, returns or throws); after a catch clause the `finally` block is checked, and a return
+  in a try block ignores catch and finally code, as ESLint does. A return after
+  return, throw, break or continue (unreachable) is skipped. GAPS: control flow that skips
+  later code without being visible in the tree (a `break` nested inside a switch clause,
+  statements unreachable because an earlier branch always returns, constant conditions), and
+  returns the code-path analysis considers unreachable for other reasons.
+url: https://eslint.org/docs/latest/rules/no-useless-return
+metadata: { eslint: no-useless-return }
+rule:
+  kind: return_statement
+  regex: '^return\s*;?\s*$'
+  all:
+    - not:
+        inside:
+          any:
+            - { kind: for_statement }
+            - { kind: for_in_statement }
+            - { kind: while_statement }
+            - { kind: do_statement }
+            - { kind: finally_clause }
+          stopBy: { matches: function-boundary }
+    # Code after return, throw, break or continue is unreachable: ESLint skips it.
+    - not:
+        follows:
+          any:
+            - { kind: return_statement }
+            - { kind: throw_statement }
+            - { kind: break_statement }
+            - { kind: continue_statement }
+          stopBy: end
+    - not: { precedes: { matches: using, stopBy: end } }
+    - not: { inside: { matches: followed-by-use, stopBy: { matches: function-boundary } } }
+utils:
+  function-boundary:
+    any:
+      - { kind: function_expression }
+      - { kind: function_declaration }
+      - { kind: arrow_function }
+      - { kind: method_definition }
+      - { kind: generator_function }
+      - { kind: generator_function_declaration }
+      - { kind: class_static_block }
+  # Statements ESLint's rule counts as running code after the return (not function
+  # declarations, blocks themselves, break or a bare return).
+  using-flat:
+    any:
+      - { kind: expression_statement }
+      - { kind: lexical_declaration }
+      - { kind: variable_declaration }
+      - { kind: if_statement }
+      - { kind: for_statement }
+      - { kind: for_in_statement }
+      - { kind: while_statement }
+      - { kind: do_statement }
+      - { kind: switch_statement }
+      - { kind: try_statement }
+      - { kind: throw_statement }
+      - { kind: labeled_statement }
+      - { kind: empty_statement }
+      - { kind: debugger_statement }
+      - { kind: with_statement }
+      - { kind: continue_statement }
+      - { kind: class_declaration }
+      - { kind: import_statement }
+      - { kind: export_statement }
+      - kind: return_statement
+        not: { regex: '^return\s*;?\s*$' }
+  using:
+    any:
+      - matches: using-flat
+      - kind: statement_block
+        has: { matches: using-flat, stopBy: { matches: function-boundary } }
+  followed-by-use:
+    any:
+      - all:
+          - not: { matches: function-boundary }
+          - precedes: { matches: using, stopBy: end }
+      # Fallthrough into a later switch clause (unless the clause ends with break).
+      - all:
+          - any: [{ kind: switch_case }, { kind: switch_default }]
+          - not: { has: { field: body, kind: break_statement } }
+          - precedes:
+              any: [{ kind: switch_case }, { kind: switch_default }]
+              has: { field: body, matches: using }
+              # The chain of fallthrough clauses ends at a clause that breaks, returns or throws.
+              stopBy:
+                has:
+                  field: body
+                  any:
+                    - { kind: break_statement }
+                    - { kind: return_statement }
+                    - { kind: throw_statement }
+                    - { kind: continue_statement }
+      # A return in a catch block still runs `finally`.
+      - kind: catch_clause
+        precedes:
+          kind: finally_clause
+          has: { matches: using-flat, stopBy: { matches: function-boundary } }

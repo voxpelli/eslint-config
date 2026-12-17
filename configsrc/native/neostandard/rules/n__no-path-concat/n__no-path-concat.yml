@@ -1,0 +1,385 @@
+id: n/no-path-concat
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Use path.join() or path.resolve() instead of string concatenation.
+note: >-
+  Flags __dirname or __filename (and import.meta.dirname / import.meta.filename) directly
+  followed by + with a right operand whose first character is "/" (string literal or template
+  literal), or a template literal that starts with `${__dirname}/`, reported on the
+  concatenation like ESLint. path.sep on the right counts only in a file that imports or
+  requires the path module (ESLint tracks path.sep references). Parentheses are looked through to
+  any depth, as ESTree drops them (`(__dirname) + ('/x')`, `${(__dirname)}/x`). A locally bound __dirname or __filename is
+  skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture
+  edge-scope-notes.js), with the guard's gaps (declarations modelled syntactically, /* global */
+  comments ignored). Other gaps: a right operand
+  that is a constant identifier holding "/" is missed; escaped first characters are matched
+  on source text; template forms with a leading non-__dirname substitution are missed.
+url: https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/no-path-concat.md
+metadata: { eslint: n/no-path-concat }
+utils:
+  path-module-imported:
+    inside:
+      kind: program
+      stopBy: end
+      has:
+        stopBy: end
+        regex: '(from|require\()\s*[\x27"](node:)?path[\x27"]'
+  # __dirname or __filename, unless bound locally; import.meta.dirname and .filename cannot be.
+  module-path:
+    any:
+      - kind: identifier
+        regex: '^(__dirname|__filename)$'
+        pattern: $G
+        not: { matches: shadowed }
+      - regex: '^import\.meta\.(dirname|filename)$'
+      - kind: parenthesized_expression
+        has: { matches: module-path }
+  # a string or template literal starting with "/", in parentheses to any depth
+  slash-literal:
+    any:
+      - kind: string
+        regex: '^(\x27|")/'
+      - kind: template_string
+        regex: '^`/'
+      - kind: parenthesized_expression
+        has: { matches: slash-literal }
+  path-sep:
+    any:
+      - regex: '^path\.sep$'
+      - kind: parenthesized_expression
+        has: { matches: path-sep }
+  # shadow-guard: begin $G
+  shadowed:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - pattern: $G
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - pattern: $G
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - pattern: $G
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - pattern: $G
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - pattern: $G
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $G
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - pattern: $G
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - pattern: $G
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - pattern: $G
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $G
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - pattern: $G
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - pattern: $G
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - pattern: $G
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - pattern: $G
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - pattern: $G
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - pattern: $G
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $G
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - pattern: $G
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - pattern: $G
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - pattern: $G
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - pattern: $G
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $G
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - pattern: $G
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - pattern: $G
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - pattern: $G
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $G
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $G
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - pattern: $G
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - pattern: $G
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $G
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $G
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - pattern: $G
+      stopBy: end
+  # shadow-guard: end
+rule:
+  any:
+    - kind: binary_expression
+      all:
+        - has: { field: left, matches: module-path }
+        - has: { field: right, matches: slash-literal }
+    - kind: binary_expression
+      all:
+        - has: { field: left, matches: module-path }
+        - has: { field: right, matches: path-sep }
+        - matches: path-module-imported
+    - kind: template_string
+      regex: '^`\$\{[\s(]*(__dirname|__filename)[\s)]*\}/'
+      has: { kind: template_substitution, has: { matches: module-path } }

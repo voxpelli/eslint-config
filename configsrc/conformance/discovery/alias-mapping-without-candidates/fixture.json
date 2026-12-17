@@ -1,0 +1,16 @@
+{
+  "fixtureVersion": 1,
+  "description": "Without the family candidate list a mapping for another alias does not claim the filename",
+  "request": {
+    "kind": "lookup",
+    "directory": "project",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "absent"
+  }
+}

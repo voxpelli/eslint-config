@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://configsrc.invalid/schema/check-result-1.json",
+  "title": "configsrc check --json, contract configsrc-check/1",
+  "description": "What `configsrc check --json` prints on stdout when it exits 0, 1 or 2 because of a ConfigSrc error. Usage errors and unexpected failures exit 2 with nothing on stdout. See docs/check-json.md and ADR 0017.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/checked"
+    },
+    {
+      "$ref": "#/$defs/failed"
+    }
+  ],
+  "$defs": {
+    "code": {
+      "enum": [
+        "PARSE_ERROR",
+        "UNSUPPORTED_VERSION",
+        "UNSUPPORTED_FEATURE",
+        "INVALID_PATH",
+        "ACCESS_DENIED",
+        "MISSING_REFERENCE",
+        "UNKNOWN_SET",
+        "INVALID_SELECTION",
+        "SET_CONSTRAINT",
+        "CYCLE",
+        "LIMIT_EXCEEDED",
+        "CONFIG_CONFLICT",
+        "UNSUPPORTED_COMPOSITION",
+        "INVALID_STATE",
+        "UNMANAGED_OUTPUT",
+        "DIRTY_OUTPUT",
+        "STALE_PLAN",
+        "RECOVERY_REQUIRED",
+        "IO_ERROR"
+      ]
+    },
+    "portablePath": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A path relative to the project root, '/'-separated. Starts with '../' when it lies outside the root (an allowed read root)."
+    },
+    "checked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "status",
+        "findings",
+        "notMaterialized"
+      ],
+      "properties": {
+        "contract": {
+          "const": "configsrc-check/1"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "drift",
+            "error"
+          ],
+          "description": "ok: exit 0, no findings. drift: exit 1, findings. error: exit 2, a finding with code UNSUPPORTED_COMPOSITION."
+        },
+        "findings": {
+          "type": "array",
+          "description": "Ordered by output, then code, in UTF-8 byte order.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "code",
+              "output",
+              "reason"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "create",
+                  "update",
+                  "refresh",
+                  "forget",
+                  "retire-pending",
+                  "conflict",
+                  "recover"
+                ]
+              },
+              "code": {
+                "$ref": "#/$defs/code"
+              },
+              "output": {
+                "$ref": "#/$defs/portablePath"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Human-readable. Not part of the stable contract."
+              }
+            }
+          }
+        },
+        "notMaterialized": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "filename",
+              "reason"
+            ],
+            "properties": {
+              "filename": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "enum": [
+                  "no-adapter",
+                  "family-not-selected"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ok"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "findings": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "drift"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "findings": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "not": {
+                        "const": "UNSUPPORTED_COMPOSITION"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "findings": {
+                "type": "array",
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "const": "UNSUPPORTED_COMPOSITION"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "failed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "status",
+        "error"
+      ],
+      "properties": {
+        "contract": {
+          "const": "configsrc-check/1"
+        },
+        "status": {
+          "const": "error"
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "$ref": "#/$defs/code"
+            },
+            "message": {
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/portablePath"
+            },
+            "chain": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/portablePath"
+              },
+              "description": "Manifests, outermost first."
+            },
+            "remediation": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "fixtureVersion": 1,
+  "description": "The nearest .config-src mapping wins over an ancestor mapping; no implicit merge",
+  "request": {
+    "kind": "lookup",
+    "directory": "project/pkg/src",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "filename": "eslint.config.js",
+    "directory": "project/pkg",
+    "declaredIn": "project/pkg/.config-src",
+    "source": "project/pkg/pkg.js",
+    "layers": [],
+    "managedOutputs": []
+  }
+}

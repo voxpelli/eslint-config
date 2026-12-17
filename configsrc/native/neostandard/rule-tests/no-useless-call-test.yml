@@ -1,0 +1,22 @@
+# no-useless-call: .call/.apply whose this argument is the same as the callee's object, or null/undefined for a bare callee.
+id: no-useless-call
+valid:
+  - "foo.call(obj, 1)"
+  - "foo.apply(obj, [1])"
+  - "a.b.call(c, 1)"
+  - "a.b.call(a.c, 1)"
+  - "foo.call(...args)"
+  - "foo.bar(null, 1)"
+invalid:
+  - "a.b().c.call(a.b(), 1)"
+  - "foo.call(undefined, 1)"
+  - "foo.call(null, 1)"
+  - "foo.apply(undefined, [1])"
+  - "foo.apply(null, [1, 2])"
+  - "a.b.call(a, 1)"
+  - "a.b.c.apply(a.b, [1])"
+  - "this.foo.call(this, 1)"
+  - "f.call((null))"
+  - "(a.b).call(a)"
+  - "a.b.call((a))"
+  - "f.apply(undefined, ([]))"

@@ -1,0 +1,32 @@
+id: no-compare-neg-zero
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Do not compare against -0.
+url: https://eslint.org/docs/latest/rules/no-compare-neg-zero
+metadata: { eslint: no-compare-neg-zero }
+utils:
+  neg-zero:
+    kind: unary_expression
+    all:
+      - has: { field: operator, regex: '^-$' }
+      - has: { field: argument, matches: zero }
+  # Parentheses are looked through to any depth (`(-0)`, `-(0)`), as ESTree drops them.
+  zero:
+    any:
+      - kind: number
+        regex: '^(0+(\.0*)?|\.0+|0[xXoObB]0+)$'
+      - kind: parenthesized_expression
+        has: { matches: zero }
+  neg-zero-value:
+    any:
+      - matches: neg-zero
+      - kind: parenthesized_expression
+        has: { matches: neg-zero-value }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(>|>=|<|<=|==|===|!=|!==)$' }
+    - any:
+        - has: { field: left, matches: neg-zero-value }
+        - has: { field: right, matches: neg-zero-value }

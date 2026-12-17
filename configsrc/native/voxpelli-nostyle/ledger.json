@@ -1,0 +1,2828 @@
+{
+  "counts": {
+    "ast-grep": 75,
+    "dprint": 0,
+    "tsc": 7,
+    "eslint": 481
+  },
+  "entries": [
+    {
+      "evidence": "inherited: neostandard/rules/accessor-pairs",
+      "owner": "ast-grep",
+      "rule": "accessor-pairs"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "array-callback-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "arrow-body-style"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/camelcase",
+      "owner": "ast-grep",
+      "rule": "camelcase"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "constructor-super"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "curly",
+      "why": "voxpelli-nostyle delivers no dprint config, so no formatter enforces it"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/default-case-last",
+      "owner": "ast-grep",
+      "rule": "default-case-last"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/eqeqeq",
+      "owner": "ast-grep",
+      "rule": "eqeqeq"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "es-x/no-exponential-operators"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "func-style"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-access"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-alignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-param-names"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-property-names"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-tag-names"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/check-values"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/empty-tags"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/escape-inline-tags"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/implements-on-classes"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/multiline-blocks"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/no-defaults"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/no-multi-asterisks"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-next-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-param"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-param-name"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-param-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-property"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-property-name"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-property-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-returns"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-returns-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-returns-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-throws-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-yields-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/require-yields-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/tag-lines"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/ts-ban-ts-comment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "jsdoc/ts-no-empty-object-type"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/n__handle-callback-err",
+      "owner": "ast-grep",
+      "rule": "n/handle-callback-err"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/hashbang"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/n__no-callback-literal",
+      "owner": "ast-grep",
+      "rule": "n/no-callback-literal"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-deprecated-api"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/n__no-exports-assign",
+      "owner": "ast-grep",
+      "rule": "n/no-exports-assign"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-extraneous-require"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-missing-import"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-missing-require"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/n__no-new-require",
+      "owner": "ast-grep",
+      "rule": "n/no-new-require"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/n__no-path-concat",
+      "owner": "ast-grep",
+      "rule": "n/no-path-concat"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-process-env"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-sync"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-unpublished-import"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-unpublished-require"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-unsupported-features/es-builtins"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-unsupported-features/es-syntax"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/no-unsupported-features/node-builtins"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/prefer-global/console"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/prefer-promises/fs"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "n/process-exit-as-throw"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/new-cap",
+      "owner": "ast-grep",
+      "rule": "new-cap"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-array-constructor",
+      "owner": "ast-grep",
+      "rule": "no-array-constructor"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-async-promise-executor",
+      "owner": "ast-grep",
+      "rule": "no-async-promise-executor"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-caller",
+      "owner": "ast-grep",
+      "rule": "no-caller"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-case-declarations",
+      "owner": "ast-grep",
+      "rule": "no-case-declarations"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2629 (covers)",
+      "owner": "tsc",
+      "rule": "no-class-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-compare-neg-zero",
+      "owner": "ast-grep",
+      "rule": "no-compare-neg-zero"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-cond-assign",
+      "owner": "ast-grep",
+      "rule": "no-cond-assign"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-console"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2588 (exact)",
+      "owner": "tsc",
+      "rule": "no-const-assign"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-constant-binary-expression"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-constant-condition",
+      "owner": "ast-grep",
+      "rule": "no-constant-condition"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-control-regex",
+      "owner": "ast-grep",
+      "rule": "no-control-regex"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-debugger",
+      "owner": "ast-grep",
+      "rule": "no-debugger"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-delete-var",
+      "owner": "ast-grep",
+      "rule": "no-delete-var"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2300 (covers)",
+      "owner": "tsc",
+      "rule": "no-dupe-args"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2393/TS2300 (covers)",
+      "owner": "tsc",
+      "rule": "no-dupe-class-members"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-dupe-keys"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-duplicate-case",
+      "owner": "ast-grep",
+      "rule": "no-duplicate-case"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-empty",
+      "owner": "ast-grep",
+      "rule": "no-empty"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-empty-pattern",
+      "owner": "ast-grep",
+      "rule": "no-empty-pattern"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-eval",
+      "owner": "ast-grep",
+      "rule": "no-eval"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-ex-assign",
+      "owner": "ast-grep",
+      "rule": "no-ex-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-extend-native",
+      "owner": "ast-grep",
+      "rule": "no-extend-native"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-extra-bind",
+      "owner": "ast-grep",
+      "rule": "no-extra-bind"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-extra-boolean-cast",
+      "owner": "ast-grep",
+      "rule": "no-extra-boolean-cast"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-fallthrough"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-func-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-global-assign",
+      "owner": "ast-grep",
+      "rule": "no-global-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-implied-eval",
+      "owner": "ast-grep",
+      "rule": "no-implied-eval"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2632/TS2540 (covers)",
+      "owner": "tsc",
+      "rule": "no-import-assign"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-irregular-whitespace"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-iterator",
+      "owner": "ast-grep",
+      "rule": "no-iterator"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-labels",
+      "owner": "ast-grep",
+      "rule": "no-labels"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-lone-blocks--script, neostandard/rules/no-lone-blocks",
+      "owner": "ast-grep",
+      "rule": "no-lone-blocks"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-loss-of-precision"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-misleading-character-class"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-multi-str",
+      "owner": "ast-grep",
+      "rule": "no-multi-str"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-new",
+      "owner": "ast-grep",
+      "rule": "no-new"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-new-func",
+      "owner": "ast-grep",
+      "rule": "no-new-func"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-new-native-nonconstructor",
+      "owner": "ast-grep",
+      "rule": "no-new-native-nonconstructor"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-new-wrappers",
+      "owner": "ast-grep",
+      "rule": "no-new-wrappers"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS2349/TS2351 (exact)",
+      "owner": "tsc",
+      "rule": "no-obj-calls"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-object-constructor",
+      "owner": "ast-grep",
+      "rule": "no-object-constructor"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-octal",
+      "owner": "ast-grep",
+      "rule": "no-octal"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-octal-escape",
+      "owner": "ast-grep",
+      "rule": "no-octal-escape"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-proto",
+      "owner": "ast-grep",
+      "rule": "no-proto"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-prototype-builtins",
+      "owner": "ast-grep",
+      "rule": "no-prototype-builtins"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-redeclare"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-regex-spaces",
+      "owner": "ast-grep",
+      "rule": "no-regex-spaces"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-return-assign",
+      "owner": "ast-grep",
+      "rule": "no-return-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-self-assign",
+      "owner": "ast-grep",
+      "rule": "no-self-assign"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-self-compare",
+      "owner": "ast-grep",
+      "rule": "no-self-compare"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-sequences",
+      "owner": "ast-grep",
+      "rule": "no-sequences"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-shadow-restricted-names",
+      "owner": "ast-grep",
+      "rule": "no-shadow-restricted-names"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-sparse-arrays",
+      "owner": "ast-grep",
+      "rule": "no-sparse-arrays"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-template-curly-in-string",
+      "owner": "ast-grep",
+      "rule": "no-template-curly-in-string"
+    },
+    {
+      "evidence": "voxpelli-nostyle/tsconfig.json: TS17009/TS17011 (exact)",
+      "owner": "tsc",
+      "rule": "no-this-before-super"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-throw-literal",
+      "owner": "ast-grep",
+      "rule": "no-throw-literal"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-undef",
+      "why": "the tsc evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-undef-init",
+      "owner": "ast-grep",
+      "rule": "no-undef-init"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unexpected-multiline"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unmodified-loop-condition"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-unneeded-ternary",
+      "owner": "ast-grep",
+      "rule": "no-unneeded-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unreachable"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-unreachable-loop",
+      "owner": "ast-grep",
+      "rule": "no-unreachable-loop"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-unsafe-finally",
+      "owner": "ast-grep",
+      "rule": "no-unsafe-finally"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-unsafe-negation",
+      "owner": "ast-grep",
+      "rule": "no-unsafe-negation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unsafe-optional-chaining"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unused-expressions",
+      "why": "voxpelli-nostyle sets it differently for test/probe.cjs"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-unused-vars"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-use-before-define"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-call",
+      "owner": "ast-grep",
+      "rule": "no-useless-call"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-catch",
+      "owner": "ast-grep",
+      "rule": "no-useless-catch"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-computed-key",
+      "owner": "ast-grep",
+      "rule": "no-useless-computed-key"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-constructor",
+      "owner": "ast-grep",
+      "rule": "no-useless-constructor"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-useless-escape"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-rename",
+      "owner": "ast-grep",
+      "rule": "no-useless-rename"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-useless-return",
+      "owner": "ast-grep",
+      "rule": "no-useless-return"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-var",
+      "owner": "ast-grep",
+      "rule": "no-var"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-void",
+      "owner": "ast-grep",
+      "rule": "no-void"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "no-warning-comments"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/no-with",
+      "owner": "ast-grep",
+      "rule": "no-with"
+    },
+    {
+      "evidence": "layer ports voxpelli-nostyle/rules/object-shorthand--literal-method, voxpelli-nostyle/rules/object-shorthand, exact under voxpelli-nostyle's options; rebinds neostandard/rules/object-shorthand (utilDirs)",
+      "owner": "ast-grep",
+      "rule": "object-shorthand"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/one-var",
+      "owner": "ast-grep",
+      "rule": "one-var"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "prefer-arrow-callback"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "prefer-const"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "prefer-destructuring"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "prefer-object-spread"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/prefer-promise-reject-errors",
+      "owner": "ast-grep",
+      "rule": "prefer-promise-reject-errors"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/prefer-regex-literals",
+      "owner": "ast-grep",
+      "rule": "prefer-regex-literals"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/always-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/catch-or-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-callback-in-promise"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-nesting"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-new-statics"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-promise-in-callback"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-return-in-finally"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/no-return-wrap"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/promise__param-names",
+      "owner": "ast-grep",
+      "rule": "promise/param-names"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/prefer-await-to-then"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "promise/valid-params"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/confusing-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/control-character-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/match-any"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/negation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-contradiction-with-assertion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-dupe-characters-character-class"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-dupe-disjunctions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-alternative"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-capturing-group"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-character-class"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-group"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-lookarounds-assertion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-empty-string-literal"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-escape-backspace"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-extra-lookaround-assertions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-invalid-regexp"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-invisible-character"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-lazy-ends"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-legacy-features"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-misleading-capturing-group"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-misleading-unicode-character"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-missing-g-flag"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-non-standard-flag"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-obscure-range"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-optional-assertion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-potentially-useless-backreference"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-super-linear-backtracking"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-trivially-nested-assertion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-trivially-nested-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-unused-capturing-group"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-assertions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-backreference"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-character-class"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-dollar-replacements"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-flag"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-lazy"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-non-capturing-group"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-range"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-set-operand"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-string-literal"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-useless-two-nums-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/no-zero-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/optimal-lookaround-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/optimal-quantifier-concatenation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-character-class"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-d"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-plus-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-predefined-assertion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-question-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-range"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-set-operation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-star-quantifier"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-unicode-codepoint-escapes"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/prefer-w"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/simplify-set-operations"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/sort-flags"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/strict"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "regexp/use-ignore-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-bidi-characters"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-buffer-noassert"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-child-process"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-disable-mustache-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-eval-with-expression"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-invisible-characters"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-new-buffer"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-no-csrf-before-method-override"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-non-literal-fs-filename"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-non-literal-regexp"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-non-literal-require"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-possible-timing-attacks"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "security/detect-pseudoRandomBytes"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/symbol-description",
+      "owner": "ast-grep",
+      "rule": "symbol-description"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicode-bom"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/catch-error-name"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/class-reference-in-static-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-class-member-order"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-compound-words"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-conditional-object-spread"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-date-clone"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-empty-array-spread"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-existence-index-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-export-decorator-position"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-function-scoping"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-json-file-read"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-optional-chaining"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-template-literal-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/consistent-tuple-labels"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/default-export-style"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/dom-node-dataset"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/empty-brace-spaces"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/error-message"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/escape-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/expiring-todo-comments"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/explicit-timer-delay"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/filename-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/import-style"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/isolated-functions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/logical-assignment-operators"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/max-nested-calls"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/new-for-builtins"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-abusive-eslint-disable"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-accessor-recursion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-accidental-bitwise-operator"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-anonymous-default-export"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-callback-reference"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-concat-in-loop"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-fill-with-reference-type"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-from-fill"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-method-this-argument"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-reduce"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-reverse"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-sort"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-sort-for-min-max"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-array-splice"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-async-iterator-callback"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-await-expression-member"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-await-in-promise-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-blob-to-file"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-boolean-sort-comparator"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-break-in-nested-loop"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-canvas-to-image"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-chained-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-collection-bracket-access"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-conflicting-constraints"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-confusing-array-splice"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-confusing-array-with"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-console-spaces"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-constant-zero-expression"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-declarations-before-early-exit"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-document-cookie"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-double-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-duplicate-if-branches"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-duplicate-logical-operands"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-duplicate-loops"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-duplicate-set-values"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-empty-file"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-error-property-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-exports-in-scripts"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-for-each"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-for-loop"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-global-object-property-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-immediate-mutation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-impossible-length-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-incomplete-accessor-override"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-incorrect-query-selector"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-incorrect-template-string-interpolation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-ineffective-csp-directives"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-instanceof-builtins"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-argument-count"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-boolean-attribute-value"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-character-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-dom-token"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-fetch-options"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-integrity"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-intl-options"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-property-descriptor"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-remove-event-listener"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-response-options"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-style-set-property"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-temporal-arithmetic"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-url-protocol-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-invalid-well-known-symbol-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-late-current-target-access"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-late-event-control"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-leading-empty-lines"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-lonely-if"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-loop-iterable-mutation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-magic-array-flat-depth"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-mismatched-map-key"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-misrefactored-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-multiple-promise-resolver-calls"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-named-default"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-negated-array-predicate"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-negated-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-negation-in-equality-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-nested-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-new-array"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-new-buffer"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-non-function-verb-prefix"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-nonstandard-builtin-properties"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-null"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-object-as-default-parameter"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-object-methods-with-collections"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-optional-chaining-on-undeclared-variable"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-prevent-default-in-passive-listener"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-process-exit"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-redundant-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-return-array-push"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-selector-as-dom-name"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-shorthand-property-overrides"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-single-promise-in-promise-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-static-only-class"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-subtraction-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-thenable"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-this-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-top-level-assignment-in-function"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-top-level-side-effects"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-transition-all"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-typeof-undefined"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-uncalled-method"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-undeclared-class-members"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-array-flat-depth"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-array-flat-map"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-array-splice-count"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-await"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-boolean-comparison"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-fetch-options"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-global-this"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-nested-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-polyfills"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-slice-end"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-splice"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unnecessary-string-trim"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unreadable-array-destructuring"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unreadable-for-of-expression"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unreadable-iife"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unreadable-object-destructuring"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-buffer-conversion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-json-serialization"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-promise-all-settled-values"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-property-key"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-sqlite-interpolation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unsafe-string-replacement"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unused-builtin-method-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-unused-iterator-helper"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-url-in-search-params"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-boolean-cast"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-coercion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-collection-argument"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-compound-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-concat"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-continue"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-delete-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-else"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-error-capture-stack-trace"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-fallback-in-spread"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-iterator-to-array"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-length-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-logical-operand"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-override"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-promise-resolve-reject"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-re-export"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-recursion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-set-construction"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-spread"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-switch-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-template-literals"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-useless-undefined"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-using-resource-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-xor-as-exponentiation"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/no-zero-fractions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/number-literal-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/operator-assignment"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-abort-signal-any"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-abort-signal-timeout"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-add-event-listener"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-add-event-listener-options"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-aggregate-error"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-find"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-flat"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-flat-map"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-from-async"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-from-map"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-from-range"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-index-of"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-iterable-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-last-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-slice"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-array-some"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-at"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-bigint-literals"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-blob-reading-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-block-statement-over-iife"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-boolean-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-class-fields"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-classlist-toggle"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-code-point"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-combined-guards"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-continue"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-date-now"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-default-parameters"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-direct-iteration"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-dom-node-append"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-dom-node-html-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-dom-node-remove"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-dom-node-replace-children"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-dom-node-text-content"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-early-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-else-if"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-escaped-irregular-whitespace"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-event-target"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-export-from"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-flat-math-min-max"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-get-or-insert-computed"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-global-number-constants"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-global-this"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-group-by"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-has-check"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-hoisting-branch-code"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-https"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-identifier-import-export-specifiers"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-includes"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-includes-over-repeated-comparisons"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-iterable-in-constructor"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-iterator-helpers"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-iterator-to-array"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-iterator-to-array-at-end"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-iterator-zip"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-keyboard-event-key"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-literal-ascii"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-location-assign"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-logical-operator-over-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-map-from-entries"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-math-abs"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-math-constants"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-math-min-max"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-math-trunc"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-minimal-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-modern-dom-apis"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-modern-math-apis"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-module"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-native-coercion-functions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-negative-index"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-node-protocol"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-number-coercion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-number-is-safe-integer"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-number-properties"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-object-define-properties"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-object-destructuring-defaults"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-object-from-entries"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-object-iterable-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-observer-apis"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-optional-catch-binding"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-options-parameter"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-path2d"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-private-class-fields"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-promise-static-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-promise-try"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-promise-with-resolvers"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-prototype-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-query-selector"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-queue-microtask"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-reflect-apply"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-regexp-exec"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-regexp-test"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-response-static-json"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-scoped-selector"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-set-has"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-set-methods"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-set-size"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-short-escape-sequences"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-simple-condition-first"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-simple-sort-comparator"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-simplified-conditions"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-single-array-predicate"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-single-call"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-single-object-destructuring"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-single-replace"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-smaller-scope"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-split-limit"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-spread"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-match-all"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-pad-start-end"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-repeat"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-replace-all"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-slice"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-starts-ends-with"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-string-trim-start-end"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-structured-clone"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-switch"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-temporal-conversion"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-ternary"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-toggle-attribute"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-top-level-await"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-type-error"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-type-literal-last"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-unary-minus"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-unicode-code-point-escapes"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-url-can-parse"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-url-href"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-url-search-parameters"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/prefer-while-loop-condition"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/relative-url-style"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-array-join-separator"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-array-sort-compare"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-css-escape"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-module-attributes"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-module-specifiers"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-number-to-fixed-digits-argument"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-passive-events"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-proxy-trap-boolean-return"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-spread-parentheses"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/require-text-decoder-streaming"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/switch-case-braces"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/switch-case-break-position"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/template-indent"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/text-encoding-identifier-case"
+    },
+    {
+      "evidence": "",
+      "owner": "eslint",
+      "rule": "unicorn/throw-new-error"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/use-isnan",
+      "owner": "ast-grep",
+      "rule": "use-isnan"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/valid-typeof",
+      "owner": "ast-grep",
+      "rule": "valid-typeof"
+    },
+    {
+      "evidence": "inherited: neostandard/rules/yoda",
+      "owner": "ast-grep",
+      "rule": "yoda"
+    }
+  ]
+}

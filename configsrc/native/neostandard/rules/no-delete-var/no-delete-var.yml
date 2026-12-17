@@ -1,0 +1,20 @@
+id: no-delete-var
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Variables should not be deleted.
+url: https://eslint.org/docs/latest/rules/no-delete-var
+metadata: { eslint: no-delete-var }
+note: >-
+  Parentheses around the identifier are looked through (`delete (x)`, `delete ((x))`), as ESTree drops them.
+utils:
+  bare-identifier:
+    any:
+      - kind: identifier
+      - kind: parenthesized_expression
+        has: { matches: bare-identifier }
+rule:
+  kind: unary_expression
+  all:
+    - has: { field: operator, regex: '^delete$' }
+    - has: { field: argument, matches: bare-identifier }

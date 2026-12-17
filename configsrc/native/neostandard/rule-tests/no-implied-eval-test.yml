@@ -1,0 +1,87 @@
+# no-implied-eval (neostandard sets no options). Cases from fixtures/expressions.js lines 56-64.
+id: no-implied-eval
+valid:
+  - "setTimeout(f, 1)"
+  - "setInterval(() => f(), 1)"
+  - "c = eval('1')"
+  - "c = globalThis.eval('1')"
+  - "c = o.eval('1')"
+  - "setTimeout(f('x'), 1)"
+  - "setTimeout()"
+  - "self.setInterval('f()', 1)"
+  - "self.setTimeout('f()', 1)"
+  - |
+    const setTimeout = (s) => s
+    setTimeout('f()')
+  - |
+    export function f (setTimeout) {
+      return setTimeout('f()')
+    }
+  - |
+    export function f () {
+      {
+        const setInterval = (s) => s
+        return setInterval('f()')
+      }
+    }
+  - |
+    export function f () {
+      function setTimeout (s) {
+        return s
+      }
+      return () => setTimeout('f()')
+    }
+  - |
+    import { setTimeout } from 'node:timers/promises'
+    setTimeout('f()')
+  - |
+    export function f (window) {
+      return window.setTimeout('f()')
+    }
+  - |
+    export function f () {
+      const globalThis = {}
+      return globalThis.setInterval('f()')
+    }
+  - |
+    import window from './window.js'
+    window.setTimeout('f()')
+  - |
+    const global = {}
+    global.setTimeout('f()')
+  - "window[x]('f()')"
+invalid:
+  - "setTimeout('f()', 1)"
+  - "setInterval('f' + 'x', 1)"
+  - "setTimeout(`f()`, 1)"
+  - "globalThis.setTimeout('f()', 1)"
+  - "setTimeout('f' + x, 1)"
+  - "window.setTimeout('f()', 1)"
+  - "global.setTimeout('f()', 1)"
+  - |
+    export function f (setTimeout) {}
+    setTimeout('f()')
+  - |
+    {
+      const setTimeout = (s) => s
+    }
+    setTimeout('f()')
+  - |
+    export function f () {
+      const setInterval = (s) => s
+    }
+    setInterval('f()')
+  - |
+    export function f (window) {}
+    window.setTimeout('f()')
+  - |
+    export function f () {
+      function setTimeout () {}
+    }
+    setTimeout('f()')
+  - "setTimeout?.('f()', 1)"
+  - "setTimeout((\"a\"), 1)"
+  - "(setTimeout)(\"a\", 1)"
+  - "setTimeout((\"a\" + \"b\"), 1)"
+  - "window[`setInterval`]('f()', 1)"
+  - "window['setTimeout']('f()')"

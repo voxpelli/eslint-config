@@ -1,0 +1,29 @@
+id: new-cap
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: A constructor name should not start with a lowercase letter.
+note: >-
+  Ports the parts neostandard enables: newIsCap true, capIsNew false, properties true.
+  Matches ESLint 10; ESLint 9 skipped Object.prototype names such as constructor
+  (UPSTREAM.md U3). The callee is looked through parentheses to any depth (`new (foo)()`),
+  as ESTree drops them.
+url: https://eslint.org/docs/latest/rules/new-cap
+metadata: { eslint: new-cap }
+utils:
+  lower-name:
+    regex: '^[a-z]'
+  # The callee, in parentheses to any depth, as ESTree drops them.
+  callee:
+    any:
+      - kind: identifier
+        matches: lower-name
+      - kind: member_expression
+        has: { field: property, kind: property_identifier, matches: lower-name }
+      - kind: subscript_expression
+        has: { field: index, kind: string, has: { kind: string_fragment, matches: lower-name } }
+      - kind: parenthesized_expression
+        has: { matches: callee }
+rule:
+  kind: new_expression
+  has: { field: constructor, matches: callee }

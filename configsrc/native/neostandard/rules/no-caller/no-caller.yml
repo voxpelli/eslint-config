@@ -1,0 +1,22 @@
+id: no-caller
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Avoid arguments.callee and arguments.caller.
+note: >-
+  The object may be parenthesized to any depth (`(arguments).callee`), as ESTree drops parentheses.
+url: https://eslint.org/docs/latest/rules/no-caller
+metadata: { eslint: no-caller }
+utils:
+  # `arguments`, in parentheses to any depth, as ESTree drops them.
+  arguments:
+    any:
+      - kind: identifier
+        regex: ^arguments$
+      - kind: parenthesized_expression
+        has: { matches: arguments }
+rule:
+  kind: member_expression
+  all:
+    - has: { field: object, matches: arguments }
+    - has: { field: property, regex: '^(callee|caller)$' }

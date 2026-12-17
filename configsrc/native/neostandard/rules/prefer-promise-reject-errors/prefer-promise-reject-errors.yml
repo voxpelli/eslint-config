@@ -1,0 +1,145 @@
+id: prefer-promise-reject-errors
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected the Promise rejection reason to be an Error.
+note: >-
+  allowEmptyReject: false, as ESLint implements it. Reports a call to Promise.reject(...)
+  or to the second (reject) parameter of a Promise executor, when it has no arguments, or
+  its first argument cannot be an Error, by ESLint's own rule: a literal, template, object,
+  array, function, class, `this`, spread, arithmetic or unary expression, or the global
+  undefined; looking through parentheses to any depth (as ESTree drops them, also around the callee: `(Promise).reject(1)`, `(reject)(1)`, `new (Promise)(...)`), the last of a sequence, both branches of a conditional,
+  `&&` (its right side), `||` and `??` (both sides) and assignments (`=`, `&&=` on the right,
+  `||=` and `??=` on both sides), nested to any depth. The reported line is the call's
+  line. The reject parameter is matched by name against the executor's second parameter;
+  calls anywhere in the executor, including nested functions, are checked. Gaps: scope
+  shadowing of Promise or of the reject name is not analysed.
+url: https://eslint.org/docs/latest/rules/prefer-promise-reject-errors
+metadata: { eslint: prefer-promise-reject-errors }
+utils:
+  cannot-be-error-leaf:
+    any:
+      - { kind: undefined }
+      - { kind: string }
+      - { kind: number }
+      - { kind: template_string }
+      - { kind: object }
+      - { kind: array }
+      - { kind: 'true' }
+      - { kind: 'false' }
+      - { kind: 'null' }
+      - { kind: regex }
+      - { kind: arrow_function }
+      - { kind: function_expression }
+      - { kind: generator_function }
+      - { kind: class }
+      - { kind: this }
+      - { kind: meta_property }
+      - { kind: unary_expression }
+      - { kind: update_expression }
+      - { kind: spread_element }
+      - { kind: identifier, regex: '^undefined$' }
+      - kind: binary_expression
+        not: { has: { field: operator, regex: '^(?:\|\||&&|\?\?)$' } }
+      - kind: augmented_assignment_expression
+        has: { field: operator, regex: '^(?:\+|-|\*|/|%|\*\*|<<|>>|>>>|&|\||\^)=$' }
+  # The argument cannot be an Error, to any depth of nesting and parentheses, as ESTree drops them.
+  cannot-be-error:
+    any:
+      - matches: cannot-be-error-leaf
+      - kind: parenthesized_expression
+        has: { matches: cannot-be-error }
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: cannot-be-error }
+      - kind: ternary_expression
+        all:
+          - has: { field: consequence, matches: cannot-be-error }
+          - has: { field: alternative, matches: cannot-be-error }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^&&$' }
+          - has: { field: right, matches: cannot-be-error }
+      - kind: binary_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\||\?\?)$' }
+          - has: { field: left, matches: cannot-be-error }
+          - has: { field: right, matches: cannot-be-error }
+      - kind: assignment_expression
+        has: { field: right, matches: cannot-be-error }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^&&=$' }
+          - has: { field: right, matches: cannot-be-error }
+      - kind: augmented_assignment_expression
+        all:
+          - has: { field: operator, regex: '^(?:\|\|=|\?\?=)$' }
+          - has: { field: left, matches: cannot-be-error }
+          - has: { field: right, matches: cannot-be-error }
+  # The computed property name 'reject', in parentheses to any depth.
+  reject-string:
+    any:
+      - regex: ^(?:'reject'|"reject"|`reject`)$
+      - kind: parenthesized_expression
+        has: { matches: reject-string }
+  # An identifier Promise, in parentheses to any depth.
+  promise:
+    any:
+      - { kind: identifier, regex: '^Promise$' }
+      - kind: parenthesized_expression
+        has: { matches: promise }
+  # The callee Promise.reject, in parentheses to any depth: (Promise).reject, (Promise.reject), Promise['reject'].
+  promise-reject:
+    any:
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: promise }
+          - has: { field: property, regex: '^reject$' }
+      - kind: subscript_expression
+        all:
+          - has: { field: object, matches: promise }
+          - has: { field: index, matches: reject-string }
+      - kind: parenthesized_expression
+        has: { matches: promise-reject }
+  # The callee reject, the executor's second parameter, in parentheses to any depth.
+  reject-callee:
+    any:
+      - { kind: identifier, pattern: $REJ }
+      - kind: parenthesized_expression
+        has: { matches: reject-callee }
+  # A Promise executor, a function whose second parameter is $REJ, in parentheses to any depth.
+  executor:
+    any:
+      - any:
+          - kind: arrow_function
+          - kind: function_expression
+          - kind: generator_function
+        has:
+          field: parameters
+          has: { nthChild: 2, kind: identifier, pattern: $REJ }
+      - kind: parenthesized_expression
+        has: { matches: executor }
+  bad-args:
+    any:
+      - has: { field: arguments, regex: '^\(\s*\)$' }
+      - has:
+          field: arguments
+          has:
+            nthChild: 1
+            matches: cannot-be-error
+rule:
+  kind: call_expression
+  any:
+    - all:
+        - has: { field: function, matches: promise-reject }
+        - matches: bad-args
+    - all:
+        - has: { field: function, matches: reject-callee }
+        - inside:
+            stopBy: end
+            kind: new_expression
+            all:
+              - has: { field: constructor, matches: promise }
+              - has:
+                  field: arguments
+                  has: { nthChild: 1, matches: executor }
+        - matches: bad-args

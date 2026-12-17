@@ -1,0 +1,64 @@
+id: stylistic__block-spacing
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Requires a space inside the braces of a block.
+note: >-
+  block-spacing "always", checked on dprint output (dprint leaves "{/* noop */}" bodies). ESLint
+  reports each side separately, so there are two matches per bad block: the left side (no whitespace
+  between "{" and the first token or comment) matches the block's first child, the right side (no
+  whitespace between the last token or comment and "}") matches the block. The harness reports both
+  at the end line of the captured node ($A.end): exact for the right side; for the left side it is
+  the "{" line only when the first child is on one line. Gaps: a multi-line comment or statement
+  directly after "{" without whitespace is reported on its last line instead of the "{" line; for a
+  switch whose discriminant contains "{" ESLint takes that brace as the opening one.
+url: https://eslint.style/rules/block-spacing
+metadata: { eslint: "@stylistic/block-spacing", corpus: formatted, reportAt: A.end }
+rule:
+  any:
+    # Left side: report the first child of a block whose "{" is directly followed by a non-space token.
+    - all:
+        - pattern: $A
+        - any:
+            - kind: comment
+            - kind: expression_statement
+            - kind: lexical_declaration
+            - kind: variable_declaration
+            - kind: function_declaration
+            - kind: generator_function_declaration
+            - kind: class_declaration
+            - kind: if_statement
+            - kind: for_statement
+            - kind: for_in_statement
+            - kind: while_statement
+            - kind: do_statement
+            - kind: try_statement
+            - kind: switch_statement
+            - kind: return_statement
+            - kind: throw_statement
+            - kind: break_statement
+            - kind: continue_statement
+            - kind: debugger_statement
+            - kind: statement_block
+            - kind: labeled_statement
+            - kind: empty_statement
+            - kind: with_statement
+            - kind: import_statement
+            - kind: export_statement
+            - kind: switch_case
+            - kind: switch_default
+        # The parent first: nthChild costs time in proportion to the node's siblings, and
+        # `all` runs in order, so a statement of a long file or switch never computes it.
+        - inside:
+            any:
+              - kind: statement_block
+              - kind: switch_body
+            regex: '^\{[^\s}]'
+        - nthChild: 1
+    # Right side: report the block when its last token is directly followed by "}".
+    - all:
+        - pattern: $A
+        - any:
+            - kind: statement_block
+            - kind: switch_body
+        - regex: '[^\s{]\}$'

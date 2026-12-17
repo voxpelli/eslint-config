@@ -1,0 +1,21 @@
+id: no-case-declarations
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected lexical declaration in case block.
+note: >-
+  Reports let, const, class, function and generator declarations that are direct statements
+  of a switch case or default clause (ESLint reports the statement itself). var is not
+  lexical and is not reported. Nested blocks inside a case are not reported, as in ESLint.
+url: https://eslint.org/docs/latest/rules/no-case-declarations
+metadata: { eslint: no-case-declarations }
+rule:
+  any:
+    - kind: lexical_declaration
+    - kind: class_declaration
+    - kind: function_declaration
+    - kind: generator_function_declaration
+  inside:
+    any:
+      - kind: switch_case
+      - kind: switch_default

@@ -1,0 +1,37 @@
+# @stylistic/no-extra-parens with the "functions" option, on dprint output: only parenthesized functions.
+id: '@stylistic__no-extra-parens'
+valid:
+  - "(function () {})()"
+  - "(function () {}).call(this)"
+  - "w = (function () {})()"
+  - "w = (() => {})()"
+  # An arrow function is not reported as an operator operand.
+  - "w = a || (() => {})"
+  - "w = (() => {}).x"
+  - "w = (() => {}) ? 1 : 2"
+  - "w = function () {}"
+  - "w = a ? function () {} : b"
+invalid:
+  - "w = a ? (function () {}) : (() => {})"
+  - |
+    function f () {
+      return (function () {})
+    }
+  - |
+    function f () {
+      return (() => {})
+    }
+  - "w = (a) => (b) => (() => {})"
+  - "w = !(function () {})"
+  - "w = typeof (function () {})"
+  - "w = (function () {}) || a"
+  - "w = (function () {}).x"
+  - "w = new (function () {})()"
+  - "class K extends (function () {}) {}"
+  - |
+    class K {
+      x = (function () {})
+    }
+  - "if ((function () {})) a()"
+  - "w = [...(function () {})]"
+  - "w = `${(() => {})}`"

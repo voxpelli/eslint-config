@@ -1,0 +1,7 @@
+if (/\(/.test(s))
+  b()
+if (/'/.test(s))
+  b()
+if (f(g(h(i(j(k(l())))))))
+  b()
+if (/\(/.test(s)) b()

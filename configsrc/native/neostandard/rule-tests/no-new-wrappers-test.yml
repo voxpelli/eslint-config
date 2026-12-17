@@ -1,0 +1,27 @@
+# no-new-wrappers: new String / Number / Boolean; a local binding of the name is skipped.
+id: no-new-wrappers
+valid:
+  - "const s = String(x)"
+  - "const n = Number(x)"
+  - "const b = Boolean(x)"
+  - "const o = new Foo()"
+  - "const s = new Foo.String()"
+  - |
+    function f (String) {
+      return new String('a')
+    }
+  - |
+    {
+      const Number = class {}
+      new Number(1)
+    }
+invalid:
+  - "const s = new String('a')"
+  - "const n = new Number(1)"
+  - "const b = new Boolean(true)"
+  - |
+    function f (Boolean) {}
+    const b = new Boolean(true)
+  - "export const c = new (String)(\"a\")"
+  - "new (Number)(1)"
+  - "export const c = new ((Boolean))(1)"

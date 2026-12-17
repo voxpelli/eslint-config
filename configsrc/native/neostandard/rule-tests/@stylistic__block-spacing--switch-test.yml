@@ -1,0 +1,18 @@
+# Sibling of block-spacing for switch: ESLint takes the first "{" in the switch as the opening brace,
+# so an empty "{}" in the discriminant is reported.
+id: stylistic__block-spacing--switch
+valid:
+  - "switch (a) {}"
+  - "switch (a) { case 1: break }"
+  - |
+    switch (a) {
+      case 1:
+        break
+    }
+  - "switch (a) { /* c */ }"
+invalid:
+  - "switch ({}) { case 1: break }"
+  - "switch ((function () {})) {}"
+  - "switch ((function () { return 1 })) {}"
+  - "switch (({}), {}) {}"
+  - "switch (({ a: 1 }), {}) {}"

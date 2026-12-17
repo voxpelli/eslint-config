@@ -1,0 +1,28 @@
+# no-undef-init: let/var initialised to undefined; destructuring declarators are reported too.
+id: no-undef-init
+valid:
+  - "let a"
+  - "let a = 1"
+  - "const a = undefined"
+  - "let a = null"
+  - "for (let i = 0; i < 1; i++) {}"
+  - |
+    function f (undefined) {
+      let a = undefined
+      return a
+    }
+  - |
+    {
+      var undefined = 1
+    }
+    function g () { return 1 }
+invalid:
+  - "let a = undefined"
+  - "var a = undefined"
+  - "let a = 1, b = undefined"
+  - "for (let a = undefined;;) {}"
+  - "let { a } = undefined"
+  - |
+    function f (undefined) {}
+    let a = undefined
+  - "var a = ((undefined))\nexport { a }"
