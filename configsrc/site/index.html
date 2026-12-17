@@ -179,7 +179,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <a href="#vision">Vision</a>
       <a href="#how">How to use</a>
       <a href="#native">Case studies</a>
-      <a href="#yet">Are we yet?</a>
+      <a href="#yet">Adoption</a>
       <a href="spec.html">Spec</a>
       <a href="https://github.com/voxpelli/eslint-config/tree/claude/blissful-hopper-4yf5c5/configsrc">GitHub</a>
     </nav>
@@ -423,7 +423,8 @@ create  eslint.config.mjs
 
 <section class="band evidence" id="yet" aria-labelledby="yet-t">
   <div class="wrap">
-    <h2 id="yet-t">Are we ConfigSrc yet?</h2>
+    <h2 id="yet-t">Adoption</h2>
+    <h3 class="sub">Are we ConfigSrc yet?</h3>
     <!--tools:start-->
     <p class="lede">Not yet: no tool reads <code>.config-src</code> itself, so <code>configsrc sync</code> writes each tool's own config file. Issues and pull requests filed with a tool will be listed under it.</p>
     <ul class="tools"><li class="tool sync"><div class="head"><h3>ESLint</h3><span class="badge">Via configsrc sync</span></div><p class="meta">JavaScript · <code>eslint.config.{js,mjs,cjs,ts,mts,cts}</code></p><p>Verified identical through the CLI, the Node API and the vscode-eslint server.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>TypeScript</h3><span class="badge">Via configsrc sync</span></div><p class="meta">JavaScript · <code>tsconfig.json</code></p><p>Rendered as extends. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>dprint</h3><span class="badge">Via configsrc sync</span></div><p class="meta">Rust, for many languages · <code>dprint.json, .dprint.json(c)</code></p><p>Rendered as extends. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool sync"><div class="head"><h3>ast-grep</h3><span class="badge">Via configsrc sync</span></div><p class="meta">Rust, for many languages · <code>sgconfig.yml</code></p><p>Rule and util directories rebased. Tested, and used by the native distributions.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool proposed"><div class="head"><h3>Ruff</h3><span class="badge">Adapter proposed</span></div><p class="meta">Python · <code>ruff.toml</code></p><p>Ruff's extend key would make the adapter small (VISION.md).</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool none"><div class="head"><h3>rustfmt</h3><span class="badge">Not yet</span></div><p class="meta">Rust · <code>rustfmt.toml</code></p><p>No adapter yet.</p><p class="up none">No upstream issue or PR yet</p></li><li class="tool none"><div class="head"><h3>golangci-lint</h3><span class="badge">Not yet</span></div><p class="meta">Go · <code>.golangci.yml</code></p><p>No adapter yet.</p><p class="up none">No upstream issue or PR yet</p></li></ul>
