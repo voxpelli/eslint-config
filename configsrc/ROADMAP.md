@@ -4,6 +4,12 @@ Follows handover §16 / RFC-C §11: **prove value before standardizing.** Each m
 A milestone is done when its gate is met with reproducible evidence in [STATUS.md](STATUS.md), not
 when its code exists. Effort figures in RFC-C are rough guesses, not commitments.
 
+C0–C7 serve level 1 of the [north star](VISION.md#north-star), the spec, which has its own goal
+and measure: the tool families and ecosystems a project can point at from one `.config-src`. The
+distributions track (D0–D5, below) serves level 2. Reaching a second ecosystem (an adapter for
+Ruff, rustfmt or golangci-lint) counts towards level 1 on its own, without a JavaScript
+distribution needing it (📝 proposal; not yet a milestone).
+
 | | Milestone | Gate | State |
 |---|---|---|---|
 | **C0** | Manifest parser, read-only resolver, `extends`, `sources`, traces and errors, golden fixtures | Deterministic; missing, cycles, boundaries and security fail closed; no engine semantics | ✅ Done (Linux) |

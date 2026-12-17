@@ -15,12 +15,26 @@ policies.
 The line is a `.config-src` file. It tells any tool that reads a config file by name where that
 file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
 `rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This level holds
-whatever happens to level 2.
+whatever happens to level 2, and it has its own goal and measure (decision, 2026-12-17).
 
-**Today:** ✅ resolvers in JavaScript, Go and Rust agree on every conformance fixture
-([ADR 0009](docs/adr/0009-three-independent-cores.md)). ✅ The files are written for ESLint, dprint,
-ast-grep and tsconfig, including for the unchanged `@voxpelli/eslint-config` (C1). ⬜ There is no
-adapter yet for a Rust, Go or Python tool.
+**Goal.** Every tool a project runs, in any language, finds its configuration from that one
+`.config-src`. Where a tool cannot read it yet, ConfigSrc writes the tool's own config file and
+owns only what it wrote. The end state, only if tool maintainers want it: tools read `.config-src`
+in their own discovery, and the generated files retire one tool family at a time.
+
+**Measure.** The tool families, and the language ecosystems they belong to, that a project can
+point at from one `.config-src` with a verified adapter or a native reader. Alongside it, the
+independent implementations that agree on every conformance fixture.
+
+**Today:**
+- ✅ Three implementations, in JavaScript, Go and Rust, agree on every conformance fixture
+  ([ADR 0009](docs/adr/0009-three-independent-cores.md)).
+- ✅ Four tool families have adapters (ESLint, dprint, ast-grep and tsconfig), all in one ecosystem,
+  JavaScript. The C1 demo runs the unchanged `@voxpelli/eslint-config` through one of them.
+- ⬜ No adapter yet for a tool from another ecosystem (Ruff, rustfmt, golangci-lint), and no tool
+  reads `.config-src` natively.
+- 🧪 "One line" is not literal yet: a project also commits the generated files and a state file.
+  Verified on Linux only (C1.5 is macOS and Windows).
 
 ### 2. Converting an existing policy to general engines: neostandard and `@voxpelli/eslint-config`
 
@@ -42,8 +56,11 @@ metric and guardrails below are about this level.
 autofix, editor integration or single command yet. ⛔ Not met: on ESLint's own tests, the ports of 15 rules
 over-report (milestone D1).
 
-**A policy written new**, with no earlier linter, has nothing to move and no reference linter. None
-exists here, and what evidence it owes is an open question (📝).
+**Two cases fall outside both levels**, and both are open (📝):
+- a policy written new for general engines, with no earlier linter: it has nothing to move and no
+  reference linter, and what evidence it owes is undecided;
+- a rule that later moves from one general engine to another, such as from ast-grep to the scope
+  analysis: today ESLint still referees it, but the wording covers conversions only.
 
 ### Where the words come from
 
@@ -56,6 +73,8 @@ parity eventually"; a command per distribution; JavaScript and TypeScript first 
 Everything below says whether it is **verified**, a **decision** or a **proposal**.
 
 ## How we know we are getting closer
+
+**Level 1 has its own measure, above.** What follows is level 2's.
 
 **Metric, for a converted policy (level 2).** For each distribution, the number of rules a
 consumer's ESLint still enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this

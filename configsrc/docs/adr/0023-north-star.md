@@ -43,6 +43,12 @@ Three findings shape the choice:
    what a distribution or a consumer measurably needs. C2 grammar stays unstarted until a
    distribution cannot be built without it.
 
+   **Note (2026-12-17):** the maintainer gave the spec its own goal and measure (VISION.md, level 1),
+   so this decision now covers grammar only. Adapters and reach into other ecosystems (Ruff,
+   rustfmt, golangci-lint) are justified by the spec's own measure, not by what a JavaScript
+   distribution needs. New grammar, such as C2's `layers`, `sets` and `defaults`, still waits for a
+   policy that cannot be built without it.
+
 3. **North-star metric:** per distribution, the rules a consumer's ESLint still enforces, which
    should reach 0. The generated ledgers count it.
 
