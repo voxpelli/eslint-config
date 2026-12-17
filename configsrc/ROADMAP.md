@@ -18,8 +18,8 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
 
 ## Distributions track (D0–D5)
 
-Toward the [north star](VISION.md#north-star): a project names its policy in one line, and each
-rule leaves ESLint only with evidence that it reports nothing ESLint would not (except accepted
+Toward the [north star](VISION.md#north-star): a project names its policy in one line, and, when
+the policy is built, each rule leaves ESLint only with evidence that it reports nothing ESLint would not (except accepted
 improvements) and that every case it misses is written down ([ADR 0023](docs/adr/0023-north-star.md)). The same rule holds as for C0–C7: a
 milestone is done when its gate is met with evidence. The counts live in the generated ledgers
 and in [STATUS.md](STATUS.md).

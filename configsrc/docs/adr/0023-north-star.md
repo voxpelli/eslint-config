@@ -25,16 +25,19 @@ Three findings shape the choice:
 
 1. **North star:**
 
-   > A project names its code policy in one line. Small general engines enforce that policy, and
-   > each rule moves to one of them only with evidence: it reports nothing the reference linter would
-   > not, except differences accepted as improvements, and every case it misses is written down. The
-   > reference linter becomes the maintainers' referee, not every project's runtime.
+   > A project names its code policy in one line. Small general engines enforce that policy. When
+   > the policy is built, its maintainers move each rule to one of them, and only with evidence: it
+   > reports nothing the reference linter would not, except differences accepted as improvements, and
+   > every case it misses is written down. The reference linter becomes the maintainers' referee, not
+   > every project's runtime.
 
    The first wording required that a port report "what the reference linter reports, and nothing
    the reference does not". That ruled out two things the maintainer had already decided: the
    accepted improvement (`no-lone-blocks--script`, Node.js semantics for `.cjs`) and "close enough,
    documented". The advisor's challenge found this, and the maintainer had it reworded on
-   2026-12-17.
+   2026-12-17. The maintainer then noted that "each rule moves" read as if it happened in the
+   project, so the sentence now says rules move when the policy is built, by its maintainers
+   (ADR 0010 note).
 
 2. **The format is the means, the distributions the destination.** Format work is justified by
    what a distribution or a consumer measurably needs. C2 grammar stays unstarted until a

@@ -1,7 +1,7 @@
 # Native distributions (experiment)
 
 neostandard and `@voxpelli/eslint-config`, rebuilt on general engines (ast-grep, dprint and tsc).
-Each rule moves to one of those engines only when it is measured to report nothing ESLint would
+When a distribution is built, each rule moves to one of those engines only when it is measured to report nothing ESLint would
 not (except differences accepted as improvements), with every case it misses written down.
 Everything else stays in ESLint. This is the destination half of the
 [north star](../VISION.md#north-star). The track is D0–D5 in [ROADMAP.md](../ROADMAP.md). Nothing

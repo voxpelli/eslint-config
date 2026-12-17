@@ -2,14 +2,16 @@
 
 ## North star
 
-> **A project names its code policy in one line. Small general engines enforce that policy, and
-> each rule moves to one of them only with evidence: it reports nothing the reference linter would
-> not, except differences accepted as improvements, and every case it misses is written down. The
-> reference linter becomes the maintainers' referee, not every project's runtime.**
+> **A project names its code policy in one line. Small general engines enforce that policy. When
+> the policy is built, its maintainers move each rule to one of them, and only with evidence: it
+> reports nothing the reference linter would not, except differences accepted as improvements, and
+> every case it misses is written down. The reference linter becomes the maintainers' referee, not
+> every project's runtime.**
 
 The coordinator proposed this sentence and the maintainer accepted it on 2026-12-17, then had it
-reworded the same day so that it allows accepted improvements and documented misses, as the
-guardrails already did ([ADR 0023](docs/adr/0023-north-star.md)). It was put together from decisions the maintainer has already made: no all-in-one linter replaces ESLint;
+reworded the same day: first so that it allows accepted improvements and documented misses, as the
+guardrails already did, then so that it says rules move when the policy is built, not in the
+project ([ADR 0023](docs/adr/0023-north-star.md)). It was put together from decisions the maintainer has already made: no all-in-one linter replaces ESLint;
 tsc first, then a scope analysis of our own; "close enough, documented"; "full parity eventually"; a
 command per distribution; JavaScript and TypeScript first ([ADR 0021](docs/adr/0021-post-eslint-direction.md)).
 Everything below follows from it, and each part says whether it is
