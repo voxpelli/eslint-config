@@ -14,3 +14,5 @@ invalid:
   - "function f () { throw null }"
   - "throw (1)"
   - "throw (((\"a\")))"
+  - "throw (a, 1)"
+  - "let a\nthrow (a = 1)"

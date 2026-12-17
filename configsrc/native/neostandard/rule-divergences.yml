@@ -22,25 +22,8 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: no-throw-literal
-  code: throw (a, 1)
-  eslint: 1
-  port: 0
-  verdict: port misses
-- id: no-throw-literal
-  code: 'let a
-
-    throw (a = 1)'
-  eslint: 1
-  port: 0
-  verdict: port misses
 
 # Found while fixing the first entries.
-- id: no-implied-eval
-  code: window['setTimeout']('f()')
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-self-assign
   code: 'let a = 1
 
@@ -55,11 +38,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: stylistic__block-spacing--switch
-  code: switch (({}), {}) {}
-  eslint: 2
-  port: 3
-  verdict: port over-reports
 
 # neostandard parses .cjs files as modules (UPSTREAM.md U15); this port follows Node.js, which
 # runs them as scripts, where a function declaration does not make its block necessary. The

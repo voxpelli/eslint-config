@@ -49,6 +49,7 @@ valid:
   - |
     const global = {}
     global.setTimeout('f()')
+  - "window[x]('f()')"
 invalid:
   - "setTimeout('f()', 1)"
   - "setInterval('f' + 'x', 1)"
@@ -82,3 +83,5 @@ invalid:
   - "setTimeout((\"a\"), 1)"
   - "(setTimeout)(\"a\", 1)"
   - "setTimeout((\"a\" + \"b\"), 1)"
+  - "window[`setInterval`]('f()', 1)"
+  - "window['setTimeout']('f()')"

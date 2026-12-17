@@ -53,7 +53,12 @@ the referee fails when a count changes. A fixture would make the port "approxima
 rule back to ESLint (ADR 0021); the registry keeps the port shipped while its note states the
 gap, which follows the maintainer's standing answer "close enough, documented" (with "full
 parity eventually"). Entries the parser cannot express are marked "engine defect" (UPSTREAM.md
-U16). On 2026-12-16 the registry holds 39 entries: 16 open, 22 engine defects, 1 accepted. The
+U16). On 2026-12-16 the registry held 39 entries: 16 open, 22 engine defects, 1 accepted. The
 maintainer confirmed this on 2026-12-17 ("keep gaps recorded") over the alternative of demoting
 every port with an open entry. Point 4 now reads: a newly found gap adds a fixture when it occurs
-in real code, and a registry entry, with the gap stated in the port's note, otherwise.
+in real code, and a registry entry, with the gap stated in the port's note, otherwise. This
+applies to misses only: a port that reports what ESLint does not (an over-report) is fixed or
+sent back to ESLint, since a user cannot satisfy a false report. The one open over-report and two
+more misses were fixed on 2026-12-17, leaving 35 entries: 12 open misses, 22 engine defects and
+1 accepted. The point-4 wording above (fixture for real code, entry otherwise) is the
+coordinator's reading of the decision; the maintainer may change it.

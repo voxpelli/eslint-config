@@ -14,3 +14,5 @@ invalid:
   - "switch ({}) { case 1: break }"
   - "switch ((function () {})) {}"
   - "switch ((function () { return 1 })) {}"
+  - "switch (({}), {}) {}"
+  - "switch (({ a: 1 }), {}) {}"

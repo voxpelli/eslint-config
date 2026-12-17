@@ -79,13 +79,13 @@ key. Still open:
 cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
 be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
 are compared, not columns. Differences the tests found are kept in
-`<distribution>/rule-divergences.yml` (39 today: 16 open, 22 engine defects and 1
-accepted; the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
+`<distribution>/rule-divergences.yml` (35 today: 12 open misses, 22 engine defects and
+1 accepted; the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
 fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
 only). The parenthesis sweep (`rule-tests.js --parens`) found 920 disagreements across 50 ports; all
-were fixed and it now agrees on 8,271 of 8,271 variants. Not done: the 16 open divergences
-(each a gap its port's note states; the maintainer's standing answer is "close enough,
-documented"), the 22 tree-sitter engine defects (U16), cases for `formatted` ports that are not dprint output, and testing
+were fixed and it now agrees on 8,271 of 8,271 variants. Not done: the 12 open misses
+(each a gap its port's note states; kept recorded by the maintainer's decision, ADR 0020
+note), the 22 tree-sitter engine defects (U16, closable only upstream), cases for `formatted` ports that are not dprint output, and testing
 inherited ports under a layer's own options. Snapshots are not used: they would pin the ports'
 own columns, which nothing compares with ESLint. ast-grep's agent skill advises always setting
 `stopBy: end` on relational rules; the shipped ports keep the default `neighbor` in 1,269 of

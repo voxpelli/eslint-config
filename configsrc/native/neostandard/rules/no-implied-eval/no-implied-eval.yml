@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Implied eval. Consider passing a function instead of a string.
 note: >-
-  A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member such as window['setTimeout']('f()') is not reported. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does.
+  A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member with a static name (window['setTimeout']('f()'), window[`setTimeout`]) is reported, a dynamic one is not, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does.
 url: https://eslint.org/docs/latest/rules/no-implied-eval
 metadata: { eslint: no-implied-eval }
 utils:
@@ -22,8 +22,22 @@ utils:
         all:
           - has: { field: object, matches: global-object }
           - has: { field: property, regex: '^(setTimeout|setInterval|execScript)$' }
+      # A static string index (`window['setTimeout']`), as ESLint's getStaticPropertyName reads it.
+      - kind: subscript_expression
+        all:
+          - has: { field: object, matches: global-object }
+          - has: { field: index, matches: timer-name }
       - kind: parenthesized_expression
         has: { matches: callee }
+  # 'setTimeout', "setInterval" or `execScript` (no substitutions), in parentheses to any depth.
+  timer-name:
+    any:
+      - kind: string
+        regex: '^.(setTimeout|setInterval|execScript).$'
+      - kind: template_string
+        regex: '^`(setTimeout|setInterval|execScript)`$'
+      - kind: parenthesized_expression
+        has: { matches: timer-name }
   # An argument that is evaluated as code: a string, a template, or an addition with one inside,
   # in parentheses to any depth.
   code-string:
