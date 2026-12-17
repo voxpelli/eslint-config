@@ -2,8 +2,8 @@
 
 **Where we are heading** ([VISION.md](VISION.md), accepted by the maintainer): a project names its code policy in
 one line. Small general engines (ast-grep, dprint, tsc) enforce that policy, and each rule moves
-to one of them only with evidence that it reports what ESLint reports, and nothing ESLint does
-not. ESLint becomes the maintainers' referee, not every project's runtime.
+to one of them only with evidence: it reports nothing ESLint would not, except differences
+accepted as improvements, and every case it misses is written down. ESLint becomes the maintainers' referee, not every project's runtime.
 
 This repository holds two halves:
 
