@@ -21,7 +21,7 @@ const KIND = { issue: 'Issue', pr: 'PR' };
  */
 function card (tool) {
   const upstream = tool.upstream.length === 0
-    ? '<p class="up none">No upstream issue or PR yet</p>'
+    ? '<p class="up none">No upstream issue or PR about adoption yet</p>'
     : `<ul class="up">${tool.upstream.map(link => `<li><a href="${escapeHtml(link.url)}">${KIND[link.kind]}: ${escapeHtml(link.title)}</a> <span class="state">${escapeHtml(link.state)}</span></li>`).join('')}</ul>`;
   return `<li class="tool ${tool.status}">` +
     `<div class="head"><h3>${escapeHtml(tool.name)}</h3><span class="badge">${STATUS[tool.status]}</span></div>` +
