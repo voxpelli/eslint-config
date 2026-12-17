@@ -1,6 +1,6 @@
 # ADR 0023: One north star: one line of policy, enforced by proven general engines, with ESLint as the referee
 
-**Status:** Proposed (coordinator's reading; the maintainer may reword or reject it) · **Date:** 2026-12-17
+**Status:** Accepted (experiment) · **Date:** 2026-12-17 · the coordinator proposed it, and the maintainer accepted the north star as worded ("Accept north star")
 
 ## Context
 
@@ -21,7 +21,7 @@ Three findings shape the choice:
   15 rules, on ESLint's own rule tests, after the ports' own rule tests and the parenthesis sweep had both
   passed (ADR 0020 note).
 
-## Decision (proposed)
+## Decision
 
 1. **North star:**
 
@@ -44,7 +44,8 @@ Three findings shape the choice:
    - no regression for users in speed, editor feedback, autofix or file kinds.
 
    The first is ADR 0020's rule. The second restates the maintainer's "close enough, documented"
-   (ADR 0021), and the third the ownership model (ADR 0005). The fourth is new and proposed here. It
+   (ADR 0021), and the third the ownership model (ADR 0005). The fourth is the coordinator's addition and stays a proposal within this ADR: the maintainer
+   accepted the north star sentence, not each guardrail's wording. It
    gates recommending a distribution to consumers (D4), not moving a rule within the experiment,
    and it comes from the post-ESLint gap analysis rather than from a maintainer answer.
 
@@ -60,5 +61,5 @@ Three findings shape the choice:
   rule that a milestone is done when its gate has evidence.
 - The proposals in VISION.md (a conformance corpus for lint rules, policy with evidence attached)
   stay proposals. Nothing is filed or published for them.
-- If the maintainer rejects the north star, VISION.md goes back to the format-only framing. The
-  distributions remain experiments of the format.
+- Format work now needs a distribution or a consumer that measurably needs it. C2 stays unstarted
+  until then.

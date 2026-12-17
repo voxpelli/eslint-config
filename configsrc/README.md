@@ -1,6 +1,6 @@
 # ConfigSrc (experimental prototype)
 
-**Where we are heading** ([VISION.md](VISION.md), a proposal): a project names its code policy in
+**Where we are heading** ([VISION.md](VISION.md), accepted by the maintainer): a project names its code policy in
 one line. Small general engines (ast-grep, dprint, tsc) enforce that policy, and each rule moves
 to one of them only with evidence that it reports what ESLint reports, and nothing ESLint does
 not. ESLint becomes the maintainers' referee, not every project's runtime.

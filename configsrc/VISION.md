@@ -7,11 +7,11 @@
 > reports, and nothing the reference does not. The reference linter becomes the maintainers'
 > referee, not every project's runtime.**
 
-This sentence is a 📝 proposal from the coordinator (2026-12-17, [ADR 0023](docs/adr/0023-north-star.md)),
-put together from decisions the maintainer has already made: no all-in-one linter replaces ESLint;
+The coordinator proposed this sentence and the maintainer accepted it as worded on 2026-12-17
+([ADR 0023](docs/adr/0023-north-star.md)). It was put together from decisions the maintainer has already made: no all-in-one linter replaces ESLint;
 tsc first, then a scope analysis of our own; "close enough, documented"; "full parity eventually"; a
 command per distribution; JavaScript and TypeScript first ([ADR 0021](docs/adr/0021-post-eslint-direction.md)).
-The maintainer can reword it. Everything below follows from it, and each part says whether it is
+Everything below follows from it, and each part says whether it is
 **verified**, a **decision** or a **proposal**.
 
 The two halves of this repository serve the one goal:
