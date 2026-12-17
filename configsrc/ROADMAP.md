@@ -75,7 +75,7 @@ key. Still open:
   each until something needs it.
 
 **ast-grep's own rule tests: done for every shipped port (2026-12-16).** Each port has
-`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,323
+`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,330
 cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
 be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
 are compared, not columns. Differences the tests found are kept in

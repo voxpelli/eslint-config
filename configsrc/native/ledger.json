@@ -48,7 +48,7 @@
       ],
       "owner": "ast-grep",
       "rule": "@stylistic/block-spacing",
-      "knownGaps": "block-spacing \"always\", checked on dprint output (dprint leaves \"{/* noop */}\" bodies). ESLint reports each side separately, so there are two matches per bad block: the left side (no whitespace between \"{\" and the first token or comment) matches the block's first child, the right side (no whitespace between the last token or comment and \"}\") matches the block. The harness reports both at the end line of the captured node ($A.end): exact for the right side; for the left side it is the \"{\" line only when the first child is on one line. Gaps: a multi-line comment or statement directly after \"{\" without whitespace is reported on its last line instead of the \"{\" line; for a switch whose discriminant contains \"{\" ESLint takes that brace as the opening one. Known divergences (rule-divergences.yml): `switch (({}), {}) {}` (port over-reports)."
+      "knownGaps": "block-spacing \"always\", checked on dprint output (dprint leaves \"{/* noop */}\" bodies). ESLint reports each side separately, so there are two matches per bad block: the left side (no whitespace between \"{\" and the first token or comment) matches the block's first child, the right side (no whitespace between the last token or comment and \"}\") matches the block. The harness reports both at the end line of the captured node ($A.end): exact for the right side; for the left side it is the \"{\" line only when the first child is on one line. Gaps: a multi-line comment or statement directly after \"{\" without whitespace is reported on its last line instead of the \"{\" line; for a switch whose discriminant contains \"{\" ESLint takes that brace as the opening one."
     },
     {
       "candidates": [
@@ -1154,7 +1154,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-implied-eval",
-      "knownGaps": "A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member such as window['setTimeout']('f()') is not reported. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does. Known divergences (rule-divergences.yml): `window['setTimeout']('f()')` (port misses)."
+      "knownGaps": "A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member with a static name (window['setTimeout']('f()'), window[`setTimeout`]) is reported, a dynamic one is not, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does."
     },
     {
       "candidates": [
@@ -1449,7 +1449,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-throw-literal",
-      "knownGaps": "Parentheses around the thrown expression are looked through to any depth (ESTree drops them). Known divergences (rule-divergences.yml): `throw (a, 1)` (port misses); `let a throw (a = 1)` (port misses)."
+      "knownGaps": "Reports a thrown value that cannot be an error, following ESLint's couldBeError recursively: identifiers, calls, new, member access, yield and await may be errors; an assignment (=, &&=) is judged by its right side, ||= and ??= and || and ?? by either side, && by its right side, a sequence by its last expression and a conditional by either branch. Everything else, `this`, `undefined`, functions and classes included, is reported. Parentheses and comments around the thrown expression are looked through to any depth (ESTree drops them)."
     },
     {
       "candidates": [
