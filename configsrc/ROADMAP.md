@@ -18,7 +18,7 @@ when its code exists. Effort figures in RFC-C are rough guesses, not commitments
 
 ## Distributions track (D0–D5)
 
-Toward levels 2 and 3 of the [north star](VISION.md#north-star), converting an existing policy to
+Toward level 2 of the [north star](VISION.md#north-star), converting an existing policy to
 general engines: when the policy is built, each rule leaves ESLint only with evidence that it
 reports nothing ESLint would not (except accepted improvements) and that every case it misses is
 written down ([ADR 0023](docs/adr/0023-north-star.md)). The same rule holds as for C0–C7: a

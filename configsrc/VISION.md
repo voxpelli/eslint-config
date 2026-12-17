@@ -2,7 +2,7 @@
 
 ## North star
 
-The north star has three levels. Each one applies to fewer policies than the one before. The
+The north star has two levels. The second applies to fewer policies than the first. The
 words are the ones the maintainer accepted, split by where they apply
 ([ADR 0023](docs/adr/0023-north-star.md)). A *policy* is shared configuration that a project
 extends through its own `.config-src` ([SPEC.md](SPEC.md)). The native distributions here are
@@ -22,31 +22,24 @@ whatever happens to the other two.
 ast-grep and tsconfig, including for the unchanged `@voxpelli/eslint-config` (C1). ⬜ There is no
 adapter yet for a Rust, Go or Python tool.
 
-### 2. A policy built on general engines: the direction of the policies here
+### 2. Converting an existing policy to general engines: neostandard and `@voxpelli/eslint-config`
 
-> **Small general engines enforce that policy.**
+> **Small general engines enforce that policy. When the policy is built, its maintainers move each
+> rule to one of them, and only with evidence: it reports nothing the reference linter would not,
+> except differences accepted as improvements, and every case it misses is written down. The
+> reference linter becomes the maintainers' referee, not every project's runtime.**
 
 Each rule is enforced by one engine that suits it: ast-grep matches structure, dprint formats, tsc
 checks types. No all-in-one linter takes ESLint's place (decision,
-[ADR 0021](docs/adr/0021-post-eslint-direction.md)). The spec does not require any of this: a
-policy may use ESLint alone, as the C1 demo does. A policy on several engines needs a config file
-per engine, and level 1 brings those back to one line.
-
-**Today:** 🧪 neostandard-native and voxpelli-native, JavaScript only, TypeScript next. There is no
-autofix, editor integration or single command yet.
-
-### 3. Converting an existing policy: neostandard and `@voxpelli/eslint-config`
-
-> **When the policy is built, its maintainers move each rule to one of them, and only with
-> evidence: it reports nothing the reference linter would not, except differences accepted as
-> improvements, and every case it misses is written down. The reference linter becomes the
-> maintainers' referee, not every project's runtime.**
-
-"Move" and "reference linter" assume a rule that already exists in another linter. Both policies
-here are conversions of ESLint configs, so the metric and guardrails below are about this level.
+[ADR 0021](docs/adr/0021-post-eslint-direction.md)). "Move" and "reference linter" assume a rule
+that already exists in another linter, and both policies here are conversions of ESLint configs.
+The spec requires none of this: a policy may use ESLint alone, as the C1 demo does. A policy on
+several engines needs a config file per engine, and level 1 brings those back to one line. The
+metric and guardrails below are about this level.
 
 **Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
-124 of 615 ([ledgers](native/README.md)). ⛔ Not met: on ESLint's own tests, the ports of 15 rules
+124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
+autofix, editor integration or single command yet. ⛔ Not met: on ESLint's own tests, the ports of 15 rules
 over-report (milestone D1).
 
 **A policy written new**, with no earlier linter, has nothing to move and no reference linter. None
@@ -56,15 +49,15 @@ exists here, and what evidence it owes is an open question (📝).
 
 The maintainer accepted the north star on 2026-12-17 and had it reworded twice the same day: first
 to allow accepted improvements and documented misses, then to say that rules move when the policy
-is built, not in the project. It was then split into these levels at the maintainer's prompt, with
-the words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
+is built, not in the project. It was then split into these two levels at the maintainer's prompt,
+with the words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
 replaces ESLint; tsc first, then a scope analysis of our own; "close enough, documented"; "full
 parity eventually"; a command per distribution; JavaScript and TypeScript first (ADR 0021).
 Everything below says whether it is **verified**, a **decision** or a **proposal**.
 
 ## How we know we are getting closer
 
-**Metric, for a converted policy (level 3).** For each distribution, the number of rules a
+**Metric, for a converted policy (level 2).** For each distribution, the number of rules a
 consumer's ESLint still enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
 file were measured on 2026-12-17, and they go stale. The ledgers and [STATUS.md](STATUS.md) are
 current.

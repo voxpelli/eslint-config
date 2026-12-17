@@ -1,20 +1,20 @@
 # ConfigSrc (experimental prototype)
 
-**Where we are heading** ([VISION.md](VISION.md#north-star), accepted by the maintainer), in three
-levels, each applying to fewer policies than the one before:
+**Where we are heading** ([VISION.md](VISION.md#north-star), accepted by the maintainer), in two
+levels, the second applying to fewer policies than the first:
 
 1. **The spec, for every policy, in any language.** A project names its code policy in one line: a
    `.config-src` file that tells any tool where its configuration lives, whether `eslint.config.js`
    or `ruff.toml`, `rustfmt.toml` or `.golangci.yml`. The tool still decides what the file means.
    Resolvers in JavaScript, Go and Rust agree on every fixture. Files are written today for ESLint,
    dprint, ast-grep and tsconfig; there is no adapter yet for a Rust, Go or Python tool.
-2. **A policy built on general engines.** Small general engines (ast-grep, dprint, tsc) enforce
-   that policy. The spec does not require it: a policy may use ESLint alone.
-3. **Converting an existing policy**, as [`native/`](native) does for neostandard and
-   `@voxpelli/eslint-config`. When the policy is built, its maintainers move each rule to one of
-   those engines, and only with evidence: it reports nothing the reference linter (ESLint here)
-   would not, except differences accepted as improvements, and every case it misses is written
-   down. The reference linter becomes the maintainers' referee, not every project's runtime.
+2. **Converting an existing policy to general engines**, as [`native/`](native) does for
+   neostandard and `@voxpelli/eslint-config`. Small general engines (ast-grep, dprint, tsc) enforce
+   that policy. When the policy is built, its maintainers move each rule to one of them, and only
+   with evidence: it reports nothing the reference linter (ESLint here) would not, except
+   differences accepted as improvements, and every case it misses is written down. The reference
+   linter becomes the maintainers' referee, not every project's runtime. The spec requires none of
+   this: a policy may use ESLint alone.
 
 | | State |
 |---|---|

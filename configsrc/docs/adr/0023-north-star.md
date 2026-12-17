@@ -89,5 +89,8 @@ the accepted words were split into three levels by where they apply, with the wo
 3. The evidence clause and the referee sentence hold for a policy converted from an existing
    linter, as neostandard and `@voxpelli/eslint-config` are.
 
-For a policy written new, what evidence it owes is left open; none exists here. Whether level 2 is
-its own level, rather than part of the spec, is the maintainer's call.
+For a policy written new, what evidence it owes is left open; none exists here.
+
+The maintainer then merged levels 2 and 3 (2026-12-17): general engines are the direction of
+converting a policy here, and the spec requires neither. Two levels remain: the spec's one line,
+and converting an existing policy to general engines, which holds the rest of the words.
