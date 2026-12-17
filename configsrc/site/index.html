@@ -159,7 +159,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <a href="#evidence">Evidence</a>
       <a href="#safety">Safety</a>
       <a href="#sdks">Libraries</a>
-      <a href="#native">General engines</a>
+      <a href="#native">Case studies</a>
       <a href="spec.html">Spec</a>
       <a href="https://github.com/voxpelli/eslint-config/tree/claude/blissful-hopper-4yf5c5/configsrc">Source</a>
     </nav>
@@ -383,7 +383,7 @@ status: drift        (exit 1)</code></pre>
 
 <section class="band" id="native" aria-labelledby="nat-t">
   <div class="wrap">
-    <h2 id="nat-t">General engines: each rule moves only with evidence</h2>
+    <h2 id="nat-t">Case studies: converting a policy, one rule at a time, with evidence</h2>
     <p class="lede">An experiment, in progress: neostandard rebuilt from ast-grep rules, dprint and the TypeScript checker, with ESLint only for what remains. Every ported rule is graded against the ESLint rule it replaces, line by line, over the same files. On the 5,110 real files, the native engines already produce 98.7% of ESLint’s findings, leaving out two indentation rules that conflict with dprint; with them, 43%.</p>
     <div class="figs">
       <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>
