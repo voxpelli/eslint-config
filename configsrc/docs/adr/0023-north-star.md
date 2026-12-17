@@ -72,7 +72,22 @@ Three findings shape the choice:
   stay proposals. Nothing is filed or published for them.
 - Format work now needs a distribution or a consumer that measurably needs it. C2 stays unstarted
   until then.
-- The north star is the distributions' goal, and it is about JavaScript lint and format rules. It
-  does not narrow the spec: `.config-src` stays language- and tool-neutral, with resolvers in
-  JavaScript, Go and Rust (ADR 0009). "The format is the means" describes its role in this
-  repository, not its scope (VISION.md, "Two scopes", 2026-12-17, at the maintainer's request).
+- The north star does not narrow the spec: `.config-src` stays language- and tool-neutral, with
+  resolvers in JavaScript, Go and Rust (ADR 0009). "The format is the means" describes its role in
+  this repository, not its scope.
+
+**Note (2026-12-17, split by scope):** the maintainer pointed out that "move" fits only a policy
+converted from an existing linter, not one written new for ConfigSrc. At the maintainer's prompt,
+the accepted words were split into three levels by where they apply, with the words unchanged
+(VISION.md, "North star"):
+
+1. "A project names its code policy in one line" is the spec's level. It holds for every policy, in
+   any language.
+2. "Small general engines enforce that policy" holds for policies built on general engines, the
+   direction of the policies here. It is not required by the spec: the C1 demo's policy uses ESLint
+   alone.
+3. The evidence clause and the referee sentence hold for a policy converted from an existing
+   linter, as neostandard and `@voxpelli/eslint-config` are.
+
+For a policy written new, what evidence it owes is left open; none exists here. Whether level 2 is
+its own level, rather than part of the spec, is the maintainer's call.

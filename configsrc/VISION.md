@@ -2,55 +2,70 @@
 
 ## North star
 
-> **A project names its code policy in one line. Small general engines enforce that policy. When
-> the policy is built, its maintainers move each rule to one of them, and only with evidence: it
-> reports nothing the reference linter would not, except differences accepted as improvements, and
-> every case it misses is written down. The reference linter becomes the maintainers' referee, not
-> every project's runtime.**
+The north star has three levels. Each one applies to fewer policies than the one before. The
+words are the ones the maintainer accepted, split by where they apply
+([ADR 0023](docs/adr/0023-north-star.md)). A *policy* is shared configuration that a project
+extends through its own `.config-src` ([SPEC.md](SPEC.md)). The native distributions here are
+policies.
 
-The coordinator proposed this sentence and the maintainer accepted it on 2026-12-17, then had it
-reworded the same day: first so that it allows accepted improvements and documented misses, as the
-guardrails already did, then so that it says rules move when the policy is built, not in the
-project ([ADR 0023](docs/adr/0023-north-star.md)). It was put together from decisions the maintainer has already made: no all-in-one linter replaces ESLint;
-tsc first, then a scope analysis of our own; "close enough, documented"; "full parity eventually"; a
-command per distribution; JavaScript and TypeScript first ([ADR 0021](docs/adr/0021-post-eslint-direction.md)).
-Everything below follows from it, and each part says whether it is
-**verified**, a **decision** or a **proposal**.
+### 1. The spec: every policy, any language, any tool
 
-The two halves of this repository serve the one goal:
+> **A project names its code policy in one line.**
 
-- **ConfigSrc**, the format, is the *means*. The "one line" is a `.config-src` file that points at a
-  distribution. Today a project needs a stub per tool for this (`eslint.config.js`,
-  `tsconfig.json`, `dprint.json`, `sgconfig.yml`). Moving rules to several engines multiplies those
-  stubs, and ConfigSrc takes them back to one line.
-- **The native distributions** (`native/`) are the *destination*. neostandard and
-  `@voxpelli/eslint-config` are being rebuilt on ast-grep, dprint and tsc, with ESLint as the
-  referee. They are also the evidence of what the format actually needs.
+The line is a `.config-src` file. It tells any tool that reads a config file by name where that
+file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
+`rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This level holds
+whatever happens to the other two.
 
-## Two scopes: the spec and the distributions on top of it
+**Today:** ✅ resolvers in JavaScript, Go and Rust agree on every conformance fixture
+([ADR 0009](docs/adr/0009-three-independent-cores.md)). ✅ The files are written for ESLint, dprint,
+ast-grep and tsconfig, including for the unchanged `@voxpelli/eslint-config` (C1). ⬜ There is no
+adapter yet for a Rust, Go or Python tool.
 
-The two halves are different things with different reach. They should not be confused.
+### 2. A policy built on general engines: the direction of the policies here
 
-| | ConfigSrc, the spec | neostandard-native and voxpelli-native |
-|---|---|---|
-| **What it is** | A file format ([SPEC.md](SPEC.md)) and resolution rules: `.config-src` tells any tool where the config file it looks for lives | Two code-policy distributions, each a set of config files for several engines plus the evidence for every rule |
-| **Languages and tools** | Any language and any tool that reads a config file by name: `eslint.config.js`, `tsconfig.json`, `dprint.json`, but equally `ruff.toml`, `rustfmt.toml`, `clippy.toml` or `.golangci.yml`. It knows nothing about what a config file means | JavaScript only for now, TypeScript next (decision, ADR 0021). They are about lint and format rules, and nothing else |
-| **Who implements it** | Any tool, in its own language: resolvers in JavaScript, Go and Rust pass the same 58 fixtures, so a Rust or Go tool or language server needs no Node.js ([docs/sdk.md](docs/sdk.md)) | This repository, as the first consumer of the spec |
-| **Its own reference** | The conformance fixtures: every implementation must agree on all of them | ESLint, and the neostandard and `@voxpelli/eslint-config` configs they rebuild |
-| **Verified today** | ✅ The three resolvers and the fixtures. ✅ Adapters that write the files for ESLint, dprint, ast-grep and tsconfig (C1, C3). ⬜ No adapter for a Rust, Go or Python tool: `ruff.toml` and others are resolved in fixtures, but nothing writes or runs them yet | 🧪 Experiments in `native/`, with ledgers. Nothing published |
-| **Would stay true if the other failed** | Yes. Without the distributions, `.config-src` still points tools at shared config in any ecosystem | Partly. Without the format, a distribution needs a config stub per engine in each project |
+> **Small general engines enforce that policy.**
 
-The north star above is the distributions' goal, and it says "reference linter" because that is
-their method. The spec has a wider but plainer goal: shared configuration, for any tool in any
-language, found from one declaration. The JavaScript distributions are its first and most
-demanding user, not its boundary. A Rust distribution (rustfmt and clippy) or a Go one
-(golangci-lint) would use the spec the same way, with its own reference and its own evidence. None
-exists here, and none is planned (📝).
+Each rule is enforced by one engine that suits it: ast-grep matches structure, dprint formats, tsc
+checks types. No all-in-one linter takes ESLint's place (decision,
+[ADR 0021](docs/adr/0021-post-eslint-direction.md)). The spec does not require any of this: a
+policy may use ESLint alone, as the C1 demo does. A policy on several engines needs a config file
+per engine, and level 1 brings those back to one line.
+
+**Today:** 🧪 neostandard-native and voxpelli-native, JavaScript only, TypeScript next. There is no
+autofix, editor integration or single command yet.
+
+### 3. Converting an existing policy: neostandard and `@voxpelli/eslint-config`
+
+> **When the policy is built, its maintainers move each rule to one of them, and only with
+> evidence: it reports nothing the reference linter would not, except differences accepted as
+> improvements, and every case it misses is written down. The reference linter becomes the
+> maintainers' referee, not every project's runtime.**
+
+"Move" and "reference linter" assume a rule that already exists in another linter. Both policies
+here are conversions of ESLint configs, so the metric and guardrails below are about this level.
+
+**Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
+124 of 615 ([ledgers](native/README.md)). ⛔ Not met: on ESLint's own tests, the ports of 15 rules
+over-report (milestone D1).
+
+**A policy written new**, with no earlier linter, has nothing to move and no reference linter. None
+exists here, and what evidence it owes is an open question (📝).
+
+### Where the words come from
+
+The maintainer accepted the north star on 2026-12-17 and had it reworded twice the same day: first
+to allow accepted improvements and documented misses, then to say that rules move when the policy
+is built, not in the project. It was then split into these levels at the maintainer's prompt, with
+the words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
+replaces ESLint; tsc first, then a scope analysis of our own; "close enough, documented"; "full
+parity eventually"; a command per distribution; JavaScript and TypeScript first (ADR 0021).
+Everything below says whether it is **verified**, a **decision** or a **proposal**.
 
 ## How we know we are getting closer
 
-**North-star metric.** For each distribution, the number of rules a consumer's ESLint still
-enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
+**Metric, for a converted policy (level 3).** For each distribution, the number of rules a
+consumer's ESLint still enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
 file were measured on 2026-12-17, and they go stale. The ledgers and [STATUS.md](STATUS.md) are
 current.
 
@@ -63,13 +78,14 @@ ESLint *and* the native engines, which is more tooling than before, not less. A 
 weighs a rule nobody breaks the same as one that fires thousands of times: 30 of neostandard's 89
 ports never fire on the real corpus. So the metric has a companion (📝 proposal): the share of
 ESLint's findings on the real corpus that the native engines produce.
-- For neostandard-native (measured 2026-12-17 on the 5,110 real files ESLint parses) that share is 43%. Two formatting
-  rules that stay in ESLint because they conflict with dprint, `@stylistic/indent` and
+- For neostandard-native (measured 2026-12-17 on the 5,110 real files ESLint parses) that share
+  is 43%. Two formatting rules that stay in ESLint because they conflict with dprint, `@stylistic/indent` and
   `@stylistic/no-tabs`, make up 474,052 of the 834,381 findings. Without them the share is 98.7%.
 - What stands between neostandard and zero is therefore mostly a formatter question, not a porting
   one, and the roadmap should treat it first.
 
-**Guardrails.** The metric only counts while all of these hold:
+**Guardrails.** The metric only counts while all of these hold. Guardrail 3 is the spec's own and
+holds for every policy; the others are about converting one.
 
 1. **Zero over-reports.** Over-reports are counted on every corpus we have: fixtures, real code,
    each port's rule tests, the parenthesis sweep and ESLint's own rule tests. A user cannot satisfy
@@ -80,7 +96,7 @@ ESLint's findings on the real corpus that the native engines produce.
 2. **Every miss is written down.** A port may miss what ESLint catches only if the miss is listed
    next to the port: "close enough, documented" (decision). Misses then shrink towards "full parity
    eventually" (decision).
-3. **The project gets one line.** Its owner adds no per-tool stubs to maintain, and editing what
+3. **The project gets one line** (level 1, every policy). Its owner adds no per-tool stubs to maintain, and editing what
    ConfigSrc wrote is detected, never overwritten ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
 4. **Nothing gets worse for a consumer who switches.** This is a 📝 proposed gate on recommending
    a distribution to consumers (milestone D4), not on moving a rule inside the experiment. Before
@@ -147,7 +163,7 @@ than it looks.
   only how they are held together. Each rule is a file one engine runs. Ownership is per rule and
   measured. Any rule can go back to ESLint, or to a better engine, without a migration. If that
   difference ever stops being true, this direction has become the thing it rejected.
-- **The destination may not need the format.** A command per distribution can find its own
+- **A policy on general engines may not need the format.** A command per distribution can find its own
   engines' configs, and then a project needs no `.config-src` at all. The format earns its place
   only where something runs an engine without that command: an editor extension, a language
   server, a pre-commit hook, a project's own scripts. Those read the native config files, and

@@ -1,23 +1,20 @@
 # ConfigSrc (experimental prototype)
 
-**Where we are heading** ([VISION.md](VISION.md), accepted by the maintainer): a project names its code policy in
-one line. Small general engines (ast-grep, dprint, tsc) enforce that policy. When the policy is built, its
-maintainers move each rule to one of them, and only with evidence: it reports nothing ESLint would not, except differences
-accepted as improvements, and every case it misses is written down. ESLint becomes the maintainers' referee, not every project's runtime.
+**Where we are heading** ([VISION.md](VISION.md#north-star), accepted by the maintainer), in three
+levels, each applying to fewer policies than the one before:
 
-This repository holds two halves:
-
-- **The format: configuration by reference.** One `.config-src` file tells any tool, in any
-  language, where its configuration lives. The tool stays in charge of what that configuration
-  means. Resolvers in JavaScript, Go and Rust agree on every fixture. Adapters exist today for
-  ESLint, dprint, ast-grep and tsconfig. A Rust, Go or Python tool (rustfmt, golangci-lint, Ruff)
-  could use the same file through the SDKs, but no adapter for one exists yet. This is the *means*,
-  and its scope is not limited to JavaScript.
-- **The native distributions ([`native/`](native)).** neostandard and `@voxpelli/eslint-config`
-  are rebuilt on those engines, rule by rule, with a ledger of who owns what and why. This is the
-  *destination*, and its scope is JavaScript (TypeScript next). See
-  [VISION.md](VISION.md#two-scopes-the-spec-and-the-distributions-on-top-of-it) for how the two
-  scopes differ.
+1. **The spec, for every policy, in any language.** A project names its code policy in one line: a
+   `.config-src` file that tells any tool where its configuration lives, whether `eslint.config.js`
+   or `ruff.toml`, `rustfmt.toml` or `.golangci.yml`. The tool still decides what the file means.
+   Resolvers in JavaScript, Go and Rust agree on every fixture. Files are written today for ESLint,
+   dprint, ast-grep and tsconfig; there is no adapter yet for a Rust, Go or Python tool.
+2. **A policy built on general engines.** Small general engines (ast-grep, dprint, tsc) enforce
+   that policy. The spec does not require it: a policy may use ESLint alone.
+3. **Converting an existing policy**, as [`native/`](native) does for neostandard and
+   `@voxpelli/eslint-config`. When the policy is built, its maintainers move each rule to one of
+   those engines, and only with evidence: it reports nothing the reference linter (ESLint here)
+   would not, except differences accepted as improvements, and every case it misses is written
+   down. The reference linter becomes the maintainers' referee, not every project's runtime.
 
 | | State |
 |---|---|
