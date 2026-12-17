@@ -64,3 +64,9 @@ needing scope or control flow, and whether it may own any in neostandard-native 
 
 **Note (2026-12-15):** "exact" means exact on the measured fixtures and corpus. Edge-case fixtures later
 showed five ports counted as exact had gaps; see ADR 0020.
+
+**Note (2026-12-17):** the maintainer confirmed where the evidence is checked: when a distribution
+is built, by its maintainers (the differential, rule tests, the parenthesis sweep and ESLint's own
+tests, tied to lockfile digests), and not when a project uses it. A consuming project's
+`configsrc check` verifies outputs and ownership only, and needs no ESLint to referee. Per-project
+verification on the consumer's own code is not planned.

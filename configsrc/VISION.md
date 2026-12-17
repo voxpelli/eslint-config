@@ -160,8 +160,10 @@ These are 📝 proposals, each small and each building on something that already
     any engine: ast-grep, a Rust linter, a language server.
   - A recorded disagreement becomes a shared, reviewable fact rather than a private bug.
 - **Policy with evidence attached.** A distribution ships its rules together with the evidence
-  that each engine enforces them, and `configsrc check` can verify that evidence on the consumer's
-  own code. The question "may we drop ESLint?" then gets an answer measured per project.
+  that each engine enforces them, so a consumer can read why each rule is owned where it is. Where
+  the check happens is decided: when the distribution is built, by its maintainers, not when a
+  project uses it (maintainer, 2026-12-17). A project never needs ESLint to referee, and
+  `configsrc check` stays a check of outputs and ownership.
 - **Engines as replaceable parts.** Once the ownership, the corpora and the referee all live in the
   distribution, a better engine for a rule is a measured swap, not a migration.
 
