@@ -11,7 +11,7 @@ policies.
 
 ### For projects: the spec, in any language, for any tool
 
-> **A project names its code policy in one line.**
+> **One line names a project's code policy. Every tool finds its config there.**
 
 The line is a `.config-src` file. It tells any tool that reads a config file by name where that
 file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
@@ -39,10 +39,13 @@ independent implementations that agree on every conformance fixture.
 
 ### For policy maintainers: converting a policy to general engines
 
-> **Small general engines enforce that policy. When the policy is built, its maintainers move each
-> rule to one of them, and only with evidence: it reports nothing the reference linter would not,
-> except differences accepted as improvements, and every case it misses is written down. The
-> reference linter becomes the maintainers' referee, not every project's runtime.**
+> **Each rule moves to a small engine only with evidence. The old linter becomes the referee.**
+
+In full, as accepted: *Small general engines enforce that policy. When the policy is built, its
+maintainers move each rule to one of them, and only with evidence: it reports nothing the
+reference linter would not, except differences accepted as improvements, and every case it misses
+is written down. The reference linter becomes the maintainers' referee, not every project's
+runtime.*
 
 Each rule is enforced by one engine that suits it: ast-grep matches structure, dprint formats, tsc
 checks types. No all-in-one linter takes ESLint's place (decision,
@@ -70,7 +73,8 @@ over-report (milestone D1).
 The maintainer accepted the north star on 2026-12-17 and had it reworded twice the same day: first
 to allow accepted improvements and documented misses, then to say that rules move when the policy
 is built, not in the project. It was then split by audience at the maintainer's prompt, with the
-words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
+words unchanged, and each side was given a short pitch above its accepted wording, at the
+maintainer's request. It draws on decisions the maintainer had already made: no all-in-one linter
 replaces ESLint; tsc first, then a scope analysis of our own; "close enough, documented"; "full
 parity eventually"; a command per distribution; JavaScript and TypeScript first (ADR 0021).
 Everything below says whether it is **verified**, a **decision** or a **proposal**.

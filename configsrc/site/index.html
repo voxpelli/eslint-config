@@ -262,17 +262,18 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
     <ol class="tiers">
       <li class="tier">
         <span class="scope">For projects · the spec · any language, any tool</span>
-        <p class="say">A project names its code policy in one line.</p>
+        <p class="say">One line names a project’s code policy. Every tool finds its config there.</p>
         <p>One <code>.config-src</code> tells any tool that reads a config file by name where it lives: <code>eslint.config.js</code>, but equally <code>ruff.toml</code>, <code>rustfmt.toml</code> or <code>.golangci.yml</code>. The goal is every tool a project runs, in any language, and its measure is the tool families and ecosystems one <code>.config-src</code> reaches. Today, resolvers in JavaScript, Go and Rust agree on every conformance fixture, and files are written for four tools, all in JavaScript: ESLint, dprint, ast-grep and TypeScript. There is no adapter yet for a Rust, Go or Python tool, and no tool reads the file natively.</p>
       </li>
       <li class="tier">
         <span class="scope">For policy maintainers · converting a policy to general engines</span>
-        <p class="say">Small general engines enforce that policy. When the policy is built, its maintainers move each rule to one of them, and only with evidence:</p>
+        <p class="say">Each rule moves to a small engine only with evidence. The old linter becomes the referee.</p>
+        <p>When the policy is built, its maintainers move each rule to one small general engine, and only with evidence:</p>
         <ul>
           <li>it reports nothing the reference linter would not, except differences accepted as improvements;</li>
           <li>every case it misses is written down.</li>
         </ul>
-        <p class="say">The reference linter becomes the maintainers’ referee, not every project’s runtime.</p>
+        <p>The reference linter becomes the maintainers’ referee, not every project’s runtime.</p>
         <p>ast-grep matches structure, dprint formats, the TypeScript checker checks types, and no all-in-one linter takes ESLint’s place. The spec requires none of this: a policy may use ESLint alone. The two sides meet in the <code>.config-src</code> a maintainer ships and a project extends. neostandard and <code>@voxpelli/eslint-config</code> are both being converted from ESLint, in JavaScript with TypeScript next, and without autofix, editor integration or a single command yet. <a href="#native">How far they have got</a>. A policy written new has nothing to move, and what evidence it owes is still open.</p>
       </li>
     </ol>

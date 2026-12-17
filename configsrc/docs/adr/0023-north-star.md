@@ -106,3 +106,8 @@ of the same project, one for each audience, with no ranking between them: the pr
 policy (the spec, with its own goal and measure) and the maintainers who build one (converting a
 policy to general engines). "Level" had read as a hierarchy, and as if one side were a later stage
 of the other. The words are unchanged.
+
+**Note (2026-12-17, pitches):** at the maintainer's request, each side opens with a short pitch:
+"One line names a project's code policy. Every tool finds its config there." and "Each rule moves
+to a small engine only with evidence. The old linter becomes the referee." The pitches summarize;
+the accepted wording in decision 1 stays the precise statement, and VISION.md keeps it in full.
