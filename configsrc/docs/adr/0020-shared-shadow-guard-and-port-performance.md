@@ -44,7 +44,7 @@ siblings. ast-grep checks constraints only after a rule matches, and `inside` wi
 - The performance rules are enforced by the stress budget only when someone runs it, locally.
 - Other ports document unmeasured gaps; auditing them is a scope decision for the maintainer.
 
-## Note (2026-12-16): rule tests pin known gaps instead of fixtures
+## Note (2026-12-16, confirmed 2026-12-17): rule tests pin known gaps instead of fixtures
 
 Point 4 says each newly found gap adds a fixture. Since the rule tests (ROADMAP, STATUS) and the
 parenthesis sweep, gaps found outside the corpora are recorded in
@@ -53,6 +53,7 @@ the referee fails when a count changes. A fixture would make the port "approxima
 rule back to ESLint (ADR 0021); the registry keeps the port shipped while its note states the
 gap, which follows the maintainer's standing answer "close enough, documented" (with "full
 parity eventually"). Entries the parser cannot express are marked "engine defect" (UPSTREAM.md
-U16). On 2026-12-16 the registry holds 39 entries: 16 open, 22 engine defects, 1 accepted. This
-is a proposal awaiting the maintainer's confirmation; the alternative is to demote every port
-with an open entry.
+U16). On 2026-12-16 the registry holds 39 entries: 16 open, 22 engine defects, 1 accepted. The
+maintainer confirmed this on 2026-12-17 ("keep gaps recorded") over the alternative of demoting
+every port with an open entry. Point 4 now reads: a newly found gap adds a fixture when it occurs
+in real code, and a registry entry, with the gap stated in the port's note, otherwise.
