@@ -8,6 +8,9 @@ valid:
   - "a = [1].indexOf(x)"
   - "if (x === (y)) {}"
   - "if (x === (NaN, 1)) {}"
+  - "let NaN\nexport const c = x === NaN"
+  - "let Number\nexport const c = x === Number?.NaN"
+  - "export function f (Number) { return x === Number.NaN }"
 invalid:
   - "if (x === NaN) {}"
   - "if (x === (NaN)) {}"
@@ -23,3 +26,4 @@ invalid:
   - "switch (NaN) { case x: break }"
   - "a = [1].indexOf(NaN)"
   - "a = arr.lastIndexOf(NaN)"
+  - "export const c = x === Number?.NaN"

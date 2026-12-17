@@ -212,3 +212,9 @@
   eslint: 1
   port: 0
   verdict: port misses
+# A parenthesized optional chain as a member object (found by ESLint's own tests, 2026-12-17).
+- id: no-self-assign
+  code: "(a?.b).c = (a?.b).c"
+  eslint: 1
+  port: 0
+  verdict: port misses

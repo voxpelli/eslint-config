@@ -1,0 +1,195 @@
+// ESLint's own rule tests as an independent corpus for the ports.
+//
+// The rule tests in <distribution>/rule-tests/ were written next to the ports, so they test what
+// their authors thought of. ESLint's own tests (tests/lib/rules/<rule>.js in eslint/eslint, MIT)
+// were not. This fetches them for every core rule a distribution ports, at the tag of the ESLint
+// version installed, into .work/upstream-tests/<tag>/ (a cache; nothing is vendored), extracts
+// every `code` string statically (the files are parsed, never run), and lints each snippet with
+// ESLint under the distribution's own config and with the distribution's ports for that rule.
+// ESLint stays the referee: the tests' own expectations and options are ignored, only their code
+// is used. Lines and counts are compared, as in rule-tests.js.
+//
+// <distribution>/upstream-gaps.yml holds, per port's ESLint rule, how many snippets the ports
+// over-report and miss today (a ratchet): the run fails when a count rises, and when one falls,
+// so the file is kept current with --write. Snippets that carry an inline /* global */ or
+// /* eslint */ comment, and those tree-sitter does not parse (an ERROR node), are counted apart.
+// Plugin rules (n/, promise/, @stylistic/) are not covered yet. It needs the network on first
+// run per tag and is not part of `npm run check`.
+//
+// Usage: node tools/upstream-tests.js [--layer neostandard] [--write] [--show <rule>]
+
+import { execFile } from 'node:child_process';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { parseArgs } from 'node:util';
+import {
+  mkdir, mkdtemp, readFile, rm, writeFile,
+} from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+import { Linter } from 'eslint';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+
+import { layerNamed } from './layers.js';
+import {
+  loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
+} from './differential.js';
+
+const run = promisify(execFile);
+const { values } = parseArgs({ options: { layer: { type: 'string' }, show: { type: 'string' }, write: { type: 'boolean' } } });
+const layer = layerNamed(values.layer ?? 'neostandard');
+const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
+const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
+const version = /** @type {{ version: string }} */ (createRequire(import.meta.url)('eslint/package.json')).version;
+const tag = `v${version}`;
+const cacheDir = path.join(NATIVE_DIR, '.work/upstream-tests', tag);
+const linter = new Linter();
+
+/**
+ * A string literal's value, or a template's when it has no substitutions.
+ *
+ * @param {any} node
+ * @returns {string|undefined}
+ */
+const textOf = node => (node?.type === 'Literal' && typeof node.value === 'string'
+  ? node.value
+  : (node?.type === 'TemplateLiteral' && node.expressions.length === 0 ? node.quasis[0].value.cooked : undefined));
+
+/**
+ * Every `code` string (and every plain string in a valid/invalid array) in a test file, found by
+ * walking its syntax tree.
+ *
+ * @param {string} source
+ * @returns {string[]}
+ */
+function codesOf (source) {
+  /** @type {unknown} */
+  let ast;
+  linter.verify(source, {
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    plugins: { upstream: { rules: { ast: { create: (context) => { ast = context.sourceCode.ast; return {}; } } } } },
+    rules: { 'upstream/ast': 'error' },
+  });
+  /** @type {Set<string>} */
+  const codes = new Set();
+  /**
+   * @param {any} node
+   * @param {any} [parent]
+   */
+  const visit = (node, parent) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const child of node) visit(child, parent);
+      return;
+    }
+    if (node.type === 'Property' && !node.computed && (node.key.name ?? node.key.value) === 'code') {
+      const code = textOf(node.value);
+      if (code !== undefined) codes.add(code);
+    }
+    if (node.type === 'ArrayExpression' && parent?.type === 'Property' && ['invalid', 'valid'].includes(parent.key?.name)) {
+      for (const element of node.elements) {
+        const code = textOf(element);
+        if (code !== undefined) codes.add(code);
+      }
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (!['comments', 'loc', 'parent', 'range', 'tokens'].includes(key)) visit(child, node);
+    }
+  };
+  visit(ast);
+  return [...codes];
+}
+
+/**
+ * @param {string} rule a core rule name
+ * @returns {Promise<string>}
+ */
+async function testFileOf (rule) {
+  const file = path.join(cacheDir, `${rule}.js`);
+  try {
+    return await readFile(file, 'utf8');
+  } catch {}
+  const response = await fetch(`https://raw.githubusercontent.com/eslint/eslint/${tag}/tests/lib/rules/${rule}.js`);
+  if (!response.ok) throw new Error(`fetching ESLint's tests for ${rule} at ${tag}: HTTP ${response.status}`);
+  const source = await response.text();
+  await mkdir(cacheDir, { recursive: true });
+  await writeFile(file, source);
+  return source;
+}
+
+/** @param {string} code */
+async function parsesWithError (code) {
+  const { stderr, stdout } = await run(AST_GREP, ['run', '-p', code, '-l', 'js', '--debug-query=cst'], { maxBuffer: 64 * 1024 * 1024 }).catch((/** @type {{ stdout?: string, stderr?: string }} */ err) => ({ stderr: err.stderr ?? '', stdout: err.stdout ?? '' }));
+  return /\bERROR\b/.test(stdout + stderr);
+}
+
+const ports = (await loadPortedRules(undefined, layer.dir)).filter(port => port.file.startsWith('rules/'));
+const rules = [...new Set(ports.map(port => port.eslint))].filter(rule => !rule.includes('/')).toSorted();
+
+await mkdir(path.join(NATIVE_DIR, '.work/upstream-tests'), { recursive: true });
+const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/upstream-tests', 'run-'));
+/** @type {Map<string, { rule: string, code: string }>} */
+const written = new Map();
+for (const rule of rules) {
+  for (const [index, code] of codesOf(await testFileOf(rule)).entries()) {
+    const file = path.join(workDir, rule, `${index}.js`);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
+    written.set(file, { code, rule });
+  }
+}
+const files = written.keys().toArray();
+const eslint = await runEslint(files, rules, layer.config);
+const astGrep = await runAstGrep(files, new Map(ports.filter(port => rules.includes(port.eslint)).map(port => [port.id, port])), layer.dir);
+
+/** @param {Map<string, Map<string, number>>} findings @param {string} rule @param {string} relative */
+const linesOf = (findings, rule, relative) => (findings.get(rule) ?? new Map()).entries().filter(([key]) => key.startsWith(`${relative}:`)).map(([key, count]) => `${key.slice(relative.length + 1)}×${count}`).toArray().toSorted().join(' ');
+/** @param {string} lines */
+const total = lines => lines.split(' ').filter(Boolean).reduce((sum, word) => sum + Number(word.split('×', 2)[1]), 0);
+
+/** @type {Record<string, { over: number, miss: number, lines: number, directive: number, parser: number }>} */
+const counts = {};
+let checked = 0;
+for (const [file, { code, rule }] of written) {
+  const relative = path.relative(REPO_ROOT, file);
+  if (eslint.unparsable.includes(file) || eslint.unparsable.includes(relative)) continue;
+  checked++;
+  const fromEslint = linesOf(eslint.findings, rule, relative);
+  const fromPorts = linesOf(astGrep, rule, relative);
+  if (fromEslint === fromPorts) continue;
+  const entry = (counts[rule] ??= { directive: 0, lines: 0, miss: 0, over: 0, parser: 0 });
+  /** @type {'over'|'miss'|'lines'|'directive'|'parser'} */
+  let kind;
+  if (/\/\*\s*(?:global|globals|eslint)\b/.test(code)) kind = 'directive';
+  else if (await parsesWithError(code)) kind = 'parser';
+  else if (total(fromPorts) > total(fromEslint)) kind = 'over';
+  else if (total(fromPorts) < total(fromEslint)) kind = 'miss';
+  else kind = 'lines';
+  entry[kind]++;
+  if (values.show === rule) console.log(`${kind}: ESLint [${fromEslint}], ports [${fromPorts}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
+}
+await rm(workDir, { force: true, recursive: true });
+
+const sum = (/** @type {'over'|'miss'|'lines'|'directive'|'parser'} */ kind) => Object.values(counts).reduce((acc, entry) => acc + entry[kind], 0);
+console.log(`ESLint ${tag} rule tests, ${rules.length} core rules, ${checked} snippets: the ports over-report ${sum('over')}, miss ${sum('miss')} and differ only in lines on ${sum('lines')}; ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
+
+const gapsFile = path.join(layer.dir, 'upstream-gaps.yml');
+const header = `# Per ESLint rule, how many snippets from ESLint ${tag}'s own rule tests the ports over-report,\n# miss or put on other lines (tools/upstream-tests.js; directive: inline /* global */ or\n# /* eslint */ comments; parser: tree-sitter parse error). A ratchet: a run fails on any change.\n`;
+const sorted = Object.fromEntries(Object.entries(counts).toSorted(([a], [b]) => a.localeCompare(b)).map(([rule, entry]) => [rule, Object.fromEntries(Object.entries(entry).filter(([, count]) => count > 0))]));
+if (values.write) {
+  await writeFile(gapsFile, `${header}${stringifyYaml({ tag, rules: sorted })}`);
+  console.log(`wrote ${path.relative(NATIVE_DIR, gapsFile)}`);
+} else {
+  const recorded = parseYaml(await readFile(gapsFile, 'utf8').catch(() => 'rules: {}'));
+  const before = JSON.stringify(recorded?.rules ?? {});
+  const now = JSON.stringify(sorted);
+  if (recorded?.tag !== tag || before !== now) {
+    for (const rule of new Set([...Object.keys(recorded?.rules ?? {}), ...Object.keys(sorted)])) {
+      const was = JSON.stringify(recorded?.rules?.[rule] ?? {});
+      const is = JSON.stringify(sorted[rule] ?? {});
+      if (was !== is) console.error(`${rule}: recorded ${was}, now ${is}`);
+    }
+    console.error(`upstream-gaps.yml is not current (recorded for ${recorded?.tag}); fix the ports or rerun with --write`);
+    process.exitCode = 1;
+  }
+}

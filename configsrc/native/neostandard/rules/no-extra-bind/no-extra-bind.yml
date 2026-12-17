@@ -54,5 +54,6 @@ rule:
     - has:
         field: arguments
         all:
-          - has: { nthChild: 1, pattern: $ARG }
-          - not: { has: { nthChild: 2 } }
+          # Exactly one argument; comments between the parentheses do not count.
+          - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, not: { kind: comment }, pattern: $ARG }
+          - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, not: { kind: comment } } }
