@@ -1,6 +1,6 @@
 # ADR 0023: One north star: one line of policy, enforced by proven general engines, with ESLint as the referee
 
-**Status:** Accepted (experiment) · **Date:** 2026-12-17 · the coordinator proposed it, and the maintainer accepted the north star as worded ("Accept north star")
+**Status:** Decision 1 accepted by the maintainer ("Accept north star", 2026-12-17); decisions 2–5 and the consequences are the coordinator's proposal · **Date:** 2026-12-17
 
 ## Context
 

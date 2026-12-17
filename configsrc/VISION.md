@@ -27,8 +27,9 @@ The two halves of this repository serve the one goal:
 ## How we know we are getting closer
 
 **North-star metric.** For each distribution, the number of rules a consumer's ESLint still
-enforces, which should reach 0. The generated ledgers count it; this file links to them rather than
-copying numbers that go stale.
+enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
+file were measured on 2026-12-17, and they go stale. The ledgers and [STATUS.md](STATUS.md) are
+current.
 
 - [neostandard-native](native/LEDGER.md)
 - [voxpelli-nostyle-native](native/voxpelli-nostyle/LEDGER.md)
