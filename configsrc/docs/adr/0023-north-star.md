@@ -1,0 +1,61 @@
+# ADR 0023: One north star: one line of policy, enforced by proven general engines, with ESLint as the referee
+
+**Status:** Proposed (coordinator's reading; the maintainer may reword or reject it) · **Date:** 2026-12-17
+
+## Context
+
+The handover asked for ConfigSrc, a format that tells native tools where their configuration
+lives. Since then, most of the work has gone into the native distributions: neostandard and
+`@voxpelli/eslint-config` rebuilt on ast-grep, dprint and tsc, with ESLint as the referee
+(ADRs 0010–0022). [VISION.md](../../VISION.md) still described only the format. As a result, the
+repository had two stated goals and no way to decide between them when they compete for time.
+
+Three findings shape the choice:
+
+- **The distributions needed almost nothing from the format beyond `extends`.** That holds for
+  three layered distributions (ADRs 0016 and 0018), so the composition grammar (C2) has no
+  measured need.
+- **The distributions do need the format.** Each engine brings its own stub file, and the format
+  brings those stubs back to one line per project.
+- **The evidence method was not yet independent enough.** It found 40 over-reports in 11 ports on
+  ESLint's own rule tests, after the ports' own rule tests and the parenthesis sweep had both
+  passed (ADR 0020 note).
+
+## Decision (proposed)
+
+1. **North star:**
+
+   > A project names its code policy in one line. Small general engines enforce that policy, and
+   > each rule moves to one of them only with evidence that it reports what the reference linter
+   > reports, and nothing the reference does not. The reference linter becomes the maintainers'
+   > referee, not every project's runtime.
+
+2. **The format is the means, the distributions the destination.** Format work is justified by
+   what a distribution or a consumer measurably needs. C2 grammar stays unstarted until a
+   distribution cannot be built without it.
+
+3. **North-star metric:** per distribution, the rules a consumer's ESLint still enforces, which
+   should reach 0. The generated ledgers count it.
+
+4. **Guardrails, which must hold for the metric to count:**
+   - zero over-reports on every corpus we have;
+   - every miss written down next to its port;
+   - one line for the project;
+   - no regression for users in speed, editor feedback, autofix or file kinds.
+
+   The first is already ADR 0020's rule. The others restate decisions in ADR 0021 and ADR 0005.
+
+5. **An independent oracle for every port.** Each port is checked against at least one corpus its
+   authors did not write: ESLint's tests for core rules (`native/tools/upstream-tests.js`), and the
+   plugins' own tests once read.
+
+## Consequences
+
+- The next distributions work is the over-report round: the 11 ports are fixed, or their rules go
+  back to ESLint. ADR 0020 already decides this, so it needs no new approval.
+- [ROADMAP.md](../../ROADMAP.md) gains a distributions track (D0–D5) beside C0–C7, with the same
+  rule that a milestone is done when its gate has evidence.
+- The proposals in VISION.md (a conformance corpus for lint rules, policy with evidence attached)
+  stay proposals. Nothing is filed or published for them.
+- If the maintainer rejects the north star, VISION.md goes back to the format-only framing. The
+  distributions remain experiments of the format.

@@ -1,8 +1,26 @@
 # ConfigSrc (experimental prototype)
 
-**Configuration by reference.** One `.config-src` file tells native tools where their configuration
-lives. The ESLint, TypeScript, dprint and Ruff engines stay in charge of what that configuration
-means.
+**Where we are heading** ([VISION.md](VISION.md), a proposal): a project names its code policy in
+one line. Small general engines (ast-grep, dprint, tsc) enforce that policy, and each rule moves
+to one of them only with evidence that it reports what ESLint reports, and nothing ESLint does
+not. ESLint becomes the maintainers' referee, not every project's runtime.
+
+This repository holds two halves:
+
+- **The format: configuration by reference.** One `.config-src` file tells native tools where their
+  configuration lives. The ESLint, TypeScript, dprint and Ruff engines stay in charge of what that
+  configuration means. This is the *means*.
+- **The native distributions ([`native/`](native)).** neostandard and `@voxpelli/eslint-config`
+  are rebuilt on those engines, rule by rule, with a ledger of who owns what and why. This is the
+  *destination*.
+
+| | State |
+|---|---|
+| Format, resolver (JS, Go, Rust), ESLint ponyfill, LSP smoke | ✅ verified (C0, C1) |
+| neostandard-native | 🧪 122 of 154 rules leave ESLint. ESLint's own tests find 40 over-reports in 11 ports, which ADR 0020 does not allow; fixing them is milestone D1 |
+| voxpelli-native | 🧪 124 of 615 rules leave ESLint; no plan yet for the 325 unicorn rules |
+| Autofix, editor integration for the ports, a distribution command, TypeScript files | ⬜ not built |
+| Native `.config-src` support in any tool | ⛔ none; nothing is published or proposed upstream |
 
 > ⚠️ **Unreleased research prototype** of RFC-C Alternative 2, Revision 3. Not published, not
 > endorsed by any tool, and the format is not frozen. See [STATUS.md](STATUS.md) for what is verified.
@@ -30,14 +48,15 @@ configsrc check   # CI: exit 1 on drift, edits or stale outputs
 | [`conformance/`](conformance) | 58 language-neutral fixtures, run by all three cores |
 | [`test/`](test) | Filesystem safety, crash recovery, real ESLint parity, real vscode-eslint LSP |
 | [`examples/eslint-config-ponyfill/`](examples/eslint-config-ponyfill) | `npm run demo`: an end-to-end run against this repository's real config |
+| [`native/`](native) | The native distributions, their ports, ledgers, evidence and the tools that check them against ESLint ([native/README.md](native/README.md)) |
 | [`site/`](site) | Landing page (static) and `spec.html`, generated from `SPEC.md` by `npm run build:site`; a unit test fails if it drifts |
 
 ## Documents
 
 - [SPEC.md](SPEC.md): draft format and resolution rules (C0 subset)
 - [STATUS.md](STATUS.md): verified capabilities, versions, findings and limitations
-- [ROADMAP.md](ROADMAP.md): milestones C0–C7 and their gates
-- [VISION.md](VISION.md): why this exists, and its principles
+- [ROADMAP.md](ROADMAP.md): milestones C0–C7 (the format) and D0–D5 (the distributions), with their gates
+- [VISION.md](VISION.md): the north star, how we measure progress towards it, and what could make it wrong
 - [DESIGN.md](DESIGN.md): design document (context, goals, design, alternatives, cross-cutting concerns)
 - [BRAND.md](BRAND.md): name, voice, visual identity
 - [docs/adr/](docs/adr): architecture decision records
