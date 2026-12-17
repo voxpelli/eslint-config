@@ -15,7 +15,7 @@ policies.
 The line is a `.config-src` file. It tells any tool that reads a config file by name where that
 file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
 `rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This level holds
-whatever happens to the other two.
+whatever happens to level 2.
 
 **Today:** ✅ resolvers in JavaScript, Go and Rust agree on every conformance fixture
 ([ADR 0009](docs/adr/0009-three-independent-cores.md)). ✅ The files are written for ESLint, dprint,
