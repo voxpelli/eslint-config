@@ -4,8 +4,8 @@
 
 The north star has two sides, one for each audience of the same project: the *projects* that use
 a policy, and the *maintainers* who build one. Neither side ranks above the other, and each has its
-own goal. The words are the ones the maintainer accepted, split by audience
-([ADR 0023](docs/adr/0023-north-star.md)). A *policy* is shared configuration that a project
+own goal. Each side opens with a short pitch; the words the maintainer accepted follow it, and
+they are the binding version ([ADR 0023](docs/adr/0023-north-star.md)). A *policy* is shared configuration that a project
 extends through its own `.config-src` ([SPEC.md](SPEC.md)). The native distributions here are
 policies.
 
@@ -13,10 +13,12 @@ policies.
 
 > **One line names a project's code policy. Every tool finds its config there.**
 
+In full, as accepted: *A project names its code policy in one line.*
+
 The line is a `.config-src` file. It tells any tool that reads a config file by name where that
 file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
-`rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This side holds
-whatever happens to the other, and it has its own goal and measure (decision, 2026-12-17).
+`rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This side stands even if
+the other fails, and it has its own goal and measure (decision, 2026-12-17).
 
 **Goal.** Every tool a project runs, in any language, finds its configuration from that one
 `.config-src`. Where a tool cannot read it yet, ConfigSrc writes the tool's own config file and
@@ -53,9 +55,9 @@ checks types. No all-in-one linter takes ESLint's place (decision,
 that already exists in another linter, and both policies here are conversions of ESLint configs.
 The spec requires none of this: a policy may use ESLint alone, as the C1 demo does. A policy on
 several engines needs a config file per engine, and the projects' side brings those back to one
-line: the two sides meet in the `.config-src` a maintainer ships and a project extends. Here, the
-maintainers' side is neostandard and `@voxpelli/eslint-config`. The metric and guardrails below
-are about this side.
+line: the two sides meet in the `.config-src` a maintainer ships and a project extends. The case
+studies for this side are neostandard and `@voxpelli/eslint-config`, and the metric and guardrails
+below are about it.
 
 **Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
 124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
@@ -83,7 +85,7 @@ Everything below says whether it is **verified**, a **decision** or a **proposal
 
 **The projects' side has its own measure, above.** What follows is the maintainers' side's.
 
-**Metric, for a converted policy (the maintainers' side).** For each distribution, the number of rules a
+**Metric, for a converted policy.** For each distribution, the number of rules a
 consumer's ESLint still enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
 file were measured on 2026-12-17, and they go stale. The ledgers and [STATUS.md](STATUS.md) are
 current.
@@ -117,6 +119,8 @@ holds for every policy; the others are about converting one.
    eventually" (decision).
 3. **The project gets one line** (the projects' side, every policy). Its owner adds no per-tool stubs to maintain, and editing what
    ConfigSrc wrote is detected, never overwritten ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
+   - **Met in part:** nothing is overwritten (9 ownership tests, [STATUS](STATUS.md)), but the
+     project still commits the generated files and a state file, so "one line" is not literal.
 4. **Nothing gets worse for a consumer who switches.** This is a 📝 proposed gate on recommending
    a distribution to consumers (milestone D4), not on moving a rule inside the experiment. Before
    anyone is asked to drop ESLint, the distribution must match it in speed, editor feedback,
@@ -228,7 +232,8 @@ found something. Without a rule for that, the work has no end and no way to fail
   - The scope spike owns `prefer-const`, `no-redeclare`, `no-use-before-define` and
     `no-unused-vars`.
   - neostandard runs on TypeScript files too.
-  - A Go or Rust tool resolves the same `.config-src` through its SDK.
+  - A real Go or Rust tool, not only our own SDKs, resolves the same `.config-src`.
+  - A tool from another ecosystem has a verified adapter (see the Ruff opening below).
 - **Long term, only if earned.**
   - A consumer of neostandard-native runs no ESLint at all.
   - voxpelli-native follows, by whatever method the unicorn rules turn out to need.
@@ -253,6 +258,13 @@ These are 📝 proposals, each small and each building on something that already
 - **The ledger as a product.** The ledger records which engine owns each rule, with what evidence
   and which known gaps. It is already generated; offered to consumers, it would let them see what
   changes before they switch.
+
+- **A first adapter outside JavaScript.** The projects' measure is stuck at one ecosystem. Ruff's
+  config already has an `extend` key, so a Ruff adapter could render `extend = "<artifact>"` the
+  way the dprint and tsconfig adapters render `extends`: the smallest step into Python. Ruff merges
+  the extended file and resolves its relative paths from the extending file's directory, so, as with
+  tsconfig, the adapter would need its own row in SPEC §8.1 and a test.
+  Tools whose config has no extend key need a different kind of adapter and should come after.
 
 ## Further out (visionary, all 📝 proposals)
 
