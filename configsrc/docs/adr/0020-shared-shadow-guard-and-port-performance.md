@@ -64,8 +64,9 @@ more misses were fixed on 2026-12-17, leaving 35 entries: 12 open misses, 22 eng
 
 **Note (2026-12-17, later):** "no over-reports" held only for the rule tests written next to the
 ports. ESLint v10.16.0's own tests for the 71 core rules (`native/tools/upstream-tests.js`,
-ratchet `neostandard/upstream-gaps.yml`) found 40 over-reported snippets in 11 ports, and 171
-missed. By the rule above, each of the 11 is fixed or sent back to ESLint; until then they ship
+ratchet `neostandard/upstream-gaps.yml`) found over-reports on 46 snippets, in 15 rules, and
+misses on 185 (a snippet that is both counts in both). By the rule above, the ports of each of
+the 15 are fixed or sent back to ESLint; until then they ship
 against this ADR, and the ledger says so. The same run found two regressions from the parenthesis
 round (fixed) and a third miss, which brings the registry to 36 entries, 13 of them open misses. The point-4 wording above (fixture for real code, entry otherwise) is the
 coordinator's reading of the decision; the maintainer may change it.

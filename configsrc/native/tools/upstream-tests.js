@@ -9,10 +9,11 @@
 // ESLint stays the referee: the tests' own expectations and options are ignored, only their code
 // is used. Lines and counts are compared, as in rule-tests.js.
 //
-// <distribution>/upstream-gaps.yml holds, per port's ESLint rule, how many snippets the ports
-// over-report and miss today (a ratchet): the run fails when a count rises, and when one falls,
-// so the file is kept current with --write. Snippets that carry an inline /* global */ or
-// /* eslint */ comment, and those tree-sitter does not parse (an ERROR node), are counted apart.
+// <distribution>/upstream-gaps.yml holds, per ESLint rule, on how many snippets its ports report
+// more than ESLint on some line (over) and fewer on some line (miss); a snippet can be both. It is
+// a ratchet: the run fails when a count rises, and when one falls, so the file is kept current
+// with --write. Differing snippets with an inline /* global */ or /* eslint */ comment, or that
+// tree-sitter parses with an ERROR node, are also counted, as a likely cause, not an exemption.
 // Plugin rules (n/, promise/, @stylistic/) are not covered yet. It needs the network on first
 // run per tag and is not part of `npm run check`.
 //
@@ -144,10 +145,20 @@ const astGrep = await runAstGrep(files, new Map(ports.filter(port => rules.inclu
 
 /** @param {Map<string, Map<string, number>>} findings @param {string} rule @param {string} relative */
 const linesOf = (findings, rule, relative) => (findings.get(rule) ?? new Map()).entries().filter(([key]) => key.startsWith(`${relative}:`)).map(([key, count]) => `${key.slice(relative.length + 1)}×${count}`).toArray().toSorted().join(' ');
-/** @param {string} lines */
-const total = lines => lines.split(' ').filter(Boolean).reduce((sum, word) => sum + Number(word.split('×', 2)[1]), 0);
+/**
+ * @param {string} lines as linesOf gives them
+ * @returns {Map<string, number>} line to count
+ */
+const countsOf = lines => new Map(lines.split(' ').filter(Boolean).map(word => {
+  const [line = '', count = '0'] = word.split('×', 2);
+  return /** @type {[string, number]} */ ([line, Number(count)]);
+}));
 
-/** @type {Record<string, { over: number, miss: number, lines: number, directive: number, parser: number }>} */
+// A snippet counts as an over-report when the ports report more than ESLint on any line, and as a
+// miss when they report less on any line, so one snippet can be both. "directive" (an inline
+// /* global */ or /* eslint */ comment the ports cannot read) and "parser" (tree-sitter parses
+// the snippet with an ERROR node) mark why a differing snippet may differ; they do not exempt it.
+/** @type {Record<string, { over: number, miss: number, directive: number, parser: number }>} */
 const counts = {};
 let checked = 0;
 for (const [file, { code, rule }] of written) {
@@ -157,24 +168,28 @@ for (const [file, { code, rule }] of written) {
   const fromEslint = linesOf(eslint.findings, rule, relative);
   const fromPorts = linesOf(astGrep, rule, relative);
   if (fromEslint === fromPorts) continue;
-  const entry = (counts[rule] ??= { directive: 0, lines: 0, miss: 0, over: 0, parser: 0 });
-  /** @type {'over'|'miss'|'lines'|'directive'|'parser'} */
-  let kind;
-  if (/\/\*\s*(?:global|globals|eslint)\b/.test(code)) kind = 'directive';
-  else if (await parsesWithError(code)) kind = 'parser';
-  else if (total(fromPorts) > total(fromEslint)) kind = 'over';
-  else if (total(fromPorts) < total(fromEslint)) kind = 'miss';
-  else kind = 'lines';
-  entry[kind]++;
-  if (values.show === rule) console.log(`${kind}: ESLint [${fromEslint}], ports [${fromPorts}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
+  const eslintCounts = countsOf(fromEslint);
+  const portCounts = countsOf(fromPorts);
+  const lines = new Set([...eslintCounts.keys(), ...portCounts.keys()]);
+  const over = [...lines].some(line => (portCounts.get(line) ?? 0) > (eslintCounts.get(line) ?? 0));
+  const miss = [...lines].some(line => (portCounts.get(line) ?? 0) < (eslintCounts.get(line) ?? 0));
+  const directive = /\/\*\s*(?:global|globals|eslint)\b/.test(code);
+  const parser = await parsesWithError(code);
+  const entry = (counts[rule] ??= { directive: 0, miss: 0, over: 0, parser: 0 });
+  if (over) entry.over++;
+  if (miss) entry.miss++;
+  if (directive) entry.directive++;
+  if (parser) entry.parser++;
+  if (values.show === rule) console.log(`${[over && 'over', miss && 'miss', directive && 'directive', parser && 'parser'].filter(Boolean).join(', ')}: ESLint [${fromEslint}], ports [${fromPorts}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
 }
 await rm(workDir, { force: true, recursive: true });
 
-const sum = (/** @type {'over'|'miss'|'lines'|'directive'|'parser'} */ kind) => Object.values(counts).reduce((acc, entry) => acc + entry[kind], 0);
-console.log(`ESLint ${tag} rule tests, ${rules.length} core rules, ${checked} snippets: the ports over-report ${sum('over')}, miss ${sum('miss')} and differ only in lines on ${sum('lines')}; ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
+const sum = (/** @type {'over'|'miss'|'directive'|'parser'} */ kind) => Object.values(counts).reduce((acc, entry) => acc + entry[kind], 0);
+const overRules = Object.values(counts).filter(entry => entry.over > 0).length;
+console.log(`ESLint ${tag} rule tests, ${rules.length} core rules, ${checked} snippets: the ports over-report on ${sum('over')} snippets (in ${overRules} rules) and miss on ${sum('miss')}; of the snippets that differ, ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
 
 const gapsFile = path.join(layer.dir, 'upstream-gaps.yml');
-const header = `# Per ESLint rule, how many snippets from ESLint ${tag}'s own rule tests the ports over-report,\n# miss or put on other lines (tools/upstream-tests.js; directive: inline /* global */ or\n# /* eslint */ comments; parser: tree-sitter parse error). A ratchet: a run fails on any change.\n`;
+const header = `# Per ESLint rule, how many snippets from ESLint ${tag}'s own rule tests the ports over-report on\n# (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.\n# directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,\n# or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.\n`;
 const sorted = Object.fromEntries(Object.entries(counts).toSorted(([a], [b]) => a.localeCompare(b)).map(([rule, entry]) => [rule, Object.fromEntries(Object.entries(entry).filter(([, count]) => count > 0))]));
 if (values.write) {
   await writeFile(gapsFile, `${header}${stringifyYaml({ tag, rules: sorted })}`);

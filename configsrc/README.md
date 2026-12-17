@@ -17,7 +17,7 @@ This repository holds two halves:
 | | State |
 |---|---|
 | Format, resolver (JS, Go, Rust), ESLint ponyfill, LSP smoke | ✅ verified (C0, C1) |
-| neostandard-native | 🧪 122 of 154 rules leave ESLint. ESLint's own tests find 40 over-reports in 11 ports, which ADR 0020 does not allow; fixing them is milestone D1 |
+| neostandard-native | 🧪 122 of 154 rules leave ESLint. On ESLint's own tests, the ports of 15 rules over-report on 46 snippets, which ADR 0020 does not allow; fixing them is milestone D1 |
 | voxpelli-native | 🧪 124 of 615 rules leave ESLint; no plan yet for the 325 unicorn rules |
 | Autofix, editor integration for the ports, a distribution command, TypeScript files | ⬜ not built |
 | Native `.config-src` support in any tool | ⛔ none; nothing is published or proposed upstream |

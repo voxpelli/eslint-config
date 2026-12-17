@@ -40,19 +40,22 @@ copying numbers that go stale.
    each port's rule tests, the parenthesis sweep and ESLint's own rule tests. A user cannot satisfy
    a false report, so an over-reporting port is fixed or goes back to ESLint (decision,
    [ADR 0020](docs/adr/0020-shared-shadow-guard-and-port-performance.md)).
-   - **Not met today:** ESLint's own tests find 40 over-reports in 11 ports
+   - **Not met today:** on ESLint's own tests, the ports of 15 rules over-report on 46 snippets
      ([STATUS](STATUS.md)).
 2. **Every miss is written down.** A port may miss what ESLint catches only if the miss is listed
    next to the port: "close enough, documented" (decision). Misses then shrink towards "full parity
    eventually" (decision).
 3. **The project gets one line.** Its owner adds no per-tool stubs to maintain, and editing what
    ConfigSrc wrote is detected, never overwritten ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
-4. **Nothing gets worse for users.** Speed, editor feedback, autofix and file-kind coverage must not
-   regress. Until a rule's replacement is at least as good in all four, the rule stays in ESLint
-   for those files.
-   - **Partly measured.** File kinds are limited to measured ones
+4. **Nothing gets worse for a consumer who switches.** This is a 📝 proposed gate on recommending
+   a distribution to consumers (milestone D4), not on moving a rule inside the experiment. Before
+   anyone is asked to drop ESLint, the distribution must match it in speed, editor feedback,
+   autofix and file kinds. The concern comes from the [gap analysis](docs/proposals/post-eslint/README.md),
+   not from a maintainer decision.
+   - **Already in place:** rules leave ESLint only in the file kinds that were measured
      ([ADR 0016](docs/adr/0016-measured-file-kinds.md)).
-   - **Not built yet:** autofix, editor and runner.
+   - **Not met:** no port has autofix or editor feedback, and there is no runner yet. The 122
+     moved rules are fine as an experiment and not yet fine for consumers.
 
 ## Principles
 
@@ -66,7 +69,7 @@ copying numbers that go stale.
 3. **Independent oracles beat self-written tests.** Tests written next to a port share its blind
    spots.
    - The parenthesis sweep found 920 disagreements, after every rule test had passed.
-   - ESLint's own tests then found 40 over-reports, after the sweep was clean.
+   - ESLint's own tests then found over-reports on 46 snippets, after the sweep was clean.
    - Every new corpus has found something. The next one will too.
 4. **General engines, composed.** No all-in-one linter replaces ESLint, since that changes the engine
    but not the shape (decision, ADR 0021). Each engine does one thing: ast-grep matches structure,
@@ -136,7 +139,8 @@ These are 📝 proposals, each small and each building on something that already
 
 - **More independent corpora.** eslint-plugin-n, eslint-plugin-promise and ESLint Stylistic each
   ship rule tests in ESLint's format, and `upstream-tests.js` could read them the same way. That
-  covers the 50 ports with no oracle today.
+  would cover the 18 plugin rules among the 89 that neostandard-native ports, which have no
+  independent oracle today.
 - **More sweeps.** Variant sweeps beyond parentheses:
   - a comment inserted between every pair of tokens, since two of the regressions were comments;
   - shadowing every global a port names, since that was the over-report class.

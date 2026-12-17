@@ -17,8 +17,8 @@ Three findings shape the choice:
   measured need.
 - **The distributions do need the format.** Each engine brings its own stub file, and the format
   brings those stubs back to one line per project.
-- **The evidence method was not yet independent enough.** It found 40 over-reports in 11 ports on
-  ESLint's own rule tests, after the ports' own rule tests and the parenthesis sweep had both
+- **The evidence method was not yet independent enough.** It found over-reports on 46 snippets, in
+  15 rules, on ESLint's own rule tests, after the ports' own rule tests and the parenthesis sweep had both
   passed (ADR 0020 note).
 
 ## Decision (proposed)
@@ -43,7 +43,10 @@ Three findings shape the choice:
    - one line for the project;
    - no regression for users in speed, editor feedback, autofix or file kinds.
 
-   The first is already ADR 0020's rule. The others restate decisions in ADR 0021 and ADR 0005.
+   The first is ADR 0020's rule. The second restates the maintainer's "close enough, documented"
+   (ADR 0021), and the third the ownership model (ADR 0005). The fourth is new and proposed here. It
+   gates recommending a distribution to consumers (D4), not moving a rule within the experiment,
+   and it comes from the post-ESLint gap analysis rather than from a maintainer answer.
 
 5. **An independent oracle for every port.** Each port is checked against at least one corpus its
    authors did not write: ESLint's tests for core rules (`native/tools/upstream-tests.js`), and the
@@ -51,7 +54,7 @@ Three findings shape the choice:
 
 ## Consequences
 
-- The next distributions work is the over-report round: the 11 ports are fixed, or their rules go
+- The next distributions work is the over-report round: the ports of the 15 rules are fixed, or those rules go
   back to ESLint. ADR 0020 already decides this, so it needs no new approval.
 - [ROADMAP.md](../../ROADMAP.md) gains a distributions track (D0–D5) beside C0–C7, with the same
   rule that a milestone is done when its gate has evidence.
