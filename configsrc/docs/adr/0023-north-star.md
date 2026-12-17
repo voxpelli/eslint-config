@@ -108,6 +108,8 @@ policy to general engines). "Level" had read as a hierarchy, and as if one side 
 of the other. The words are unchanged.
 
 **Note (2026-12-17, pitches):** at the maintainer's request, each side opens with a short pitch:
-"One line names a project's code policy. Every tool finds its config there." and "Each rule moves
+"One file names a project's code policy. Every tool finds its config there." and "Each rule moves
 to a small engine only with evidence. The old linter becomes the referee." The pitches summarize;
 the accepted wording in decision 1 stays the precise statement, and VISION.md keeps it in full.
+The projects' pitch says "one file", not "one line", at the maintainer's choice: a `.config-src`
+is several lines, so the accepted "one line" reads as figurative.

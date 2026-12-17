@@ -11,7 +11,7 @@ policies.
 
 ### For projects: the spec, in any language, for any tool
 
-> **One line names a project's code policy. Every tool finds its config there.**
+> **One file names a project's code policy. Every tool finds its config there.**
 
 In full, as accepted: *A project names its code policy in one line.*
 

@@ -3,7 +3,7 @@
 **Where we are heading** ([VISION.md](VISION.md#north-star), accepted by the maintainer): one
 project with two sides, one for each audience.
 
-- **For projects: the spec, in any language.** *One line names a project's code policy. Every tool
+- **For projects: the spec, in any language.** *One file names a project's code policy. Every tool
   finds its config there.* The line is a `.config-src` file that tells any tool where its configuration lives, whether `eslint.config.js`
   or `ruff.toml`, `rustfmt.toml` or `.golangci.yml`. The tool still decides what the file means.
   Resolvers in JavaScript, Go and Rust agree on every fixture. Files are written today for ESLint,
