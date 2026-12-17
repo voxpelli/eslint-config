@@ -79,9 +79,8 @@ nav a:hover{opacity:1;text-decoration:underline}
 .item{padding-top:16px;border-top:2px solid var(--ink)}
 .item p{color:var(--soft)}
 .item.alert{border-color:var(--coral)}
-.tiers{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:28px;max-width:72ch}
+.tiers{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px;align-items:start}
 .tier{padding:16px 0 0 20px;border-left:4px solid var(--coral);border-top:1px solid var(--line)}
-.tier:nth-child(2){margin-left:clamp(12px,3vw,40px)}
 .tier .scope{display:block;font-size:14px;color:var(--link);margin-bottom:6px}
 .tier .say{margin:0 0 10px;font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.3;color:var(--ink)}
 .tier ul{margin:0 0 10px;padding-left:20px;font-size:17px}
@@ -107,7 +106,7 @@ footer .wrap{display:flex;gap:16px 32px;flex-wrap:wrap;justify-content:space-bet
   .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
-  .grid2{grid-template-columns:minmax(0,1fr)}
+  .grid2,.tiers{grid-template-columns:minmax(0,1fr)}
   .not ul{columns:1}
   .row{grid-template-columns:minmax(0,1fr)}
   .row em{max-width:none;text-align:left}
@@ -160,7 +159,7 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
       <a href="#evidence">Evidence</a>
       <a href="#safety">Safety</a>
       <a href="#sdks">Libraries</a>
-      <a href="#native">Beyond ESLint</a>
+      <a href="#native">General engines</a>
       <a href="spec.html">Spec</a>
       <a href="https://github.com/voxpelli/eslint-config/tree/claude/blissful-hopper-4yf5c5/configsrc">Source</a>
     </nav>
@@ -259,22 +258,22 @@ for (const [type, skip] of [['pageswap', (h) => h.getBoundingClientRect().bottom
 <section class="band" id="vision" aria-labelledby="vis-t">
   <div class="wrap">
     <h2 id="vis-t">Where this is going</h2>
-    <p class="lede">The maintainer’s north star, in two levels. The second applies to fewer policies than the first.</p>
+    <p class="lede">ConfigSrc’s north star has two sides, one for each audience: the projects that use a policy, and the maintainers who build one. Neither ranks above the other.</p>
     <ol class="tiers">
       <li class="tier">
-        <span class="scope">Level 1 · the spec · every policy, any language, any tool</span>
+        <span class="scope">For projects · the spec · any language, any tool</span>
         <p class="say">A project names its code policy in one line.</p>
-        <p>One <code>.config-src</code> tells any tool that reads a config file by name where it lives: <code>eslint.config.js</code>, but equally <code>ruff.toml</code>, <code>rustfmt.toml</code> or <code>.golangci.yml</code>. Today, resolvers in JavaScript, Go and Rust agree on every conformance fixture, and files are written for ESLint, dprint, ast-grep and TypeScript. There is no adapter yet for a Rust, Go or Python tool.</p>
+        <p>One <code>.config-src</code> tells any tool that reads a config file by name where it lives: <code>eslint.config.js</code>, but equally <code>ruff.toml</code>, <code>rustfmt.toml</code> or <code>.golangci.yml</code>. The goal is every tool a project runs, in any language, and its measure is the tool families and ecosystems one <code>.config-src</code> reaches. Today, resolvers in JavaScript, Go and Rust agree on every conformance fixture, and files are written for four tools, all in JavaScript: ESLint, dprint, ast-grep and TypeScript. There is no adapter yet for a Rust, Go or Python tool, and no tool reads the file natively.</p>
       </li>
       <li class="tier">
-        <span class="scope">Level 2 · converting an existing policy to general engines</span>
+        <span class="scope">For policy maintainers · converting a policy to general engines</span>
         <p class="say">Small general engines enforce that policy. When the policy is built, its maintainers move each rule to one of them, and only with evidence:</p>
         <ul>
           <li>it reports nothing the reference linter would not, except differences accepted as improvements;</li>
           <li>every case it misses is written down.</li>
         </ul>
         <p class="say">The reference linter becomes the maintainers’ referee, not every project’s runtime.</p>
-        <p>ast-grep matches structure, dprint formats, the TypeScript checker checks types, and no all-in-one linter takes ESLint’s place. The spec requires none of this: a policy may use ESLint alone. neostandard and <code>@voxpelli/eslint-config</code> are both being converted from ESLint, in JavaScript with TypeScript next, and without autofix, editor integration or a single command yet. <a href="#native">How far they have got</a>. A policy written new has nothing to move, and what evidence it owes is still open.</p>
+        <p>ast-grep matches structure, dprint formats, the TypeScript checker checks types, and no all-in-one linter takes ESLint’s place. The spec requires none of this: a policy may use ESLint alone. The two sides meet in the <code>.config-src</code> a maintainer ships and a project extends. neostandard and <code>@voxpelli/eslint-config</code> are both being converted from ESLint, in JavaScript with TypeScript next, and without autofix, editor integration or a single command yet. <a href="#native">How far they have got</a>. A policy written new has nothing to move, and what evidence it owes is still open.</p>
       </li>
     </ol>
     <p style="margin-top:20px"><a href="https://github.com/voxpelli/eslint-config/blob/claude/blissful-hopper-4yf5c5/configsrc/VISION.md">Read the vision: the metric, the guardrails, and what could prove it wrong</a></p>
@@ -384,7 +383,7 @@ status: drift        (exit 1)</code></pre>
 
 <section class="band" id="native" aria-labelledby="nat-t">
   <div class="wrap">
-    <h2 id="nat-t">Beyond ESLint: each rule moves only with evidence</h2>
+    <h2 id="nat-t">General engines: each rule moves only with evidence</h2>
     <p class="lede">An experiment, in progress: neostandard rebuilt from ast-grep rules, dprint and the TypeScript checker, with ESLint only for what remains. Every ported rule is graded against the ESLint rule it replaces, line by line, over the same files. On the 5,110 real files, the native engines already produce 98.7% of ESLint’s findings, leaving out two indentation rules that conflict with dprint; with them, 43%.</p>
     <div class="figs">
       <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>

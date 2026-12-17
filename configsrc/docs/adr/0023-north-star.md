@@ -43,7 +43,7 @@ Three findings shape the choice:
    what a distribution or a consumer measurably needs. C2 grammar stays unstarted until a
    distribution cannot be built without it.
 
-   **Note (2026-12-17):** the maintainer gave the spec its own goal and measure (VISION.md, level 1),
+   **Note (2026-12-17):** the maintainer gave the spec its own goal and measure (VISION.md, the projects' side),
    so this decision now covers grammar only. Adapters and reach into other ecosystems (Ruff,
    rustfmt, golangci-lint) are justified by the spec's own measure, not by what a JavaScript
    distribution needs. New grammar, such as C2's `layers`, `sets` and `defaults`, still waits for a
@@ -100,3 +100,9 @@ For a policy written new, what evidence it owes is left open; none exists here.
 The maintainer then merged levels 2 and 3 (2026-12-17): general engines are the direction of
 converting a policy here, and the spec requires neither. Two levels remain: the spec's one line,
 and converting an existing policy to general engines, which holds the rest of the words.
+
+**Note (2026-12-17, two sides):** at the maintainer's suggestion, the two levels became two sides
+of the same project, one for each audience, with no ranking between them: the projects that use a
+policy (the spec, with its own goal and measure) and the maintainers who build one (converting a
+policy to general engines). "Level" had read as a hierarchy, and as if one side were a later stage
+of the other. The words are unchanged.

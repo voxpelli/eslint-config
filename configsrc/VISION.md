@@ -2,20 +2,21 @@
 
 ## North star
 
-The north star has two levels. The second applies to fewer policies than the first. The
-words are the ones the maintainer accepted, split by where they apply
+The north star has two sides, one for each audience of the same project: the *projects* that use
+a policy, and the *maintainers* who build one. Neither side ranks above the other, and each has its
+own goal. The words are the ones the maintainer accepted, split by audience
 ([ADR 0023](docs/adr/0023-north-star.md)). A *policy* is shared configuration that a project
 extends through its own `.config-src` ([SPEC.md](SPEC.md)). The native distributions here are
 policies.
 
-### 1. The spec: every policy, any language, any tool
+### For projects: the spec, in any language, for any tool
 
 > **A project names its code policy in one line.**
 
 The line is a `.config-src` file. It tells any tool that reads a config file by name where that
 file lives: `eslint.config.js`, `tsconfig.json` and `dprint.json`, but equally `ruff.toml`,
-`rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This level holds
-whatever happens to level 2, and it has its own goal and measure (decision, 2026-12-17).
+`rustfmt.toml` or `.golangci.yml`. Each tool still decides what its file means. This side holds
+whatever happens to the other, and it has its own goal and measure (decision, 2026-12-17).
 
 **Goal.** Every tool a project runs, in any language, finds its configuration from that one
 `.config-src`. Where a tool cannot read it yet, ConfigSrc writes the tool's own config file and
@@ -36,7 +37,7 @@ independent implementations that agree on every conformance fixture.
 - 🧪 "One line" is not literal yet: a project also commits the generated files and a state file.
   Verified on Linux only (C1.5 is macOS and Windows).
 
-### 2. Converting an existing policy to general engines: neostandard and `@voxpelli/eslint-config`
+### For policy maintainers: converting a policy to general engines
 
 > **Small general engines enforce that policy. When the policy is built, its maintainers move each
 > rule to one of them, and only with evidence: it reports nothing the reference linter would not,
@@ -48,15 +49,17 @@ checks types. No all-in-one linter takes ESLint's place (decision,
 [ADR 0021](docs/adr/0021-post-eslint-direction.md)). "Move" and "reference linter" assume a rule
 that already exists in another linter, and both policies here are conversions of ESLint configs.
 The spec requires none of this: a policy may use ESLint alone, as the C1 demo does. A policy on
-several engines needs a config file per engine, and level 1 brings those back to one line. The
-metric and guardrails below are about this level.
+several engines needs a config file per engine, and the projects' side brings those back to one
+line: the two sides meet in the `.config-src` a maintainer ships and a project extends. Here, the
+maintainers' side is neostandard and `@voxpelli/eslint-config`. The metric and guardrails below
+are about this side.
 
 **Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
 124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
 autofix, editor integration or single command yet. ⛔ Not met: on ESLint's own tests, the ports of 15 rules
 over-report (milestone D1).
 
-**Two cases fall outside both levels**, and both are open (📝):
+**Two maintainer cases are not covered yet**, and both are open (📝):
 - a policy written new for general engines, with no earlier linter: it has nothing to move and no
   reference linter, and what evidence it owes is undecided;
 - a rule that later moves from one general engine to another, such as from ast-grep to the scope
@@ -66,17 +69,17 @@ over-report (milestone D1).
 
 The maintainer accepted the north star on 2026-12-17 and had it reworded twice the same day: first
 to allow accepted improvements and documented misses, then to say that rules move when the policy
-is built, not in the project. It was then split into these two levels at the maintainer's prompt,
-with the words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
+is built, not in the project. It was then split by audience at the maintainer's prompt, with the
+words unchanged. It draws on decisions the maintainer had already made: no all-in-one linter
 replaces ESLint; tsc first, then a scope analysis of our own; "close enough, documented"; "full
 parity eventually"; a command per distribution; JavaScript and TypeScript first (ADR 0021).
 Everything below says whether it is **verified**, a **decision** or a **proposal**.
 
 ## How we know we are getting closer
 
-**Level 1 has its own measure, above.** What follows is level 2's.
+**The projects' side has its own measure, above.** What follows is the maintainers' side's.
 
-**Metric, for a converted policy (level 2).** For each distribution, the number of rules a
+**Metric, for a converted policy (the maintainers' side).** For each distribution, the number of rules a
 consumer's ESLint still enforces, which should reach 0. The generated ledgers count it. Figures quoted elsewhere in this
 file were measured on 2026-12-17, and they go stale. The ledgers and [STATUS.md](STATUS.md) are
 current.
@@ -108,7 +111,7 @@ holds for every policy; the others are about converting one.
 2. **Every miss is written down.** A port may miss what ESLint catches only if the miss is listed
    next to the port: "close enough, documented" (decision). Misses then shrink towards "full parity
    eventually" (decision).
-3. **The project gets one line** (level 1, every policy). Its owner adds no per-tool stubs to maintain, and editing what
+3. **The project gets one line** (the projects' side, every policy). Its owner adds no per-tool stubs to maintain, and editing what
    ConfigSrc wrote is detected, never overwritten ([ADR 0005](docs/adr/0005-eslint-adapter-stub.md)).
 4. **Nothing gets worse for a consumer who switches.** This is a 📝 proposed gate on recommending
    a distribution to consumers (milestone D4), not on moving a rule inside the experiment. Before
