@@ -25,6 +25,26 @@ The two halves of this repository serve the one goal:
   `@voxpelli/eslint-config` are being rebuilt on ast-grep, dprint and tsc, with ESLint as the
   referee. They are also the evidence of what the format actually needs.
 
+## Two scopes: the spec and the distributions on top of it
+
+The two halves are different things with different reach. They should not be confused.
+
+| | ConfigSrc, the spec | neostandard-native and voxpelli-native |
+|---|---|---|
+| **What it is** | A file format ([SPEC.md](SPEC.md)) and resolution rules: `.config-src` tells any tool where the config file it looks for lives | Two code-policy distributions, each a set of config files for several engines plus the evidence for every rule |
+| **Languages and tools** | Any language and any tool that reads a config file by name: `eslint.config.js`, `tsconfig.json`, `dprint.json`, but equally `ruff.toml`, `rustfmt.toml`, `clippy.toml` or `.golangci.yml`. It knows nothing about what a config file means | JavaScript only for now, TypeScript next (decision, ADR 0021). They are about lint and format rules, and nothing else |
+| **Who implements it** | Any tool, in its own language: resolvers in JavaScript, Go and Rust pass the same 58 fixtures, so a Rust or Go tool or language server needs no Node.js ([docs/sdk.md](docs/sdk.md)) | This repository, as the first consumer of the spec |
+| **Its own reference** | The conformance fixtures: every implementation must agree on all of them | ESLint, and the neostandard and `@voxpelli/eslint-config` configs they rebuild |
+| **Verified today** | ✅ The three resolvers and the fixtures. ✅ Adapters that write the files for ESLint, dprint, ast-grep and tsconfig (C1, C3). ⬜ No adapter for a Rust, Go or Python tool: `ruff.toml` and others are resolved in fixtures, but nothing writes or runs them yet | 🧪 Experiments in `native/`, with ledgers. Nothing published |
+| **Would stay true if the other failed** | Yes. Without the distributions, `.config-src` still points tools at shared config in any ecosystem | Partly. Without the format, a distribution needs a config stub per engine in each project |
+
+The north star above is the distributions' goal, and it says "reference linter" because that is
+their method. The spec has a wider but plainer goal: shared configuration, for any tool in any
+language, found from one declaration. The JavaScript distributions are its first and most
+demanding user, not its boundary. A Rust distribution (rustfmt and clippy) or a Go one
+(golangci-lint) would use the spec the same way, with its own reference and its own evidence. None
+exists here, and none is planned (📝).
+
 ## How we know we are getting closer
 
 **North-star metric.** For each distribution, the number of rules a consumer's ESLint still
@@ -35,6 +55,17 @@ current.
 - [neostandard-native](native/LEDGER.md)
 - [voxpelli-nostyle-native](native/voxpelli-nostyle/LEDGER.md)
 - [voxpelli-native](native/voxpelli/LEDGER.md)
+
+**What the count hides.** A consumer gains only when the count reaches 0. Until then they run
+ESLint *and* the native engines, which is more tooling than before, not less. A rule count also
+weighs a rule nobody breaks the same as one that fires thousands of times: 30 of neostandard's 89
+ports never fire on the real corpus. So the metric has a companion (📝 proposal): the share of
+ESLint's findings on the real corpus that the native engines produce.
+- For neostandard-native (measured 2026-12-17 on the 5,110 real files ESLint parses) that share is 43%. Two formatting
+  rules that stay in ESLint because they conflict with dprint, `@stylistic/indent` and
+  `@stylistic/no-tabs`, make up 474,052 of the 834,381 findings. Without them the share is 98.7%.
+- What stands between neostandard and zero is therefore mostly a formatter question, not a porting
+  one, and the roadmap should treat it first.
 
 **Guardrails.** The metric only counts while all of these hold:
 
@@ -109,9 +140,42 @@ than it looks.
   comparison. The tsc-owned `no-undef` costs 33 s and up to 2.7 GB on the corpus.
 - **Nobody uses it.** There are no consumers, no published packages and no upstream partner. The
   rule tests and the upstream check run only locally, because CI is out of budget.
+- **The roadmap assembles a linter.** Our own scope model, 89 hand-written rules, a runner, a
+  reporter and autofix (D3, D4) are the parts ADR 0021 calls an all-in-one linter. What differs is
+  only how they are held together. Each rule is a file one engine runs. Ownership is per rule and
+  measured. Any rule can go back to ESLint, or to a better engine, without a migration. If that
+  difference ever stops being true, this direction has become the thing it rejected.
+- **The destination may not need the format.** A command per distribution can find its own
+  engines' configs, and then a project needs no `.config-src` at all. The format earns its place
+  only where something runs an engine without that command: an editor extension, a language
+  server, a pre-commit hook, a project's own scripts. Those read the native config files, and
+  ConfigSrc is what keeps them in one line and in step. If no such reader matters, the format is
+  the ponyfill for the transition, and that is still an acceptable outcome (📝 open question).
+- **Two costs are not yet counted.**
+  - *Overrides.* A project that changes one rule must know which engine owns it. An ESLint
+    override does not reach a port, and every engine has its own suppression comment. "One line"
+    holds only for a project that overrides nothing.
+  - *Upgrades.* Every ESLint, plugin or neostandard release makes the evidence stale (lockfile
+    digests) and needs every port re-measured. Today that is a person running the checks by hand.
 - **ESLint stays forever, for maintainers.** The method measures against ESLint, so it cannot stop
   depending on ESLint. That is by design, but it means "past ESLint" is for consumers, not for
   maintainers.
+
+## When to step back (📝 proposal)
+
+"Zero over-reports on every corpus we have" can never be finished, since every new corpus has
+found something. Without a rule for that, the work has no end and no way to fail. Proposed:
+
+- **A new corpus is a round, not an alarm.** The over-reports a new corpus finds are fixed, or
+  their ports sent back to ESLint, before the round closes. Until then the ports keep shipping and
+  the ledger says so, as D1 does now.
+- **Real code is the exception.** An over-report found in real code sends its port back to ESLint
+  at once, because users meet it. All 46 open over-reports are in ESLint's test snippets; none is
+  in the 5,110 real files.
+- **The direction is wrong if any of these comes true:**
+  - a like-for-like measurement shows the native stack is not faster for a typical project;
+  - milestone D5 ends without a measured method for unicorn's 325 rules;
+  - the formatter question above has no answer that keeps neostandard's style.
 
 ## What success looks like (aspirational)
 
@@ -170,7 +234,9 @@ These are 📝 proposals, each small and each building on something that already
 
 ## Not the goal
 
-- A new linter, a universal rule format or a rule catalogue of our own.
+- A linter *product*: one bundle of parser, scope analysis, rule catalogue and runner that must
+  be adopted whole. The parts the roadmap builds stay separate and replaceable per rule (see
+  above). Also not the goal: a universal rule format.
 - Package resolution, downloads, executable providers, conditionals, globs or merging native
   configuration in the format (RFC-C §01).
 - Contacting upstream maintainers, publishing or filing anything elsewhere without the maintainer's

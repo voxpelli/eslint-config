@@ -69,3 +69,7 @@ Three findings shape the choice:
   stay proposals. Nothing is filed or published for them.
 - Format work now needs a distribution or a consumer that measurably needs it. C2 stays unstarted
   until then.
+- The north star is the distributions' goal, and it is about JavaScript lint and format rules. It
+  does not narrow the spec: `.config-src` stays language- and tool-neutral, with resolvers in
+  JavaScript, Go and Rust (ADR 0009). "The format is the means" describes its role in this
+  repository, not its scope (VISION.md, "Two scopes", 2026-12-17, at the maintainer's request).

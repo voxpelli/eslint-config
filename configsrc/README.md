@@ -7,12 +7,17 @@ accepted as improvements, and every case it misses is written down. ESLint becom
 
 This repository holds two halves:
 
-- **The format: configuration by reference.** One `.config-src` file tells native tools where their
-  configuration lives. The ESLint, TypeScript, dprint and Ruff engines stay in charge of what that
-  configuration means. This is the *means*.
+- **The format: configuration by reference.** One `.config-src` file tells any tool, in any
+  language, where its configuration lives. The tool stays in charge of what that configuration
+  means. Resolvers in JavaScript, Go and Rust agree on every fixture. Adapters exist today for
+  ESLint, dprint, ast-grep and tsconfig. A Rust, Go or Python tool (rustfmt, golangci-lint, Ruff)
+  could use the same file through the SDKs, but no adapter for one exists yet. This is the *means*,
+  and its scope is not limited to JavaScript.
 - **The native distributions ([`native/`](native)).** neostandard and `@voxpelli/eslint-config`
   are rebuilt on those engines, rule by rule, with a ledger of who owns what and why. This is the
-  *destination*.
+  *destination*, and its scope is JavaScript (TypeScript next). See
+  [VISION.md](VISION.md#two-scopes-the-spec-and-the-distributions-on-top-of-it) for how the two
+  scopes differ.
 
 | | State |
 |---|---|
