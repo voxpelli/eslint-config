@@ -33,7 +33,10 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    (tsc exact) and `no-class-assign` (tsc covers), had tsc candidates, against the order "tsc
    first": scope took them because tsc's are not filtered to ESLint's reports yet. Moving them to
    a filtered tsc check, as `no-undef` is, is one option. No rule is added to the scope owner
-   until this is decided.
+   until this is decided. Measured since ([filtered tsc](native/experiments/tsc/README.md)): tsc
+   is exact for `no-const-assign` too, but over-reports `no-class-assign` and misses 17 real
+   `no-func-assign` findings, because it takes some JavaScript functions as classes. It is also
+   exact for `no-this-before-super`, which could leave ESLint through a second tsc owner.
 
 ## Milestones
 

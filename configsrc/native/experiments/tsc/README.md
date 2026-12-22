@@ -281,9 +281,45 @@ propose changing that: #131 (an opt-out for the Node.js globals, and removing th
 ones) and #130 (`globals.nodeBuiltin` for ES modules). The aligned setup copies today's list,
 for parity. ROADMAP tracks the choice.
 
+## Filtered tsc, scored like a shipped owner (2026-12-22, D3)
+
+`filtered.mjs` asks the question the maintainer's order puts first, "tsc first", for every residual
+rule with a tsc candidate in the ledger, and for the three that the scope owner took
+([ADR 0024](../../../docs/adr/0024-scope-owner.md)). Each rule is a set of diagnostic codes plus,
+where a code is shared, a test on the node. It loads TypeScript's ES lib (no DOM), so `Math` and
+the rest have their real types, and it is scored by `tools/owner-evidence.js` on the fixtures, the
+real corpus (5,110 files), ESLint's own tests and their parenthesis and comment variants. Counts
+are ESLint's findings / missed / extra:
+
+| Rule | Fixtures | Real | ESLint's tests | Parens | Comments | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| `no-this-before-super` (TS17009, TS17011) | 1/0/0 | 0/0/0 | 23/0/0 | 272/0/0 | 1,126/0/0 | **Exact.** A tsc owner candidate |
+| `no-const-assign` (TS2588) | 20/0/0 | 0/0/0 | 13/0/0 | 138/0/0 | 342/0/0 | **Exact**, as the scope owner is |
+| `no-class-assign` (TS2629) | 1/0/0 | 0/0/**4** | 9/0/0 | 68/0/0 | 194/0/0 | Over-reports: tsc takes a constructor function with `this.x = …` as a class (graceful-fs) |
+| `no-func-assign` (TS2630) | 2/0/0 | 46/**17**/0 | 10/0/0 | 70/0/0 | 258/0/0 | Misses 17 real findings, for the same reason |
+| `no-dupe-args` (TS2300 on a parameter) | 1/0/1 | 1/0/1 | 10/0/12 | 10/0/12 | 236/18/298 | Far off: TS2300 also fires for both declarations |
+| `no-dupe-class-members` (TS2300, TS2393) | 1/0/1 | 0/0/0 | 40/4/34 | 60/42/8 | 1,220/136/1,076 | Far off |
+| `no-import-assign` (TS2632, TS2540) | 2/1/2 | 0/0/172 | 59/25/0 | 434/230/0 | 1,504/765/48 | Far off: TS2540 is any read-only property |
+| `no-obj-calls` (TS2349, TS2351) | 4/0/14 | 0/0/11 | 76/20/6 | 484/168/48 | 1,032/424/222 | Far off: TS2349 is any call of a non-callable type |
+
+So, for neostandard-native:
+
+- **`no-this-before-super`** can leave ESLint through a filtered tsc check, which would be a second
+  tsc owner beside `no-undef.js`, with the ES lib loaded. Not shipped: it needs its own owner
+  file, evidence and ledger entry, like `no-undef`.
+- **`no-const-assign`** is exact through either owner. **`no-class-assign`** and **`no-func-assign`**
+  are exact only through the scope owner: tsc's JavaScript inference treats some functions as
+  classes. This answers part of open decision 4 with data: for those two, tsc is not the better
+  owner.
+- The other four need more than code filters, so they stay in ESLint (or for a later spike).
+
+The spike's every-rule-on-every-file design applies, so these are also the false positives each
+code would add on files about other rules. `filtered.json` holds the full output.
+
 ## Files
 
 - `measure.mjs`: the measurement.
 - `results.json`: the full output, with the first 25 disagreeing lines per rule and corpus.
 - `challenge.mjs` and `challenge.json`: the challenge, with every disagreeing line.
 - `unused-vars.mjs` and `unused-vars.json`: the name-level comparison for `no-unused-vars`.
+- `filtered.mjs` and `filtered.json`: the filtered tsc check, scored by `tools/owner-evidence.js`.

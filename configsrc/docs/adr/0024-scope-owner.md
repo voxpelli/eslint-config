@@ -105,3 +105,9 @@ corpus, and tsc's checks are not yet filtered to ESLint's reports for these rule
 both stay with tsc (ADR 0018). Which owner keeps them in neostandard-native is part of the open
 decision. Until it is made, no rule is added to `RULES`, and the residual rules with tsc
 candidates are measured through a filtered tsc check first, as `no-undef` was (ADR 0022).
+
+Measured the same day (`native/experiments/tsc/filtered.mjs`): tsc is exact for
+`no-const-assign`, over-reports `no-class-assign` on real code (4, graceful-fs) and misses 17 real
+`no-func-assign` findings. Both come from tsc taking a JavaScript function that assigns `this.x`
+as a class. So for `no-class-assign` the scope owner is the better owner, on the data, and
+`no-const-assign` could go either way.
