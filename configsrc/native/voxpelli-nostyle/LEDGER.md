@@ -8,8 +8,8 @@ Rules leave ESLint only in `**/*.js`, `**/*.cjs`, `**/*.mjs`.
 |---|---|
 | ast-grep | 75 |
 | dprint | 0 |
-| tsc | 7 |
-| eslint | 481 |
+| tsc | 3 |
+| eslint | 485 |
 | **total enabled** | **563** |
 
 Rules that leave ESLint, and rules neostandard-native moved that this layer keeps in ESLint:
@@ -39,8 +39,6 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-control-regex` | ast-grep | inherited: neostandard/rules/no-control-regex |
 | `no-debugger` | ast-grep | inherited: neostandard/rules/no-debugger |
 | `no-delete-var` | ast-grep | inherited: neostandard/rules/no-delete-var |
-| `no-dupe-args` | tsc | voxpelli-nostyle/tsconfig.json: TS2300 (covers) |
-| `no-dupe-class-members` | tsc | voxpelli-nostyle/tsconfig.json: TS2393/TS2300 (covers) |
 | `no-duplicate-case` | ast-grep | inherited: neostandard/rules/no-duplicate-case |
 | `no-empty` | ast-grep | inherited: neostandard/rules/no-empty |
 | `no-empty-pattern` | ast-grep | inherited: neostandard/rules/no-empty-pattern |
@@ -52,7 +50,6 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-func-assign` | eslint | voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024) |
 | `no-global-assign` | ast-grep | inherited: neostandard/rules/no-global-assign |
 | `no-implied-eval` | ast-grep | inherited: neostandard/rules/no-implied-eval |
-| `no-import-assign` | tsc | voxpelli-nostyle/tsconfig.json: TS2632/TS2540 (covers) |
 | `no-iterator` | ast-grep | inherited: neostandard/rules/no-iterator |
 | `no-labels` | ast-grep | inherited: neostandard/rules/no-labels |
 | `no-lone-blocks` | ast-grep | inherited: neostandard/rules/no-lone-blocks--script, neostandard/rules/no-lone-blocks |
@@ -61,7 +58,6 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-new-func` | ast-grep | inherited: neostandard/rules/no-new-func |
 | `no-new-native-nonconstructor` | ast-grep | inherited: neostandard/rules/no-new-native-nonconstructor |
 | `no-new-wrappers` | ast-grep | inherited: neostandard/rules/no-new-wrappers |
-| `no-obj-calls` | tsc | voxpelli-nostyle/tsconfig.json: TS2349/TS2351 (exact) |
 | `no-object-constructor` | ast-grep | inherited: neostandard/rules/no-object-constructor |
 | `no-octal` | ast-grep | inherited: neostandard/rules/no-octal |
 | `no-octal-escape` | ast-grep | inherited: neostandard/rules/no-octal-escape |

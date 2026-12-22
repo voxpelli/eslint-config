@@ -296,7 +296,7 @@ are ESLint's findings / missed / extra:
 | `no-this-before-super` (TS17009, TS17011) | 1/0/0 | 0/0/0 | 23/0/0 | 272/0/0 | 1,126/0/0 | **Exact.** A tsc owner candidate |
 | `no-const-assign` (TS2588) | 20/0/0 | 0/0/0 | 13/0/0 | 138/0/0 | 342/0/0 | **Exact**, as the scope owner is |
 | `no-class-assign` (TS2629) | 1/0/0 | 0/0/**4** | 9/0/0 | 68/0/0 | 194/0/0 | Over-reports: tsc takes a constructor function with `this.x = …` as a class (graceful-fs) |
-| `no-func-assign` (TS2630) | 2/0/0 | 46/**17**/0 | 10/0/0 | 70/0/0 | 258/0/0 | Misses 17 real findings, for the same reason |
+| `no-func-assign` (TS2630) | 2/0/0 | 46/**17**/0 | 10/0/0 | 70/0/0 | 258/0/0 | Misses 17 real findings: a function that also takes properties (Babel's helpers, assigned to `module.exports`, which then takes `__esModule`) is merged into a namespace, and a write to it is type-checked instead of refused |
 | `no-dupe-args` (TS2300 on a parameter) | 1/0/1 | 1/0/1 | 10/0/12 | 10/0/12 | 236/18/298 | Far off: TS2300 also fires for both declarations |
 | `no-dupe-class-members` (TS2300, TS2393) | 1/0/1 | 0/0/0 | 40/4/34 | 60/42/8 | 1,220/136/1,076 | Far off |
 | `no-import-assign` (TS2632, TS2540) | 2/1/2 | 0/0/172 | 59/25/0 | 434/230/0 | 1,504/765/48 | Far off: TS2540 is any read-only property |
@@ -309,7 +309,7 @@ So, for neostandard-native:
   file, evidence and ledger entry, like `no-undef`.
 - **`no-const-assign`** is exact through either owner. **`no-class-assign`** and **`no-func-assign`**
   are exact only through the scope owner: tsc's JavaScript inference treats some functions as
-  classes. This answers part of open decision 4 with data: for those two, tsc is not the better
+  classes (`this.x = …`) or namespaces (properties assigned to them). This answers part of open decision 4 with data: for those two, tsc is not the better
   owner.
 - The other four need more than code filters, so they stay in ESLint (or for a later spike).
 

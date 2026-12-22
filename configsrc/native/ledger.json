@@ -980,7 +980,7 @@
         {
           "detail": "TS2300",
           "engine": "tsc",
-          "status": "covers"
+          "status": "partial"
         }
       ],
       "evidence": "no verified replacement",
@@ -993,7 +993,7 @@
         {
           "detail": "TS2393/TS2300",
           "engine": "tsc",
-          "status": "covers"
+          "status": "partial"
         }
       ],
       "evidence": "no verified replacement",
@@ -1165,7 +1165,7 @@
         {
           "detail": "TS2632/TS2540",
           "engine": "tsc",
-          "status": "covers"
+          "status": "partial"
         }
       ],
       "evidence": "no verified replacement",
@@ -1293,7 +1293,7 @@
         {
           "detail": "TS2349/TS2351",
           "engine": "tsc",
-          "status": "exact"
+          "status": "partial"
         }
       ],
       "evidence": "no verified replacement",

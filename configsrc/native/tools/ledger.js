@@ -37,12 +37,12 @@ import { parse as parseYaml } from 'yaml';
 
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
-import { isExact, noUndefInputs, scopeInputs } from './owner-evidence.js';
+import {
+  isExact, noUndefInputs, scopeInputs, tscInputs,
+} from './owner-evidence.js';
 import { KINDS as NO_UNDEF_KINDS } from '../neostandard/no-undef.js';
 import { KINDS as SCOPE_KINDS, RULES as SCOPE_RULES } from '../neostandard/scope.js';
-import {
-  fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
-} from './differential.js';
+import { fixtureFiles, loadPortedRules, NATIVE_DIR } from './differential.js';
 import {
   assertHandOff, freshEvidence, installed, lockfiles, portsOf,
 } from './evidence.js';
@@ -111,7 +111,7 @@ const sources = {
   tsc: {
     command: `tsc-coverage.js --out ${root.evidence}/tsc-coverage.json`,
     file: `${root.evidence}/tsc-coverage.json`,
-    inputs: [...(await fixtureCorpus()), ...lockfiles()],
+    inputs: await tscInputs(),
     needed: true,
   },
 };

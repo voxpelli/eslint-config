@@ -13,6 +13,10 @@
 //   partial    some ESLint findings have no TypeScript counterpart
 //   none       no ESLint finding is matched
 //
+// Corpora (--corpus all, the default): the differential's fixtures, the real corpus, and, as the
+// shipped owners face (tools/owner-evidence.js), ESLint's own tests for the mapped rules and their
+// parenthesis and comment variants. Every rule is compared on every corpus.
+//
 // TypeScript's own suppression comments (@ts-ignore, @ts-nocheck, @ts-expect-error) are
 // neutralized, as ESLint runs with allowInlineConfig: false. Type errors that have no
 // ESLint counterpart are not compared: only the mapped codes count.
@@ -30,6 +34,7 @@ import { digestFiles, lockfiles } from './digests.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
+import { ownerCorpora, tscInputs } from './owner-evidence.js';
 
 /**
  * ESLint rule -> TypeScript diagnostic codes that express it. Each mapping was checked by
@@ -189,15 +194,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { corpus: { 'default': 'all', type: 'string' }, out: { type: 'string' } } });
   /** @type {Array<Awaited<ReturnType<typeof measure>>>} */
   const corpora = [];
-  if (values.corpus !== 'real') corpora.push(await measure('fixtures', await fixtureCorpus()));
-  if (values.corpus !== 'fixtures') corpora.push(await measure('real', await realCorpus()));
+  if (values.corpus === 'all') {
+    for (const [name, files] of await ownerCorpora({ name: 'tsc-coverage', rules: Object.keys(MAPPING) })) corpora.push(await measure(name, files));
+  } else {
+    if (values.corpus !== 'real') corpora.push(await measure('fixtures', await fixtureCorpus()));
+    if (values.corpus !== 'fixtures') corpora.push(await measure('real', await realCorpus()));
+  }
   const report = {
     corpora,
     // The options a project's tsconfig.json must set for a rule's evidence to hold: checking
     // JavaScript at all, and the rule's own (tools/layer.js checks a layer's tsconfig.json).
     requires: { allowJs: true, checkJs: true },
     // The fixtures measured: a later edit makes this evidence stale (tools/layer.js refuses it).
-    inputs: await digestFiles([...(values.corpus === 'real' ? [] : await fixtureCorpus()), ...lockfiles()]),
+    inputs: await digestFiles(values.corpus === 'all' ? await tscInputs() : [...(values.corpus === 'real' ? [] : await fixtureCorpus()), ...lockfiles()]),
     rules: Object.fromEntries(Object.entries(MAPPING).map(([rule, { codes, compilerOptions = {}, note }]) => [rule, { codes, compilerOptions, note, status: statusFor(corpora, rule) }])),
     versions: {
       eslint: (await import('eslint')).ESLint.version,

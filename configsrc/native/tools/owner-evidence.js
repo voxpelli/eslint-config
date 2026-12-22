@@ -50,6 +50,32 @@ async function snippetFiles (dir, snippets) {
 }
 
 /**
+ * Every corpus an owner faces, for the rules given: [name, absolute files].
+ *
+ * @param {object} owner
+ * @param {string} owner.name names the work directory
+ * @param {string[]} owner.rules the ESLint rules whose tests to take
+ * @param {string[]} [owner.fixtures] its own fixtures
+ * @returns {Promise<Array<[string, string[]]>>}
+ */
+export async function ownerCorpora ({ fixtures = [], name, rules }) {
+  const work = path.join(NATIVE_DIR, '.work', name);
+  const upstream = [];
+  for (const rule of rules) for (const code of codesOf(await testFileOf(rule))) upstream.push({ code, extension: '.js' });
+  const own = await Promise.all(fixtures.map(async file => ({ code: await readFile(file, 'utf8'), extension: path.extname(file) })));
+  const toVary = [...own, ...upstream];
+  const variantsOf = (/** @type {(code: string) => string[]} */ generate) => toVary.flatMap(({ code, extension }) => generate(code).map(variant => ({ code: variant, extension })));
+  return [
+    ['fixtures', await fixtureCorpus()],
+    ...(fixtures.length ? /** @type {Array<[string, string[]]>} */ ([['own-fixtures', fixtures]]) : []),
+    ['real', await realCorpus()],
+    ['eslint-tests', await snippetFiles(path.join(work, 'eslint-tests'), upstream)],
+    ['parens-sweep', await snippetFiles(path.join(work, 'parens-sweep'), variantsOf(parenVariants))],
+    ['comments-sweep', await snippetFiles(path.join(work, 'comments-sweep'), variantsOf(commentVariants))],
+  ];
+}
+
+/**
  * @param {object} owner
  * @param {string} owner.name names the work directory
  * @param {string[]} owner.rules the ESLint rules it owns
@@ -61,22 +87,7 @@ async function snippetFiles (dir, snippets) {
 export async function measureOwner ({
   check, fixtures = [], labelOf = async () => 'unclassified', name, rules,
 }) {
-  const work = path.join(NATIVE_DIR, '.work', name);
-  const upstream = [];
-  for (const rule of rules) for (const code of codesOf(await testFileOf(rule))) upstream.push({ code, extension: '.js' });
-  const own = await Promise.all(fixtures.map(async file => ({ code: await readFile(file, 'utf8'), extension: path.extname(file) })));
-  const toVary = [...own, ...upstream];
-  const variantsOf = (/** @type {(code: string) => string[]} */ generate) => toVary.flatMap(({ code, extension }) => generate(code).map(variant => ({ code: variant, extension })));
-
-  /** @type {Array<[string, string[]]>} */
-  const corpora = [
-    ['fixtures', await fixtureCorpus()],
-    ...(fixtures.length ? /** @type {Array<[string, string[]]>} */ ([['own-fixtures', fixtures]]) : []),
-    ['real', await realCorpus()],
-    ['eslint-tests', await snippetFiles(path.join(work, 'eslint-tests'), upstream)],
-    ['parens-sweep', await snippetFiles(path.join(work, 'parens-sweep'), variantsOf(parenVariants))],
-    ['comments-sweep', await snippetFiles(path.join(work, 'comments-sweep'), variantsOf(commentVariants))],
-  ];
+  const corpora = await ownerCorpora({ fixtures, name, rules });
   /** @type {Record<string, { corpora: CorpusResult[] }>} */
   const result = Object.fromEntries(rules.map(rule => [rule, { corpora: [] }]));
   for (const [corpus, files] of corpora) {
@@ -141,6 +152,9 @@ const DISTRIBUTION = path.join(NATIVE_DIR, 'neostandard');
 export const ownerInputs = async files => [...(await fixtureCorpus()), ...TOOLS, ...files, ...lockfiles()];
 
 /** @returns {Promise<string[]>} */
+/** tools/tsc-coverage.js's inputs, as `--corpus all` measures them. */
+export const tscInputs = () => ownerInputs([path.join(NATIVE_DIR, 'tools/tsc-coverage.js')]);
+
 export const noUndefInputs = () => ownerInputs(['no-undef.js', 'globals.d.ts'].map(file => path.join(DISTRIBUTION, file)));
 
 export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');

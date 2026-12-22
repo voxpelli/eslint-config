@@ -31,12 +31,11 @@ import { expandManifest } from '../../src/core/index.js';
 
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, planLayer } from './layer-plan.js';
-import {
-  fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
-} from './differential.js';
+import { fixtureFiles, loadPortedRules, NATIVE_DIR } from './differential.js';
 import {
   assertHandOff, freshEvidence, lockfiles, portsOf, readJson,
 } from './evidence.js';
+import { tscInputs } from './owner-evidence.js';
 import {
   effectiveRules, effectiveRulesIfLinted, layerNamed, probePaths, severityOf,
 } from './layers.js';
@@ -191,7 +190,7 @@ const sources = {
 const tscSource = {
   command: `tsc-coverage.js --out ${root.evidence}/tsc-coverage.json`,
   file: `${root.evidence}/tsc-coverage.json`,
-  inputs: [...(await fixtureCorpus()), ...lockfiles()],
+  inputs: await tscInputs(),
   needed: shipsTsconfig,
 };
 const evidence = await freshEvidence({ ...sources, tsc: tscSource });

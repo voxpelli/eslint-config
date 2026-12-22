@@ -35,7 +35,7 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    a filtered tsc check, as `no-undef` is, is one option. No rule is added to the scope owner
    until this is decided. Measured since ([filtered tsc](native/experiments/tsc/README.md)): tsc
    is exact for `no-const-assign` too, but over-reports `no-class-assign` and misses 17 real
-   `no-func-assign` findings, because it takes some JavaScript functions as classes. It is also
+   `no-func-assign` findings: in JavaScript it takes some functions as classes or as namespaces. It is also
    exact for `no-this-before-super`, which could leave ESLint through a second tsc owner.
 
 ## Milestones
@@ -139,13 +139,21 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),
 [ADR 0014](docs/adr/0014-generic-layer-generator.md), [ADR 0018](docs/adr/0018-layer-over-a-layer.md))
-builds on neostandard-native, now through the no-style layer below, and moves 124 of
+builds on neostandard-native, now through the no-style layer below, and moves 120 of
 `@voxpelli/eslint-config`'s 615 rules to other engines, in `.js`, `.cjs` and `.mjs` files only:
 - **ast-grep, 85, all inherited:** 74 ports configured identically and measured on source, 10
   ports that check formatted code (from neostandard-native), and `object-shorthand` (from the
   no-style layer).
 - **dprint, 32:** its own dprint settings, which extend neostandard-native's (`curly` included, ADR 0019).
-- **tsc, 7:** through the `tsconfig.json` it inherits from the no-style layer.
+- **tsc, 3:** `no-const-assign`, `no-class-assign` and `no-this-before-super`, through the
+  `tsconfig.json` it inherits from the no-style layer.
+
+**Correction (2026-12-22).** tsc had 7. `tools/tsc-coverage.js` measured its candidates on the
+fixtures and the real corpus only. Measured since on ESLint's own tests for each rule and their
+parenthesis and comment variants, as the shipped owners are, tsc misses findings for
+`no-obj-calls` (20 of 76 on ESLint's tests), `no-import-assign` (25 of 59),
+`no-dupe-class-members` (4 of 40) and `no-dupe-args` (12 of 236 comment variants). They are back
+in ESLint in both layers (ADR 0020: an unrecorded miss does not leave ESLint).
 
 **Correction (ADR 0014).** The previous push claimed 122. It turned the moved rules off in
 `.ts` files too, which ast-grep never reads; it moved `no-unused-expressions`, which voxpelli sets
@@ -165,8 +173,8 @@ packages the real corpus is read from, makes it stale. A `node_modules` that dri
 unchanged lockfile still goes unseen. Re-measured that way, no ownership changed.
 
 **voxpelli-nostyle-native** ([native/voxpelli-nostyle/LEDGER.md](native/voxpelli-nostyle/LEDGER.md),
-ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 82 of its
-563 rules moved (75 to ast-grep, 7 to tsc), no dprint. It had 78 (71 ast-grep) before the four promotions below. It does not extend neostandard-native's
+ADR 0016), from the same generator: `@voxpelli/eslint-config` with `{ noStyle: true }`, 78 of its
+563 rules moved (75 to ast-grep, 3 to tsc, after the correction above), no dprint. It had 78 (71 ast-grep) before the four promotions below. It does not extend neostandard-native's
 manifest, which would inherit `dprint.json`: a manifest cannot drop an inherited output before
 C2's `remove`. It lists its own three outputs instead, and its `sgconfig.yml` runs the base's
 ports by path. Splitting the base into a core and a full manifest would also work today.
@@ -265,7 +273,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 30 of 30 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 37 of 37 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

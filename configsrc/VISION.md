@@ -60,7 +60,7 @@ studies for this side are neostandard and `@voxpelli/eslint-config`, and the met
 below are about it.
 
 **Today:** 🧪 neostandard-native has moved 128 of its 154 rules out of ESLint, and voxpelli-native
-124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
+120 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
 autofix, editor integration or single command yet. On ESLint's own tests the ports report nothing
 ESLint does not (milestone D1, 2026-12-22); 187 misses are written down.
 

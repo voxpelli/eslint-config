@@ -2,8 +2,8 @@
   "counts": {
     "ast-grep": 75,
     "dprint": 0,
-    "tsc": 7,
-    "eslint": 481
+    "tsc": 3,
+    "eslint": 485
   },
   "entries": [
     {
@@ -373,13 +373,13 @@
       "rule": "no-delete-var"
     },
     {
-      "evidence": "voxpelli-nostyle/tsconfig.json: TS2300 (covers)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-dupe-args"
     },
     {
-      "evidence": "voxpelli-nostyle/tsconfig.json: TS2393/TS2300 (covers)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-dupe-class-members"
     },
     {
@@ -449,8 +449,8 @@
       "rule": "no-implied-eval"
     },
     {
-      "evidence": "voxpelli-nostyle/tsconfig.json: TS2632/TS2540 (covers)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-import-assign"
     },
     {
@@ -509,8 +509,8 @@
       "rule": "no-new-wrappers"
     },
     {
-      "evidence": "voxpelli-nostyle/tsconfig.json: TS2349/TS2351 (exact)",
-      "owner": "tsc",
+      "evidence": "",
+      "owner": "eslint",
       "rule": "no-obj-calls"
     },
     {
