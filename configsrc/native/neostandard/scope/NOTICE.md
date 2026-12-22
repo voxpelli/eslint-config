@@ -8,7 +8,8 @@ the reported reference), and of `no-unmodified-loop-condition` (its patterns, `t
 `hasDynamicExpressions`, `isWriteReference`, `isInLoop`, `hasModifierInLoop` and its groups), and
 of `no-import-assign` (`WellKnownMutationFunctions`, `isAssignmentLeft`,
 `isOperandOfMutationUnaryOperator`, `isIterationVariable`, `isArgumentOfWellKnownMutationFunction`,
-`isMemberWrite`, `getWriteNode` and its messages), with
+`isMemberWrite`, `getWriteNode` and its messages), and of `no-obj-calls` (its globals and
+`getReportNodeName`), with
 what they use of `lib/rules/utils/ast-utils.js` (`isInLoop`, `getUpperFunction`,
 `getVariableByName`). `model.js` ports one resolution rule from eslint-scope 9.1.2
 (`FunctionScope.__isValidResolution`).
@@ -75,4 +76,33 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
 ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
 THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+`rules.js` also ports, for `no-obj-calls`, the part of `ReferenceTracker` in
+@eslint-community/eslint-utils 4.10.1 that follows global references (`iterateGlobalReferences`,
+`_iterateVariableReferences`, `_iteratePropertyReferences`, `_iterateLhsReferences`,
+`isPassThrough`, `isModifiedGlobal`). The package is not imported. Its licence:
+
+```text
+MIT License
+
+Copyright (c) 2018 Toru Nagashima
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

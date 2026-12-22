@@ -986,3 +986,185 @@ export function noImportAssign (variables, module) {
   }
   return reported;
 }
+
+// no-obj-calls, with what it uses of eslint-utils' ReferenceTracker (MIT, Copyright Toru Nagashima;
+// NOTICE.md): the global references it follows, through aliases, destructuring and the global
+// objects (`globalThis.Math`).
+
+/** ESLint's nonCallableGlobals. */
+const NON_CALLABLE = ['Atomics', 'JSON', 'Math', 'Reflect', 'Intl', 'Temporal', 'globalThis'];
+/** ReferenceTracker's default globalObjectNames. */
+const GLOBAL_OBJECTS = ['global', 'globalThis', 'self', 'window'];
+
+
+/**
+ * ReferenceTracker's isPassThrough: the value goes on to the parent as it is (either side of a
+ * logical expression, a conditional's branches, a sequence's last expression).
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isPassThrough = (node) => {
+  const parent = esParent(node);
+  if (ts.isConditionalExpression(parent)) return skipParentheses(parent.whenTrue) === node || skipParentheses(parent.whenFalse) === node;
+  if (ts.isBinaryExpression(parent)) {
+    const { kind } = parent.operatorToken;
+    if (kind === ts.SyntaxKind.AmpersandAmpersandToken || kind === ts.SyntaxKind.BarBarToken || kind === ts.SyntaxKind.QuestionQuestionToken) return true;
+    if (kind === ts.SyntaxKind.CommaToken) return skipParentheses(parent.right) === node;
+  }
+  return false;
+};
+
+/**
+ * getStaticPropertyName, for a property of a destructuring pattern (a rest has none).
+ *
+ * @param {ts.Node} property
+ * @returns {string|undefined}
+ */
+const patternKey = (property) => {
+  /** @type {ts.PropertyName|undefined} */
+  let name;
+  if (ts.isBindingElement(property)) {
+    if (property.dotDotDotToken) return;
+    name = property.propertyName ?? /** @type {ts.PropertyName} */ (property.name);
+  } else if (ts.isPropertyAssignment(property) || ts.isShorthandPropertyAssignment(property)) {
+    name = property.name;
+  } else {
+    return;
+  }
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNoSubstitutionTemplateLiteral(name)) return name.text;
+  if (ts.isComputedPropertyName(name)) {
+    const key = skipParentheses(name.expression);
+    if (ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key)) return key.text;
+  }
+};
+
+/**
+ * no-obj-calls: a call or `new` of Math, JSON and the other global objects that are not functions,
+ * directly, through a global object, or through a variable or property it was stored in.
+ *
+ * @param {Variable[]} variables
+ * @param {Map<string, Variable>} globals the configured globals, as variables
+ * @returns {Array<{ at: ts.Node, message: string }>} a call may be reported once for each way a
+ *   global reaches it, as ESLint does
+ */
+export function noObjCalls (variables, globals) {
+  /** @type {Map<ts.Node, Variable>} */
+  const declared = new Map();
+  /** @type {Map<ts.Node, Variable>} */
+  const referenced = new Map();
+  for (const variable of [...variables, ...globals.values()]) {
+    for (const def of variable.defs) declared.set(def.name, variable);
+    for (const reference of variable.references) referenced.set(reference.identifier, variable);
+  }
+  /** @type {Array<{ at: ts.Node, message: string }>} */
+  const reported = [];
+  /** @type {Variable[]} */
+  const stack = [];
+
+  /**
+   * ESLint's getReportNodeName: an identifier's name, a member's static name (null when it has
+   * none), and for anything else no name at all ('undefined').
+   *
+   * @param {ts.Node} call
+   * @param {string[]} path
+   */
+  const report = (call, path) => {
+    const callee = skipParentheses(/** @type {ts.CallExpression|ts.NewExpression} */ (call).expression);
+    let name = 'undefined';
+    if (ts.isIdentifier(callee)) name = callee.text;
+    else if (ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee)) name = staticName(callee) ?? 'null';
+    const [ref] = path;
+    reported.push({ at: call, message: name === ref ? `'${name}' is not a function.` : `'${name}' is reference to '${ref}', which is not a function.` });
+  };
+
+  /**
+   * @param {ts.Node} root
+   * @param {string[]} path
+   * @param {boolean} traced whether path names a global object of NON_CALLABLE (else it is a global object)
+   */
+  const properties = (root, path, traced) => {
+    let node = root;
+    while (isPassThrough(node)) node = esParent(node);
+    const parent = esParent(node);
+    if ((ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && skipParentheses(parent.expression) === node) {
+      if (traced) return;
+      const key = staticName(parent);
+      if (key === undefined || !NON_CALLABLE.includes(key)) return;
+      properties(parent, [...path, key], true);
+      return;
+    }
+    if ((ts.isCallExpression(parent) && parent.expression.kind !== ts.SyntaxKind.ImportKeyword) || ts.isNewExpression(parent)) {
+      if (traced && skipParentheses(parent.expression) === node) report(parent, path);
+      return;
+    }
+    if (isAssignment(parent)) {
+      if (skipParentheses(parent.right) !== node) return;
+      lhs(parent.left, path, traced);
+      if (!isPatternDefault(parent)) properties(parent, path, traced);
+      return;
+    }
+    if ((ts.isBindingElement(parent) || ts.isParameter(parent) || ts.isVariableDeclaration(parent)) && parent.initializer && skipParentheses(parent.initializer) === node) {
+      lhs(parent.name, path, traced);
+      return;
+    }
+    if (ts.isShorthandPropertyAssignment(parent) && parent.objectAssignmentInitializer && skipParentheses(parent.objectAssignmentInitializer) === node) {
+      lhs(parent.name, path, traced);
+    }
+  };
+
+  /**
+   * @param {Variable} variable
+   * @param {string[]} path
+   * @param {boolean} traced
+   */
+  const references = (variable, path, traced) => {
+    if (stack.includes(variable)) return;
+    stack.push(variable);
+    for (const reference of variable.references) {
+      if (!reference.read) continue;
+      properties(reference.identifier, path, traced);
+    }
+    stack.pop();
+  };
+
+  /**
+   * @param {ts.Node} pattern
+   * @param {string[]} path
+   * @param {boolean} traced
+   */
+  const lhs = (pattern, path, traced) => {
+    const target = skipParentheses(pattern);
+    if (ts.isIdentifier(target)) {
+      const variable = declared.get(target) ?? referenced.get(target);
+      if (variable) references(variable, path, traced);
+      return;
+    }
+    if (isAssignment(target) && target.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      lhs(target.left, path, traced);
+      return;
+    }
+    if (traced || !(ts.isObjectBindingPattern(target) || ts.isObjectLiteralExpression(target))) return;
+    for (const property of ts.isObjectBindingPattern(target) ? target.elements : target.properties) {
+      const key = patternKey(property);
+      if (key === undefined || !NON_CALLABLE.includes(key)) continue;
+      if (ts.isBindingElement(property)) lhs(property.name, [...path, key], true);
+      else if (ts.isPropertyAssignment(property)) lhs(property.initializer, [...path, key], true);
+      else if (ts.isShorthandPropertyAssignment(property)) lhs(property.name, [...path, key], true);
+    }
+  };
+
+  const unmodified = (/** @type {string} */ name) => {
+    const variable = globals.get(name);
+    return variable && !variable.references.some(reference => reference.write) ? variable : undefined;
+  };
+  for (const name of NON_CALLABLE) {
+    const variable = unmodified(name);
+    if (variable) references(variable, [name], true);
+  }
+  for (const name of GLOBAL_OBJECTS) {
+    const variable = unmodified(name);
+    if (variable) references(variable, [], false);
+  }
+  return reported;
+}

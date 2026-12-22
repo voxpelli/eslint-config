@@ -28,7 +28,7 @@ import { hasMisreadMember, uncheckedMessage } from './misread.js';
 import { flowFindings } from './scope/flow.js';
 import { analyze, parse, Variable } from './scope/model.js';
 import {
-  assignedUnused, importMemberWrites, importWriteNode, noClassAssign, noConstAssign, noFuncAssign, noImportAssign, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
+  assignedUnused, importMemberWrites, importWriteNode, noClassAssign, noConstAssign, noFuncAssign, noImportAssign, noObjCalls, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
 } from './scope/rules.js';
 
 /**
@@ -82,6 +82,15 @@ export const RULES = {
 };
 
 /**
+ * Rules that report their own nodes and messages: one call may be reported more than once.
+ *
+ * @type {Record<string, (variables: Variable[], module: import('./scope/model.js').Scope) => Array<{ at: import('typescript').Node, message: string }>>}
+ */
+export const NODE_RULES = {
+  'no-obj-calls': (variables, module) => noObjCalls(variables, new Map(configuredGlobals(module).map(variable => [variable.name, variable]))),
+};
+
+/**
  * The rules of the reachability pass (scope/flow.js), which reports with its own messages. It runs
  * only when one of them is asked for.
  */
@@ -91,10 +100,10 @@ export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': tru
  * Rules built and measured but not owned: run only when --rules names them, so the distribution
  * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4).
  */
-export const CANDIDATES = new Set(['no-import-assign', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
+export const CANDIDATES = new Set(['no-import-assign', 'no-obj-calls', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
 
 /** Every rule the owner has, owned or not. */
-export const ALL = [...Object.keys(RULES), ...Object.keys(FLOW_RULES)];
+export const ALL = [...Object.keys(RULES), ...Object.keys(NODE_RULES), ...Object.keys(FLOW_RULES)];
 
 /** The rules run when --rules is not given: the owned ones. */
 export const OWNED = ALL.filter(rule => !CANDIDATES.has(rule));
@@ -112,9 +121,9 @@ export function checkScope (files, options = {}) {
   const { readFile = file => readFileSync(file, 'utf8'), rules = OWNED } = options;
   /** @type {string[]} */
   const unchecked = options.unchecked ?? [];
-  const unknown = rules.filter(rule => !(rule in RULES) && !(rule in FLOW_RULES));
-  if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${[...Object.keys(RULES), ...Object.keys(FLOW_RULES)].join(', ')}`);
-  const scopeRules = rules.filter(rule => rule in RULES);
+  const unknown = rules.filter(rule => !ALL.includes(rule));
+  if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${ALL.join(', ')}`);
+  const scopeRules = rules.filter(rule => rule in RULES || rule in NODE_RULES);
   const flowRules = rules.filter(rule => rule in FLOW_RULES);
   /** @type {Finding[]} */
   const findings = [];
@@ -137,6 +146,15 @@ export function checkScope (files, options = {}) {
           const { character, line } = source.getLineAndCharacterOfPosition((at ? at(identifier) : identifier).getStart(source));
           found.push({
             column: character + 1, file, line: line + 1, message: message(identifier.text, identifier), rule,
+          });
+        }
+      }
+      for (const [rule, run] of Object.entries(NODE_RULES)) {
+        if (!scopeRules.includes(rule)) continue;
+        for (const { at, message } of run(variables, /** @type {import('./scope/model.js').Scope} */ (module))) {
+          const { character, line } = source.getLineAndCharacterOfPosition(at.getStart(source));
+          found.push({
+            column: character + 1, file, line: line + 1, message, rule,
           });
         }
       }

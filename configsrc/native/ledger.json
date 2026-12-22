@@ -1312,6 +1312,11 @@
     {
       "candidates": [
         {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
           "detail": "TS2349/TS2351",
           "engine": "tsc",
           "status": "partial"

@@ -162,7 +162,7 @@ covers the groups across variables, a write in a called function declaration and
 
 Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
 included, at line, column and message against ESLint over the fixtures, the owner's own, the real
-corpus and the evidence's snippets: 69,118 files, 144,894 findings, 0 differences (78 files neither
+corpus and the evidence's snippets: 72,254 files, 159,600 findings, 0 differences (78 files neither
 parses, 10 the owner leaves unchecked: UPSTREAM.md U22), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
 distribution-check row: a component's tag and an attribute's value are reads.
 
@@ -182,6 +182,21 @@ reported. The first run missed 4 comment variants: `for (ns. // c⏎f in x)`, wh
 misreads (UPSTREAM.md U22). That misread also made owned rules report valid code, so both owners
 now leave such a file unchecked (`neostandard/misread.js`), and the evidence counts it apart
 (`excludedUnchecked`).
+
+## no-obj-calls
+
+Ported onto the model (2026-12-22), a candidate, with the part of eslint-utils' `ReferenceTracker`
+the rule uses: from the configured globals (`Math`, `JSON`, `Reflect`, `Atomics`, `Intl`,
+`Temporal`, `globalThis`, unless written anywhere) and the global objects (`global`, `globalThis`,
+`window`; `self` is not configured under neostandard), through what passes a value on (logical
+expressions, a conditional's branches, a sequence's last expression), into variables by
+declaration, assignment, default or object destructuring, to a call or `new`. A call is reported
+once for each way a global reaches it (`a = flag ? Math : JSON; a()` twice), so the rule reports
+nodes and messages of its own rather than identifiers (`NODE_RULES` in `scope.js`). Exact on
+every corpus: fixtures 4, its own (`fixtures/scope/obj-calls.js`) 23, real 0, ESLint's tests 76,
+and their variants. Its own fixture first showed two differences, both fixed before measuring:
+`'null'` where ESLint names a callee that has no name `'undefined'`, and one finding per call where
+ESLint gives one per path.
 
 ## What it means
 

@@ -33,9 +33,9 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
      it in ESLint). It is not a general engine: its rules are ported from ESLint's source, so the
      question is whether it stays as an owner or is the spike that shows what a general engine
      must provide.
-   - **Built since, off by default (2026-12-22):** six candidates, exact on every corpus through
+   - **Built since, off by default (2026-12-22):** seven candidates, exact on every corpus through
      the shipped path (`evidence/scope.json`), and at line, column and message against ESLint
-     over 69,118 files and 144,894 findings of all twelve rules (`experiments/scope/columns.mjs`):
+     over 72,254 files and 159,600 findings of all thirteen rules (`experiments/scope/columns.mjs`):
      - `no-unused-vars`, ported onto the same model: real code 121 of 121, and ESLint's tests
        with their parenthesis and comment variants. The tsc route for it is only close (36
        misses on ESLint's tests: self-updates and self-calls, which need reads and writes per
@@ -54,6 +54,11 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
      - `no-import-assign`, ported onto the model, with where ESLint reports (the write, not the
        identifier) and its destructuring targets, which TypeScript's literals do not mark: real
        0, its own fixture 26, ESLint's tests 59 and their variants. Measuring it found U22 below.
+     - `no-obj-calls`, with the part of eslint-utils' `ReferenceTracker` it uses: calls and `new`
+       of `Math`, `JSON` and the other global objects, through `globalThis`, `window` and `global`,
+       aliases, destructuring and defaults; a call is reported once for each way a global reaches
+       it, as ESLint does. Real 0, its own fixture 23, ESLint's tests 76 and their variants.
+       TypeScript's route for it stays partial (see the filtered tsc experiment).
      They run only when `--rules` names them, the evidence writes them apart and the ledger lists
      them but leaves them with ESLint. Neither layer would take them on a yes: voxpelli-nostyle
      does not run the base's owners and sets `no-unused-vars` differently (`args: 'all'`,
@@ -123,19 +128,20 @@ ESLint today):
 | Answer | Rules that leave ESLint | Change |
 | --- | --- | --- |
 | 4 yes: the scope owner stays | 129 | none |
-| 4 yes, with its candidates | 135 | + `no-unused-vars`, `no-unreachable`, `no-fallthrough`, `array-callback-return`, `no-unmodified-loop-condition`, `no-import-assign` (built, exact, off by default) |
+| 4 yes, with its candidates | 136 | + `no-unused-vars`, `no-unreachable`, `no-fallthrough`, `array-callback-return`, `no-unmodified-loop-condition`, `no-import-assign`, `no-obj-calls` (built, exact, off by default) |
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
 | 5 yes, with its candidate | 130 | + `no-dupe-args` (built, exact, off by default) |
 | 4 no, 5 yes, close counts | 125, or 126 | as 4 no, + `no-dupe-args`, + `no-unused-vars` through tsc instead: close, not built (36 of ESLint's 252 test findings missed; a finding under `@ts-nocheck` not reported, by decision 7; [filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The answers are independent: yes to both, with every candidate, gives 136; a yes to decision 8
+The answers are independent: yes to both, with every candidate, gives 137; a yes to decision 8
 adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): remove it
 from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
 `DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
 `npm run generate`, and turn the distribution check's "off by default" row around. Tried with
 all seven candidates on and reverted (2026-12-22): 136 left ESLint (tsc 3, scope 12, ESLint 18),
 both layers kept all seven in ESLint, and every check passed but the five "off by default" rows.
+`no-obj-calls`, built after, is turned on the same way.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.
@@ -408,7 +414,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 47 of 47 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 48 of 48 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real
