@@ -1,0 +1,13 @@
+# no-octal-escape (neostandard sets no options). Cases from fixtures/batch-a.cjs lines 3-5 and 7; the
+# octal-looking escapes are syntax-free in sloppy code, so the runner retries these as scripts.
+id: no-octal-escape
+valid:
+  - 'var s = ''\0'''
+  - 'var s = ''\x41'''
+  - 'var s = ''\\251'''
+  - 'var s = ''\8'''
+invalid:
+  - 'var s = ''\251'''
+  - 'var s = ''a\01b'''
+  - 'var s = "\7"'
+  - 'var s = ''\08'''

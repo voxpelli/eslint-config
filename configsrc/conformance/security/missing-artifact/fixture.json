@@ -1,0 +1,17 @@
+{
+  "fixtureVersion": 1,
+  "description": "A missing source artifact fails closed even if a later operation would replace it",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "MISSING_REFERENCE",
+      "path": "project/a/missing.json"
+    }
+  }
+}

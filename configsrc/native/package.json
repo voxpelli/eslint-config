@@ -1,0 +1,28 @@
+{
+  "name": "@configsrc/native-experiment",
+  "private": true,
+  "description": "Experimental post-ESLint distributions (neostandard-native, voxpelli-nostyle over it and voxpelli over that) and the differential harness that grades them. ESLint, neostandard and TypeScript (which runs neostandard-native's no-undef checker) come from the parent repository. Not published.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check": "npm run check:generated && npm run check:distribution && npm run check:rule-tests",
+    "check:distribution": "node tools/distribution-check.js",
+    "check:generated": "node tools/shadow-guard.js --check && node tools/ledger.js --check && node tools/layer.js --layer voxpelli-nostyle --check && node tools/layer.js --layer voxpelli --check",
+    "differential": "node tools/differential.js --out evidence/differential.json",
+    "upstream-tests": "node tools/upstream-tests.js",
+    "generate": "node tools/shadow-guard.js && node tools/ledger.js && node tools/layer.js --layer voxpelli-nostyle && node tools/layer.js --layer voxpelli",
+    "stress": "node tools/stress.js",
+    "check:rule-tests": "node tools/rule-tests.js && node tools/rule-tests.js --parens && node tools/rule-tests.js --comments && cd neostandard && ast-grep test -t rule-tests --skip-snapshot-tests && cd ../voxpelli-nostyle && ast-grep test -t rule-tests --skip-snapshot-tests"
+  },
+  "devDependencies": {
+    "@ast-grep/cli": "0.51.4",
+    "@dprint/json": "0.28.3",
+    "@dprint/typescript": "0.104.2",
+    "@voxpelli/ast-grep-rules": "0.1.0",
+    "@voxpelli/eslint-config": "file:../..",
+    "dprint": "0.67.1",
+    "yaml": "2.9.0"
+  }
+}

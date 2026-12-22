@@ -1,0 +1,61 @@
+{
+  "fixtureVersion": 1,
+  "description": "An empty candidate list means the requested filename alone, as an omitted one does",
+  "cases": [
+    {
+      "name": "empty",
+      "request": {
+        "kind": "lookup",
+        "directory": "project",
+        "boundary": "project",
+        "filename": "eslint.config.js",
+        "readRoots": [
+          "project"
+        ],
+        "candidates": []
+      },
+      "expected": {
+        "status": "native",
+        "path": "project/eslint.config.js",
+        "directory": "project",
+        "trace": [
+          {
+            "directory": "project",
+            "physical": [
+              "eslint.config.js"
+            ],
+            "configSrc": "absent",
+            "root": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "omitted",
+      "request": {
+        "kind": "lookup",
+        "directory": "project",
+        "boundary": "project",
+        "filename": "eslint.config.js",
+        "readRoots": [
+          "project"
+        ]
+      },
+      "expected": {
+        "status": "native",
+        "path": "project/eslint.config.js",
+        "directory": "project",
+        "trace": [
+          {
+            "directory": "project",
+            "physical": [
+              "eslint.config.js"
+            ],
+            "configSrc": "absent",
+            "root": false
+          }
+        ]
+      }
+    }
+  ]
+}

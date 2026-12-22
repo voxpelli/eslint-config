@@ -1,0 +1,122 @@
+id: no-irregular-whitespace
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Irregular whitespace not allowed.
+note: >-
+  skipStrings: true, every other skip option false, as neostandard sets them. Reports the
+  innermost node whose text holds an irregular whitespace character (form feed, vertical tab,
+  U+0085, U+00A0, U+1680, U+180E, U+2000..U+200B, U+202F, U+205F, U+3000, U+FEFF), except text
+  inside a string literal (string fragments and escapes, JSX attribute strings included).
+  Leaf tokens that can hold such characters, namely comments, template fragments, regular
+  expression patterns and JSX text, are reported; so is a character in the gap between two
+  tokens, at the innermost node that spans the gap. The report is on the node's first line.
+  GAPS (the line cannot be seen by ast-grep): a character on a later line of a multi-line comment,
+  template or node; a character in a gap that only a block, function body or the program spans
+  (leading indentation, trailing whitespace, a whitespace-only line); several runs on one line
+  (ESLint reports each run); U+2028 and U+2029, which ESLint treats as irregular line
+  terminators, are not checked. A leading byte order mark is not part of the tree and is
+  never reported, like ESLint (which strips it).
+url: https://eslint.org/docs/latest/rules/no-irregular-whitespace
+metadata: { eslint: no-irregular-whitespace }
+rule:
+  any:
+      - { kind: program }
+      - { kind: statement_block }
+      - { kind: expression_statement }
+      - { kind: lexical_declaration }
+      - { kind: variable_declaration }
+      - { kind: variable_declarator }
+      - { kind: return_statement }
+      - { kind: if_statement }
+      - { kind: else_clause }
+      - { kind: for_statement }
+      - { kind: for_in_statement }
+      - { kind: while_statement }
+      - { kind: do_statement }
+      - { kind: switch_statement }
+      - { kind: switch_body }
+      - { kind: switch_case }
+      - { kind: switch_default }
+      - { kind: try_statement }
+      - { kind: catch_clause }
+      - { kind: finally_clause }
+      - { kind: throw_statement }
+      - { kind: break_statement }
+      - { kind: continue_statement }
+      - { kind: labeled_statement }
+      - { kind: empty_statement }
+      - { kind: with_statement }
+      - { kind: debugger_statement }
+      - { kind: import_statement }
+      - { kind: import_clause }
+      - { kind: named_imports }
+      - { kind: import_specifier }
+      - { kind: namespace_import }
+      - { kind: export_statement }
+      - { kind: export_clause }
+      - { kind: export_specifier }
+      - { kind: function_declaration }
+      - { kind: function_expression }
+      - { kind: generator_function }
+      - { kind: generator_function_declaration }
+      - { kind: arrow_function }
+      - { kind: method_definition }
+      - { kind: class_declaration }
+      - { kind: class }
+      - { kind: class_body }
+      - { kind: class_heritage }
+      - { kind: field_definition }
+      - { kind: formal_parameters }
+      - { kind: call_expression }
+      - { kind: new_expression }
+      - { kind: member_expression }
+      - { kind: subscript_expression }
+      - { kind: optional_chain }
+      - { kind: arguments }
+      - { kind: binary_expression }
+      - { kind: unary_expression }
+      - { kind: update_expression }
+      - { kind: assignment_expression }
+      - { kind: augmented_assignment_expression }
+      - { kind: ternary_expression }
+      - { kind: sequence_expression }
+      - { kind: parenthesized_expression }
+      - { kind: await_expression }
+      - { kind: yield_expression }
+      - { kind: spread_element }
+      - { kind: rest_pattern }
+      - { kind: object }
+      - { kind: array }
+      - { kind: pair }
+      - { kind: computed_property_name }
+      - { kind: object_pattern }
+      - { kind: array_pattern }
+      - { kind: pair_pattern }
+      - { kind: assignment_pattern }
+      - { kind: object_assignment_pattern }
+      - { kind: template_string }
+      - { kind: template_substitution }
+      - { kind: string_fragment }
+      - { kind: regex }
+      - { kind: regex_pattern }
+      - { kind: comment }
+      - { kind: hash_bang_line }
+      - { kind: meta_property }
+      - { kind: jsx_element }
+      - { kind: jsx_self_closing_element }
+      - { kind: jsx_opening_element }
+      - { kind: jsx_closing_element }
+      - { kind: jsx_attribute }
+      - { kind: jsx_expression }
+      - { kind: jsx_text }
+      - { kind: ERROR }
+  regex: '[\x{0B}\x{0C}\x{85}\x{FEFF}\x{A0}\x{1680}\x{180E}\x{2000}-\x{200B}\x{202F}\x{205F}\x{3000}]'
+  not:
+    any:
+      # Only the innermost node.
+      - has:
+          regex: '[\x{0B}\x{0C}\x{85}\x{FEFF}\x{A0}\x{1680}\x{180E}\x{2000}-\x{200B}\x{202F}\x{205F}\x{3000}]'
+          stopBy: neighbor
+      - inside: { kind: string }
+      - kind: string

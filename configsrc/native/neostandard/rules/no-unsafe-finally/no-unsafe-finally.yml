@@ -1,0 +1,60 @@
+id: no-unsafe-finally
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unsafe usage of control flow statement inside a finally block.
+note: >-
+  Reports return, throw, break and continue that sit in a finally block with no function,
+  class or (for unlabeled break/continue) loop or switch boundary between them and the
+  finally. A labeled break/continue whose label is declared inside the finally is allowed,
+  as in ESLint. Reported at the statement. Gap: ESLint's labelInside check is approximated
+  by the presence of a labeled statement with the same label between the jump and the
+  finally block.
+url: https://eslint.org/docs/latest/rules/no-unsafe-finally
+metadata: { eslint: no-unsafe-finally }
+utils:
+  fn-boundary:
+    any:
+      - kind: function_declaration
+      - kind: function_expression
+      - kind: arrow_function
+      - kind: generator_function
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: class_declaration
+      - kind: class
+      - kind: program
+  loop-boundary:
+    any:
+      - kind: for_statement
+      - kind: for_in_statement
+      - kind: while_statement
+      - kind: do_statement
+  switch-boundary:
+    kind: switch_statement
+rule:
+  any:
+    - all:
+        - any: [{ kind: return_statement }, { kind: throw_statement }]
+        - inside: { kind: finally_clause, stopBy: { matches: fn-boundary } }
+    - all:
+        - kind: break_statement
+        - not: { has: { kind: statement_identifier, regex: '[\s\S]' } }
+        - inside:
+            kind: finally_clause
+            stopBy: { any: [{ matches: fn-boundary }, { matches: loop-boundary }, { matches: switch-boundary }] }
+    - all:
+        - kind: continue_statement
+        - not: { has: { kind: statement_identifier, regex: '[\s\S]' } }
+        - inside:
+            kind: finally_clause
+            stopBy: { any: [{ matches: fn-boundary }, { matches: loop-boundary }] }
+    - all:
+        - any: [{ kind: break_statement }, { kind: continue_statement }]
+        - has: { kind: statement_identifier, pattern: $LABEL }
+        - inside: { kind: finally_clause, stopBy: { matches: fn-boundary } }
+        - not:
+            inside:
+              kind: labeled_statement
+              has: { field: label, pattern: $LABEL }
+              stopBy: { kind: finally_clause }

@@ -1,0 +1,21 @@
+# no-multi-str (neostandard sets no options). Strings continued with a backslash-newline are reported;
+# template literals and JSX attribute strings are not.
+id: no-multi-str
+valid:
+  - "const s = 'one line'"
+  - "const s = `multi\nline template`"
+  - "const s = 'a\\n' + 'b'"
+  - |
+    const s = 'a' +
+      'b'
+invalid:
+  - |
+    const s = 'multi \
+    line'
+  - |
+    const s = "a\
+    b"
+  - |
+    const s = 'a\
+    b\
+    c'

@@ -1,0 +1,50 @@
+# no-object-constructor (neostandard sets no options). Cases from fixtures/module.js lines 30-33.
+id: no-object-constructor
+valid:
+  - "c = {}"
+  - "c = new Foo()"
+  - "c = Objects()"
+  - "c = new Object(1)"
+  - "c = Object(1)"
+  - |
+    const Object = Map
+    export const c = new Object()
+  - |
+    export function f (Object) {
+      return Object()
+    }
+  - |
+    export function f () {
+      {
+        const Object = class {}
+        return new Object()
+      }
+    }
+  - |
+    export function f () {
+      function Object () {}
+      return () => new Object()
+    }
+  - |
+    import { Object } from './object.js'
+    export const c = Object()
+  - "export const c = globalThis.Object()"
+invalid:
+  - "c = new Object()"
+  - "c = new Object"
+  - "c = Object()"
+  - |
+    export function f (Object) {}
+    export const c = new Object()
+  - |
+    {
+      const Object = Map
+    }
+    export const c = Object()
+  - |
+    export function f () {
+      const Object = Map
+    }
+    export const c = new Object
+  - "export const c = Object?.()"
+  - "export const c = new Object(/* none */)"

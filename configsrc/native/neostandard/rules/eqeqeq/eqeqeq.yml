@@ -1,0 +1,22 @@
+id: eqeqeq
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected '===' and instead saw '=='.
+note: >-
+  neostandard configures eqeqeq "always" with { null: "ignore" }.
+url: https://eslint.org/docs/latest/rules/eqeqeq
+metadata: { eslint: eqeqeq }
+utils:
+  # `null` in parentheses to any depth (`(null)`), as ESTree drops them.
+  null-value:
+    any:
+      - kind: 'null'
+      - kind: parenthesized_expression
+        has: { matches: null-value }
+rule:
+  kind: binary_expression
+  all:
+    - has: { field: operator, regex: '^(==|!=)$' }
+    - not: { has: { field: left, matches: null-value } }
+    - not: { has: { field: right, matches: null-value } }

@@ -1,0 +1,15 @@
+# n/no-exports-assign (plugin n), as neostandard sets it: no options. Assigning to the bare
+# `exports` is reported; assigning through module.exports is not (fixtures: script.cjs).
+id: n/no-exports-assign
+valid:
+  - "export function f (exports) { exports = {} }"
+  - "let exports; exports = {}"
+  - "module.exports = {}"
+  - "exports.a = 1"
+  - "module.exports = exports = {}"
+  - "x = module.exports"
+invalid:
+  - "export function f (module) { module.exports = exports = {} }"
+  - "exports = {}"
+  - "exports = 1"
+  - "exports = module.foo = 1"

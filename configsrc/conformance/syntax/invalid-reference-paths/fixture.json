@@ -1,0 +1,282 @@
+{
+  "fixtureVersion": 1,
+  "description": "Reference paths are portable, relative and checked before any filesystem access",
+  "cases": [
+    {
+      "name": "empty",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "absolute",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"/etc/passwd\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "drive prefix",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"C:/x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "drive relative",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"c:x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "UNC",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"//server/share/x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "UNC backslash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"\\\\\\\\server\\\\share\\\\x\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "URI",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"https://example.com/x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "file URI",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"file:./x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "package specifier scheme",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"npm:@scope/pkg/x.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "backslash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a\\\\b.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "bare specifier",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"index.js\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "bare package path",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"@scope/pkg/index.js\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "empty segment",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a//b.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "inner dot segment",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a/./b.json\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "trailing slash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "directory with trailing slash",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a/\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "single dot",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \".\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "double dot",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"..\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "ends in dotdot",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a/..\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "NUL",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a\\u0000b\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "newline",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a.json\" = \"./a\\nb\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "absolute extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = \"/abs/.config-src\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "URI extends table",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nsource = \"https://x/.config-src\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    }
+  ]
+}

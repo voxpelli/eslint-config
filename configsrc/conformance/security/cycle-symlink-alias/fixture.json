@@ -1,0 +1,26 @@
+{
+  "fixtureVersion": 1,
+  "description": "Cycles are detected by canonical identity, including through symlink aliases",
+  "requires": [
+    "symlinks"
+  ],
+  "symlinks": [
+    {
+      "path": "project/alias",
+      "target": "."
+    }
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "CYCLE",
+      "path": "project/alias/.config-src"
+    }
+  }
+}

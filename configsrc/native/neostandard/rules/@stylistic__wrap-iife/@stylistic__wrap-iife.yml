@@ -1,0 +1,53 @@
+id: '@stylistic__wrap-iife'
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Wrap an immediate function invocation in parentheses.
+note: >-
+  "any" with functionPrototypeMethods, checked on dprint output (metadata.corpus: formatted), which
+  never adds or removes these parentheses. Reports a call whose callee is a function expression
+  (also async and generator ones), or `function () {}.call(...)` / `.apply(...)` (dot, optional
+  chain or a string subscript), unless the call is directly inside parentheses: `(...)`, the
+  head of if/while/switch/do-while, or as the only argument of a call (ESLint's isParenthesised
+  only looks at the tokens before and after, so `f(function () {}())` counts as wrapped). The
+  function expression being the parenthesized callee, `(function () {})()`, is a different
+  tree shape and not matched. Parentheses around the callee member or its string index are looked through to any depth. Gap: a template literal subscript such as `` function () {}[`call`]() ``.
+url: https://eslint.org/docs/latest/rules/wrap-iife
+metadata: { eslint: '@stylistic/wrap-iife', corpus: formatted }
+utils:
+  func:
+    any: [{ kind: function_expression }, { kind: generator_function }]
+  call-name:
+    any:
+      - kind: string
+        regex: '^[''"](?:call|apply)[''"]$'
+      - kind: parenthesized_expression
+        has: { matches: call-name }
+  # `function () {}.call` and the like, itself in parentheses to any depth (`(function () {}.call)(this)`).
+  proto-method:
+    any:
+      - all:
+          - kind: member_expression
+          - has: { field: object, matches: func }
+          - has: { field: property, regex: '^(?:call|apply)$' }
+      - all:
+          - kind: subscript_expression
+          - has: { field: object, matches: func }
+          - has: { field: index, matches: call-name }
+      - kind: parenthesized_expression
+        has: { matches: proto-method }
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        any:
+          - matches: func
+          - matches: proto-method
+    - not:
+        inside: { kind: parenthesized_expression }
+    - not:
+        all:
+          - inside: { kind: arguments }
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+          - nthChild: { position: 1, reverse: true, ofRule: { not: { kind: comment } } }

@@ -1,0 +1,20 @@
+# no-cond-assign, as neostandard sets it: "except-parens" (the default). An assignment that is a
+# test (if, while, do-while, for, ternary) must be wrapped in a second pair of parentheses; in a
+# for test one pair is enough, as ESLint implements it (see the port's note).
+id: no-cond-assign
+valid:
+  - "c = a"
+  - "if ((c = a)) b = 1"
+  - "while ((c = a)) break"
+  - "do { break } while ((c = a))"
+  - "if (c === a) b()"
+  - "x = a ? c = 1 : 2"
+  - "if ((c = a) === 1) b()"
+  - "if (x && (c = a)) b()"
+invalid:
+  - "if (c = a) b = 1"
+  - "while (c = a) break"
+  - "do { break } while (c = a)"
+  - "if (c += 1) a()"
+  - "for (; c = a; ) {}"
+  - "x = (c = a) ? 1 : 2"

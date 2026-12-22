@@ -1,0 +1,68 @@
+name: ConfigSrc prototype
+
+# Experimental prototype in configsrc/. This workflow only tests; it never publishes.
+on:
+  push:
+    branches: [main]
+    paths: ['configsrc/**', '.github/workflows/configsrc.yml', 'index.js', 'package.json']
+  pull_request:
+    paths: ['configsrc/**', '.github/workflows/configsrc.yml', 'index.js', 'package.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: JS core, ponyfill, ESLint parity and LSP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      # The parity tests consume this repository's real, unmodified index.js and its ESLint.
+      - run: npm ci
+      - run: npm ci
+        working-directory: configsrc
+      - run: npm run check
+        working-directory: configsrc
+      - run: npm run test:unit
+        working-directory: configsrc
+      - run: npm run test:integration
+        working-directory: configsrc
+      - run: npm run test:lsp
+        working-directory: configsrc
+      - run: npm run demo
+        working-directory: configsrc
+
+  go:
+    name: Go SDK conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: configsrc/sdk/go/go.mod
+          cache-dependency-path: configsrc/sdk/go/go.sum
+      - run: go vet ./... && go test ./...
+        working-directory: configsrc/sdk/go
+
+  rust:
+    name: Rust SDK conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked
+        working-directory: configsrc/sdk/rust

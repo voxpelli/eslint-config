@@ -1,0 +1,2 @@
+version = 1
+extends = ["./b/.config-src", "./c/.config-src"]

@@ -1,0 +1,17 @@
+# no-unreachable-loop, as neostandard sets it: ignore [] (every loop type is checked). Fixtures:
+# batch-e2.js (the loops marked "report" near line 261).
+id: no-unreachable-loop
+valid:
+  - "for (let i = 0; i < 10; i++) { foo(i) }"
+  - "for (const x of xs) { if (x) { continue } return x }"
+  - "while (x) { if (y) { return 1 } foo() }"
+  - "do { foo() } while (x)"
+  - "for (;;) { foo() }"
+  - "function f () { return 1; for (const x of xs) { return x } }"
+invalid:
+  - "for (let i = 0; i < 10; i++) { return i }"
+  - "for (const x of xs) { break }"
+  - "while (x) { return 1 }"
+  - "do { throw e } while (x)"
+  - "for (const x of xs) { if (x) { return 1 } else { throw x } }"
+  - "for (const x of xs) { for (const y of ys) { continue } return x }"

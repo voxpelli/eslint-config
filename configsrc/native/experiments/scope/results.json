@@ -1,0 +1,196 @@
+{
+  "corpora": [
+    {
+      "corpus": {
+        "commonjs": 5,
+        "excludedUnparsable": 0,
+        "files": 38,
+        "name": "fixtures"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 12,
+          "eslint": 12,
+          "extra": [],
+          "missed": [],
+          "spike": 12
+        },
+        "no-use-before-define": {
+          "agree": 1,
+          "eslint": 1,
+          "extra": [],
+          "missed": [],
+          "spike": 1
+        },
+        "prefer-const": {
+          "agree": 43,
+          "eslint": 43,
+          "extra": [],
+          "missed": [],
+          "spike": 43
+        }
+      },
+      "spikeMs": 186
+    },
+    {
+      "corpus": {
+        "commonjs": 1,
+        "excludedUnparsable": 0,
+        "files": 3,
+        "name": "spike-fixtures"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 5,
+          "eslint": 5,
+          "extra": [],
+          "missed": [],
+          "spike": 5
+        },
+        "no-use-before-define": {
+          "agree": 10,
+          "eslint": 10,
+          "extra": [],
+          "missed": [],
+          "spike": 10
+        },
+        "prefer-const": {
+          "agree": 10,
+          "eslint": 10,
+          "extra": [],
+          "missed": [],
+          "spike": 10
+        }
+      },
+      "spikeMs": 4
+    },
+    {
+      "corpus": {
+        "commonjs": 2,
+        "excludedUnparsable": 85,
+        "files": 5110,
+        "name": "real"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 133,
+          "eslint": 133,
+          "extra": [],
+          "missed": [],
+          "spike": 133
+        },
+        "no-use-before-define": {
+          "agree": 40,
+          "eslint": 40,
+          "extra": [],
+          "missed": [],
+          "spike": 40
+        },
+        "prefer-const": {
+          "agree": 2437,
+          "eslint": 2437,
+          "extra": [],
+          "missed": [],
+          "spike": 2437
+        }
+      },
+      "spikeMs": 6605
+    },
+    {
+      "corpus": {
+        "commonjs": 7,
+        "excludedUnparsable": 68,
+        "files": 459,
+        "name": "eslint-tests"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 21,
+          "eslint": 21,
+          "extra": [],
+          "missed": [],
+          "spike": 21
+        },
+        "no-use-before-define": {
+          "agree": 129,
+          "eslint": 129,
+          "extra": [],
+          "missed": [],
+          "spike": 129
+        },
+        "prefer-const": {
+          "agree": 102,
+          "eslint": 102,
+          "extra": [],
+          "missed": [],
+          "spike": 102
+        }
+      },
+      "spikeMs": 140
+    },
+    {
+      "corpus": {
+        "commonjs": 58,
+        "excludedUnparsable": 8,
+        "files": 3122,
+        "name": "parens-sweep"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 164,
+          "eslint": 164,
+          "extra": [],
+          "missed": [],
+          "spike": 164
+        },
+        "no-use-before-define": {
+          "agree": 1762,
+          "eslint": 1762,
+          "extra": [],
+          "missed": [],
+          "spike": 1762
+        },
+        "prefer-const": {
+          "agree": 2686,
+          "eslint": 2686,
+          "extra": [],
+          "missed": [],
+          "spike": 2686
+        }
+      },
+      "spikeMs": 971
+    },
+    {
+      "corpus": {
+        "commonjs": 409,
+        "excludedUnparsable": 23,
+        "files": 14033,
+        "name": "comments-sweep"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 1666,
+          "eslint": 1666,
+          "extra": [],
+          "missed": [],
+          "spike": 1666
+        },
+        "no-use-before-define": {
+          "agree": 8785,
+          "eslint": 8785,
+          "extra": [],
+          "missed": [],
+          "spike": 8785
+        },
+        "prefer-const": {
+          "agree": 10339,
+          "eslint": 10339,
+          "extra": [],
+          "missed": [],
+          "spike": 10339
+        }
+      },
+      "spikeMs": 3949
+    }
+  ]
+}

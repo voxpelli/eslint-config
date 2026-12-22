@@ -1,0 +1,45 @@
+id: object-shorthand
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: warning
+message: Expected property shorthand.
+note: >-
+  neostandard configures object-shorthand ["warn", "properties"]. A string key naming the
+  same identifier ('a': a) and undefined: undefined are reported too, as ESLint does.
+  `__proto__: __proto__` is skipped, as the shorthand would mean something else. A pair holding a JSDoc `@type` cast comment is skipped, as in ESLint. Parentheses around the value are looked through to any depth (`a: (a)`), as ESTree drops them.
+url: https://eslint.org/docs/latest/rules/object-shorthand
+metadata: { eslint: object-shorthand }
+utils:
+  # the value identifier, in parentheses to any depth
+  same-id:
+    any:
+      - { kind: identifier, pattern: $K }
+      - kind: parenthesized_expression
+        has: { matches: same-id }
+  undef:
+    any:
+      - kind: undefined
+      - kind: parenthesized_expression
+        has: { matches: undef }
+rule:
+  kind: pair
+  # ESLint skips a pair with a JSDoc `@type` cast comment inside: `tag: /** @type {T} */ (tag)`
+  # and `__proto__: __proto__`, which sets the prototype where the shorthand would not.
+  not:
+    any:
+      - has:
+          stopBy: end
+          kind: comment
+          regex: '^/\*\s*\*[\s\S]*@type'
+      - has: { field: key, regex: "^(__proto__|'__proto__'|\"__proto__\")$" }
+  any:
+    - all:
+        - has:
+            field: key
+            any:
+              - { kind: property_identifier, pattern: $K }
+              - { kind: string, has: { kind: string_fragment, pattern: $K } }
+        - has: { field: value, matches: same-id }
+    - all:
+        - has: { field: key, regex: "^(undefined|'undefined'|\"undefined\")$" }
+        - has: { field: value, matches: undef }

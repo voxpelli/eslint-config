@@ -1,0 +1,10 @@
+# no-lone-blocks in modules (.js, .mjs): a function declaration is block-scoped there.
+id: no-lone-blocks
+valid:
+  - "{ let x = 1; use(x) }"
+  - "{ function f () {} f() }"
+  - "if (a) { b() }"
+invalid:
+  - "{ b() }"
+  - "function g () { { b() } }"
+  - "{ var x = 1; use(x) }"

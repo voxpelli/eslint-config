@@ -1,0 +1,29 @@
+# n/handle-callback-err with "^(err|error)$": a function whose first parameter err/error is never used.
+id: n/handle-callback-err
+valid:
+  - "function f (err) { if (err) throw err }"
+  - "function f (error, data) { console.log(error) }"
+  - "const f = (err) => err"
+  - "function f (data) { return data }"
+  - "function f (e) { return 1 }"
+  - "function f () { return 1 }"
+  - "function f (data, err) { return data }"
+  - "obj.m = function (err) { return handle({ err }) }"
+invalid:
+  - "export function test (err) { try {} catch (err) {} }"
+  - "function f (err) { return 1 }"
+  - "function f (error, data) { return data }"
+  - "const f = function (err) {}"
+  - "const f = (err) => 1"
+  - "const o = { m (error) { return 1 } }"
+  - |
+    export function outerUnused (err) {
+      function inner (err) {
+        return err
+      }
+      return inner
+    }
+  - |
+    export function outerArrow (err) {
+      return (err) => err
+    }

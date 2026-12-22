@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"eslint.config.js" = "./index.js"

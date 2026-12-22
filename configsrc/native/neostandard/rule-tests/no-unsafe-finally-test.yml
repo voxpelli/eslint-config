@@ -1,0 +1,19 @@
+# no-unsafe-finally, as neostandard sets it (no options). Fixture: batch-b.js line 41.
+id: no-unsafe-finally
+valid:
+  - "function f () { try { g() } finally { h() } }"
+  - "function f () { try { return 1 } finally { cleanup() } }"
+  - "function f () { try { g() } catch (e) { throw e } }"
+  - "function f () { try { g() } finally { function h () { return 1 } h() } }"
+  - "function f () { try { g() } finally { for (const x of xs) { break } } }"
+  - "function f () { try { g() } finally { switch (x) { case 1: break } } }"
+  # A labeled break whose label is declared inside the finally is allowed.
+  - "function f () { try { g() } finally { lbl: { break lbl } } }"
+invalid:
+  - "function f () { try { g() } finally { throw e } }"
+  - "function f () { try { g() } finally { return 1 } }"
+  - "function f () { try { g() } finally { if (x) { return 1 } } }"
+  - "for (const x of xs) { try { g() } finally { break } }"
+  - "for (const x of xs) { try { g() } finally { continue } }"
+  # The label is declared outside the finally.
+  - "outer: for (;;) { try { g() } finally { break outer } }"

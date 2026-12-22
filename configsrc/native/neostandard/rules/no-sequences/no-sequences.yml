@@ -1,0 +1,42 @@
+id: no-sequences
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected use of comma operator.
+note: >-
+  allowInParentheses, as ESLint implements it: one pair of parentheses allows a sequence,
+  but where the grammar already requires parentheses (if/while/do-while/switch/with heads and arrow bodies)
+  a second pair is needed; for-loop init and update are always allowed. Reported at the
+  first comma, like ESLint.
+url: https://eslint.org/docs/latest/rules/no-sequences
+metadata: { eslint: no-sequences, reportAt: FIRST.end }
+utils:
+  # Parentheses the grammar already requires (ESLint's requiresExtraParens).
+  grammar-parens:
+    any:
+      - inside:
+          field: condition
+          any: [{ kind: if_statement }, { kind: while_statement }, { kind: do_statement }]
+      - inside: { field: object, kind: with_statement }
+      - inside: { field: value, kind: switch_statement }
+      - inside: { field: body, kind: arrow_function }
+  bad-sequence:
+    kind: sequence_expression
+    not:
+      any:
+        - inside: { kind: for_statement, field: increment }
+        - inside: { kind: for_statement, field: initializer }
+        # Parenthesized once, where parentheses are not part of the grammar.
+        - inside:
+            kind: parenthesized_expression
+            not: { matches: grammar-parens }
+        # Parenthesized twice inside grammar parentheses.
+        - inside:
+            kind: parenthesized_expression
+            inside: { kind: parenthesized_expression }
+# ESLint reports at the first comma, a token ast-grep cannot match. The rule matches the
+# sequence and captures its first operand as $FIRST; metadata.reportAt tells the
+# differential harness to use $FIRST's end line (the comma follows it directly).
+rule:
+  matches: bad-sequence
+  has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, pattern: $FIRST }

@@ -1,0 +1,9 @@
+version = 1
+
+[sources]
+"b.json" = "./f/b"
+"a.json" = "./f/a"
+"B.json" = "./f/B2"
+"10" = "./f/10"
+"9" = "./f/9"
+"é.json" = "./f/e"

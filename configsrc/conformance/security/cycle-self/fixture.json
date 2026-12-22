@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": 1,
+  "description": "A manifest importing itself is a cycle",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "CYCLE",
+      "path": "project/.config-src",
+      "chain": [
+        "project/.config-src",
+        "project/.config-src"
+      ]
+    }
+  }
+}

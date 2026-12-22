@@ -1,0 +1,16 @@
+# neostandard: newIsCap true, capIsNew false, properties true.
+id: new-cap
+valid:
+  # No case, so not reported.
+  - "const a = new _foo();"
+  - "const a = new Foo();"
+  - "const a = new Foo.Bar();"
+  - "const a = foo();"
+  - "const a = Foo();"
+  - "const a = new foo.Bar();"
+  - "const a = new (foo())();"
+invalid:
+  - "var a = new B.\n  c()"
+  - "const a = new foo();"
+  - "const a = new foo.bar();"
+  - "const a = new foo.Bar.baz();"

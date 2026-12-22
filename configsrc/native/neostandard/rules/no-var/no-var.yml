@@ -1,0 +1,12 @@
+id: no-var
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: warning
+message: Unexpected var, use let or const instead.
+url: https://eslint.org/docs/latest/rules/no-var
+metadata: { eslint: no-var }
+rule:
+  any:
+    - kind: variable_declaration
+    - kind: for_in_statement
+      has: { field: kind, regex: '^var$' }

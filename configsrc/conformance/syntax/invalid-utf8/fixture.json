@@ -1,0 +1,23 @@
+{
+  "fixtureVersion": 1,
+  "description": "Manifests must be valid UTF-8",
+  "writeFiles": [
+    {
+      "path": "project/.config-src",
+      "base64": "dmVyc2lvbiA9IDEKIyD//iBicm9rZW4K"
+    }
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "PARSE_ERROR",
+      "path": "project/.config-src"
+    }
+  }
+}

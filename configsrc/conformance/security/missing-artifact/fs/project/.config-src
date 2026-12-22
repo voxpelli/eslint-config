@@ -1,0 +1,5 @@
+version = 1
+extends = "./a/.config-src"
+
+[sources]
+"x.json" = "./present.json"

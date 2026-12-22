@@ -1,0 +1,2555 @@
+{
+  "corpora": [
+    {
+      "digest": "sha256:8dafd18fe33c9304c2d9a070be2d90c0a7607ca3c713128f924b7f483ec46758",
+      "excludedUnparsable": 0,
+      "files": 38,
+      "name": "fixtures",
+      "perRule": {
+        "curly": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 23,
+          "eslintOnly": [
+            "configsrc/native/fixtures/edge-curly2.js:2",
+            "configsrc/native/fixtures/edge-curly2.js:4",
+            "configsrc/native/fixtures/edge-curly2.js:6"
+          ]
+        },
+        "no-dupe-keys": {
+          "agree": 33,
+          "astGrep": 33,
+          "astGrepOnly": [],
+          "eslint": 35,
+          "eslintOnly": [
+            "configsrc/native/fixtures/edge-dupe-neg.js:9",
+            "configsrc/native/fixtures/edge-dupe.js:8"
+          ]
+        },
+        "no-fallthrough": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 24,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e2.js:235",
+            "configsrc/native/fixtures/edge-shapes.js:10",
+            "configsrc/native/fixtures/edge-shapes.js:13",
+            "configsrc/native/fixtures/edge-shapes.js:8"
+          ]
+        },
+        "no-irregular-whitespace": {
+          "agree": 28,
+          "astGrep": 30,
+          "astGrepOnly": [
+            "configsrc/native/fixtures/batch-e2.cjs:47",
+            "configsrc/native/fixtures/batch-e2.cjs:49"
+          ],
+          "eslint": 34,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e2.cjs:46",
+            "configsrc/native/fixtures/batch-e2.cjs:48",
+            "configsrc/native/fixtures/batch-e2.cjs:50",
+            "configsrc/native/fixtures/batch-e2.cjs:51",
+            "configsrc/native/fixtures/batch-e2.cjs:52",
+            "configsrc/native/fixtures/batch-e2.cjs:54"
+          ]
+        },
+        "no-unexpected-multiline": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 11,
+          "eslintOnly": [
+            "configsrc/native/fixtures/edge-um2.js:12",
+            "configsrc/native/fixtures/edge-um2.js:5",
+            "configsrc/native/fixtures/edge-um2.js:8"
+          ]
+        },
+        "no-useless-escape": {
+          "agree": 44,
+          "astGrep": 44,
+          "astGrepOnly": [],
+          "eslint": 47,
+          "eslintOnly": [
+            "configsrc/native/fixtures/batch-e2.js:74",
+            "configsrc/native/fixtures/batch-e2.js:74",
+            "configsrc/native/fixtures/batch-e2.js:75"
+          ]
+        },
+        "accessor-pairs": {
+          "agree": 21,
+          "astGrep": 21,
+          "astGrepOnly": [],
+          "eslint": 21,
+          "eslintOnly": []
+        },
+        "camelcase": {
+          "agree": 97,
+          "astGrep": 97,
+          "astGrepOnly": [],
+          "eslint": 97,
+          "eslintOnly": []
+        },
+        "default-case-last": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "eqeqeq": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "n/handle-callback-err": {
+          "agree": 15,
+          "astGrep": 15,
+          "astGrepOnly": [],
+          "eslint": 15,
+          "eslintOnly": []
+        },
+        "n/no-callback-literal": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
+          "eslintOnly": []
+        },
+        "n/no-exports-assign": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "n/no-new-require": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "n/no-path-concat": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "new-cap": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "no-array-constructor": {
+          "agree": 5,
+          "astGrep": 5,
+          "astGrepOnly": [],
+          "eslint": 5,
+          "eslintOnly": []
+        },
+        "no-async-promise-executor": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "no-caller": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-case-declarations": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-compare-neg-zero": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-cond-assign": {
+          "agree": 12,
+          "astGrep": 12,
+          "astGrepOnly": [],
+          "eslint": 12,
+          "eslintOnly": []
+        },
+        "no-constant-condition": {
+          "agree": 51,
+          "astGrep": 51,
+          "astGrepOnly": [],
+          "eslint": 51,
+          "eslintOnly": []
+        },
+        "no-control-regex": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-debugger": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-delete-var": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-duplicate-case": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-empty-character-class": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-empty-pattern": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-empty": {
+          "agree": 63,
+          "astGrep": 63,
+          "astGrepOnly": [],
+          "eslint": 63,
+          "eslintOnly": []
+        },
+        "no-eval": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "no-ex-assign": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 20,
+          "eslintOnly": []
+        },
+        "no-extend-native": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "no-extra-bind": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "no-extra-boolean-cast": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 20,
+          "eslintOnly": []
+        },
+        "no-global-assign": {
+          "agree": 27,
+          "astGrep": 27,
+          "astGrepOnly": [],
+          "eslint": 27,
+          "eslintOnly": []
+        },
+        "no-implied-eval": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "no-iterator": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-labels": {
+          "agree": 29,
+          "astGrep": 29,
+          "astGrepOnly": [],
+          "eslint": 29,
+          "eslintOnly": []
+        },
+        "no-lone-blocks": {
+          "agree": 24,
+          "astGrep": 24,
+          "astGrepOnly": [],
+          "eslint": 24,
+          "eslintOnly": []
+        },
+        "no-multi-str": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-new-func": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "no-new-native-nonconstructor": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-new-wrappers": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-new": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
+          "eslintOnly": []
+        },
+        "no-object-constructor": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-octal-escape": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-octal": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-proto": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-prototype-builtins": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-regex-spaces": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-return-assign": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "no-self-assign": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-self-compare": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-sequences": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "no-shadow-restricted-names": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "no-sparse-arrays": {
+          "agree": 17,
+          "astGrep": 17,
+          "astGrepOnly": [],
+          "eslint": 17,
+          "eslintOnly": []
+        },
+        "no-template-curly-in-string": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-throw-literal": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "no-undef-init": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "no-unneeded-ternary": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-unreachable-loop": {
+          "agree": 48,
+          "astGrep": 48,
+          "astGrepOnly": [],
+          "eslint": 48,
+          "eslintOnly": []
+        },
+        "no-unsafe-finally": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "no-unsafe-negation": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-unused-expressions": {
+          "agree": 93,
+          "astGrep": 93,
+          "astGrepOnly": [],
+          "eslint": 93,
+          "eslintOnly": []
+        },
+        "no-useless-call": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "no-useless-catch": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-useless-computed-key": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-useless-constructor": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-useless-rename": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-useless-return": {
+          "agree": 51,
+          "astGrep": 51,
+          "astGrepOnly": [],
+          "eslint": 51,
+          "eslintOnly": []
+        },
+        "no-var": {
+          "agree": 81,
+          "astGrep": 81,
+          "astGrepOnly": [],
+          "eslint": 81,
+          "eslintOnly": []
+        },
+        "no-void": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "no-with": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "object-shorthand": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "one-var": {
+          "agree": 11,
+          "astGrep": 11,
+          "astGrepOnly": [],
+          "eslint": 11,
+          "eslintOnly": []
+        },
+        "prefer-promise-reject-errors": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "prefer-regex-literals": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "promise/param-names": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 20,
+          "eslintOnly": []
+        },
+        "symbol-description": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "use-isnan": {
+          "agree": 5,
+          "astGrep": 5,
+          "astGrepOnly": [],
+          "eslint": 5,
+          "eslintOnly": []
+        },
+        "valid-typeof": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "yoda": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:099a430e80449ceeef1b5dbf10cc3c9a167f96b00532a0a1cbeba84fb8a6ec8a",
+      "excludedUnparsable": 0,
+      "files": 2,
+      "name": "fixtures-formatted",
+      "perRule": {
+        "@stylistic/array-bracket-spacing": {
+          "agree": 10,
+          "astGrep": 10,
+          "astGrepOnly": [],
+          "eslint": 10,
+          "eslintOnly": []
+        },
+        "@stylistic/block-spacing": {
+          "agree": 15,
+          "astGrep": 15,
+          "astGrepOnly": [],
+          "eslint": 15,
+          "eslintOnly": []
+        },
+        "@stylistic/brace-style": {
+          "agree": 13,
+          "astGrep": 13,
+          "astGrepOnly": [],
+          "eslint": 13,
+          "eslintOnly": []
+        },
+        "@stylistic/multiline-ternary": {
+          "agree": 16,
+          "astGrep": 16,
+          "astGrepOnly": [],
+          "eslint": 16,
+          "eslintOnly": []
+        },
+        "@stylistic/no-extra-parens": {
+          "agree": 44,
+          "astGrep": 44,
+          "astGrepOnly": [],
+          "eslint": 44,
+          "eslintOnly": []
+        },
+        "@stylistic/no-mixed-operators": {
+          "agree": 28,
+          "astGrep": 28,
+          "astGrepOnly": [],
+          "eslint": 28,
+          "eslintOnly": []
+        },
+        "@stylistic/quote-props": {
+          "agree": 5,
+          "astGrep": 5,
+          "astGrepOnly": [],
+          "eslint": 5,
+          "eslintOnly": []
+        },
+        "@stylistic/quotes": {
+          "agree": 16,
+          "astGrep": 16,
+          "astGrepOnly": [],
+          "eslint": 16,
+          "eslintOnly": []
+        },
+        "@stylistic/rest-spread-spacing": {
+          "agree": 9,
+          "astGrep": 9,
+          "astGrepOnly": [],
+          "eslint": 9,
+          "eslintOnly": []
+        },
+        "@stylistic/semi-spacing": {
+          "agree": 7,
+          "astGrep": 7,
+          "astGrepOnly": [],
+          "eslint": 7,
+          "eslintOnly": []
+        },
+        "@stylistic/spaced-comment": {
+          "agree": 27,
+          "astGrep": 27,
+          "astGrepOnly": [],
+          "eslint": 27,
+          "eslintOnly": []
+        },
+        "@stylistic/wrap-iife": {
+          "agree": 18,
+          "astGrep": 18,
+          "astGrepOnly": [],
+          "eslint": 18,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:6766f0e4cd359558c009dd31619f4d5e686916430214994de9398c0dfd5efa9e",
+      "excludedUnparsable": 85,
+      "files": 5110,
+      "name": "real",
+      "perRule": {
+        "curly": {
+          "agree": 2038,
+          "astGrep": 2038,
+          "astGrepOnly": [],
+          "eslint": 2038,
+          "eslintOnly": []
+        },
+        "no-dupe-keys": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-fallthrough": {
+          "agree": 15,
+          "astGrep": 15,
+          "astGrepOnly": [],
+          "eslint": 39,
+          "eslintOnly": [
+            "node_modules/eslint-plugin-jsdoc/src/exportParser.js:131",
+            "node_modules/eslint-plugin-jsdoc/src/exportParser.js:133",
+            "node_modules/eslint-plugin-jsdoc/src/exportParser.js:648",
+            "node_modules/eslint-plugin-jsdoc/src/rules/requireRejects.js:71",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:107",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:109",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:159",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:161",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:270",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:272",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:342",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:344",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:409",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:421",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:440",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:445",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:451",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:463",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:466",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:471",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:481",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:492",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:499",
+            "node_modules/eslint-plugin-jsdoc/src/utils/hasReturnValue.js:529"
+          ]
+        },
+        "no-irregular-whitespace": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-unexpected-multiline": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-useless-escape": {
+          "agree": 142,
+          "astGrep": 142,
+          "astGrepOnly": [],
+          "eslint": 224,
+          "eslintOnly": [
+            "node_modules/@isaacs/cliui/node_modules/emoji-regex/es2015/index.js:5",
+            "node_modules/@isaacs/cliui/node_modules/emoji-regex/es2015/text.js:5",
+            "node_modules/@isaacs/cliui/node_modules/emoji-regex/index.js:5",
+            "node_modules/@isaacs/cliui/node_modules/emoji-regex/text.js:5",
+            "node_modules/ansi-align/node_modules/emoji-regex/es2015/index.js:5",
+            "node_modules/ansi-align/node_modules/emoji-regex/es2015/text.js:5",
+            "node_modules/ansi-align/node_modules/emoji-regex/index.js:5",
+            "node_modules/ansi-align/node_modules/emoji-regex/text.js:5",
+            "node_modules/cliui/node_modules/emoji-regex/es2015/index.js:5",
+            "node_modules/cliui/node_modules/emoji-regex/es2015/text.js:5",
+            "node_modules/cliui/node_modules/emoji-regex/index.js:5",
+            "node_modules/cliui/node_modules/emoji-regex/text.js:5",
+            "node_modules/comment-parser/browser/index.js:407",
+            "node_modules/comment-parser/es6/parser/tokenizers/name.js:145",
+            "node_modules/comment-parser/lib/parser/tokenizers/name.cjs:151",
+            "node_modules/esprima/bin/esvalidate.js:163",
+            "node_modules/esprima/bin/esvalidate.js:163",
+            "node_modules/esprima/bin/esvalidate.js:178",
+            "node_modules/esprima/bin/esvalidate.js:178",
+            "node_modules/esprima/bin/esvalidate.js:197",
+            "node_modules/esprima/bin/esvalidate.js:197",
+            "node_modules/fast-glob/node_modules/glob-parent/index.js:10",
+            "node_modules/fast-glob/node_modules/glob-parent/index.js:10",
+            "node_modules/fast-glob/node_modules/glob-parent/index.js:11",
+            "node_modules/fast-glob/node_modules/glob-parent/index.js:11"
+          ]
+        },
+        "accessor-pairs": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "camelcase": {
+          "agree": 3447,
+          "astGrep": 3447,
+          "astGrepOnly": [],
+          "eslint": 3447,
+          "eslintOnly": []
+        },
+        "default-case-last": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "eqeqeq": {
+          "agree": 552,
+          "astGrep": 552,
+          "astGrepOnly": [],
+          "eslint": 552,
+          "eslintOnly": []
+        },
+        "n/handle-callback-err": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "n/no-callback-literal": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "n/no-exports-assign": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "n/no-new-require": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "n/no-path-concat": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "new-cap": {
+          "agree": 87,
+          "astGrep": 87,
+          "astGrepOnly": [],
+          "eslint": 87,
+          "eslintOnly": []
+        },
+        "no-array-constructor": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-async-promise-executor": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-caller": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-case-declarations": {
+          "agree": 32,
+          "astGrep": 32,
+          "astGrepOnly": [],
+          "eslint": 32,
+          "eslintOnly": []
+        },
+        "no-compare-neg-zero": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-cond-assign": {
+          "agree": 87,
+          "astGrep": 87,
+          "astGrepOnly": [],
+          "eslint": 87,
+          "eslintOnly": []
+        },
+        "no-constant-condition": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-control-regex": {
+          "agree": 29,
+          "astGrep": 29,
+          "astGrepOnly": [],
+          "eslint": 29,
+          "eslintOnly": []
+        },
+        "no-debugger": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-delete-var": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-duplicate-case": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-empty-character-class": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-empty-pattern": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-empty": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "no-eval": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-ex-assign": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-extend-native": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-extra-bind": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-extra-boolean-cast": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "no-global-assign": {
+          "agree": 5,
+          "astGrep": 5,
+          "astGrepOnly": [],
+          "eslint": 5,
+          "eslintOnly": []
+        },
+        "no-implied-eval": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-iterator": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-labels": {
+          "agree": 104,
+          "astGrep": 104,
+          "astGrepOnly": [],
+          "eslint": 104,
+          "eslintOnly": []
+        },
+        "no-lone-blocks": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-multi-str": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-new-func": {
+          "agree": 6,
+          "astGrep": 6,
+          "astGrepOnly": [],
+          "eslint": 6,
+          "eslintOnly": []
+        },
+        "no-new-native-nonconstructor": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-new-wrappers": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-new": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
+          "eslintOnly": []
+        },
+        "no-object-constructor": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-octal-escape": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-octal": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-proto": {
+          "agree": 20,
+          "astGrep": 20,
+          "astGrepOnly": [],
+          "eslint": 20,
+          "eslintOnly": []
+        },
+        "no-prototype-builtins": {
+          "agree": 33,
+          "astGrep": 33,
+          "astGrepOnly": [],
+          "eslint": 33,
+          "eslintOnly": []
+        },
+        "no-regex-spaces": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-return-assign": {
+          "agree": 290,
+          "astGrep": 290,
+          "astGrepOnly": [],
+          "eslint": 290,
+          "eslintOnly": []
+        },
+        "no-self-assign": {
+          "agree": 4,
+          "astGrep": 4,
+          "astGrepOnly": [],
+          "eslint": 4,
+          "eslintOnly": []
+        },
+        "no-self-compare": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
+          "eslintOnly": []
+        },
+        "no-sequences": {
+          "agree": 647,
+          "astGrep": 647,
+          "astGrepOnly": [],
+          "eslint": 647,
+          "eslintOnly": []
+        },
+        "no-shadow-restricted-names": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-sparse-arrays": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-template-curly-in-string": {
+          "agree": 14,
+          "astGrep": 14,
+          "astGrepOnly": [],
+          "eslint": 14,
+          "eslintOnly": []
+        },
+        "no-throw-literal": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-undef-init": {
+          "agree": 26,
+          "astGrep": 26,
+          "astGrepOnly": [],
+          "eslint": 26,
+          "eslintOnly": []
+        },
+        "no-unneeded-ternary": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "no-unreachable-loop": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "no-unsafe-finally": {
+          "agree": 17,
+          "astGrep": 17,
+          "astGrepOnly": [],
+          "eslint": 17,
+          "eslintOnly": []
+        },
+        "no-unsafe-negation": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-unused-expressions": {
+          "agree": 405,
+          "astGrep": 405,
+          "astGrepOnly": [],
+          "eslint": 405,
+          "eslintOnly": []
+        },
+        "no-useless-call": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-useless-catch": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "no-useless-computed-key": {
+          "agree": 36,
+          "astGrep": 36,
+          "astGrepOnly": [],
+          "eslint": 36,
+          "eslintOnly": []
+        },
+        "no-useless-constructor": {
+          "agree": 11,
+          "astGrep": 11,
+          "astGrepOnly": [],
+          "eslint": 11,
+          "eslintOnly": []
+        },
+        "no-useless-rename": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "no-useless-return": {
+          "agree": 21,
+          "astGrep": 21,
+          "astGrepOnly": [],
+          "eslint": 21,
+          "eslintOnly": []
+        },
+        "no-var": {
+          "agree": 5754,
+          "astGrep": 5754,
+          "astGrepOnly": [],
+          "eslint": 5754,
+          "eslintOnly": []
+        },
+        "no-void": {
+          "agree": 942,
+          "astGrep": 942,
+          "astGrepOnly": [],
+          "eslint": 942,
+          "eslintOnly": []
+        },
+        "no-with": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "object-shorthand": {
+          "agree": 745,
+          "astGrep": 745,
+          "astGrepOnly": [],
+          "eslint": 745,
+          "eslintOnly": []
+        },
+        "one-var": {
+          "agree": 1585,
+          "astGrep": 1585,
+          "astGrepOnly": [],
+          "eslint": 1585,
+          "eslintOnly": []
+        },
+        "prefer-promise-reject-errors": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "prefer-regex-literals": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "promise/param-names": {
+          "agree": 21,
+          "astGrep": 21,
+          "astGrepOnly": [],
+          "eslint": 21,
+          "eslintOnly": []
+        },
+        "symbol-description": {
+          "agree": 1,
+          "astGrep": 1,
+          "astGrepOnly": [],
+          "eslint": 1,
+          "eslintOnly": []
+        },
+        "use-isnan": {
+          "agree": 0,
+          "astGrep": 0,
+          "astGrepOnly": [],
+          "eslint": 0,
+          "eslintOnly": []
+        },
+        "valid-typeof": {
+          "agree": 24,
+          "astGrep": 24,
+          "astGrepOnly": [],
+          "eslint": 24,
+          "eslintOnly": []
+        },
+        "yoda": {
+          "agree": 1221,
+          "astGrep": 1221,
+          "astGrepOnly": [],
+          "eslint": 1221,
+          "eslintOnly": []
+        }
+      }
+    },
+    {
+      "digest": "sha256:c6e5e8924422eed08a7793e5f38589c19fbd8f3ed03b307d10d63886e07204a1",
+      "excludedUnparsable": 0,
+      "files": 5110,
+      "name": "formatted",
+      "perRule": {
+        "@stylistic/array-bracket-spacing": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "@stylistic/block-spacing": {
+          "agree": 2,
+          "astGrep": 2,
+          "astGrepOnly": [],
+          "eslint": 2,
+          "eslintOnly": []
+        },
+        "@stylistic/brace-style": {
+          "agree": 52,
+          "astGrep": 52,
+          "astGrepOnly": [],
+          "eslint": 52,
+          "eslintOnly": []
+        },
+        "@stylistic/multiline-ternary": {
+          "agree": 132,
+          "astGrep": 132,
+          "astGrepOnly": [],
+          "eslint": 132,
+          "eslintOnly": []
+        },
+        "@stylistic/no-extra-parens": {
+          "agree": 240,
+          "astGrep": 240,
+          "astGrepOnly": [],
+          "eslint": 240,
+          "eslintOnly": []
+        },
+        "@stylistic/no-mixed-operators": {
+          "agree": 618,
+          "astGrep": 618,
+          "astGrepOnly": [],
+          "eslint": 618,
+          "eslintOnly": []
+        },
+        "@stylistic/quote-props": {
+          "agree": 363,
+          "astGrep": 363,
+          "astGrepOnly": [],
+          "eslint": 363,
+          "eslintOnly": []
+        },
+        "@stylistic/quotes": {
+          "agree": 288,
+          "astGrep": 288,
+          "astGrepOnly": [],
+          "eslint": 288,
+          "eslintOnly": []
+        },
+        "@stylistic/rest-spread-spacing": {
+          "agree": 8,
+          "astGrep": 8,
+          "astGrepOnly": [],
+          "eslint": 8,
+          "eslintOnly": []
+        },
+        "@stylistic/semi-spacing": {
+          "agree": 3,
+          "astGrep": 3,
+          "astGrepOnly": [],
+          "eslint": 3,
+          "eslintOnly": []
+        },
+        "@stylistic/spaced-comment": {
+          "agree": 738,
+          "astGrep": 738,
+          "astGrepOnly": [],
+          "eslint": 738,
+          "eslintOnly": []
+        },
+        "@stylistic/wrap-iife": {
+          "agree": 78,
+          "astGrep": 78,
+          "astGrepOnly": [],
+          "eslint": 78,
+          "eslintOnly": []
+        }
+      }
+    }
+  ],
+  "inputs": {
+    "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
+    "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
+    "fixtures/batch-b.js": "sha256:1ca9fafe52bcf44ef889e2f7681622a647db95bfd12e446c980268cb67234a53",
+    "fixtures/batch-c.cjs": "sha256:13511153387dac59c6dc0f5e151118eb39feff5f5fac4d28200f362242c3eb58",
+    "fixtures/batch-c.js": "sha256:dc36f94acd4203717a1e8141fb24353deed2aaa093b26e7fc0f3ef9c28e132d0",
+    "fixtures/batch-e1.cjs": "sha256:262a79527505502ad8d0a878507f610a930f65a6e4492eb5df7159da7e5be801",
+    "fixtures/batch-e1.js": "sha256:8e685bb4a342c92952ebd9ccd0764cb4ba2c5aa69b6af8e8d1af39170d3807b4",
+    "fixtures/batch-e2.cjs": "sha256:244c56cfeb7c470680ea800107d001933f45f12d5a70e9120dd0c3dc75f8b97e",
+    "fixtures/batch-e2.js": "sha256:0dd1dd9504b35ee1bdeb0df969813f4171169b9d8411820958af1e195aeb8ec4",
+    "fixtures/edge-accessor-keys.js": "sha256:85da64b66f4a19ffc862864eaf80dc6dbdb30423c59e6b4984a800915a1db1f6",
+    "fixtures/edge-curly.js": "sha256:0229b8d312de3cdf320eab3afa90b45713c6b4ca37a181815f042624d6fe3b30",
+    "fixtures/edge-curly2.js": "sha256:7249d44f9f6fb5d30f303133a27ee6bb1592e64cb94b35ec468529173d03d8e7",
+    "fixtures/edge-dupe-neg.js": "sha256:447ddf4a9848acd5edf2b6cd2ef3c139efc51755b2f6df3ade8daab30609f621",
+    "fixtures/edge-dupe.js": "sha256:35fa02602a91303c4dad58d35abf69e87eb33ce82a9cbfa0613ae05d46467215",
+    "fixtures/edge-for-of-shadow.js": "sha256:dbc4e609a8fda033b99d3cff13408e04289aa43649bc9cd7947ae0497d008540",
+    "fixtures/edge-g.js": "sha256:e3ee6589f18f86dacb43d2c0f5060ad907e543e0cae475b43aae256e33aa4147",
+    "fixtures/edge-ncc.js": "sha256:bafc0a67b0e1301c0ba0155cb4a3a0d070038897a90ecb0190e703aafadad593",
+    "fixtures/edge-no-undef.js": "sha256:b1f72e2e849649207a9c38428a6e878ea20179596c9f899a1cede0a906ee9aa2",
+    "fixtures/edge-scope-notes.cjs": "sha256:4d677fb4d1e2d7d9047e1461129baf63ea759773e27da39c17b895b72ee152be",
+    "fixtures/edge-scope-notes.js": "sha256:7dd562a3ab8c93a809aa1540642d9ef3891f787ddbf41536613da48620a37124",
+    "fixtures/edge-scope-top.js": "sha256:907eb6fa236060be5ea7598221675532e21df5b18342499457d106229ae4eb13",
+    "fixtures/edge-shadow-import.js": "sha256:9caa04f6c89ec7436b4817270702597feb626a570796cbe6ed913b67c1e41ec2",
+    "fixtures/edge-shadow-top.cjs": "sha256:461b9fa757ab0bbfe6bd794d2d2495df0e43d91238695d0ec10b9234371cf087",
+    "fixtures/edge-shadow.js": "sha256:fbfd34b0c0e1356f5ba0c78dfe7f1c7eb840f7ca4f0d1cebab1d92fbc3685440",
+    "fixtures/edge-shadowed-eval.cjs": "sha256:89078a94dba654b4529af5c6bb310c5663a1cdc2691d5df131dd4c20fab2ce40",
+    "fixtures/edge-shadowed-names.cjs": "sha256:588930500ca0d71d004e4d918fe8cbc95b71014e85df5f9b5d800ff5b9af070a",
+    "fixtures/edge-shadowed-names.js": "sha256:402c77f4dbbc14f9df6f8eee2e979263804f70161f4841f9c04dccdcebe9748b",
+    "fixtures/edge-shapes.js": "sha256:a7f3bb42bea074e9e886f2f17e5ef94217e9030b1e3d57713052bfd320ae89b2",
+    "fixtures/edge-sparse.js": "sha256:3b9ad8f323d567e7d145bc6cd63ce7b1d21d439f972f223976aab1a045d90f91",
+    "fixtures/edge-sparse2.js": "sha256:6f493ea19918e1cc690c80719745e9c5d6d38a9dff069a224f3bfadb6be74cc5",
+    "fixtures/edge-um.js": "sha256:4bcc231ce2f375cefaff40aeebea65d85cee5ed5a052d4b5805e48b46aab2137",
+    "fixtures/edge-um2.js": "sha256:2b7554544982c5e4f5f70fc9e548a9592a2d138bdfe3a254bb75d150248bec12",
+    "fixtures/expressions.js": "sha256:68f3aeea858c03b133f8ca160ae4d3d1889ff2c2e53268ed92d66919a9d8ec5f",
+    "fixtures/formatted/batch-d1.js": "sha256:e3c7779ea6b56be3d76e9882449dcc69aea40cf0b0b17c7e2d686fca9809b424",
+    "fixtures/formatted/batch-d2.js": "sha256:932b0acba0380a4f4915b2b7b552683ed639ac8c78eeafb90d064d441c1b3c87",
+    "fixtures/layer-voxpelli.js": "sha256:1f23d784860155ca868dbf548877550ffa156a9530e6cd290bcc222855db7274",
+    "fixtures/module.js": "sha256:6e7252cc3360b037e530c46ec5062701478c4e156b39d8ff7ceeb1086b830bfa",
+    "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
+    "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
+    "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
+    "neostandard/candidates/curly.yml": "sha256:1932defa3fe799e0b60498bf8bb6448781fc94b8a8c1cbf0ba5cd4225134ed72",
+    "neostandard/candidates/no-dupe-keys.yml": "sha256:f40e065c54795226c3a00f51a6fe7864a0edf2f5ed7c601d029a4abe6baab464",
+    "neostandard/candidates/no-fallthrough.yml": "sha256:86dfe6ed24e43085ef64555ea589bd03d7c19cc1b6a95bb6c2f57fdf9c5f557b",
+    "neostandard/candidates/no-irregular-whitespace.yml": "sha256:e2d6f9a0c8e62d6a2c4687a0cc818a37175e27548d49f8a0bc3a5effbced97af",
+    "neostandard/candidates/no-unexpected-multiline.yml": "sha256:b8c9699bc17412ea6d6f2fcf1c0aff9bc7720cd4aab3524b5ba98698cf4555dc",
+    "neostandard/candidates/no-useless-escape.yml": "sha256:86922bb3877b3fb23324c97e723a4d010a5296eae7e060d35358c090558cceb3",
+    "neostandard/dprint.json": "sha256:34ae26e44abc4cafec570bb7ecc78cc3530d6f7fecad5a9968d4da01923c0e67",
+    "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml": "sha256:b967a963cf6172e4a489f1b677095de39a1ca7dc1e14aad4bbfa7d093f8419ab",
+    "neostandard/rules/@stylistic__block-spacing--switch/@stylistic__block-spacing--switch.yml": "sha256:4400c52448982eb1ae4bc42974aac11ccb8232df36a84d71de7b13ca65964e8a",
+    "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml": "sha256:d146b3687912a0ee524a10f85c559052bfaad539e3b957873033412b4d1b6bec",
+    "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml": "sha256:5ade8333c33246e3b2bb0fa7e5589b081fce2997bf3a9fd128f976488c6920ce",
+    "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml": "sha256:7fce27fb44b44baa4d08b3dbe0334baeb4b7e0f3f3ad5162744b4f51a0cae37f",
+    "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml": "sha256:62315d73385c0450899c1856e503c3436bf8470c1aa39fb5fae3225b4cd69930",
+    "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml": "sha256:ef0174e399a1fed2906273e0bee2bbf5678e49c1c5b7b337652f908cb27326cb",
+    "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml": "sha256:cc02cd187b057d827addf2ee5c6043acc83d48de993f10c2e947cac77ba27484",
+    "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml": "sha256:35e7006c1f36805fe5a4aadd88d1d8008e1f773908d4e57d6639d55682a921cb",
+    "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml": "sha256:86129620be73ba2c62b179c2c904536749f3ca510ef72fe7548390aeff6190c7",
+    "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml": "sha256:3fa407e393b22f31b5e946004ffbd554b1c29a8478938c3654d6171e836a7d23",
+    "neostandard/rules/@stylistic__spaced-comment--end/@stylistic__spaced-comment--end.yml": "sha256:a0345723824c0538b50946160685c90ac9437cc1b36cfdeef6c18e89148127ef",
+    "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml": "sha256:2d0d24d8f4f0de51c305f9ea3f7f05a5c6e07c5125a4833e18832dace1db4bb6",
+    "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml": "sha256:d53f8b34aadb30be4a9eab14f46cc1a59dbbed857f3dd23636c2913d89633c0b",
+    "neostandard/rules/accessor-pairs/accessor-pairs.yml": "sha256:0ccc18e8e6e402b1ecf052dae50aa3a2460e46845e274be507e33dd69167615d",
+    "neostandard/rules/camelcase/camelcase.yml": "sha256:9f1600671e327cc73ad98606387b4ad24e9994b1c85e227d1f5dcc412a3b5aab",
+    "neostandard/rules/default-case-last/default-case-last.yml": "sha256:17500e7e8601d35394a8f2a10fa84780640d4f4caf9ccacf7cfb5b488a45b209",
+    "neostandard/rules/eqeqeq/eqeqeq.yml": "sha256:1407f8f291c6c85a9d496ea810ff84d408257aa44a6fc0f4995ecb335ed5e5b2",
+    "neostandard/rules/n__handle-callback-err/n__handle-callback-err.yml": "sha256:25d58021e4c51403871ed3dd06ec7c2f30ff0cd4434f49d2f986ce1776a7a634",
+    "neostandard/rules/n__no-callback-literal/n__no-callback-literal.yml": "sha256:fd72677de4aeba5f9cfd75f211e970559d3a6f4bc707c49279b425b7a058c4e9",
+    "neostandard/rules/n__no-exports-assign/n__no-exports-assign.yml": "sha256:fe91bf6e58b4666aee0b6e454cff4a5b47c555f729db15bfdbe99c527c0cb848",
+    "neostandard/rules/n__no-new-require/n__no-new-require.yml": "sha256:e8c350b946051073af82e3c67b925abda599d77f1f0da06eeaa60b0b7aef3954",
+    "neostandard/rules/n__no-path-concat/n__no-path-concat.yml": "sha256:f200f82344debe0140247e895c2af53cd7778e940f5e103b531d21944ea4e008",
+    "neostandard/rules/new-cap/new-cap.yml": "sha256:7541938e3e364e50443120f635ebcefe12d2dc5951b0d1b860ee80d22481a81c",
+    "neostandard/rules/no-array-constructor/no-array-constructor.yml": "sha256:a9f209a3040dffb5eb00b9b51337dd9408597946abc1093d6879b226a63a2f89",
+    "neostandard/rules/no-async-promise-executor/no-async-promise-executor.yml": "sha256:706c8b819ff0872436fe2ab878d814f7cd575874acf9d5fabe087c0c27113264",
+    "neostandard/rules/no-caller/no-caller.yml": "sha256:bdf302cdabf340bd1b6113509f5949736f99e5be79c80aa21cd9d116999b4680",
+    "neostandard/rules/no-case-declarations/no-case-declarations.yml": "sha256:c384fbbf730ac03271e34f0eba84fdef4d2904eb4a2e3847d450e9cb400191d7",
+    "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml": "sha256:8afba7f28c541372167a9aa840ad9e64f3f7032842df496c5b57f23bfc4bb41f",
+    "neostandard/rules/no-cond-assign/no-cond-assign.yml": "sha256:4eea870cdf05437f8287fd21ffcf33d3566615f8ab826bebed6e5ab85ca51883",
+    "neostandard/rules/no-constant-condition/no-constant-condition.yml": "sha256:01dc72eec0c376abe68916cc1b77e99804dbe319fd3463d8516b7969bf5ae0e7",
+    "neostandard/rules/no-control-regex/no-control-regex.yml": "sha256:a863ae9dad3c12b2a63aff55cd473279ad6550299feecf11dd58c3aa842e1e0d",
+    "neostandard/rules/no-debugger/no-debugger.yml": "sha256:2184a4f9f14568e077854ad88ef7354cd59bd7f59807e2a05e812c039cdac28d",
+    "neostandard/rules/no-delete-var/no-delete-var.yml": "sha256:a22086dce203f3551c992da0d99e21349bd847c2dc2e54bd61668eda3e8b473a",
+    "neostandard/rules/no-duplicate-case/no-duplicate-case.yml": "sha256:db8dbc598b51e7e2b1c4d0a4994e12489ee3c902f5f2d5e5d129dbbb2b9478db",
+    "neostandard/rules/no-empty-character-class/no-empty-character-class.yml": "sha256:7d740c8490a091996c6be4afb5b990b979b4b085f92cc023811f48a09407c9a3",
+    "neostandard/rules/no-empty-pattern/no-empty-pattern.yml": "sha256:180f1ca398a09736cff896cada18a56e586967d5e09fe80e02c4a7f2230a8ee2",
+    "neostandard/rules/no-empty/no-empty.yml": "sha256:e524f1063340b86fce081c8cb5f7e1787684fb16c86dfae3d2ac2605651fae28",
+    "neostandard/rules/no-eval/no-eval.yml": "sha256:197402bbadcdbbd29af429763c8097480140036b1fafe1573ca7493c8fec429c",
+    "neostandard/rules/no-ex-assign/no-ex-assign.yml": "sha256:73496ad33abb2663485c380526edee2f8979c0256c952689905997a39ca2b437",
+    "neostandard/rules/no-extend-native/no-extend-native.yml": "sha256:349479439a29d5f1a23f64d0054a9beb1cc5964385a9a0e83e8f9121f189565d",
+    "neostandard/rules/no-extra-bind/no-extra-bind.yml": "sha256:2d532bd3b2109981e5b10567808bd87ff661a87650d60f90ea68f570f3075651",
+    "neostandard/rules/no-extra-boolean-cast/no-extra-boolean-cast.yml": "sha256:00bfe4ec15b98e4be75fd16d42b3b1c732a003e6fa9b00b2143d46180c9a49c9",
+    "neostandard/rules/no-global-assign/no-global-assign.yml": "sha256:b33e0b0b2f4bf1f65355aef681da4bb29f6d9890199798f71271b5a5c6415262",
+    "neostandard/rules/no-implied-eval/no-implied-eval.yml": "sha256:271e745f13f5c7635e7010833ee0cac1dd0d90a2061cb40e3129ad70625de77e",
+    "neostandard/rules/no-iterator/no-iterator.yml": "sha256:db45679016067766c8e81565bbca85c0a5a8b0518634369939d8f18008d2c19a",
+    "neostandard/rules/no-labels/no-labels.yml": "sha256:d5ca6038600e51b0e77d4f931e6fa12408232f4b6788ed9a0e47150aae9c6e66",
+    "neostandard/rules/no-lone-blocks--script/no-lone-blocks--script.yml": "sha256:bd579c2874bc73a97b9957f5460e64e679e0c2567a1d951380f6d4097de1b03a",
+    "neostandard/rules/no-lone-blocks/no-lone-blocks.yml": "sha256:1023ff9c3d91cf1435fbe48ca697424acc909c48563468cba65f23db38c57a48",
+    "neostandard/rules/no-multi-str/no-multi-str.yml": "sha256:5f10baf8790b5e7261b669ae5128ac2c689f9b82d7acacd4d072148dd066d75f",
+    "neostandard/rules/no-new-func/no-new-func.yml": "sha256:6b8bbd124fdd26ff079a4821d2afb10ccf277a72808c8bace508efb2389b6411",
+    "neostandard/rules/no-new-native-nonconstructor/no-new-native-nonconstructor.yml": "sha256:e3ec7e27e54e484fdb609b0bca8545a98968dcae03872b1b7a728cd2ad630157",
+    "neostandard/rules/no-new-wrappers/no-new-wrappers.yml": "sha256:94e3f69f49d21883095f5bd1f96755c89c23cac078523b9966f417e450676c46",
+    "neostandard/rules/no-new/no-new.yml": "sha256:8ca34f43ebaaa324c88e23e540bab9cbe5a7069afb471af210eb489b8650b79b",
+    "neostandard/rules/no-object-constructor/no-object-constructor.yml": "sha256:ed064b93a990dafe7faf72cbe7afaec86a16afb5a5ec6e99aa07472537b873d2",
+    "neostandard/rules/no-octal-escape/no-octal-escape.yml": "sha256:9b851b96bc18781b6d8cb2654b2f4f8a2da3abf6eeb6b916a347a524f3803234",
+    "neostandard/rules/no-octal/no-octal.yml": "sha256:e21be7714fdb74862736b91fdb72c74cb9f9270ed0c5ba2f61ba524580ec883b",
+    "neostandard/rules/no-proto/no-proto.yml": "sha256:f9228fae2a6c45bfffead3b536346839bd75161fa1c93e745ad23fe1bf187ec7",
+    "neostandard/rules/no-prototype-builtins/no-prototype-builtins.yml": "sha256:b43db698b3fba9e5fd8222fc9ce04e80f2743a567b8f1a3542e270ba39f088f4",
+    "neostandard/rules/no-regex-spaces/no-regex-spaces.yml": "sha256:c3fc4903bebe2b27632a43719626faedd8676a8880eb72997344c7aeaa0a4471",
+    "neostandard/rules/no-return-assign/no-return-assign.yml": "sha256:160bafbfb347ef8d8027f6e19350d94ab8f064f99d7ca18454c9e1a5da91901c",
+    "neostandard/rules/no-self-assign/no-self-assign.yml": "sha256:8abced0b2e324392724132ed6390191c413fee7833ab9a37716c672eb4d71712",
+    "neostandard/rules/no-self-compare/no-self-compare.yml": "sha256:19e4fb72309532497b5a584df800550d2c2b39646675480e7942987cac9c89be",
+    "neostandard/rules/no-sequences/no-sequences.yml": "sha256:5fcb93f34f07538c4052b2e3cef680f81e78a13ad4b0fd1f5d38c2e7e9a3ccd4",
+    "neostandard/rules/no-shadow-restricted-names/no-shadow-restricted-names.yml": "sha256:9af6307726edb6852e0e3b161e12675dbb6800357ccf9c8a2a44bf6ba43566c8",
+    "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml": "sha256:8a57659eefe29f4493418c08511cd5050d98bcf7f9c24177bfdcae378a48ade6",
+    "neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml": "sha256:1ae310b8895231bb29cb118fdf97c4e30aaa76c5b8e6bedbd6955def9bcfe25b",
+    "neostandard/rules/no-throw-literal/no-throw-literal.yml": "sha256:45730e45c461522f8daa27aa792e776445d47f700c018c23df1a4ff538263e9e",
+    "neostandard/rules/no-undef-init/no-undef-init.yml": "sha256:6735f2fe500c0cc30841a3db254ce07f5556140af85169d35865485f1e94a053",
+    "neostandard/rules/no-unneeded-ternary/no-unneeded-ternary.yml": "sha256:1d0ea4a8f7d8bde8d3c76c06394922b8634d479c8e969f26151387cdabcd9da7",
+    "neostandard/rules/no-unreachable-loop/no-unreachable-loop.yml": "sha256:77cf0bf6a1ed3ddea3b6b4240d906a88c6e9f58a5a364adb451e8d2656a4c7c3",
+    "neostandard/rules/no-unsafe-finally/no-unsafe-finally.yml": "sha256:81e79478ebfd376178a3d6ed6841cbfadad5e0d7dba3125ebd708692b5c4322c",
+    "neostandard/rules/no-unsafe-negation/no-unsafe-negation.yml": "sha256:e57c2a7341bcebfb112530d064e5a7682979b847b653623f92b9a3619e2d0ca4",
+    "neostandard/rules/no-unused-expressions/no-unused-expressions.yml": "sha256:f92c7dcfa2060e1a1a2397019172cedc2a1295f3d43d309256c8a1aa4162a94e",
+    "neostandard/rules/no-useless-call/no-useless-call.yml": "sha256:913227cdd5fe879adb88cbc532c70fae7f923044db791fb89b466abbc3a1c119",
+    "neostandard/rules/no-useless-catch/no-useless-catch.yml": "sha256:a3b774b9d1fb932ea9aec81ba9e7abc3c6431d619f4e0f53189f7bee6146e355",
+    "neostandard/rules/no-useless-computed-key/no-useless-computed-key.yml": "sha256:6aa6593e6f8cf34a77ce7ee3f53eefaaac0c429b6532749fa8cff646d486b8b3",
+    "neostandard/rules/no-useless-constructor/no-useless-constructor.yml": "sha256:c5814e9b8e75b358a430def39c0f2232459d80e585781ffd58aedb54f6764a2f",
+    "neostandard/rules/no-useless-rename/no-useless-rename.yml": "sha256:3d41105877e3b38f390bdd0260e32eb50930dabcdd2c2e804cacfa644175c032",
+    "neostandard/rules/no-useless-return/no-useless-return.yml": "sha256:1b6c926df44bdd92760ffeda4a647bf26f295180147d6b84632c9cf572e358e4",
+    "neostandard/rules/no-var/no-var.yml": "sha256:d777dfb436bd8b110ea0da3e24d1611bbfdf48281edb5ccb23e2ced99a31653b",
+    "neostandard/rules/no-void/no-void.yml": "sha256:e250a997ddd2c1df4c0210a31e46c1c0c885a9b8e557eba181be97810a3e6db3",
+    "neostandard/rules/no-with/no-with.yml": "sha256:d3e12b1fd968e8e005336df32944ce330e2e873317b76e423a712662d30b0c29",
+    "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:9eaf073cf033b9c2406fad0db65d0ff7ec800e5f09d6ace39f7ec3e1872ca513",
+    "neostandard/rules/one-var/one-var.yml": "sha256:11ebbf8c2a9e8dd3aa70413421c9300d84210df48f3ce7efc63fd8c1e506772c",
+    "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml": "sha256:dbc810a848e792a95d80dc2b3b3f6ac44b1508c56b1fb4b00452dd7dd88d7a0b",
+    "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml": "sha256:5b2fefec1e98bc859171c2dd30f9c89920cec248f45fd416903ce804d7f3b570",
+    "neostandard/rules/promise__param-names/promise__param-names.yml": "sha256:e784b97dafe6cdee7b1054cedd3b11ba901fc23039e9bc9f5036c5f225234acc",
+    "neostandard/rules/symbol-description/symbol-description.yml": "sha256:bdb40b072fbd2862aae20d38a4e5c6e3c99a9a04a17ec85da12e142d2731bc82",
+    "neostandard/rules/use-isnan/use-isnan.yml": "sha256:7453d9e2974ff96f87c4a6445d5bffbd07d001190d63bb7b092738079edfb0e1",
+    "neostandard/rules/valid-typeof/valid-typeof.yml": "sha256:3ef07b47a952da572de7e4c4d4b7ceff5c7dd6e5a2f00a8ddfbccee328bfacf8",
+    "neostandard/rules/yoda/yoda.yml": "sha256:8f7080a583f9f76c65c76822e1fc62f0f0ad8bbc0dfa6e0c15692412e2f0c541",
+    "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
+  },
+  "rules": {
+    "curly": {
+      "astGrepRule": "neostandard/candidates/curly.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "multi-line"
+      ],
+      "status": "approximate"
+    },
+    "no-dupe-keys": {
+      "astGrepRule": "neostandard/candidates/no-dupe-keys.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-fallthrough": {
+      "astGrepRule": "neostandard/candidates/no-fallthrough.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowEmptyCase": false,
+          "reportUnusedFallthroughComment": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "no-irregular-whitespace": {
+      "astGrepRule": "neostandard/candidates/no-irregular-whitespace.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "skipComments": false,
+          "skipJSXText": false,
+          "skipRegExps": false,
+          "skipStrings": true,
+          "skipTemplates": false
+        }
+      ],
+      "status": "approximate"
+    },
+    "no-unexpected-multiline": {
+      "astGrepRule": "neostandard/candidates/no-unexpected-multiline.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "approximate"
+    },
+    "no-useless-escape": {
+      "astGrepRule": "neostandard/candidates/no-useless-escape.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "status": "approximate"
+    },
+    "@stylistic/array-bracket-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "never"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/block-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/brace-style": {
+      "astGrepRule": "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "1tbs",
+        {
+          "allowSingleLine": true
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/multiline-ternary": {
+      "astGrepRule": "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always-multiline"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/no-extra-parens": {
+      "astGrepRule": "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "functions"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/no-mixed-operators": {
+      "astGrepRule": "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        {
+          "groups": [
+            [
+              "==",
+              "!=",
+              "===",
+              "!==",
+              ">",
+              ">=",
+              "<",
+              "<="
+            ],
+            [
+              "&&",
+              "||"
+            ],
+            [
+              "in",
+              "instanceof"
+            ]
+          ],
+          "allowSamePrecedence": true
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/quote-props": {
+      "astGrepRule": "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "as-needed"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/quotes": {
+      "astGrepRule": "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "single",
+        {
+          "allowTemplateLiterals": "never",
+          "avoidEscape": true,
+          "ignoreStringLiterals": false
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/rest-spread-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "never"
+      ],
+      "status": "exact"
+    },
+    "@stylistic/semi-spacing": {
+      "astGrepRule": "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        {
+          "before": false,
+          "after": true
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/spaced-comment": {
+      "astGrepRule": "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "always",
+        {
+          "line": {
+            "markers": [
+              "*package",
+              "!",
+              "/",
+              ",",
+              "="
+            ]
+          },
+          "block": {
+            "balanced": true,
+            "markers": [
+              "*package",
+              "!",
+              ",",
+              ":",
+              "::",
+              "flow-include"
+            ],
+            "exceptions": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "status": "exact"
+    },
+    "@stylistic/wrap-iife": {
+      "astGrepRule": "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml",
+      "corpus": "formatted",
+      "eslintOptions": [
+        2,
+        "any",
+        {
+          "functionPrototypeMethods": true
+        }
+      ],
+      "status": "exact"
+    },
+    "accessor-pairs": {
+      "astGrepRule": "neostandard/rules/accessor-pairs/accessor-pairs.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "enforceForTSTypes": false,
+          "enforceForClassMembers": true,
+          "getWithoutSet": false,
+          "setWithoutGet": true
+        }
+      ],
+      "status": "exact"
+    },
+    "camelcase": {
+      "astGrepRule": "neostandard/rules/camelcase/camelcase.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allow": [
+            "^UNSAFE_"
+          ],
+          "ignoreDestructuring": false,
+          "ignoreGlobals": true,
+          "ignoreImports": false,
+          "properties": "never"
+        }
+      ],
+      "status": "exact"
+    },
+    "default-case-last": {
+      "astGrepRule": "neostandard/rules/default-case-last/default-case-last.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "eqeqeq": {
+      "astGrepRule": "neostandard/rules/eqeqeq/eqeqeq.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "always",
+        {
+          "null": "ignore"
+        }
+      ],
+      "status": "exact"
+    },
+    "n/handle-callback-err": {
+      "astGrepRule": "neostandard/rules/n__handle-callback-err/n__handle-callback-err.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "^(err|error)$"
+      ],
+      "status": "exact"
+    },
+    "n/no-callback-literal": {
+      "astGrepRule": "neostandard/rules/n__no-callback-literal/n__no-callback-literal.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "n/no-exports-assign": {
+      "astGrepRule": "neostandard/rules/n__no-exports-assign/n__no-exports-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "n/no-new-require": {
+      "astGrepRule": "neostandard/rules/n__no-new-require/n__no-new-require.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "n/no-path-concat": {
+      "astGrepRule": "neostandard/rules/n__no-path-concat/n__no-path-concat.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "new-cap": {
+      "astGrepRule": "neostandard/rules/new-cap/new-cap.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "capIsNew": false,
+          "capIsNewExceptions": [],
+          "newIsCap": true,
+          "newIsCapExceptions": [],
+          "properties": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-array-constructor": {
+      "astGrepRule": "neostandard/rules/no-array-constructor/no-array-constructor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-async-promise-executor": {
+      "astGrepRule": "neostandard/rules/no-async-promise-executor/no-async-promise-executor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-caller": {
+      "astGrepRule": "neostandard/rules/no-caller/no-caller.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-case-declarations": {
+      "astGrepRule": "neostandard/rules/no-case-declarations/no-case-declarations.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-compare-neg-zero": {
+      "astGrepRule": "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-cond-assign": {
+      "astGrepRule": "neostandard/rules/no-cond-assign/no-cond-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "except-parens"
+      ],
+      "status": "exact"
+    },
+    "no-constant-condition": {
+      "astGrepRule": "neostandard/rules/no-constant-condition/no-constant-condition.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "checkLoops": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-control-regex": {
+      "astGrepRule": "neostandard/rules/no-control-regex/no-control-regex.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-debugger": {
+      "astGrepRule": "neostandard/rules/no-debugger/no-debugger.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-delete-var": {
+      "astGrepRule": "neostandard/rules/no-delete-var/no-delete-var.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-duplicate-case": {
+      "astGrepRule": "neostandard/rules/no-duplicate-case/no-duplicate-case.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-empty-character-class": {
+      "astGrepRule": "neostandard/rules/no-empty-character-class/no-empty-character-class.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-empty-pattern": {
+      "astGrepRule": "neostandard/rules/no-empty-pattern/no-empty-pattern.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowObjectPatternsAsParameters": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-empty": {
+      "astGrepRule": "neostandard/rules/no-empty/no-empty.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowEmptyCatch": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-eval": {
+      "astGrepRule": "neostandard/rules/no-eval/no-eval.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowIndirect": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-ex-assign": {
+      "astGrepRule": "neostandard/rules/no-ex-assign/no-ex-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-extend-native": {
+      "astGrepRule": "neostandard/rules/no-extend-native/no-extend-native.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "exceptions": []
+        }
+      ],
+      "status": "exact"
+    },
+    "no-extra-bind": {
+      "astGrepRule": "neostandard/rules/no-extra-bind/no-extra-bind.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-extra-boolean-cast": {
+      "astGrepRule": "neostandard/rules/no-extra-boolean-cast/no-extra-boolean-cast.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {}
+      ],
+      "status": "exact"
+    },
+    "no-global-assign": {
+      "astGrepRule": "neostandard/rules/no-global-assign/no-global-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "exceptions": []
+        }
+      ],
+      "status": "exact"
+    },
+    "no-implied-eval": {
+      "astGrepRule": "neostandard/rules/no-implied-eval/no-implied-eval.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-iterator": {
+      "astGrepRule": "neostandard/rules/no-iterator/no-iterator.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-labels": {
+      "astGrepRule": "neostandard/rules/no-labels/no-labels.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowLoop": false,
+          "allowSwitch": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-lone-blocks": {
+      "astGrepRule": "neostandard/rules/no-lone-blocks/no-lone-blocks.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-multi-str": {
+      "astGrepRule": "neostandard/rules/no-multi-str/no-multi-str.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-new-func": {
+      "astGrepRule": "neostandard/rules/no-new-func/no-new-func.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-new-native-nonconstructor": {
+      "astGrepRule": "neostandard/rules/no-new-native-nonconstructor/no-new-native-nonconstructor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-new-wrappers": {
+      "astGrepRule": "neostandard/rules/no-new-wrappers/no-new-wrappers.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-new": {
+      "astGrepRule": "neostandard/rules/no-new/no-new.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-object-constructor": {
+      "astGrepRule": "neostandard/rules/no-object-constructor/no-object-constructor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-octal-escape": {
+      "astGrepRule": "neostandard/rules/no-octal-escape/no-octal-escape.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-octal": {
+      "astGrepRule": "neostandard/rules/no-octal/no-octal.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-proto": {
+      "astGrepRule": "neostandard/rules/no-proto/no-proto.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-prototype-builtins": {
+      "astGrepRule": "neostandard/rules/no-prototype-builtins/no-prototype-builtins.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-regex-spaces": {
+      "astGrepRule": "neostandard/rules/no-regex-spaces/no-regex-spaces.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-return-assign": {
+      "astGrepRule": "neostandard/rules/no-return-assign/no-return-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "except-parens"
+      ],
+      "status": "exact"
+    },
+    "no-self-assign": {
+      "astGrepRule": "neostandard/rules/no-self-assign/no-self-assign.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "props": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-self-compare": {
+      "astGrepRule": "neostandard/rules/no-self-compare/no-self-compare.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-sequences": {
+      "astGrepRule": "neostandard/rules/no-sequences/no-sequences.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowInParentheses": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-shadow-restricted-names": {
+      "astGrepRule": "neostandard/rules/no-shadow-restricted-names/no-shadow-restricted-names.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "reportGlobalThis": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-sparse-arrays": {
+      "astGrepRule": "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-template-curly-in-string": {
+      "astGrepRule": "neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-throw-literal": {
+      "astGrepRule": "neostandard/rules/no-throw-literal/no-throw-literal.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-undef-init": {
+      "astGrepRule": "neostandard/rules/no-undef-init/no-undef-init.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-unneeded-ternary": {
+      "astGrepRule": "neostandard/rules/no-unneeded-ternary/no-unneeded-ternary.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "defaultAssignment": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-unreachable-loop": {
+      "astGrepRule": "neostandard/rules/no-unreachable-loop/no-unreachable-loop.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "ignore": []
+        }
+      ],
+      "status": "exact"
+    },
+    "no-unsafe-finally": {
+      "astGrepRule": "neostandard/rules/no-unsafe-finally/no-unsafe-finally.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-unsafe-negation": {
+      "astGrepRule": "neostandard/rules/no-unsafe-negation/no-unsafe-negation.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "enforceForOrderingRelations": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-unused-expressions": {
+      "astGrepRule": "neostandard/rules/no-unused-expressions/no-unused-expressions.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowShortCircuit": true,
+          "allowTernary": true,
+          "allowTaggedTemplates": true,
+          "enforceForJSX": false,
+          "ignoreDirectives": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-useless-call": {
+      "astGrepRule": "neostandard/rules/no-useless-call/no-useless-call.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-useless-catch": {
+      "astGrepRule": "neostandard/rules/no-useless-catch/no-useless-catch.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-useless-computed-key": {
+      "astGrepRule": "neostandard/rules/no-useless-computed-key/no-useless-computed-key.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "enforceForClassMembers": true
+        }
+      ],
+      "status": "exact"
+    },
+    "no-useless-constructor": {
+      "astGrepRule": "neostandard/rules/no-useless-constructor/no-useless-constructor.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-useless-rename": {
+      "astGrepRule": "neostandard/rules/no-useless-rename/no-useless-rename.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "ignoreDestructuring": false,
+          "ignoreImport": false,
+          "ignoreExport": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-useless-return": {
+      "astGrepRule": "neostandard/rules/no-useless-return/no-useless-return.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "no-var": {
+      "astGrepRule": "neostandard/rules/no-var/no-var.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        1
+      ],
+      "status": "exact"
+    },
+    "no-void": {
+      "astGrepRule": "neostandard/rules/no-void/no-void.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowAsStatement": false
+        }
+      ],
+      "status": "exact"
+    },
+    "no-with": {
+      "astGrepRule": "neostandard/rules/no-with/no-with.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "object-shorthand": {
+      "astGrepRule": "neostandard/rules/object-shorthand/object-shorthand.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        1,
+        "properties"
+      ],
+      "status": "exact"
+    },
+    "one-var": {
+      "astGrepRule": "neostandard/rules/one-var/one-var.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "initialized": "never"
+        }
+      ],
+      "status": "exact"
+    },
+    "prefer-promise-reject-errors": {
+      "astGrepRule": "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "allowEmptyReject": false
+        }
+      ],
+      "status": "exact"
+    },
+    "prefer-regex-literals": {
+      "astGrepRule": "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "disallowRedundantWrapping": true
+        }
+      ],
+      "status": "exact"
+    },
+    "promise/param-names": {
+      "astGrepRule": "neostandard/rules/promise__param-names/promise__param-names.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "symbol-description": {
+      "astGrepRule": "neostandard/rules/symbol-description/symbol-description.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2
+      ],
+      "status": "exact"
+    },
+    "use-isnan": {
+      "astGrepRule": "neostandard/rules/use-isnan/use-isnan.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "enforceForIndexOf": true,
+          "enforceForSwitchCase": true
+        }
+      ],
+      "status": "exact"
+    },
+    "valid-typeof": {
+      "astGrepRule": "neostandard/rules/valid-typeof/valid-typeof.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        {
+          "requireStringLiterals": true
+        }
+      ],
+      "status": "exact"
+    },
+    "yoda": {
+      "astGrepRule": "neostandard/rules/yoda/yoda.yml",
+      "corpus": "source",
+      "eslintOptions": [
+        2,
+        "never",
+        {
+          "exceptRange": false,
+          "onlyEquality": false
+        }
+      ],
+      "status": "exact"
+    }
+  },
+  "versions": {
+    "astGrep": "ast-grep 0.51.4",
+    "eslint": "10.16.0",
+    "neostandard": "0.14.1"
+  }
+}

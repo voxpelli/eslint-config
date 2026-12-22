@@ -1,0 +1,155 @@
+id: camelcase
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Identifier is not in camel case.
+note: >-
+  neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false,
+  ignoreImports false, allow ["^UNSAFE_"]. Reported where ESLint reports, without scope
+  analysis: every underscored identifier that is a binding (variable, function, class,
+  parameter, catch parameter, import binding), a reference, a label, or an export name;
+  never property names (member access, object keys, methods, class fields). References are
+  skipped, like ESLint, when they are a call or new callee or direct argument, or the right
+  side of a default value. A var that redeclares a name is not reported, as ESLint reports
+  only the first declaration: after a var of the same declaration or of an earlier statement
+  in an enclosing statement list, a parameter of the nearest function (a default value does
+  not count), or a function declaration; a function declaration after such a var or function
+  is skipped too (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is
+  searched syntactically, and a name read deeper inside a parameter default (f(my_x)) counts
+  as a parameter; names
+  declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters
+  (\p{Ll}, \p{Lt}) for toUpperCase().
+url: https://eslint.org/docs/latest/rules/camelcase
+metadata: { eslint: camelcase }
+utils:
+  # ESLint's isUnderscored(): the name without leading/trailing underscores contains an
+  # underscore and is not all upper case.
+  bad-name:
+    all:
+      - regex: '^_*[^_].*_.*[^_]_*$'
+      - regex: '[\p{Ll}\p{Lt}]'
+      - not: { regex: '^UNSAFE_' }
+  # reportReferenceId() skips call and new parents ("for backward compatibility").
+  call-parent:
+    any:
+      - inside:
+          kind: call_expression
+          field: function
+          has: { field: arguments, kind: arguments }
+      - inside: { kind: new_expression, field: constructor }
+      # parenthesized callee: (a_b)()
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            kind: call_expression
+            field: function
+            has: { field: arguments, kind: arguments }
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside: { kind: new_expression, field: constructor }
+      - inside:
+          kind: arguments
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            any:
+              - kind: new_expression
+              - kind: call_expression
+                not: { has: { field: function, kind: import } }
+  # ... and the right side of a default value.
+  default-value:
+    any:
+      - inside:
+          field: right
+          any: [{ kind: assignment_pattern }, { kind: object_assignment_pattern }]
+      - inside:
+          kind: parenthesized_expression
+          stopBy: { not: { kind: parenthesized_expression } }
+          inside:
+            field: right
+            any: [{ kind: assignment_pattern }, { kind: object_assignment_pattern }]
+  # `import { a_b as c }` and `export { a_b as c } from "x"` do not bind or reference a_b.
+  not-a-local-name:
+    any:
+      - inside:
+          kind: import_specifier
+          field: name
+          has: { field: alias, any: [{ kind: identifier }, { kind: string }] }
+      - inside:
+          kind: export_specifier
+          field: name
+          all:
+            - has: { field: alias, any: [{ kind: identifier }, { kind: string }] }
+            - inside:
+                kind: export_statement
+                stopBy: end
+                has: { field: source, kind: string }
+  # A statement that declares $N with var or as a function, not looking into nested functions.
+  declares-name:
+    any:
+      - kind: function_declaration
+        has: { field: name, pattern: $N }
+      - kind: variable_declaration
+        has: { kind: variable_declarator, has: { field: name, pattern: $N } }
+      # Only a statement with a body can hold a nested var: check the kind before searching it.
+      - any: [{ kind: statement_block }, { kind: if_statement }, { kind: for_statement }, { kind: for_in_statement }, { kind: while_statement }, { kind: do_statement }, { kind: try_statement }, { kind: switch_statement }, { kind: labeled_statement }]
+        has:
+          stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+          kind: variable_declaration
+          has: { kind: variable_declarator, has: { field: name, pattern: $N } }
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier
+        - kind: shorthand_property_identifier_pattern
+        - kind: statement_identifier
+    - matches: bad-name
+    - not: { matches: call-parent }
+    - not: { matches: default-value }
+    - not: { matches: not-a-local-name }
+    # A var redeclared next to its earlier declaration is the same variable: ESLint reports
+    # only the first declaration (variable.identifiers[0]).
+    - not:
+        all:
+          - pattern: $N
+          # A function declaration after an earlier var or function of the same name, likewise.
+          - any:
+              - inside:
+                  kind: function_declaration
+                  field: name
+                  any:
+                    - follows: { stopBy: end, matches: declares-name }
+                    - inside:
+                        stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                        follows: { stopBy: end, matches: declares-name }
+              - inside:
+                  kind: variable_declarator
+                  field: name
+                  any:
+                    - follows:
+                        stopBy: end
+                        kind: variable_declarator
+                        has: { field: name, pattern: $N }
+                    # ... and when it is a var and a parameter of the nearest function declares it
+                    # (a let or const in a nested block is a new variable),
+                    - inside:
+                        kind: variable_declaration
+                        inside:
+                          stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                          all:
+                            - any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }]
+                            - any:
+                                # a single arrow parameter is the field "parameter"
+                                - has: { field: parameter, kind: identifier, pattern: $N }
+                                - has: { field: parameters, has: { stopBy: end, kind: identifier, pattern: $N, not: { matches: default-value } } }
+                    # or an earlier statement of an enclosing statement list (up to the nearest
+                    # function) declares it with var or as a function.
+                    - inside:
+                        kind: variable_declaration
+                        any:
+                          - follows: { stopBy: end, matches: declares-name }
+                          - inside:
+                              stopBy: { any: [{ kind: function_declaration }, { kind: function_expression }, { kind: arrow_function }, { kind: generator_function }, { kind: generator_function_declaration }, { kind: method_definition }] }
+                              follows: { stopBy: end, matches: declares-name }

@@ -1,0 +1,215 @@
+{
+  "result": {
+    "no-unreachable": {
+      "corpora": [
+        {
+          "agree": 26,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 38,
+            "name": "fixtures"
+          },
+          "eslint": 26,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 16,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 586,
+            "name": "own-fixtures"
+          },
+          "eslint": 16,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 0,
+          "corpus": {
+            "excludedUnparsable": 85,
+            "files": 5110,
+            "name": "real"
+          },
+          "eslint": 0,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 48,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 347,
+            "name": "eslint-tests"
+          },
+          "eslint": 48,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 477,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 9701,
+            "name": "parens-sweep"
+          },
+          "eslint": 477,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 2422,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 32149,
+            "name": "comments-sweep"
+          },
+          "eslint": 2422,
+          "extra": [],
+          "missed": []
+        }
+      ]
+    },
+    "no-fallthrough": {
+      "corpora": [
+        {
+          "agree": 24,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 38,
+            "name": "fixtures"
+          },
+          "eslint": 24,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 6,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 586,
+            "name": "own-fixtures"
+          },
+          "eslint": 6,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 39,
+          "corpus": {
+            "excludedUnparsable": 85,
+            "files": 5110,
+            "name": "real"
+          },
+          "eslint": 39,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 36,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 347,
+            "name": "eslint-tests"
+          },
+          "eslint": 36,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 486,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 9701,
+            "name": "parens-sweep"
+          },
+          "eslint": 486,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 1635,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 32149,
+            "name": "comments-sweep"
+          },
+          "eslint": 1635,
+          "extra": [],
+          "missed": []
+        }
+      ]
+    },
+    "array-callback-return": {
+      "corpora": [
+        {
+          "agree": 0,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 38,
+            "name": "fixtures"
+          },
+          "eslint": 0,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 110,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 586,
+            "name": "own-fixtures"
+          },
+          "eslint": 110,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 7,
+          "corpus": {
+            "excludedUnparsable": 85,
+            "files": 5110,
+            "name": "real"
+          },
+          "eslint": 7,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 110,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 347,
+            "name": "eslint-tests"
+          },
+          "eslint": 110,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 2218,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 9701,
+            "name": "parens-sweep"
+          },
+          "eslint": 2218,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 5766,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 32149,
+            "name": "comments-sweep"
+          },
+          "eslint": 5766,
+          "extra": [],
+          "missed": []
+        }
+      ]
+    }
+  },
+  "typescript": "6.0.3"
+}

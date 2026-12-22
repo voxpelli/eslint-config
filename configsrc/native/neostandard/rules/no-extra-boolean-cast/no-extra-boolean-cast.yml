@@ -1,0 +1,387 @@
+id: no-extra-boolean-cast
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Redundant Boolean call.
+note: >-
+  Configured as neostandard does: [{}], so enforceForLogicalOperands and enforceForInnerExpressions
+  are both off. Reports (a) Boolean(x) and (b) !!x, where the target sits in a boolean context:
+  the test of if, while, do-while or for, or of a ternary; the operand of a `!`; or the first
+  argument of Boolean(...) or new Boolean(...). Reported at the start of the Boolean call, or
+  of the outer `!`. Parentheses are looked through to any depth (around the target, the callee `(Boolean)(x)`, the
+  inner `!`), as in ESLint, where ESTree drops them. Boolean means
+  the global only when the shadow guard (tools/shadow-guard.js) finds no local binding; gaps
+  are those of the guard.
+url: https://eslint.org/docs/latest/rules/no-extra-boolean-cast
+metadata: { eslint: no-extra-boolean-cast }
+utils:
+  # shadow-guard: begin Boolean
+  shadowed-boolean:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Boolean$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Boolean$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Boolean$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Boolean$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Boolean$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Boolean$
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - regex: ^Boolean$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - regex: ^Boolean$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Boolean$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Boolean$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Boolean$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Boolean$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Boolean$
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Boolean$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Boolean$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - regex: ^Boolean$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Boolean$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - regex: ^Boolean$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Boolean$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - regex: ^Boolean$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^Boolean$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Boolean$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Boolean$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - regex: ^Boolean$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^Boolean$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Boolean$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Boolean$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - regex: ^Boolean$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^Boolean$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Boolean$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Boolean$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - regex: ^Boolean$
+      stopBy: end
+  # shadow-guard: end
+  # the callee identifier, in parentheses to any depth
+  boolean-id:
+    any:
+      - { kind: identifier, regex: '^Boolean$' }
+      - kind: parenthesized_expression
+        has: { matches: boolean-id }
+  # a `!` expression, in parentheses to any depth
+  not-expr:
+    any:
+      - kind: unary_expression
+        has: { field: operator, regex: '^!$' }
+      - kind: parenthesized_expression
+        has: { matches: not-expr }
+  in-test-of:
+    inside:
+      field: condition
+      any: [{ kind: if_statement }, { kind: do_statement }, { kind: while_statement }, { kind: for_statement }, { kind: ternary_expression }]
+  in-boolean-context:
+    any:
+      - matches: in-test-of
+      - inside:
+          kind: unary_expression
+          has: { field: operator, regex: '^!$' }
+      - all:
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+          - inside:
+              kind: arguments
+              inside:
+                any:
+                  - kind: call_expression
+                    has: { field: function, matches: boolean-id }
+                    not: { matches: shadowed-boolean }
+                  - kind: new_expression
+                    has: { field: constructor, matches: boolean-id }
+                    not: { matches: shadowed-boolean }
+      - inside:
+          kind: parenthesized_expression
+          matches: in-boolean-context
+rule:
+  any:
+    - all:
+        - kind: call_expression
+        - has: { field: function, matches: boolean-id }
+        - not: { matches: shadowed-boolean }
+        - matches: in-boolean-context
+    - all:
+        - kind: unary_expression
+        - has: { field: operator, regex: '^!$' }
+        - has: { field: argument, matches: not-expr }
+        - matches: in-boolean-context

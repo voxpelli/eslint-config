@@ -1,0 +1,14 @@
+id: no-labels
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected labeled statement.
+url: https://eslint.org/docs/latest/rules/no-labels
+metadata: { eslint: no-labels }
+rule:
+  any:
+    - kind: labeled_statement
+    - kind: break_statement
+      has: { field: label, kind: statement_identifier }
+    - kind: continue_statement
+      has: { field: label, kind: statement_identifier }

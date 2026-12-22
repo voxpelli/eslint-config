@@ -1,0 +1,698 @@
+id: use-isnan
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Use the isNaN function to compare with NaN.
+note: >-
+  neostandard enables enforceForSwitchCase and enforceForIndexOf. Parentheses around the NaN are looked through
+  to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`, `(Number).NaN`, `(arr.indexOf)(NaN)`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint.
+url: https://eslint.org/docs/latest/rules/use-isnan
+metadata: { eslint: use-isnan }
+utils:
+  # shadow-guard: begin NaN
+  shadowed-nan:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^NaN$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^NaN$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^NaN$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^NaN$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^NaN$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^NaN$
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - regex: ^NaN$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - regex: ^NaN$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^NaN$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^NaN$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^NaN$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^NaN$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^NaN$
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^NaN$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^NaN$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - regex: ^NaN$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^NaN$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - regex: ^NaN$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^NaN$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - regex: ^NaN$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^NaN$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^NaN$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^NaN$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - regex: ^NaN$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^NaN$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^NaN$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^NaN$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - regex: ^NaN$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^NaN$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^NaN$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^NaN$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - regex: ^NaN$
+      stopBy: end
+  # shadow-guard: end
+  # shadow-guard: begin Number
+  shadowed-number:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Number$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Number$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Number$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Number$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Number$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Number$
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - regex: ^Number$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - regex: ^Number$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Number$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Number$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Number$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Number$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Number$
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Number$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Number$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - regex: ^Number$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Number$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - regex: ^Number$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Number$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - regex: ^Number$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^Number$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Number$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Number$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - regex: ^Number$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^Number$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Number$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Number$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - regex: ^Number$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^Number$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Number$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Number$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - regex: ^Number$
+      stopBy: end
+  # shadow-guard: end
+  number:
+    any:
+      - { kind: identifier, regex: '^Number$', not: { matches: shadowed-number } }
+      - kind: parenthesized_expression
+        has: { matches: number }
+  index-of:
+    any:
+      - kind: member_expression
+        has: { field: property, regex: '^(indexOf|lastIndexOf)$' }
+      - kind: parenthesized_expression
+        has: { matches: index-of }
+  nan:
+    any:
+      - { kind: identifier, regex: '^NaN$', not: { matches: shadowed-nan } }
+      - kind: member_expression
+        all:
+          - has: { field: object, matches: number }
+          - has: { field: property, regex: '^NaN$' }
+      - kind: parenthesized_expression
+        has: { matches: nan }
+      - kind: sequence_expression
+        has:
+          nthChild: { position: 1, reverse: true }
+          matches: nan
+rule:
+  any:
+    - kind: binary_expression
+      all:
+        - has: { field: operator, regex: '^(===|==|!==|!=|>|<|>=|<=)$' }
+        - any:
+            - has: { field: left, matches: nan }
+            - has: { field: right, matches: nan }
+    - kind: switch_statement
+      has: { field: value, has: { matches: nan } }
+    - kind: switch_case
+      has: { field: value, matches: nan }
+    - kind: call_expression
+      all:
+        - has: { field: function, matches: index-of }
+        - has:
+            field: arguments
+            has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: nan }
+        # ESLint checks only calls with at most two arguments (comments are not arguments).
+        - not:
+            has:
+              field: arguments
+              has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } } }

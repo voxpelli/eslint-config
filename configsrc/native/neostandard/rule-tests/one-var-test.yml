@@ -1,0 +1,25 @@
+# neostandard: { initialized: "never" }; a for-init is exempt. Uninitialized declarators may share a declaration.
+id: one-var
+valid:
+  - "const a = 1;"
+  - "let a, b;"
+  - "var a, b;"
+  - |
+    const a = 1;
+    const b = 2;
+  - "for (let i = 0, len = a.length; i < len; i++) {}"
+  - "for (var i = 0, len = a.length; i < len; i++) {}"
+invalid:
+  - "const a = 1, b = 2;"
+  - "let a = 1, b;"
+  - "let a, b = 2;"
+  - "var a = 1, b = 2;"
+  - |
+    function f() {
+      let a = 1, b = 2;
+    }
+  # Only a for statement's init is exempt, not for-in/for-of bodies.
+  - |
+    for (const x of y) {
+      let a = 1, b = 2;
+    }

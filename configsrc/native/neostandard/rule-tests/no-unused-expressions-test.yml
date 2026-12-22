@@ -1,0 +1,36 @@
+# neostandard options: allowShortCircuit, allowTernary, allowTaggedTemplates true; enforceForJSX, ignoreDirectives false.
+id: no-unused-expressions
+valid:
+  # A lone string statement is a directive.
+  - "'use strict';"
+  - "foo();"
+  - "a = 1;"
+  - "a && b();"
+  - "a ? b() : c();"
+  - "tag`x`;"
+  - "new Foo();"
+  - "delete a.b;"
+  - "void 0;"
+  - "x++;"
+  - "await foo();"
+  - |
+    'use strict';
+    foo();
+  - |
+    function f() {
+      'use strict';
+      foo();
+    }
+invalid:
+  - "a;"
+  - "1 + 2;"
+  - "a === b;"
+  - "a.b;"
+  - "[];"
+  - "a || b;"
+  - "a ? b : c;"
+  - "a, b;"
+  - |
+    foo();
+    'use strict';
+  - "(function () {});"

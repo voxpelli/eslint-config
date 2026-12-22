@@ -1,0 +1,13 @@
+# voxpelli-native: @voxpelli/eslint-config with its style rules, as a layer over
+# voxpelli-nostyle-native, which is the same policy without them (ADR 0018).
+# Each engine composes differently: eslint.config.js imports @voxpelli/eslint-config,
+# dprint.json extends ../neostandard/dprint.json (the no-style layer ships none), sgconfig.yml
+# lists the inherited rule directories, and tsconfig.json is inherited from the no-style layer
+# through this manifest.
+version = 1
+extends = "../voxpelli-nostyle/.config-src"
+
+[sources]
+"dprint.json" = "./dprint.json"
+"eslint.config.js" = "./eslint.config.js"
+"sgconfig.yml" = "./sgconfig.yml"

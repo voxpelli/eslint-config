@@ -1,0 +1,11 @@
+id: no-multi-str
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Multiline support is limited to browsers supporting ES5 only.
+url: https://eslint.org/docs/latest/rules/no-multi-str
+metadata: { eslint: no-multi-str }
+rule:
+  kind: string
+  regex: '\\(\r\n|[\r\n\u2028\u2029])'
+  not: { inside: { kind: jsx_attribute } }

@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { peowly } from 'peowly';
 
@@ -54,7 +55,6 @@ const plugins = [
     exportType: 'default',
     check: (c) => ({
       'configs.recommended': !!c.configs?.['recommended'],
-      'configs[flat/recommended] (deprecated)': !!c.configs?.['flat/recommended'],
       'configs.unopinionated': !!c.configs?.['unopinionated'],
     }),
   },
@@ -130,17 +130,17 @@ const plugins = [
  * @param {string} s
  * @returns {string}
  */
-const green = (s) => `\u001B[32m${s}\u001B[0m`;
+const green = (s) => `\u{1B}[32m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const red = (s) => `\u001B[31m${s}\u001B[0m`;
+const red = (s) => `\u{1B}[31m${s}\u{1B}[0m`;
 /**
  * @param {string} s
  * @returns {string}
  */
-const dim = (s) => `\u001B[2m${s}\u001B[0m`;
+const dim = (s) => `\u{1B}[2m${s}\u{1B}[0m`;
 
 /**
  * @typedef {{ name?: string; version?: string }} PkgManifest
@@ -167,8 +167,9 @@ function getVersion (name) {
   } catch {}
 
   // Fallback: resolve the main entry and walk up to find package.json
+  // (import.meta.resolve also handles ESM-only packages without a "require" export condition)
   try {
-    let dir = path.dirname(require.resolve(name));
+    let dir = path.dirname(fileURLToPath(import.meta.resolve(name)));
     while (dir !== path.dirname(dir)) {
       const candidate = path.join(dir, 'package.json');
       try {
@@ -229,11 +230,7 @@ for (const { check, exportType, name } of plugins) {
 if (withTypes) {
   console.log('\nType packages (via typesync --dry):\n');
   const output = await typesyncDry();
-  if (output) {
-    console.log(output.trim());
-  } else {
-    console.log(dim('  typesync not available'));
-  }
+  console.log(output ? output.trim() : dim('  typesync not available'));
 }
 
 if (!ok) {

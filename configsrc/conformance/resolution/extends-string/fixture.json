@@ -1,0 +1,33 @@
+{
+  "fixtureVersion": 1,
+  "description": "String shorthand extends imports a distribution; root defaults to false",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "root": false,
+    "files": {
+      "dprint.json": {
+        "source": "project/policy-deps/dist/format.json",
+        "layers": [],
+        "operations": [
+          {
+            "op": "REPLACE",
+            "artifact": "project/policy-deps/dist/format.json",
+            "declaredIn": "project/policy-deps/dist/.config-src",
+            "set": null,
+            "importChain": [
+              "project/.config-src",
+              "project/policy-deps/dist/.config-src"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "Import depth is bounded before uncontrolled expansion",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ],
+    "limits": {
+      "maxDepth": 3
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "LIMIT_EXCEEDED",
+      "path": "project/1/2/3/.config-src"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# no-constant-condition with checkLoops false: if and ternary tests are checked, loops are not.
+id: no-constant-condition
+valid:
+  - "if (`\\\n${a}`) {}"
+  - "if (x) {}"
+  - "if (a === b) {}"
+  - "const v = x ? 1 : 2"
+  - "while (true) { break }"
+  - "for (;true;) { break }"
+  - "do { break } while (1)"
+  - |
+    function f (undefined) {
+      if (undefined) {}
+    }
+  - |
+    function f (Boolean) {
+      if (Boolean(1)) {}
+    }
+invalid:
+  - "if (`\\n${a}`) {}"
+  - "if (x || true) {}"
+  - "if (true) {}"
+  - "if (0) {}"
+  - "if ('') {}"
+  - "if (undefined) {}"
+  - "const v = 1 ? 1 : 2"
+  - "if (x && false) {}"
+  - "if (Boolean(1)) {}"
+  - "if (`a`) {}"
+  - "if ({}) {}"

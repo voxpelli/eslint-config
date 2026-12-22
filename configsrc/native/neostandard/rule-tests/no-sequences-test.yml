@@ -1,0 +1,18 @@
+# allowInParentheses as ESLint implements it (one pair; two where grammar already needs parens).
+id: no-sequences
+valid:
+  - "a = (1, 2);"
+  - "for (i = 0, j = 10; i < j; i++, j--) {}"
+  - "(a, b);"
+  - "foo((a, b));"
+  - "if ((a, b)) {}"
+  - "while ((a, b)) {}"
+  - "const f = () => ((a, b));"
+invalid:
+  - "a = 1, 2;"
+  - "a(), b();"
+  - "if (a, b) {}"
+  - "while (a, b) {}"
+  - "const f = () => (a, b);"
+  - "do {} while (a, b);"
+  - "switch (a, b) {}"

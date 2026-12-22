@@ -4,5 +4,6 @@
   "eslint": {
     "config": ["eslint.config.js", "index.js"]
   },
-  "ignoreBinaries": ["jq"]
+  "ignoreBinaries": ["jq"],
+  "ignore": ["configsrc/**"]
 }

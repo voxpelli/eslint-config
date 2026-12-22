@@ -1,0 +1,2 @@
+version = 1
+extends = "./policy-deps/gone/.config-src"

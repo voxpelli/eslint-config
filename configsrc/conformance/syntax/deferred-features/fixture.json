@@ -1,0 +1,78 @@
+{
+  "fixtureVersion": 1,
+  "description": "Version 1 fields beyond this feature level are rejected explicitly, never ignored",
+  "cases": [
+    {
+      "name": "layers",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[layers]\n\"a\" = [\"./a\"]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "defaults",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\ndefaults = [\"base\"]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "sets",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sets.base.sources]\n\"a\" = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "add",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nsource = \"./a\"\nadd = [\"x\"]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "remove",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nsource = \"./a\"\nremove = [\"x\"]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    },
+    {
+      "name": "include",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nsource = \"./a\"\ninclude = []\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_FEATURE"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"eslint.config.mjs" = "./policy.js"

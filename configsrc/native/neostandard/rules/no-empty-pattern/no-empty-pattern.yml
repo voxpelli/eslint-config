@@ -1,0 +1,13 @@
+id: no-empty-pattern
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected empty pattern.
+url: https://eslint.org/docs/latest/rules/no-empty-pattern
+metadata: { eslint: no-empty-pattern }
+rule:
+  any:
+    - kind: object_pattern
+      regex: '^\{(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\}$'
+    - kind: array_pattern
+      regex: '^\[(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\]$'

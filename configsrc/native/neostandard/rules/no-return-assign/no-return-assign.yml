@@ -1,0 +1,48 @@
+id: no-return-assign
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Return statement should not contain assignment.
+note: >-
+  "except-parens". Like ESLint, walks up from the assignment to the nearest statement or
+  function boundary and reports when that is a return statement or an arrow function
+  (expression body), once per assignment, at that statement or function. A parenthesized
+  assignment is allowed.
+url: https://eslint.org/docs/latest/rules/no-return-assign
+metadata: { eslint: no-return-assign, reportAt: SENTINEL.start }
+utils:
+  sentinel:
+    any:
+      - kind: return_statement
+      - kind: expression_statement
+      - kind: statement_block
+      - kind: if_statement
+      - kind: for_statement
+      - kind: for_in_statement
+      - kind: while_statement
+      - kind: do_statement
+      - kind: switch_statement
+      - kind: try_statement
+      - kind: throw_statement
+      - kind: labeled_statement
+      - kind: with_statement
+      - kind: arrow_function
+      - kind: function_expression
+      - kind: generator_function
+      - kind: class
+rule:
+  any:
+    - kind: assignment_expression
+    - kind: augmented_assignment_expression
+  not:
+    any:
+      - inside: { kind: parenthesized_expression }
+      # ESLint's isParenthesised only looks at the surrounding tokens, so a call's own
+      # parentheses count when the assignment is its only argument: f(a = b).
+      - inside: { kind: arguments, not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } } }
+  inside:
+    stopBy: { matches: sentinel }
+    pattern: $SENTINEL
+    any:
+      - kind: return_statement
+      - kind: arrow_function

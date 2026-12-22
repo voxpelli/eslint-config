@@ -1,0 +1,34 @@
+# no-array-constructor: Array(...) / new Array(...) with other than one argument; a local Array is skipped.
+id: no-array-constructor
+valid:
+  - "const a = new Array(500)"
+  - "const a = Array(someLength)"
+  - "const a = [1, 2, 3]"
+  - "const a = Foo.Array(1, 2)"
+  - |
+    export function arrayParam (Array) {
+      return new Array(1, 2)
+    }
+  - |
+    export function arrayLet () {
+      const Array = class {}
+      return Array(1, 2)
+    }
+  - |
+    import { Array } from './a.js'
+    const a = new Array(1, 2)
+invalid:
+  - "const a = new Array(...args)"
+  - "const a = new Array()"
+  - "const a = Array()"
+  - "const a = new Array(0, 1, 2)"
+  - "const a = Array(0, 1, 2)"
+  - "export const arrayGlobal = new Array(1, 2)"
+  - |
+    function f (Array) {}
+    const a = new Array(1, 2)
+  - |
+    {
+      const Array = class {}
+    }
+    const a = new Array(1, 2)

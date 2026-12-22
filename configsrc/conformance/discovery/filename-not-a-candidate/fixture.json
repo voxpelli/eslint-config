@@ -1,0 +1,68 @@
+{
+  "fixtureVersion": 1,
+  "description": "A lookup's filename and candidates must be valid filename keys, and the filename one of the candidates; otherwise INVALID_PATH",
+  "cases": [
+    {
+      "name": "filename not a candidate",
+      "request": {
+        "kind": "lookup",
+        "directory": "project",
+        "boundary": "project",
+        "filename": "eslint.config.js",
+        "readRoots": [
+          "project"
+        ],
+        "candidates": [
+          "eslint.config.mjs",
+          "eslint.config.cjs"
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "filename not a filename key",
+      "request": {
+        "kind": "lookup",
+        "directory": "project",
+        "boundary": "project",
+        "filename": "sub/eslint.config.js",
+        "readRoots": [
+          "project"
+        ],
+        "candidates": [
+          "sub/eslint.config.js"
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    },
+    {
+      "name": "candidate not a filename key",
+      "request": {
+        "kind": "lookup",
+        "directory": "project",
+        "boundary": "project",
+        "filename": "eslint.config.js",
+        "readRoots": [
+          "project"
+        ],
+        "candidates": [
+          "eslint.config.js",
+          ".."
+        ]
+      },
+      "expected": {
+        "error": {
+          "code": "INVALID_PATH"
+        }
+      }
+    }
+  ]
+}

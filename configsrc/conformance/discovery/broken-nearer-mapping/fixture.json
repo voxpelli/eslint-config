@@ -1,0 +1,19 @@
+{
+  "fixtureVersion": 1,
+  "description": "A nearer manifest with a missing artifact fails closed",
+  "request": {
+    "kind": "lookup",
+    "directory": "project/pkg",
+    "boundary": "project",
+    "filename": "eslint.config.js",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "MISSING_REFERENCE",
+      "path": "project/pkg/gone.js"
+    }
+  }
+}

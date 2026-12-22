@@ -1,0 +1,23 @@
+# no-control-regex, as neostandard sets it (no options). Control characters are \x00-\x1f in a
+# pattern, written as raw characters or as \x0N, \x1N, \u00NN or (with the u or v flag) \u{N}
+# escapes. Fixtures: batch-b.js (r6-r13). Strings are single-quoted YAML, so backslashes are raw.
+id: no-control-regex
+valid:
+  - "export function f (RegExp) { return RegExp('\\x1f') }"
+  - '/\x41/'
+  - '/\cA/'
+  - '/\\x1f/'
+  - '/\u0041/'
+  - '/\n/'
+  # Without the u flag, \u{1f} is not a code point escape.
+  - '/\u{1f}/'
+  - 'new RegExp("\x41")'
+  # The string value is \\x1f (a literal backslash), not a control escape.
+  - 'RegExp("\\\\x1f")'
+invalid:
+  - '/a\x1f/'
+  - '/\x0a/'
+  - '/\u0001/'
+  - '/\u{1f}/u'
+  - 'RegExp("\x1f")'
+  - 'RegExp("\\x1f")'

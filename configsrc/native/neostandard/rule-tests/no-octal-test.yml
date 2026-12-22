@@ -1,0 +1,15 @@
+# no-octal (neostandard sets no options). Legacy octal literals (017, 08) are syntax errors in modules,
+# so these cases are retried as CommonJS scripts by the runner, as ESLint's own parse is.
+id: no-octal
+valid:
+  - '0'
+  - '0.5'
+  - '1.07'
+  - '0o17'
+  - '0x1F'
+  - '0b1'
+invalid:
+  - 'var n = 017'
+  - 'var n = 08'
+  - 'var n = 00'
+  - 'var n = 09.5'

@@ -1,0 +1,342 @@
+id: symbol-description
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Expected Symbol to have a description.
+url: https://eslint.org/docs/latest/rules/symbol-description
+metadata: { eslint: symbol-description }
+utils:
+  # shadow-guard: begin Symbol
+  shadowed-symbol:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Symbol$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Symbol$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Symbol$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Symbol$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^Symbol$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Symbol$
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - regex: ^Symbol$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - regex: ^Symbol$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Symbol$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Symbol$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Symbol$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Symbol$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^Symbol$
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Symbol$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^Symbol$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - regex: ^Symbol$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^Symbol$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - regex: ^Symbol$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^Symbol$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - regex: ^Symbol$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^Symbol$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Symbol$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^Symbol$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - regex: ^Symbol$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^Symbol$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Symbol$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^Symbol$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - regex: ^Symbol$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^Symbol$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Symbol$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^Symbol$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - regex: ^Symbol$
+      stopBy: end
+  # shadow-guard: end
+  # The callee, in parentheses to any depth (`(Symbol)()`), as ESTree drops them.
+  symbol:
+    any:
+      - kind: identifier
+        regex: ^Symbol$
+        not: { matches: shadowed-symbol }
+      - kind: parenthesized_expression
+        has: { matches: symbol }
+rule:
+  kind: call_expression
+  all:
+    - has: { field: function, matches: symbol }
+    # No argument: only whitespace and comments between the parentheses.
+    - has: { field: arguments, regex: '^\((\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$))|//[^\n]*)*\)$' }

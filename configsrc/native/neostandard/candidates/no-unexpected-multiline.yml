@@ -1,0 +1,53 @@
+id: no-unexpected-multiline
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unexpected newline between an expression and the token that follows it (ASI hazard).
+note: >-
+  Reports a computed member access (a newline before '['), a call with arguments (a newline
+  before '('), a tagged template (a newline before the template), and a regex-looking
+  division whose left operand is followed by a newline. Reported at the token after the
+  newline (approximated by the argument, index, template or right operand start). The
+  newline test is a regular expression over the expression's text, which assumes the
+  object or callee text is on one line or ends with ')' or ']' before the newline. Gaps (in
+  fixtures/edge-um*.js): a parenthesized callee spanning several lines (an IIFE such as
+  `(function () {\n})` newline `(...)`, seen in tslib) is handled by a balanced-parenthesis
+  match, but a multi-line callee or object without parentheses (`foo(\n)` newline `(b)`, or a
+  function expression assigned and then followed by `(y)`) is missed. Optional chains (?.)
+  are not checked, as in ESLint. CRLF is handled by the \n tests.
+url: https://eslint.org/docs/latest/rules/no-unexpected-multiline
+metadata: { eslint: no-unexpected-multiline, reportAt: X.start }
+rule:
+  any:
+    - all:
+        - kind: subscript_expression
+        - has: { field: index, pattern: $X }
+        - regex: '^[^\n]*\n\s*\['
+    - all:
+        - kind: call_expression
+        - has: { field: arguments, pattern: $X }
+        - not: { has: { field: arguments, regex: '^\(\s*\)$' } }
+        - any:
+            - regex: '^[^\n(]*\n\s*\('
+            - regex: '^[^\n]*[)\]]\s*\n\s*\('
+    - all:
+        - kind: call_expression
+        - has: { field: arguments, kind: template_string, pattern: $X }
+        - regex: '^[^\n]*\n\s*`'
+    - all:
+        - kind: binary_expression
+        - has: { field: operator, regex: '^/$' }
+        - has: { field: right, pattern: $X }
+        - inside:
+            kind: binary_expression
+            field: left
+            all:
+              - has: { field: operator, regex: '^/$' }
+              - has: { field: right, regex: '^[dgimsuvy]+(?:[^\w$]|$)' }
+        - regex: '^[^\n]*\n\s*/'
+    - all:
+        - kind: call_expression
+        - has: { field: function, kind: parenthesized_expression }
+        - has: { field: arguments, kind: arguments, pattern: $X }
+        - not: { has: { field: arguments, regex: '^\(\s*\)$' } }
+        - regex: "^\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/|\\((?:'(?:[^'\\\\\\n]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n]|\\\\[\\s\\S])*\"|`(?:[^`\\\\]|\\\\[\\s\\S])*`|//[^\\n]*|/\\*(?:[^*]|\\*+[^*/])*\\*+/|\\\\[\\s\\S]|[^()'\\\"`/\\\\]|/)*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\))*\\)(?:[ \\t]|/\\*(?:[^*\\n]|\\*+[^*/\\n])*\\*+/)*(?:\\r?\\n|//|/\\*(?:[^*]|\\*+[^*/])*\\n)[\\s\\S]*$"

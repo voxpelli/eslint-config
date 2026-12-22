@@ -1,0 +1,210 @@
+{
+  "fixtureVersion": 1,
+  "description": "Structural errors fail with stable codes",
+  "cases": [
+    {
+      "name": "missing version",
+      "request": {
+        "kind": "parse",
+        "text": "root = true\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_VERSION"
+        }
+      }
+    },
+    {
+      "name": "version 2",
+      "request": {
+        "kind": "parse",
+        "text": "version = 2\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_VERSION"
+        }
+      }
+    },
+    {
+      "name": "version string",
+      "request": {
+        "kind": "parse",
+        "text": "version = \"1\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_VERSION"
+        }
+      }
+    },
+    {
+      "name": "version float",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1.0\n"
+      },
+      "expected": {
+        "error": {
+          "code": "UNSUPPORTED_VERSION"
+        }
+      }
+    },
+    {
+      "name": "duplicate key",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nversion = 1\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "duplicate table",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a\" = \"./a\"\n[sources]\n\"b\" = \"./b\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "duplicate inline key",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nsources = { \"a\" = \"./a\", \"a\" = \"./b\" }\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "unknown top-level field",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nname = \"x\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "root not boolean",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nroot = \"yes\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "extends wrong type",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = 1\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "mixed extends array",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = [\"./a\", { source = \"./b\" }]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "extends table unknown field",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nfrom = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "extends table missing source",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "sources not a table",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nsources = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "unquoted dotted key becomes nested table",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\neslint.config.js = \"./a\"\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "source value not a string",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"a\" = 1\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    },
+    {
+      "name": "invalid TOML",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nx = = 1\n"
+      },
+      "expected": {
+        "error": {
+          "code": "PARSE_ERROR"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+# Ports of neostandard that disagree with ESLint on some comment variants of their rule tests
+# (`node tools/rule-tests.js --comments`): each variant has a block comment, or a line comment and a
+# line break, at one boundary between two tokens, a change ESLint's rules do not see. Per port: the
+# variants it misses, and its `line` differences (the same reports but one, on another line). The
+# sweep fails when a count changes. A port that reports a line ESLint does not, or more often,
+# fails whether listed or not (ADR 0020), unless the variant is recorded in rule-divergences.yml
+# (the 17 there are tree-sitter's defect U18). What remains: ports that compare source text
+# (`a /* c */ .b` is not `a.b` to a metavariable), the formatted ports' spacing checks next to a
+# comment, reports at a node's start where ESLint reports at a later token after the comment, and
+# U18's misses. First measured 2026-12-22, on the ports as they were: 79 over-reports in 8 ports
+# (block comments and line comments, U18 aside). After the fixes: 184 misses and 139 `line`
+# differences in 28 ports.
+accessor-pairs: { miss: 6, line: 1 }
+eqeqeq: { miss: 0, line: 6 }
+n/handle-callback-err: { miss: 0, line: 1 }
+n/no-path-concat: { miss: 8, line: 0 }
+no-case-declarations: { miss: 2, line: 0 }
+no-control-regex: { miss: 0, line: 4 }
+no-duplicate-case: { miss: 8, line: 0 }
+no-empty: { miss: 0, line: 4 }
+no-eval: { miss: 0, line: 30 }
+no-prototype-builtins: { miss: 0, line: 20 }
+no-self-assign: { miss: 0, line: 42 }
+no-self-compare: { miss: 32, line: 0 }
+no-sequences: { miss: 0, line: 7 }
+no-shadow-restricted-names: { miss: 1, line: 0 }
+no-undef-init: { miss: 4, line: 0 }
+no-useless-call: { miss: 24, line: 0 }
+no-useless-computed-key: { miss: 2, line: 0 }
+no-useless-constructor: { miss: 39, line: 0 }
+no-useless-rename: { miss: 2, line: 0 }
+no-useless-return: { miss: 9, line: 0 }
+no-var: { miss: 0, line: 2 }
+one-var: { miss: 4, line: 0 }
+'@stylistic__array-bracket-spacing': { miss: 9, line: 0 }
+stylistic__block-spacing--switch: { miss: 8, line: 0 }
+'@stylistic__brace-style': { miss: 12, line: 2 }
+'@stylistic__no-extra-parens': { miss: 1, line: 0 }
+stylistic__semi-spacing: { miss: 13, line: 0 }
+valid-typeof: { miss: 0, line: 20 }

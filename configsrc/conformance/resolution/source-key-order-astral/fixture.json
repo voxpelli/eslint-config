@@ -1,0 +1,32 @@
+{
+  "fixtureVersion": 1,
+  "description": "Code point order, not UTF-16 code unit order: a key above U+FFFF sorts after keys between U+E000 and U+FFFF (a sort on JavaScript strings would put it first)",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "inputs": [
+      {
+        "kind": "manifest",
+        "path": "project/.config-src"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/f/pua"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/f/fullwidth"
+      },
+      {
+        "kind": "artifact",
+        "path": "project/f/emoji"
+      }
+    ]
+  }
+}

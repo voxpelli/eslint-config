@@ -1,0 +1,26 @@
+{
+  "fixtureVersion": 1,
+  "description": "A symlink inside the project pointing outside the read roots is denied",
+  "requires": [
+    "symlinks"
+  ],
+  "symlinks": [
+    {
+      "path": "project/link.json",
+      "target": "../outside/x.json"
+    }
+  ],
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "ACCESS_DENIED",
+      "path": "project/link.json"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+version = 1
+extends = "./l1/.config-src"

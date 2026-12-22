@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "Explicitly imported manifests may have any filename",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "eslint.config.js": {
+        "source": "project/dist/index.js",
+        "layers": []
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+id: promise/param-names
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: 'Promise constructor parameters must be named to match "^_?resolve$" or "^_?reject$".'
+note: >-
+  Default patterns (^_?resolve$ and ^_?reject$). Reports the first executor parameter of new
+  Promise(function or arrow) when it is a plain identifier not matching ^_?resolve$, and the
+  second when it is a plain identifier not matching ^_?reject$, reported on the identifier,
+  like ESLint. Parameters that are patterns or have defaults are not checked (ESLint reads
+  the name, which is absent for them). ESLint only checks when the constructor has exactly one
+  argument; this is matched here too. The Promise callee and the executor are looked through
+  parentheses to any depth (ESTree drops them). The Promise callee is matched by name without
+  scope analysis.
+url: https://github.com/eslint-community/eslint-plugin-promise/blob/develop/docs/rules/param-names.md
+metadata: { eslint: promise/param-names }
+utils:
+  # `Promise`, in parentheses to any depth (`new (Promise)(f)`), as ESTree drops them.
+  promise:
+    any:
+      - kind: identifier
+        regex: ^Promise$
+      - kind: parenthesized_expression
+        has: { matches: promise }
+  # The first and only argument of new Promise(...), in parentheses to any depth
+  # (`new Promise((f))`).
+  placed:
+    any:
+      - all:
+          - inside:
+              kind: arguments
+              not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
+              inside:
+                kind: new_expression
+                has: { field: constructor, matches: promise }
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+      - inside: { kind: parenthesized_expression, matches: placed }
+  executor:
+    all:
+      - any:
+          - kind: arrow_function
+          - kind: function_expression
+      - matches: placed
+rule:
+  kind: identifier
+  # `all` runs in order: the cheap ancestor checks first, nthChild (which costs time in
+  # proportion to the node's siblings) last.
+  any:
+    - all:
+        - not: { regex: '^_?resolve$' }
+        - any:
+            - inside: { kind: formal_parameters, inside: { matches: executor } }
+            - all:
+                - inside: { kind: arrow_function }
+                - inside: { field: parameter, matches: executor }
+        - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
+    - all:
+        - not: { regex: '^_?reject$' }
+        - inside: { kind: formal_parameters, inside: { matches: executor } }
+        - nthChild: { position: 2, ofRule: { not: { kind: comment } } }

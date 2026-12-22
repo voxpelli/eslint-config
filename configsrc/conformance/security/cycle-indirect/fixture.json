@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": 1,
+  "description": "A -> B -> A is a cycle reported with its chain",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "CYCLE",
+      "chain": [
+        "project/.config-src",
+        "project/b/.config-src",
+        "project/.config-src"
+      ]
+    }
+  }
+}

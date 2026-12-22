@@ -1,0 +1,57 @@
+# Per ESLint rule, how many snippets from its own rule tests (ESLint v10.16.0's, or the plugin's at the tag below) the ports over-report on
+# (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.
+# line counts snippets with as many reports as ESLint, on other lines.
+# directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,
+# or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.
+plugins:
+  eslint-plugin-n: v18.2.2
+  eslint-plugin-promise: v7.3.0
+  "@stylistic/eslint-plugin": v5.10.0
+rules:
+  accessor-pairs:
+    miss: 18
+  eqeqeq:
+    line: 1
+  n/no-path-concat:
+    miss: 5
+  new-cap:
+    miss: 5
+  no-duplicate-case:
+    miss: 5
+  no-eval:
+    miss: 8
+  no-extend-native:
+    miss: 5
+  no-extra-bind:
+    miss: 10
+  no-implied-eval:
+    miss: 10
+  no-prototype-builtins:
+    miss: 2
+  no-regex-spaces:
+    miss: 17
+  no-self-assign:
+    miss: 23
+  no-shadow-restricted-names:
+    miss: 11
+  no-unneeded-ternary:
+    line: 1
+  no-unreachable-loop:
+    miss: 2
+  no-useless-call:
+    miss: 4
+  no-useless-computed-key:
+    miss: 1
+  no-useless-constructor:
+    miss: 1
+  no-useless-rename:
+    miss: 31
+    parser: 7
+  no-useless-return:
+    miss: 1
+  prefer-regex-literals:
+    directive: 1
+    miss: 27
+  use-isnan:
+    miss: 6
+tag: v10.16.0

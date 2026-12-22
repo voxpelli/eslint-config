@@ -1,0 +1,16 @@
+# valid-typeof, as neostandard sets it: requireStringLiterals, so typeof may be compared only with
+# valid type-name string literals or another typeof expression.
+id: valid-typeof
+valid:
+  - "if (typeof x === 'string') {}"
+  - "if (typeof x !== 'bigint') {}"
+  - "if (typeof x == typeof y) {}"
+  - "if (typeof x === `number`) {}"
+  - "if ('object' === typeof x) {}"
+invalid:
+  - "if (typeof x === 'strng') {}"
+  - "if (typeof x === undefined) {}"
+  - "if (typeof x === 'Object') {}"
+  - "if (typeof x === y) {}"
+  - "if (typeof x === 1) {}"
+  - "export const c = (typeof x) === 'strnig'"

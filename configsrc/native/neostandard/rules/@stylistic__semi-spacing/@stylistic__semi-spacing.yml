@@ -1,0 +1,36 @@
+id: stylistic__semi-spacing
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Missing whitespace after semicolon.
+note: >-
+  semi-spacing {before: false, after: true}, checked on dprint output. dprint ("semicolons: asi")
+  removes statement semicolons, so only for-loops are modelled: ESLint's "missing whitespace after
+  semicolon" fires on the semicolon that closes a for-loop initializer when the (empty) condition's
+  semicolon follows it directly (dprint always prints "for (init;; update)"). The second semicolon is
+  never reported because it is followed by the update, a closing parenthesis or a line break.
+  A comment between the semicolons counts as the separator whitespace ESLint sees. An initializer
+  wrapped wholly in parentheses is not checked at all, as in ESLint. Gaps: statement-level semicolons (spacing before ";" or after a mid-line ";"), which dprint never
+  leaves; a for-loop written with a space or line break between the two semicolons; a semicolon that starts
+  its line is skipped by a text test on the whole for statement (body included), which can only add
+  misses.
+url: https://eslint.style/rules/semi-spacing
+metadata: { eslint: "@stylistic/semi-spacing", corpus: formatted }
+rule:
+  kind: empty_statement
+  # A comment between the two semicolons ("for (init; /* c */; update)") separates them.
+  not:
+    any:
+      - follows: { kind: comment }
+      # ESLint does not check the space after a semicolon that starts its line
+      # ("let i = 0 // c" and then ";;" on the next line)
+      - inside: { kind: for_statement, regex: '\n[ \t]*;[ \t]*;' }
+  inside:
+    kind: for_statement
+    field: condition
+    # A non-empty initializer (an empty one is itself an empty_statement). One that is wholly
+    # parenthesized (`for ((a = 0);; a++)`) is not checked: ESTree drops the parentheses, so
+    # ESLint looks for the semicolon right after the initializer and finds a closing parenthesis.
+    has:
+      field: initializer
+      not: { any: [{ kind: empty_statement }, { kind: parenthesized_expression }] }

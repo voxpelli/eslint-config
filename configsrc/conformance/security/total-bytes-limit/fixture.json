@@ -1,0 +1,21 @@
+{
+  "fixtureVersion": 1,
+  "description": "The total bytes read across one expansion are bounded, even when every manifest is under the per-manifest limit",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ],
+    "limits": {
+      "maxManifestBytes": 64,
+      "maxTotalBytes": 124
+    }
+  },
+  "expected": {
+    "error": {
+      "code": "LIMIT_EXCEEDED",
+      "path": "project/a/b/.config-src"
+    }
+  }
+}

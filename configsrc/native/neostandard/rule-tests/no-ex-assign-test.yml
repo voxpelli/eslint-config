@@ -1,0 +1,24 @@
+# no-ex-assign as neostandard sets it (no options). Cases copied from fixtures/batch-e1.js and batch-e1.cjs, and the note's scope rules.
+id: no-ex-assign
+valid:
+  - "try {} catch (e) { const f = e => { e = 1 } }"
+  - "try {} catch (e) { function inner () { var e; e = 1 } }"
+  - "try {} catch (e) { var e = 1; }"
+  - "try {} catch (e) { for (var e of arr); }"
+  - "try {} catch (e) { e.x = 1; x = e; }"
+  - "try {} catch (e) { e[0] = 1; }"
+  - "try {} catch (e) { function shadowed(e) { e = 1; } }"
+  - "try {} catch (e) { const f = (e) => { e = 1; }; }"
+  - "try {} catch (e) { { let e = 0; e = 1; } }"
+  - "try {} catch (e) { const other = { e: 1 }; other.e = e; }"
+invalid:
+  - "try {} catch (e) { var g = () => { e = 2 } }"
+  - "try {} catch (e) { e = 1; }"
+  - "try {} catch (e) { e += 1; }"
+  - "try {} catch (e) { e++; }"
+  - "try {} catch (e) { [e] = arr; }"
+  - "try {} catch (e) { ({ x: e } = obj); }"
+  - "try {} catch (e) { for (e of arr); }"
+  - "try {} catch (e) { fn(() => { e = 3; }); }"
+  - "try {} catch ({ message }) { message = 1; }"
+  - "try {} catch (e) { try {} catch (f) { e = 2; } }"

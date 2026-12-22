@@ -1,0 +1,7 @@
+version = 1
+
+# UTF-16 code-unit order would put the astral key first (surrogates sort below U+E000).
+[sources]
+"😀.json" = "./f/emoji"
+"！.json" = "./f/fullwidth"
+".json" = "./f/pua"

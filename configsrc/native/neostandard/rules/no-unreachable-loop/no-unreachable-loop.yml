@@ -1,0 +1,267 @@
+id: no-unreachable-loop
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Invalid loop. Its body allows only one iteration.
+note: >-
+  ignore: [], so every loop type is checked. A loop is reported at its first token when its
+  body cannot complete normally (syntactically: some statement of the body is return, throw,
+  break or continue, or a block, if/else with both branches, try (try and catch, or finally),
+  or nested switch with a default, a last clause that ends and no break, or an infinite loop
+  without break, to a fixed nesting depth) and the loop contains no continue that would start
+  another iteration (an unlabeled continue outside nested loops, or a labeled continue when the
+  loop itself is labeled). GAPS: a labeled continue targeting a loop other than the labeled
+  statement that directly wraps this loop, calls that never return (ESLint ignores them
+  too), a catch block that ESLint's code path analysis considers unreachable because the try
+  block cannot throw, and loops inside unreachable code (ESLint ignores those).
+url: https://eslint.org/docs/latest/rules/no-unreachable-loop
+metadata: { eslint: no-unreachable-loop }
+rule:
+  any:
+    - kind: for_statement
+    - kind: for_in_statement
+    - kind: while_statement
+    - kind: do_statement
+  has: { field: body, matches: term-6 }
+  not:
+    any:
+      # A loop after a statement that never completes is unreachable (ESLint skips it).
+      - follows: { matches: term-6, stopBy: end }
+      - inside: { kind: labeled_statement, follows: { matches: term-6, stopBy: end } }
+      # An unlabeled continue restarts the loop, unless a nested loop or function takes it.
+      - has:
+          kind: continue_statement
+          not: { has: { kind: statement_identifier } }
+          stopBy: { matches: loop-or-function }
+      # `label: loop { ... continue label ... }`.
+      - all:
+          - inside:
+              kind: labeled_statement
+              has: { field: label, pattern: $LABEL }
+          - has:
+              pattern: continue $LABEL
+              stopBy: { matches: function-boundary }
+utils:
+  # An unlabeled break leaves the nearest enclosing loop or switch.
+  exits-by-break:
+    kind: break_statement
+    not: { has: { kind: statement_identifier } }
+  function-boundary:
+    any:
+      - { kind: function_expression }
+      - { kind: function_declaration }
+      - { kind: arrow_function }
+      - { kind: method_definition }
+      - { kind: generator_function }
+      - { kind: generator_function_declaration }
+      - { kind: class_declaration }
+  loop-or-function:
+    any:
+      - { kind: for_statement }
+      - { kind: for_in_statement }
+      - { kind: while_statement }
+      - { kind: do_statement }
+      - matches: function-boundary
+  breakable:
+    any:
+      - { kind: for_statement }
+      - { kind: for_in_statement }
+      - { kind: while_statement }
+      - { kind: do_statement }
+      - { kind: switch_statement }
+      - matches: function-boundary
+  # A loop with a constant true test and no break leaving it (ESLint knows its end is unreachable).
+  infinite-loop:
+    any:
+      - kind: for_statement
+        has: { field: condition, kind: empty_statement }
+        not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+      - kind: while_statement
+        has: { field: condition, kind: parenthesized_expression, regex: '^\((?:true|1)\)$' }
+        not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+      - kind: do_statement
+        has: { field: condition, kind: parenthesized_expression, regex: '^\((?:true|1)\)$' }
+        not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+  # A statement that never completes normally. term-N allows N levels of nesting
+  # (blocks, if/else, try, switch): ast-grep rules cannot recurse, so the depth is fixed.
+  term-0:
+    any:
+      - { kind: return_statement }
+      - { kind: throw_statement }
+      - { kind: break_statement }
+      - { kind: continue_statement }
+      - matches: infinite-loop
+      - kind: labeled_statement
+        all:
+          - has: { field: label, pattern: $LABEL }
+          - has: { field: body, matches: infinite-loop }
+          - not: { has: { pattern: break $LABEL, stopBy: { matches: function-boundary } } }
+  term-1:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-0 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-0 }
+          - has: { field: alternative, has: { matches: term-0 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-0 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-0 } }
+          - all:
+              - has: { field: body, matches: term-0 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-0 } }
+  term-2:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-1 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-1 }
+          - has: { field: alternative, has: { matches: term-1 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-1 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-1 } }
+          - all:
+              - has: { field: body, matches: term-1 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-1 } }
+  term-3:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-2 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-2 }
+          - has: { field: alternative, has: { matches: term-2 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-2 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-2 } }
+          - all:
+              - has: { field: body, matches: term-2 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-2 } }
+  term-4:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-3 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-3 }
+          - has: { field: alternative, has: { matches: term-3 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-3 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-3 } }
+          - all:
+              - has: { field: body, matches: term-3 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-3 } }
+  term-5:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-4 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-4 }
+          - has: { field: alternative, has: { matches: term-4 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-4 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-4 } }
+          - all:
+              - has: { field: body, matches: term-4 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-4 } }
+  term-6:
+    any:
+      - matches: term-0
+      - kind: statement_block
+        has: { matches: term-5 }
+      - kind: if_statement
+        all:
+          - has: { field: consequence, matches: term-5 }
+          - has: { field: alternative, has: { matches: term-5 } }
+      # A nested switch with a default clause, no break and a last clause that never completes.
+      - kind: switch_statement
+        all:
+          - has: { field: body, has: { kind: switch_default } }
+          - not: { has: { matches: exits-by-break, stopBy: { matches: breakable } } }
+          - has:
+              field: body
+              has:
+                any: [{ kind: switch_case }, { kind: switch_default }]
+                has: { field: body, matches: term-5 }
+                not: { precedes: { any: [{ kind: switch_case }, { kind: switch_default }], stopBy: end } }
+      - kind: try_statement
+        any:
+          - has: { field: finalizer, has: { field: body, matches: term-5 } }
+          - all:
+              - has: { field: body, matches: term-5 }
+              - any:
+                  - not: { has: { field: handler, kind: catch_clause } }
+                  - has: { field: handler, has: { field: body, matches: term-5 } }
+

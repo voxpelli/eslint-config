@@ -1,0 +1,14 @@
+# voxpelli-nostyle-native: @voxpelli/eslint-config with { noStyle: true }, for projects that
+# leave formatting to a tool of their own. A layer over neostandard-native; voxpelli-native layers
+# over it and inherits its tsconfig.json (ADR 0018).
+#
+# It does not extend ../neostandard/.config-src: that would inherit dprint.json, and a manifest
+# cannot drop an inherited output before C2's `remove`. Splitting the base into a core manifest
+# would also work, but this layer replaces both core outputs anyway (ADR 0016). It runs the
+# base's ast-grep ports by path, from its generated sgconfig.yml.
+version = 1
+
+[sources]
+"eslint.config.js" = "./eslint.config.js"
+"sgconfig.yml" = "./sgconfig.yml"
+"tsconfig.json" = "./tsconfig.json"

@@ -1,0 +1,30 @@
+id: stylistic__quotes
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Strings must use singlequote.
+note: >-
+  quotes ["single", {avoidEscape: true, allowTemplateLiterals: "never", ignoreStringLiterals: false}],
+  checked on dprint output. A double-quoted string is reported unless it contains a single quote
+  (avoidEscape) or is a JSX attribute value. A template literal is reported unless it is tagged,
+  has a substitution, or has an unescaped line break (ESLint's UNESCAPED_LINEBREAK_PATTERN, applied
+  to the template text). Gaps: none known for JavaScript; TypeScript-only parents are out of scope.
+url: https://eslint.style/rules/quotes
+metadata: { eslint: "@stylistic/quotes", corpus: formatted }
+rule:
+  any:
+    - kind: string
+      regex: '^"'
+      not:
+        any:
+          - regex: "'"
+          - inside: { kind: jsx_attribute }
+    - kind: template_string
+      not:
+        any:
+          - has: { kind: template_substitution }
+          # Tagged template: the template is the arguments of a call_expression.
+          - inside: { kind: call_expression, field: arguments }
+          # A line break not preceded by an odd number of backslashes (the leading backtick
+          # plays the role of ESLint's "^" alternative).
+          - regex: '(^|[^\\])(\\\\)*[\n\r\x{2028}\x{2029}]'

@@ -1,0 +1,72 @@
+id: stylistic__block-spacing--switch
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Requires a space after '{'.
+note: >-
+  Variant of @stylistic/block-spacing for switch statements. ESLint takes the first "{" token
+  anywhere in the switch statement as the block's opening brace, so in
+  `switch ((function () {}))` it checks the empty function body and reports "{}" (no space after
+  "{"), and since the last "}" is the switch body's, it also reports an empty switch body "{}"
+  (no space before "}"). In dprint output an empty pair is always "{}" and a non-empty single-line
+  pair has inner spaces, so this reports an empty brace pair inside the switch's discriminant, and
+  an empty switch body when the discriminant holds any brace pair. Only the first brace pair of the
+  discriminant is checked, as ESLint takes only the first "{" (`switch (({}), {}) {}` gets two
+  reports).
+url: https://eslint.style/rules/block-spacing
+metadata: { eslint: "@stylistic/block-spacing", corpus: formatted }
+utils:
+  brace:
+    any:
+      - kind: statement_block
+      - kind: object
+      - kind: object_pattern
+      - kind: class_body
+  # No "{" comes before this node in the switch's discriminant: no earlier sibling is or holds a
+  # brace pair, and the same holds for each ancestor up to the discriminant (the
+  # parenthesized_expression that is a direct child of the switch); an ancestor that is itself a
+  # brace pair opens earlier.
+  first-brace:
+    all:
+      - not:
+          follows:
+            stopBy: end
+            any:
+              - matches: brace
+              - has: { stopBy: end, matches: brace }
+      - any:
+          - inside:
+              kind: parenthesized_expression
+              inside: { kind: switch_statement }
+          - inside:
+              not: { matches: brace }
+              matches: first-brace
+rule:
+  any:
+    - all:
+        - any:
+            - kind: statement_block
+            - kind: object
+            - kind: object_pattern
+            - kind: class_body
+        - regex: '^\{\}$'
+        # ESLint checks only the first "{" of the statement, so only the first brace pair of the
+        # discriminant counts.
+        - matches: first-brace
+    # ESLint's second report: the switch body's own "{}" is checked against the first "{" of the
+    # statement, which sits in the discriminant, so any brace pair there makes ESLint report an
+    # empty switch body too.
+    - all:
+        - kind: switch_body
+        - regex: '^\{\}$'
+        - inside:
+            kind: switch_statement
+            has:
+              field: value
+              has:
+                stopBy: end
+                any:
+                  - kind: statement_block
+                  - kind: object
+                  - kind: object_pattern
+                  - kind: class_body

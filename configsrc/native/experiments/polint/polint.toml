@@ -1,0 +1,11 @@
+# polint is for repo-local engineering policy as code.
+
+[workspace]
+include = ["**/*"]
+exclude = ["**/vendor/**", "**/node_modules/**", "**/.git/**", "**/target/**", "**/*.pb.go"]
+
+[rules]
+paths = [".polint/rules"]
+
+[ignores]
+require_reason = false

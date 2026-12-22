@@ -1,0 +1,1942 @@
+{
+  "counts": {
+    "ast-grep": 89,
+    "tsc": 2,
+    "scope": 6,
+    "dprint": 32,
+    "eslint": 25
+  },
+  "entries": [
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__array-bracket-spacing/@stylistic__array-bracket-spacing.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "never"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/array-bracket-spacing",
+      "knownGaps": "\"never\", checked on dprint output (metadata.corpus: formatted). dprint already removes spaces next to brackets; what it leaves are spaces next to a block comment, as in `[/* c */ 1]` and `[1 /* c */]`, which ESLint counts as space between the bracket and the first or last token. Only the same-line rule applies: a newline between bracket and token is never reported. Gaps: an array with both an opening and a closing violation is one finding here and two in ESLint; a last element that is a regular expression ending in `*/` (such as /a*/) before a comment; the report is at the array's first line, so a multi-line array whose closing bracket has a violation would be reported on the wrong line (dprint puts the bracket of a multi-line array on its own line, so none was found)."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "before": true,
+          "after": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/arrow-spacing"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "always"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/block-spacing",
+      "knownGaps": "block-spacing \"always\", checked on dprint output (dprint leaves \"{/* noop */}\" bodies). ESLint reports each side separately, so there are two matches per bad block: the left side (no whitespace between \"{\" and the first token or comment) matches the block's first child, the right side (no whitespace between the last token or comment and \"}\") matches the block. The harness reports both at the end line of the captured node ($A.end): exact for the right side; for the left side it is the \"{\" line only when the first child is on one line. Gaps: a multi-line comment or statement directly after \"{\" without whitespace is reported on its last line instead of the \"{\" line; for a switch whose discriminant contains \"{\" ESLint takes that brace as the opening one."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "1tbs",
+        {
+          "allowSingleLine": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/brace-style",
+      "knownGaps": "\"1tbs\" with allowSingleLine, checked on dprint output (metadata.corpus: formatted). dprint already fixes almost everything this rule reports; it leaves three shapes, which are the ones implemented (everything else relies on dprint's output, see gaps). (1) `}` and the next `else`/`catch`/`finally` on different lines because a line comment (or a block comment with a newline) sits between them: reported at the comment, which dprint always moves onto the `}` line. (2) An `if` whose consequence is a single-line `{ ... }` block (dprint keeps these braces around for/while/if bodies) followed by `else` on the next line: found by looking at the first line of the `if` text, so a condition spanning several lines is not seen, nor is an `else` inside the single-line block. (3) `{` of a class body on a line of its own after a multi-line class header, found with a regular expression on the text before the first `{` of the class (a `{` earlier in the header hides it). Gaps: a block comment followed by a newline before `else`; `{` on its own line for anything but classes; `{` followed by a statement and `}` preceded by one on the same line (dprint always splits those). Both comments in a gap are not considered, only the first."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "arrays": "ignore",
+          "enums": "ignore",
+          "exports": "ignore",
+          "imports": "ignore",
+          "objects": "ignore"
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/comma-dangle"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "before": false,
+          "after": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/comma-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "last"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/comma-style"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never",
+        {
+          "enforceForClassMembers": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/computed-property-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "property"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/dot-location"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/eol-last"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/function-call-spacing"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "before": true,
+          "after": true
+        }
+      ],
+      "owner": "eslint",
+      "rule": "@stylistic/generator-star-spacing"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        2,
+        {
+          "SwitchCase": 1,
+          "flatTernaryExpressions": false,
+          "ignoredNodes": [
+            "TemplateLiteral *",
+            "TSTypeParameterInstantiation"
+          ],
+          "VariableDeclarator": 1,
+          "outerIIFEBody": 1,
+          "MemberExpression": 1,
+          "FunctionDeclaration": {
+            "parameters": 1,
+            "body": 1
+          },
+          "FunctionExpression": {
+            "parameters": 1,
+            "body": 1
+          },
+          "CallExpression": {
+            "arguments": 1
+          },
+          "ArrayExpression": 1,
+          "ObjectExpression": 1,
+          "ImportDeclaration": 1,
+          "ignoreComments": false,
+          "assignmentOperator": "off",
+          "offsetTernaryExpressions": {
+            "CallExpression": false,
+            "AwaitExpression": false,
+            "NewExpression": false
+          }
+        }
+      ],
+      "owner": "eslint",
+      "rule": "@stylistic/indent"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "beforeColon": false,
+          "afterColon": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/key-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "before": true,
+          "after": true,
+          "overrides": {}
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/keyword-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always",
+        {
+          "exceptAfterOverload": true,
+          "exceptAfterSingleLine": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/lines-between-class-members"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "always-multiline"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/multiline-ternary",
+      "knownGaps": "\"always-multiline\", checked on dprint output (metadata.corpus: formatted). A ternary that spans several lines must have a newline between test and consequent and between consequent and alternate. ast-grep cannot compare the lines of two tokens, so the check works on the first line of the ternary's text: dprint writes `a ? b : c` on one line when it can, and breaks only the last operand (a function, object or nested ternary). Reported at the ternary (test and consequent on the same line) and at the consequent (consequent and alternate on the same line), the two nodes ESLint reports. Covered: a single-line test (without ` ? `) whose `?` is on the first line, and a single-line consequent (without ` : `), both in the `test ? cons : alt` layout and in the layout with `? cons : alt` on the second line. Gaps (never reported here): a test that spans several lines, a consequent that spans several lines, a test or consequent that contains ` ? ` or ` : ` (also inside a string), a comment after `?` or `:`, and a `?` that is the last token of its line."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/new-parens"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "functions"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/no-extra-parens",
+      "knownGaps": "Option \"functions\", checked on dprint output (metadata.corpus: formatted): only parenthesized function expressions and arrow functions are reported, and dprint already removes the parentheses in most places (assignments, arguments, array elements, object values, initializers). What it leaves, and what is implemented: a parenthesized function in a conditional's consequent or alternate, a class field value, an arrow body, a return/throw/yield/spread/ template/case/for-in/of operand, and so on (the contexts of ESLint's per-node handlers, with their precedence limits: a function expression, precedence 20, is also reported as an operand of a binary or unary operator, the test of a conditional, a member object, a `new` callee, and after `extends`; an arrow function, precedence 1, only where an assignment expression may stand). Never reported, as in ESLint: parentheses in a for statement's head around code holding an `in` operator (skipped wherever such code stands in the head), a function that is the callee of a call (the IIFE form), a function expression that starts an expression statement or `export default`, and an arrow function in operator operands. Two pairs of parentheses are always reported, at the inner one, which also covers `if ((function () {}))` and the other statement heads (except an arrow function that is a member object, `((() => {})).x`, where ESLint accepts any number of pairs). Gaps: only the contexts listed in the rule are covered (not for/for-in heads other than the right side, import(), JSX); the statement-start exception is a text test (the statement, or what follows `export default`, starts with `(function`), so a parenthesized function elsewhere in such a statement is wrongly skipped in the operator and member contexts; comments inside the parentheses; a `@type` cast comment before one of two pairs of parentheses."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [],
+      "owner": "dprint",
+      "rule": "@stylistic/no-floating-decimal"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        {
+          "groups": [
+            [
+              "==",
+              "!=",
+              "===",
+              "!==",
+              ">",
+              ">=",
+              "<",
+              "<="
+            ],
+            [
+              "&&",
+              "||"
+            ],
+            [
+              "in",
+              "instanceof"
+            ]
+          ],
+          "allowSamePrecedence": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/no-mixed-operators",
+      "knownGaps": "groups [comparison], [&&, ||], [in, instanceof] with allowSamePrecedence, checked on dprint output (metadata.corpus: formatted), which never adds parentheses. With allowSamePrecedence only two kinds of unparenthesized nesting are reported: `&&` directly inside `||`, and a relational comparison (<, >, <=, >=) directly inside an equality comparison (==, !=, ===, !==). Parenthesized operands are a different tree shape (parenthesized_expression), so they never match. ESLint reports both operators of each pair, each at the operator token; here the inner and the outer operator are each matched once and reported at the end of their left operand, which is the operator's line when the operator follows its left operand on that line (dprint's operatorPosition is sameLine). An outer operator with two mixed operands (`a && b || c && d`) is reported twice by ESLint; the second report is anchored on the right operand of the left operand, which ends on the same line. Gaps: a comment between an operand and its operator; an operator that does not follow its left operand on the same line; the second anchor also being the anchor of another report (only when the right operand of the left operand is itself an operator with a mixed operand)."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        false
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/no-mixed-spaces-and-tabs"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "exceptions": {
+            "Property": true,
+            "ImportAttribute": true
+          },
+          "ignoreEOLComments": true,
+          "includeTabs": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/no-multi-spaces"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "max": 1,
+          "maxBOF": 0,
+          "maxEOF": 0
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/no-multiple-empty-lines"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "allowIndentationTabs": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "@stylistic/no-tabs"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "skipBlankLines": false,
+          "ignoreComments": false
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/no-trailing-spaces"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [],
+      "owner": "dprint",
+      "rule": "@stylistic/no-whitespace-before-property"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "multiline": true,
+          "consistent": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/object-curly-newline"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/object-curly-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "allowAllPropertiesOnSameLine": true
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/object-property-newline"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "after",
+        {
+          "overrides": {
+            "?": "before",
+            ":": "before",
+            "|>": "before"
+          }
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/operator-linebreak"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "blocks": "never",
+          "switches": "never",
+          "classes": "never"
+        },
+        {
+          "allowSingleLineBlocks": false
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/padded-blocks"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "as-needed"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/quote-props",
+      "knownGaps": "quote-props \"as-needed\" with ESLint's defaults (keywords false, unnecessary true, numbers false), on dprint output. A quoted key is reported when its value is a single identifier name, reserved word, null/true/false, or a canonical decimal number (String(+value) === value, which ESLint reports because numbers is false). Gaps: keys written with escape sequences (for example '\\u0061') are not matched; canonical numbers are recognised up to 15 significant digits (longer numbers are not reported); ES5-only tokenizer differences for exotic Unicode identifiers; import attribute keys are not covered. Method, computed and shorthand keys and class members are never Property nodes with string keys, so they never match."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "single",
+        {
+          "allowTemplateLiterals": "never",
+          "avoidEscape": true,
+          "ignoreStringLiterals": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/quotes",
+      "knownGaps": "quotes [\"single\", {avoidEscape: true, allowTemplateLiterals: \"never\", ignoreStringLiterals: false}], checked on dprint output. A double-quoted string is reported unless it contains a single quote (avoidEscape) or is a JSX attribute value. A template literal is reported unless it is tagged, has a substitution, or has an unescaped line break (ESLint's UNESCAPED_LINEBREAK_PATTERN, applied to the template text). Gaps: none known for JavaScript; TypeScript-only parents are out of scope."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "never"
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/rest-spread-spacing",
+      "knownGaps": "rest-spread-spacing \"never\", checked on dprint output. ESLint's sourceCode.isSpaceBetween(operator, nextToken) is true when whitespace separates \"...\" from the next token, or the comments in between from each other or from the next token; what dprint leaves is mostly \"... /** @type */ (x)\". The regex walks the text after \"...\" through comments (block and line) and reports when it meets whitespace outside a comment first. JSX spread attributes and spread children are not SpreadElement in ESTree, so spreads directly inside a jsx_expression are skipped. No known gaps."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/semi"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        {
+          "before": false,
+          "after": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/semi-spacing",
+      "knownGaps": "semi-spacing {before: false, after: true}, checked on dprint output. dprint (\"semicolons: asi\") removes statement semicolons, so only for-loops are modelled: ESLint's \"missing whitespace after semicolon\" fires on the semicolon that closes a for-loop initializer when the (empty) condition's semicolon follows it directly (dprint always prints \"for (init;; update)\"). The second semicolon is never reported because it is followed by the update, a closing parenthesis or a line break. A comment between the semicolons counts as the separator whitespace ESLint sees. An initializer wrapped wholly in parentheses is not checked at all, as in ESLint. Gaps: statement-level semicolons (spacing before \";\" or after a mid-line \";\"), which dprint never leaves; a for-loop written with a space or line break between the two semicolons; a semicolon that starts its line is skipped by a text test on the whole for statement (body included), which can only add misses."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/space-before-blocks"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "always"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/space-before-function-paren"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/space-in-parens"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "int32Hint": false,
+          "ignoreTypes": false
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/space-infix-ops"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        {
+          "words": true,
+          "nonwords": false
+        }
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/space-unary-ops"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "always",
+        {
+          "line": {
+            "markers": [
+              "*package",
+              "!",
+              "/",
+              ",",
+              "="
+            ]
+          },
+          "block": {
+            "balanced": true,
+            "markers": [
+              "*package",
+              "!",
+              ",",
+              ":",
+              "::",
+              "flow-include"
+            ],
+            "exceptions": [
+              "*"
+            ]
+          }
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/spaced-comment",
+      "knownGaps": "START check, half 1 of 2 (the END check is stylistic__spaced-comment--end in @stylistic__spaced-comment--end.yml; both belong to ESLint's @stylistic/spaced-comment and differential.js --rules only loads this file). spaced-comment [\"always\", {line: {markers: [*package ! / , =]}, block: {balanced: true, markers: [*package ! , : :: flow-include], exceptions: [\"*\"]}}] (ESLint appends \"*\" to both marker lists), checked on dprint output. The port is split in two files because ESLint reports the start and the end of one block comment separately (two reports on one line, such as /*@__PURE__*/) while ast-grep reports one match per node: this file reports the start. Line comment: fine when empty, exactly a marker, \"/// <reference\" or \"/// <amd\", or marker-or-nothing followed by whitespace. Block comment: fine when empty or exactly a marker, or marker-or-nothing followed by whitespace, or by one or more \"*\" and then the end of the comment or a line break. Whitespace is JavaScript's \\s. Gaps: none known; hashbang lines are not comment nodes."
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/template-curly-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "never"
+      ],
+      "owner": "dprint",
+      "rule": "@stylistic/template-tag-spacing"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml: exact on fixtures and on the dprint-formatted real corpus (checks what dprint leaves)",
+      "options": [
+        "any",
+        {
+          "functionPrototypeMethods": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "@stylistic/wrap-iife",
+      "knownGaps": "\"any\" with functionPrototypeMethods, checked on dprint output (metadata.corpus: formatted), which never adds or removes these parentheses. Reports a call whose callee is a function expression (also async and generator ones), or `function () {}.call(...)` / `.apply(...)` (dot, optional chain or a string subscript), unless the call is directly inside parentheses: `(...)`, the head of if/while/switch/do-while, or as the only argument of a call (ESLint's isParenthesised only looks at the tokens before and after, so `f(function () {}())` counts as wrapped). The function expression being the parenthesized callee, `(function () {})()`, is a different tree shape and not matched. Parentheses around the callee member or its string index are looked through to any depth. Gap: a template literal subscript such as `` function () {}[`call`]() ``."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "",
+          "engine": "dprint",
+          "status": "violations"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        "both"
+      ],
+      "owner": "eslint",
+      "rule": "@stylistic/yield-star-spacing"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/accessor-pairs/accessor-pairs.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "enforceForTSTypes": false,
+          "enforceForClassMembers": true,
+          "getWithoutSet": false,
+          "setWithoutGet": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "accessor-pairs",
+      "knownGaps": "Options fixed to ESLint's neostandard values: only setWithoutGet is checked (getWithoutSet false), class members enforced, TS types not applicable. Reports a setter with no getter of the same key in the same object literal or class body (static and instance grouped separately), and a property-descriptor object (second argument of Object.defineProperty or Reflect.defineProperty, the third argument (index 2), or a value of the map passed to Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Accessor keys are compared by name, so 'a', \"a\" and a pair (a key with an escape in it is compared as written). Parentheses are looked through to any depth (around the callee, its object, and the descriptor). A locally bound Object or Reflect is skipped (the shadow guard, tools/shadow-guard.js). A computed or numeric accessor key, which ESLint normalises (`[1e2]` is `100`), is not compared: such a setter is reported only when its object or class group has no getter at all, and such a getter pairs with every setter. Gaps: those two, those of the guard, and the descriptor check is limited to the documented call shapes. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 18 snippets. Known divergences (rule-divergences.yml): `class A { static // c  get 1e2 () {} static set [100] (foo) {} }` (engine defect); `class A { static get // c  1e2 () {} static set [100] (foo) {} }` (engine defect); `class A { static get 1e2 () {} static // c  set [100] (foo) {} }` (engine defect); `class A { get // c  a() { return 1; } set a(v) {} }` (engine defect); `class A { static // c  get a() { return 1; } static set a(v) {} }` (engine defect); `class A { static get // c  a() { return 1; } static set a(v) {} }` (engine defect); `class A { static get a() { return 1; } static // c  set a(v) {} }` (engine defect)."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "allowImplicit": false,
+          "checkForEach": false,
+          "allowVoid": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "array-callback-return"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/camelcase/camelcase.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allow": [
+            "^UNSAFE_"
+          ],
+          "ignoreDestructuring": false,
+          "ignoreGlobals": true,
+          "ignoreImports": false,
+          "properties": "never"
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "camelcase",
+      "knownGaps": "neostandard options: properties never, ignoreGlobals true, ignoreDestructuring false, ignoreImports false, allow [\"^UNSAFE_\"]. Reported where ESLint reports, without scope analysis: every underscored identifier that is a binding (variable, function, class, parameter, catch parameter, import binding), a reference, a label, or an export name; never property names (member access, object keys, methods, class fields). References are skipped, like ESLint, when they are a call or new callee or direct argument, or the right side of a default value. A var that redeclares a name is not reported, as ESLint reports only the first declaration: after a var of the same declaration or of an earlier statement in an enclosing statement list, a parameter of the nearest function (a default value does not count), or a function declaration; a function declaration after such a var or function is skipped too (fixtures edge-scope-notes.js and .cjs). Known gaps: the earlier statement is searched syntactically, and a name read deeper inside a parameter default (f(my_x)) counts as a parameter; names declared by a /* global */ comment are not reported by ESLint but are here; underscore/case tests use Unicode lowercase letters (\\p{Ll}, \\p{Lt}) for toUpperCase()."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2377/TS17009",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "constructor-super"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/curly.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        }
+      ],
+      "evidence": "dprint output has 0 findings over 5110 files",
+      "options": [
+        "multi-line"
+      ],
+      "owner": "dprint",
+      "rule": "curly"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/default-case-last/default-case-last.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "default-case-last"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/eqeqeq/eqeqeq.yml: exact on fixtures and real corpus",
+      "options": [
+        "always",
+        {
+          "null": "ignore"
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "eqeqeq",
+      "knownGaps": "neostandard configures eqeqeq \"always\" with { null: \"ignore\" }. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port reports on another line than ESLint on 1 snippet."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/n__handle-callback-err/n__handle-callback-err.yml: exact on fixtures and real corpus",
+      "options": [
+        "^(err|error)$"
+      ],
+      "owner": "ast-grep",
+      "rule": "n/handle-callback-err",
+      "knownGaps": "Option fixed to ESLint's neostandard value \"^(err|error)$\". Reports a function (declaration, expression, generator, object or class method, arrow) whose first parameter is a plain identifier named err or error that is never read or written in its body, reported at the function, like ESLint. Approximate: no scope analysis. The unused check looks for any identifier or shorthand property with the same name in the body, so a shadowing inner binding or nested function that uses the name hides a real miss; a first parameter that is destructured more deeply, or bound inside a rest or nested pattern, is not checked; and a parameter shadowed by a var declaration is not considered. The regex option is supported only for these two concrete names."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/n__no-callback-literal/n__no-callback-literal.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "n/no-callback-literal",
+      "knownGaps": "Reports a call of an identifier named callback or cb whose first argument cannot be an error object, following ESLint's couldBeError: string, number, boolean, regex, template, array and object literals (also in parentheses, as an assignment's right side, or as both sides of a logical or conditional expression, recursively; parentheses are looked through to any depth, also around the callee). Not reported for null, undefined, identifiers, calls, member access, new, await, unary, binary and function arguments, which may be errors. Reported on the call expression. A sequence counts as its last expression, as in the plugin."
+    },
+    {
+      "candidates": [],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "n/no-deprecated-api"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/n__no-exports-assign/n__no-exports-assign.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "n/no-exports-assign",
+      "knownGaps": "Reports an assignment to `exports` unless it is part of `module.exports = exports = ...` (or `exports = module.exports = ...`). Parentheses are looked through to any depth, as ESLint does (`(exports) = {}`, `(module).exports = exports = {}`, `module.exports = (exports = {})`). A locally bound exports or module is not the global one, which is all the rule checks (the shadow guard, tools/shadow-guard.js). Known divergences (rule-divergences.yml): `let // c  exports; exports = {}` (engine defect)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/n__no-new-require/n__no-new-require.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "n/no-new-require",
+      "knownGaps": "The callee is looked through parentheses to any depth (`new (require)(x)`), as ESTree drops them."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/n__no-path-concat/n__no-path-concat.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "n/no-path-concat",
+      "knownGaps": "Flags __dirname or __filename (and import.meta.dirname / import.meta.filename) directly followed by + with a right operand whose first character is \"/\" (string literal or template literal), or a template literal that starts with `${__dirname}/`, reported on the concatenation like ESLint. path.sep on the right counts only in a file that imports or requires the path module (ESLint tracks path.sep references). Parentheses are looked through to any depth, as ESTree drops them (`(__dirname) + ('/x')`, `${(__dirname)}/x`). A locally bound __dirname or __filename is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-scope-notes.js), with the guard's gaps (declarations modelled syntactically, /* global */ comments ignored). Other gaps: a right operand that is a constant identifier holding \"/\" is missed; escaped first characters are matched on source text; template forms with a leading non-__dirname substitution are missed. On eslint-plugin-n v18.2.2's own tests for this rule (upstream-gaps.yml), the port misses on 5 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "n/process-exit-as-throw"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/new-cap/new-cap.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "capIsNew": false,
+          "capIsNewExceptions": [],
+          "newIsCap": true,
+          "newIsCapExceptions": [],
+          "properties": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "new-cap",
+      "knownGaps": "Ports the parts neostandard enables: newIsCap true, capIsNew false, properties true. Matches ESLint 10; ESLint 9 skipped Object.prototype names such as constructor (UPSTREAM.md U3). The callee is looked through parentheses to any depth (`new (foo)()`), as ESTree drops them. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 5 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-array-constructor/no-array-constructor.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-array-constructor",
+      "knownGaps": "Parentheses around the callee are looked through to any depth. A locally bound Array is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-async-promise-executor/no-async-promise-executor.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-async-promise-executor",
+      "knownGaps": "Matches an async arrow or async function expression that is the first argument of a `new Promise(...)` expression, and reports its `async` keyword (the node start, which is where ESLint reports). A locally bound Promise is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Parentheses around the executor and the Promise callee are looked through to any depth."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-caller/no-caller.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-caller",
+      "knownGaps": "The object may be parenthesized to any depth (`(arguments).callee`), as ESTree drops parentheses."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-case-declarations/no-case-declarations.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-case-declarations",
+      "knownGaps": "Reports let, const, class, function and generator declarations that are direct statements of a switch case or default clause (ESLint reports the statement itself). var is not lexical and is not reported. Nested blocks inside a case are not reported, as in ESLint."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2629",
+          "engine": "tsc",
+          "status": "covers"
+        }
+      ],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (4), real (0), eslint-tests (9), parens-sweep (924), comments-sweep (3678); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [],
+      "owner": "scope",
+      "rule": "no-class-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-compare-neg-zero/no-compare-neg-zero.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-compare-neg-zero"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-cond-assign/no-cond-assign.yml: exact on fixtures and real corpus",
+      "options": [
+        "except-parens"
+      ],
+      "owner": "ast-grep",
+      "rule": "no-cond-assign",
+      "knownGaps": "\"except-parens\", as ESLint implements it: in if/while/do-while/ternary tests the assignment must be wrapped in a second pair of parentheses; in a for test, one pair."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2588",
+          "engine": "tsc",
+          "status": "exact"
+        }
+      ],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (20), own-fixtures (8), real (0), eslint-tests (14), parens-sweep (1858), comments-sweep (7326); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [],
+      "owner": "scope",
+      "rule": "no-const-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-constant-condition/no-constant-condition.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "checkLoops": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-constant-condition",
+      "knownGaps": "checkLoops: false, as neostandard configures it: the test of an if statement or a ternary is checked, loops are not. ESLint's isConstant() is ported as two mutually recursive utils, cb (in a boolean position) and cv (not), with its logical-expression identities (`x || true`, `x && false`) in id-or and id-and; undefined and Boolean count as globals only when the shadow guard (tools/shadow-guard.js) finds no local binding. Each recursive util is evaluated once per tree level: evaluating it twice blows up exponentially on long `||` chains. The callee of Boolean(x) is looked through parentheses to any depth. Gaps: those of the guard."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-control-regex/no-control-regex.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-control-regex",
+      "knownGaps": "Parentheses around the RegExp callee or its first argument are looked through to any depth. Mirrors ESLint's collector. Reported: a raw control character (0x00-0x1f) in the pattern, a \\x0N / \\x1N escape, a \\u00NN escape with NN <= 1f, and a \\u{N} escape with value <= 1f (escaped backslashes are skipped). Not reported, as in ESLint: \\t, \\n and the other letter escapes, and \\cX control escapes. RegExp('...') and new RegExp('...') with a string first argument are checked on the raw string text: the escapes that decode to a control character or to a control escape are matched. Gaps: a run of three or more backslashes before the escape in a string literal, control characters produced by other string escapes such as \\u0009 or \\x09 in the regex pattern position of a non-literal, and the u/v flag semantics of \\u{...}, which are matched regardless of flags."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-debugger/no-debugger.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-debugger"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-delete-var/no-delete-var.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-delete-var",
+      "knownGaps": "Parentheses around the identifier are looked through (`delete (x)`, `delete ((x))`), as ESTree drops them."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/tsc.js",
+          "engine": "tsc",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS2300",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-dupe-args"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS2393/TS2300",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-dupe-class-members"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/no-dupe-keys.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS1117",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-dupe-keys"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-duplicate-case/no-duplicate-case.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-duplicate-case",
+      "knownGaps": "Parentheses around a case value are looked through to any depth (`case (1):` repeats `case 1:`), as ESTree drops them. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 5 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-empty/no-empty.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allowEmptyCatch": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-empty",
+      "knownGaps": "neostandard sets allowEmptyCatch. Blocks that contain a comment are not empty. tree-sitter can include a comment that follows the closing brace in a loop body's text, so trailing comments after \"}\" are allowed by the regex."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-empty-character-class/no-empty-character-class.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-empty-character-class",
+      "knownGaps": "Reports a regex literal whose pattern contains an unescaped, non-negated empty class [] (a [^] is allowed, as in ESLint). The pattern is tokenized from the start so that a [] inside another class, such as [[]], or an escaped \\[] is not taken as empty. Gap: the v-flag nested class syntax is not parsed, and RegExp('[]') string arguments are not checked (ESLint does not check them either)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-empty-pattern/no-empty-pattern.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "allowObjectPatternsAsParameters": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-empty-pattern"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-eval/no-eval.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "allowIndirect": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-eval",
+      "knownGaps": "A direct call of a name eval is reported even when eval is a local binding: ESLint does the same (measured, fixture edge-shadowed-eval.cjs). A bare reference to eval (an argument, (0, eval), { eval }, window.eval without a call) is reported too (allowIndirect false), unless a local binding shadows it (the shadow guard, tools/shadow-guard.js; only a sloppy script can bind eval). In the member form, a locally bound globalThis, window or global is skipped, as ESLint does. self is not a global object here: neostandard does not declare it, so ESLint ignores self.eval. Parentheses are looked through to any depth, as ESTree drops them: (eval)('1'), (window).eval, window[('eval')]. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 8 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-ex-assign/no-ex-assign.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-ex-assign",
+      "knownGaps": "Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to a name bound by an enclosing catch clause parameter (plain or destructured), at the written identifier; parentheses are looked through to any depth (`(e) = 1`, `for (((e)) of x)`), as ESLint does. Scope is approximated syntactically: between the write and the catch clause, a function whose parameters or var declarations bind the same name, a block that declares it with let/const/class/function, or an inner catch clause that binds it counts as shadowing. Default values and computed keys inside a destructuring target are reads and are skipped (fixture edge-scope-notes.js). Gaps: var declarations of the same name anywhere in a nested function shadow even from a nested-nested function; var e = 1 and for (var e of x) inside the catch are not reported (ESLint treats them as initializers, so does this port). Known divergences (rule-divergences.yml): `try {} catch (e) { [(e)] = arr; }` (engine defect); `try {} catch (e) { [((e))] = arr; }` (engine defect); `try {} catch (e) { ({ x: (e) } = obj); }` (engine defect); `try {} catch (e) { ({ x: ((e)) } = obj); }` (engine defect); `try {} catch (e) { { let // c  e = 0; e = 1; } }` (engine defect)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-extend-native/no-extend-native.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "exceptions": []
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-extend-native",
+      "knownGaps": "Flags assignments to, and Object.defineProperty(ies) calls on, a builtin's prototype (X.prototype.foo = ..., X.prototype.foo += ..., Object.defineProperty(X.prototype, ...)), where X is one of the ESLint es-latest global constructors (capitalised names). Reported at the assignment or the call, like ESLint. A locally bound X is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Other gaps: computed X['prototype'] access and X?.prototype chains are not matched; exceptions option is not supported (ported with exceptions: []). Parentheses are looked through to any depth, as ESLint does (`(Array.prototype).x = 1`, `(Object).defineProperty((Array).prototype, ...)`). On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 5 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-extra-bind/no-extra-bind.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-extra-bind",
+      "knownGaps": "Reports `.bind(x)` called directly on a function expression or arrow function (any depth of parentheses allowed, also around the `.bind` callee) when the bind has one non-spread argument. Arrow functions are always reported, as in ESLint. A function expression is reported only when its body has no `this` belonging to it: nested function bodies, including object and class methods, are skipped, nested arrows are not, as in ESLint. Reported at the `bind` identifier line (reportAt), as ESLint reports. Gap: the `this` search is a tree search, so a `this` in a class field initializer or static block nested in the function is counted for the outer function, which ESLint does not do. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 10 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-extra-boolean-cast/no-extra-boolean-cast.yml: exact on fixtures and real corpus",
+      "options": [
+        {}
+      ],
+      "owner": "ast-grep",
+      "rule": "no-extra-boolean-cast",
+      "knownGaps": "Configured as neostandard does: [{}], so enforceForLogicalOperands and enforceForInnerExpressions are both off. Reports (a) Boolean(x) and (b) !!x, where the target sits in a boolean context: the test of if, while, do-while or for, or of a ternary; the operand of a `!`; or the first argument of Boolean(...) or new Boolean(...). Reported at the start of the Boolean call, or of the outer `!`. Parentheses are looked through to any depth (around the target, the callee `(Boolean)(x)`, the inner `!`), as in ESLint, where ESTree drops them. Boolean means the global only when the shadow guard (tools/shadow-guard.js) finds no local binding; gaps are those of the guard."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/no-fallthrough.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "allowEmptyCase": false,
+          "reportUnusedFallthroughComment": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-fallthrough"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2630",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (2), own-fixtures (4), real (46), eslint-tests (10), parens-sweep (926), comments-sweep (3742); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [],
+      "owner": "scope",
+      "rule": "no-func-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-global-assign/no-global-assign.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "exceptions": []
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-global-assign",
+      "knownGaps": "Read-only globals are neostandard's languageOptions.globals with value false/readonly (ES builtins, Node.js, browser subset: navigator, document, window, Web API classes); `exports` is writable and not listed. Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to such a name at the written identifier. Scope is approximated syntactically: any enclosing function whose parameters or var declarations bind the name, block declaring it with let/const/class/function, catch parameter, named function/class expression, or a file that declares it at top level (var/let/const/function/class/import) counts as shadowing (ESLint sees module/commonjs top-level declarations as local). for-in/of headers that declare it (let/const for the loop, var for the enclosing function or file) count too. Gaps: /* global */ comments are not modelled; destructuring targets also match identifiers that are only default values or computed keys; exceptions option is [] and therefore not modelled. Known divergences (rule-divergences.yml): `[(Math)] = [1]` (engine defect); `[((Math))] = [1]` (engine defect); `{   let // c  Array = 1   Array = 2 }` (engine defect)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-implied-eval/no-implied-eval.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-implied-eval",
+      "knownGaps": "A bare execScript(…) is not reported, as neostandard declares no execScript global; window.execScript(…) is. A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member with a static name (window['setTimeout']('f()'), window[`setTimeout`]) is reported, a dynamic one is not, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 10 snippets."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS2632/TS2540",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-import-assign"
+    },
+    {
+      "candidates": [],
+      "evidence": "no verified replacement",
+      "options": [
+        {}
+      ],
+      "owner": "eslint",
+      "rule": "no-invalid-regexp"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/no-irregular-whitespace.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "skipComments": false,
+          "skipJSXText": false,
+          "skipRegExps": false,
+          "skipStrings": true,
+          "skipTemplates": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-irregular-whitespace"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-iterator/no-iterator.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-iterator",
+      "knownGaps": "The computed key may be parenthesized to any depth (`o[('__iterator__')]`), as ESTree drops parentheses."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-labels/no-labels.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allowLoop": false,
+          "allowSwitch": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-labels"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-lone-blocks/no-lone-blocks.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-lone-blocks",
+      "knownGaps": "Strict-mode semantics, for files ESLint parses as modules (.js and .mjs here). A function declaration counts as block-scoped, so it protects its block. Reports a block that stands alone in a statement list (directly in a block, a program, or a switch case), unless it declares a block-scoped binding directly (let, const or class, or a function declaration). A block whose parent block holds only that block is reported even when it declares a binding, as ESLint does. Sole statements are found by first and last named-child position, not counting comments (ESLint counts statements only). Gaps: (1) strictness is taken from the file type (.js and .mjs are modules here); real projects decide it from package.json \"type\" and from \"use strict\" directives, which this rule does not read; the .cjs sibling uses sloppy semantics; a case clause whose value is the first named child is handled by position, which matches ESLint for the usual `case X: { ... }` layout. Known divergences (rule-divergences.yml): `{ function f () {} f() }` (accepted improvement); `{ let // c  x = 1; use(x) }` (engine defect)."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-loss-of-precision"
+    },
+    {
+      "candidates": [],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "allowEscape": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-misleading-character-class"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-multi-str/no-multi-str.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-multi-str"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new/no-new.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-new",
+      "knownGaps": "Parentheses around the `new` are looked through to any depth (`(new Foo());`, `((new Foo()));`), as ESTree drops them."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new-func/no-new-func.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-new-func",
+      "knownGaps": "Reports `new Function(...)`, `Function(...)`, and `Function.call/apply/bind(...)` (also `Function['call'](...)`), unless Function is bound locally (the shadow guard, tools/shadow-guard.js). Parentheses are looked through to any depth, as ESTree drops them: `new (Function)('a')`, `(Function.call)()`, `(Function)['call']()`, `Function[('call')]()`. Gaps: those of the guard."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new-native-nonconstructor/no-new-native-nonconstructor.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-new-native-nonconstructor",
+      "knownGaps": "The constructor is looked through parentheses to any depth. A locally bound Symbol or BigInt is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-new-wrappers/no-new-wrappers.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-new-wrappers",
+      "knownGaps": "Reports `new String`, `new Number` and `new Boolean` unless the name is bound locally (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS2349/TS2351",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-obj-calls"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-object-constructor/no-object-constructor.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-object-constructor",
+      "knownGaps": "Parentheses around the callee are looked through to any depth. A locally bound Object is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-octal/no-octal.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-octal"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-octal-escape/no-octal-escape.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-octal-escape",
+      "knownGaps": "Matches string literals containing an octal-looking escape: a backslash (not itself escaped) followed by 1-7, or by 0 and another digit, as ESLint's raw-text regex does. Reported at the string start, as ESLint reports the Literal. Template literals are not checked, as in ESLint. Gap: the escape test is textual on the string node, so it works on the same raw text."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-proto/no-proto.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-proto",
+      "knownGaps": "The computed key may be parenthesized to any depth (`o[('__proto__')]`), as ESTree drops parentheses."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-prototype-builtins/no-prototype-builtins.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-prototype-builtins",
+      "knownGaps": "Parentheses are looked through to any depth, around the callee and around a string index. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 2 snippets."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2451/TS2300",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (23), parens-sweep (416), comments-sweep (2649); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [
+        {
+          "builtinGlobals": false
+        }
+      ],
+      "owner": "scope",
+      "rule": "no-redeclare",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-regex-spaces/no-regex-spaces.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-regex-spaces",
+      "knownGaps": "Regex literals only; ESLint also checks string arguments to RegExp(), which stays a gap. Like ESLint, counts an escaped space (`\\ `) as one of the spaces of a run. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 17 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-return-assign/no-return-assign.yml: exact on fixtures and real corpus",
+      "options": [
+        "except-parens"
+      ],
+      "owner": "ast-grep",
+      "rule": "no-return-assign",
+      "knownGaps": "\"except-parens\". Like ESLint, walks up from the assignment to the nearest statement or function boundary and reports when that is a return statement or an arrow function (expression body), once per assignment, at that statement or function. A parenthesized assignment is allowed."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-self-assign/no-self-assign.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "props": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-self-assign",
+      "knownGaps": "props: true, as neostandard sets it. Besides `a = a`, reports positional self-assignment in array destructuring (`[a, b] = [a, c]`), for the first six positions, once per assignment (ESLint reports once per self-assigned element). Parentheses are looked through to any depth, as ESLint does, on both sides and between the links of a member chain (`(a).b = a.b`, `a[('b')] = a['b']`); the links are compared one by one for the first three links and as text below that (parentheses inside the fourth link and beyond are not looked through). A parenthesized target inside an array pattern (`[(a)] = [a]`) is not parsed by tree-sitter (UPSTREAM.md U16), so those are not seen. Gaps: nested patterns, object patterns and rest or spread elements other than a lone `[...a] = [...a]` are not followed, an array with a spread element or a hole is skipped, and `a.b` is not taken to be `a['b']`. A computed key counts only when it is a reference or a literal, as in ESLint (`a[b + 1] = a[b + 1]` is not reported). A computed key is compared as text below its outer parentheses (`a[(c).d] = a[c.d]` is missed). On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 23 snippets. Known divergences (rule-divergences.yml): `let a = 1 ;({ a } = { a: (a) })` (port misses); `let a = 1 ;[a, a] = [a, a]` (port misses); `let x = 1, y = 2, b = [] ;[x, ...b] = [y, ...b]` (port misses); `[(a), b] = [a, c]` (engine defect); `[((a)), b] = [a, c]` (engine defect); `[a, (b)] = [a, c]` (engine defect); `[a, ((b))] = [a, c]` (engine defect); `[(a)] = [a]` (engine defect); `[((a))] = [a]` (engine defect); `[(x), a] = [y, a]` (engine defect); `[((x)), a] = [y, a]` (engine defect); `[x, (a)] = [y, a]` (engine defect); `[x, ((a))] = [y, a]` (engine defect); `[(a.b)] = [a.b]` (engine defect); `[((a.b))] = [a.b]` (engine defect); `[...(a)] = [...a]` (engine defect); `[...((a))] = [...a]` (engine defect); `let a = 1 ;[(a)] = [(a)]` (engine defect); `let a = 1 ;[((a))] = [(a)]` (engine defect); `[a, b] = [a, b]` (port misses); `[x, x, x, x, x, x, a] = [y, y, y, y, y, y, a]` (port misses); `({ a } = { a })` (port misses); `(a?.b).c = (a?.b).c` (port misses)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-self-compare/no-self-compare.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-self-compare",
+      "knownGaps": "Parentheses around either operand are looked through to any depth (`(x) === x`, `x === (x)`), as ESTree drops them; parentheses inside an operand (`(a).b === a.b`) still count, as ESLint compares tokens."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-sequences/no-sequences.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allowInParentheses": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-sequences",
+      "knownGaps": "allowInParentheses, as ESLint implements it: one pair of parentheses allows a sequence, but where the grammar already requires parentheses (if/while/do-while/switch/with heads and arrow bodies) a second pair is needed; for-loop init and update are always allowed. Reported at the first comma, like ESLint."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-shadow-restricted-names/no-shadow-restricted-names.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "reportGlobalThis": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-shadow-restricted-names",
+      "knownGaps": "reportGlobalThis: true, as ESLint configures it. Reports a declaration (variable, parameter, function or class name, catch parameter, single-parameter arrow) whose name is undefined, NaN, Infinity, arguments, eval or globalThis. The identifier is reported, as ESLint does. Like ESLint, a bare `let undefined;` (no initializer) is allowed. Destructuring patterns in declarations, parameters, catch parameters and for-in/of declarations are covered too (`const { NaN } = x`, `({ undefined }) => 1`, `[eval] = ...` in a declaration). Gaps: `let undefined;` followed by a write to undefined (ESLint reports that; this rule does not track writes), and import bindings, are not covered. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 11 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-sparse-arrays/no-sparse-arrays.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-sparse-arrays",
+      "knownGaps": "Reports a comma that directly follows another comma or the opening bracket of an array literal. An array pattern with a parenthesized element (`[(a), , b] = c`) is not parsed by tree-sitter (UPSTREAM.md U16): it becomes an array literal subscripted by an ERROR node. Such an array is skipped, since ESLint sees a pattern there."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-template-curly-in-string/no-template-curly-in-string.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-template-curly-in-string"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS17009/TS17011",
+          "engine": "tsc",
+          "status": "covers"
+        }
+      ],
+      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (1), own-fixtures (13), real (0), eslint-tests (23), parens-sweep (3622), comments-sweep (14352); the maintainer's standing order \"tsc first\" (ADR 0021, 2026-12-16), not a decision for this rule: ADR 0025, confirmation open",
+      "options": [],
+      "owner": "tsc",
+      "rule": "no-this-before-super",
+      "knownGaps": "eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-throw-literal/no-throw-literal.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-throw-literal",
+      "knownGaps": "Reports a thrown value that cannot be an error, following ESLint's couldBeError recursively: identifiers, calls, new, member access, yield and await may be errors; an assignment (=, &&=) is judged by its right side, ||= and ??= and || and ?? by either side, && by its right side, a sequence by its last expression and a conditional by either branch. Everything else, `this`, the global `undefined`, functions and classes included, is reported; a locally bound undefined is not (the shadow guard, tools/shadow-guard.js). Parentheses and comments around the thrown expression are looked through to any depth (ESTree drops them)."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2304/TS2552/TS2580/TS2581/TS2582/TS2583/TS2584/TS2591/TS2592/TS2593/TS2662",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (389), own-fixtures (2), real (587), eslint-tests (121), parens-sweep (1224), comments-sweep (4971); maintainer decision 2026-12-16, ADR 0022",
+      "options": [
+        {
+          "typeof": false
+        }
+      ],
+      "owner": "tsc",
+      "rule": "no-undef",
+      "knownGaps": "Globals a project adds (languageOptions.globals, /* global */ comments) and eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-undef-init/no-undef-init.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-undef-init",
+      "knownGaps": "A locally bound undefined is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. Destructuring declarators are reported too, as ESLint does (without a fix). Parentheses around the undefined are looked through to any depth."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/no-unexpected-multiline.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-unexpected-multiline"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "checkConditionalExpressions": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-unmodified-loop-condition"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-unneeded-ternary/no-unneeded-ternary.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "defaultAssignment": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-unneeded-ternary",
+      "knownGaps": "neostandard sets defaultAssignment to false, so `x ? x : y` is reported too. Parentheses around the operands are looked through to any depth, as ESTree drops them. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port reports on another line than ESLint on 1 snippet."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS7027",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-unreachable"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-unreachable-loop/no-unreachable-loop.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "ignore": []
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-unreachable-loop",
+      "knownGaps": "ignore: [], so every loop type is checked. A loop is reported at its first token when its body cannot complete normally (syntactically: some statement of the body is return, throw, break or continue, or a block, if/else with both branches, try (try and catch, or finally), or nested switch with a default, a last clause that ends and no break, or an infinite loop without break, to a fixed nesting depth) and the loop contains no continue that would start another iteration (an unlabeled continue outside nested loops, or a labeled continue when the loop itself is labeled). GAPS: a labeled continue targeting a loop other than the labeled statement that directly wraps this loop, calls that never return (ESLint ignores them too), a catch block that ESLint's code path analysis considers unreachable because the try block cannot throw, and loops inside unreachable code (ESLint ignores those). On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 2 snippets. Known divergences (rule-divergences.yml): `for (;;) { { { { { { { { return } } } } } } } }` (port misses)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-unsafe-finally/no-unsafe-finally.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-unsafe-finally",
+      "knownGaps": "Reports return, throw, break and continue that sit in a finally block with no function, class or (for unlabeled break/continue) loop or switch boundary between them and the finally. A labeled break/continue whose label is declared inside the finally is allowed, as in ESLint. Reported at the statement. Gap: ESLint's labelInside check is approximated by the presence of a labeled statement with the same label between the jump and the finally block."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-unsafe-negation/no-unsafe-negation.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "enforceForOrderingRelations": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-unsafe-negation"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-unused-expressions/no-unused-expressions.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allowShortCircuit": true,
+          "allowTernary": true,
+          "allowTaggedTemplates": true,
+          "enforceForJSX": false,
+          "ignoreDirectives": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-unused-expressions",
+      "knownGaps": "neostandard options: allowShortCircuit, allowTernary and allowTaggedTemplates are true, enforceForJSX and ignoreDirectives are false. Parentheses are transparent, as in ESLint. A bare string statement is exempt when it is part of a directive prologue (the leading run of bare string statements of the program or of a function body; not class static blocks, not parenthesized strings). Logical expressions are judged by their right operand, ternaries by either branch. TypeScript wrappers are not handled (JavaScript only). Known divergences (rule-divergences.yml): `await // c  foo();` (engine defect)."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
+          "detail": "TS6133/TS6196/TS6198/TS6199/TS6205",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "vars": "all",
+          "args": "none",
+          "ignoreRestSiblings": true,
+          "caughtErrors": "none",
+          "ignoreClassWithStaticInitBlock": false,
+          "ignoreUsingDeclarations": false,
+          "reportUsedIgnorePattern": false
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-unused-vars"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "TS2448/TS2449/TS2450",
+          "engine": "tsc",
+          "status": "partial"
+        }
+      ],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (145), parens-sweep (2277), comments-sweep (11346); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [
+        {
+          "classes": false,
+          "functions": false,
+          "variables": false,
+          "allowNamedExports": false,
+          "enums": true,
+          "typedefs": true,
+          "ignoreTypeReferences": true
+        }
+      ],
+      "owner": "scope",
+      "rule": "no-use-before-define",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "no verified replacement",
+      "options": [],
+      "owner": "eslint",
+      "rule": "no-useless-backreference"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-call/no-useless-call.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-useless-call",
+      "knownGaps": "Reports `X.call(T, ...)` and `X.apply(T, [...])` where T is the same expression as X's object (`a.b.call(a, ...)`), or where X is not a member expression and T is null or undefined. Reported at the call start, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them (around the callee, its object and the this argument; a parenthesized this argument equals the same expression without parentheses). A callee whose object is a subscript expression is treated as a member expression, as in ESLint. Gaps: null and undefined are matched textually (ESLint also accepts `void` expressions; a locally bound undefined gave the same result as ESLint, fixture edge-shadowed-names.js); `this` equality is textual, not token-based. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 4 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-catch/no-useless-catch.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-useless-catch",
+      "knownGaps": "The rethrown identifier may be parenthesized to any depth (`throw (err)`), as ESTree drops parentheses."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-computed-key/no-useless-computed-key.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "enforceForClassMembers": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-useless-computed-key",
+      "knownGaps": "Parentheses around the key literal are looked through to any depth (`[('k')]: 1`), as ESTree drops them. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 1 snippet. Known divergences (rule-divergences.yml): `class K { static // c  ['prototype'] () {} }` (engine defect); `class K { static // c  ['prototype'] = 1 }` (engine defect)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-constructor/no-useless-constructor.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-useless-constructor",
+      "knownGaps": "A static method named constructor is not a constructor, as in ESLint. An empty constructor in a base class, or a derived-class constructor whose only statement passes its simple parameters (or a rest parameter, or arguments) to super unchanged; `super(...arguments)` counts only when no parameter has a default or a destructuring pattern, as in ESLint. Parentheses around the call statement and around the forwarded arguments are looked through to any depth (ESTree drops them), except that a plain argument list of two or more parameters is compared textually (tree-sitter offers no per-position comparison), so `super((a), b)` is missed there; a single argument is compared through parentheses. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 1 snippet. Known divergences (rule-divergences.yml): `class A extends B { constructor(a, b) { super((a), b); } }` (port misses); `class A extends B { constructor(a, b) { super(((a)), b); } }` (port misses); `class A extends B { constructor(a, b) { super(a, (b)); } }` (port misses); `class A extends B { constructor(a, b) { super(a, ((b))); } }` (port misses); `class A { static // c  constructor () {} }` (engine defect)."
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/candidates/no-useless-escape.yml",
+          "engine": "ast-grep",
+          "status": "approximate"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        {
+          "allowRegexCharacters": []
+        }
+      ],
+      "owner": "eslint",
+      "rule": "no-useless-escape"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-rename/no-useless-rename.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "ignoreDestructuring": false,
+          "ignoreImport": false,
+          "ignoreExport": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-useless-rename",
+      "knownGaps": "On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 31 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-useless-return/no-useless-return.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-useless-return",
+      "knownGaps": "ESLint's rule follows code paths; this port approximates them syntactically by tail position. A `return;` (no argument, not inside a loop or a `finally` block) is reported when nothing that \"uses\" control follows it on the way out of the function: no later sibling, at any enclosing statement level up to the function, is a statement other than a function declaration, break, bare return or comment (a later block counts when it holds such a statement; a `return value;` counts); after a switch clause the later clauses' bodies are checked too (fallthrough, up to a clause that breaks, returns or throws); after a catch clause the `finally` block is checked, and a return in a try block ignores catch and finally code, as ESLint does. A return after return, throw, break or continue (unreachable) is skipped. GAPS: control flow that skips later code without being visible in the tree (a `break` nested inside a switch clause, statements unreachable because an earlier branch always returns, constant conditions), and returns the code-path analysis considers unreachable for other reasons. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 1 snippet."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-var/no-var.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-var"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-void/no-void.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "allowAsStatement": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "no-void"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/no-with/no-with.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "no-with"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/object-shorthand/object-shorthand.yml: exact on fixtures and real corpus",
+      "options": [
+        "properties"
+      ],
+      "owner": "ast-grep",
+      "rule": "object-shorthand",
+      "knownGaps": "neostandard configures object-shorthand [\"warn\", \"properties\"]. A string key naming the same identifier ('a': a) and undefined: undefined are reported too, as ESLint does. `__proto__: __proto__` is skipped, as the shorthand would mean something else. A pair holding a JSDoc `@type` cast comment is skipped, as in ESLint. Parentheses around the value are looked through to any depth (`a: (a)`), as ESTree drops them."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/one-var/one-var.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "initialized": "never"
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "one-var",
+      "knownGaps": "neostandard configures one-var { initialized: \"never\" }: like ESLint, a declaration with more than one declarator and at least one initializer is reported, except in a for statement's init."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (14), real (2437), eslint-tests (138), parens-sweep (3978), comments-sweep (14456); ADR 0024 (D3; maintainer confirmation open)",
+      "options": [
+        {
+          "destructuring": "all",
+          "ignoreReadBeforeAssign": false
+        }
+      ],
+      "owner": "scope",
+      "rule": "prefer-const",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "allowEmptyReject": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "prefer-promise-reject-errors",
+      "knownGaps": "allowEmptyReject: false, as ESLint implements it. Reports a call to Promise.reject(...) or to the second (reject) parameter of a Promise executor, when it has no arguments, or its first argument cannot be an Error, by ESLint's own rule: a literal, template, object, array, function, class, `this`, spread, arithmetic or unary expression, or the global undefined; looking through parentheses to any depth (as ESTree drops them, also around the callee: `(Promise).reject(1)`, `(reject)(1)`, `new (Promise)(...)`), the last of a sequence, both branches of a conditional, `&&` (its right side), `||` and `??` (both sides) and assignments (`=`, `&&=` on the right, `||=` and `??=` on both sides), nested to any depth. The reported line is the call's line. The reject parameter is matched by name against the executor's second parameter; calls anywhere in the executor, including nested functions, are checked. A locally bound Promise or undefined is skipped (the shadow guard, tools/shadow-guard.js), and so is a reject call where a nested function, catch clause or loop binds the reject name anywhere inside it, or a nested block declares it with let, const, function or class (a binding deeper than the call skips it too: a miss, not a false report). Gaps: those of the guard, and those misses."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "disallowRedundantWrapping": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "prefer-regex-literals",
+      "knownGaps": "Parentheses are looked through to any depth (callee, constructor and arguments). Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping (new RegExp(/x/)) is ported too. A locally bound RegExp is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 27 snippets."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/promise__param-names/promise__param-names.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "promise/param-names",
+      "knownGaps": "Default patterns (^_?resolve$ and ^_?reject$). Reports the first executor parameter of new Promise(function or arrow) when it is a plain identifier not matching ^_?resolve$, and the second when it is a plain identifier not matching ^_?reject$, reported on the identifier, like ESLint. Parameters that are patterns or have defaults are not checked (ESLint reads the name, which is absent for them). ESLint only checks when the constructor has exactly one argument; this is matched here too. The Promise callee and the executor are looked through parentheses to any depth (ESTree drops them). The Promise callee is matched by name without scope analysis."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/symbol-description/symbol-description.yml: exact on fixtures and real corpus",
+      "options": [],
+      "owner": "ast-grep",
+      "rule": "symbol-description"
+    },
+    {
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
+      "evidence": "no verified replacement",
+      "options": [
+        "never"
+      ],
+      "owner": "eslint",
+      "rule": "unicode-bom"
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/use-isnan/use-isnan.yml: exact on fixtures and real corpus (no finding on the real corpus: exact on fixtures only)",
+      "options": [
+        {
+          "enforceForIndexOf": true,
+          "enforceForSwitchCase": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "use-isnan",
+      "knownGaps": "neostandard enables enforceForSwitchCase and enforceForIndexOf. Parentheses around the NaN are looked through to any depth (`x === (NaN)`, `case (NaN):`, `indexOf((NaN))`, `(Number).NaN`, `(arr.indexOf)(NaN)`), as ESTree drops them; a sequence ending in NaN (`(1, NaN)`) counts too, as in ESLint. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 6 snippets. Known divergences (rule-divergences.yml): `let // c  NaN export const c = x === NaN` (engine defect); `let // c  Number export const c = x === Number?.NaN` (engine defect)."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/valid-typeof/valid-typeof.yml: exact on fixtures and real corpus",
+      "options": [
+        {
+          "requireStringLiterals": true
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "valid-typeof",
+      "knownGaps": "neostandard sets requireStringLiterals, so typeof may only be compared with valid type-name string literals or another typeof expression. Parentheses around either operand are looked through to any depth (`typeof x === ('string')`), as ESTree drops them."
+    },
+    {
+      "candidates": [],
+      "evidence": "neostandard/rules/yoda/yoda.yml: exact on fixtures and real corpus",
+      "options": [
+        "never",
+        {
+          "exceptRange": false,
+          "onlyEquality": false
+        }
+      ],
+      "owner": "ast-grep",
+      "rule": "yoda",
+      "knownGaps": "neostandard configures yoda \"never\" (exceptRange false, onlyEquality false). Parentheses around the operands are looked through to any depth, as ESTree drops them."
+    }
+  ],
+  "offFiles": [
+    "**/*.js",
+    "**/*.cjs",
+    "**/*.mjs"
+  ],
+  "versions": {
+    "eslint": "10.16.0",
+    "neostandard": "0.14.1"
+  }
+}

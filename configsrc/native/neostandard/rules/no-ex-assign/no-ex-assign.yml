@@ -1,0 +1,281 @@
+id: no-ex-assign
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Do not assign to the exception parameter.
+note: 'Reports a write (=, op=, ++/--, for-in/of target, destructuring assignment target) to a name bound
+  by an enclosing catch clause parameter (plain or destructured), at the written identifier; parentheses are
+  looked through to any depth (`(e) = 1`, `for (((e)) of x)`), as ESLint does. Scope is
+  approximated syntactically: between the write and the catch clause, a function whose parameters or var
+  declarations bind the same name, a block that declares it with let/const/class/function, or an inner
+  catch clause that binds it counts as shadowing. Default values and computed keys inside a destructuring target are reads
+  and are skipped (fixture edge-scope-notes.js). Gaps: var declarations of the same name anywhere in
+  a nested function shadow even from a nested-nested function; var e = 1 and for (var e of x) inside the catch are not
+  reported (ESLint treats them as initializers, so does this port).'
+url: https://eslint.org/docs/latest/rules/no-ex-assign
+metadata:
+  eslint: no-ex-assign
+utils:
+  # A written place (=, op=, ++/--, a for-in/of target without a declaration, a destructuring
+  # target), in parentheses to any depth (`(e) = 1`), as ESTree drops them.
+  written:
+    any:
+      - all:
+          - inside:
+              kind: assignment_expression
+          - inside:
+              kind: assignment_expression
+              field: left
+      - all:
+          - inside:
+              kind: augmented_assignment_expression
+          - inside:
+              kind: augmented_assignment_expression
+              field: left
+      - all:
+          - inside:
+              kind: update_expression
+          - inside:
+              kind: update_expression
+              field: argument
+      - all:
+          - inside:
+              kind: for_in_statement
+          - inside:
+              kind: for_in_statement
+              field: left
+              not:
+                has:
+                  field: kind
+                  regex: ^(var|let|const)$
+      - inside:
+          kind: array_pattern
+          stopBy: end
+          inside:
+            kind: assignment_expression
+            field: left
+      - inside:
+          kind: array_pattern
+          stopBy: end
+          inside:
+            kind: for_in_statement
+            field: left
+            not:
+              has:
+                field: kind
+                regex: ^(var|let|const)$
+      - inside:
+          kind: object_pattern
+          stopBy: end
+          inside:
+            kind: assignment_expression
+            field: left
+      - inside:
+          kind: object_pattern
+          stopBy: end
+          inside:
+            kind: for_in_statement
+            field: left
+            not:
+              has:
+                field: kind
+                regex: ^(var|let|const)$
+      - inside: { kind: parenthesized_expression, matches: written }
+  # Inside a destructuring target, a default value or a computed key is read, not written.
+  # The search stops at the pattern, or at an assignment nested in the default value (a write).
+  pattern-read:
+    any:
+      - inside: { kind: computed_property_name, stopBy: { any: [{ kind: object_pattern }, { kind: array_pattern }] } }
+      - inside:
+          any: [{ kind: object_assignment_pattern }, { kind: assignment_pattern }]
+          field: right
+          stopBy: { any: [{ kind: object_pattern }, { kind: array_pattern }, { kind: assignment_expression }] }
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier_pattern
+    - pattern: $E
+    - matches: written
+    - inside:
+        kind: catch_clause
+        has:
+          field: parameter
+          any:
+            - all:
+                - kind: identifier
+                - pattern: $E
+            - has:
+                stopBy: end
+                all:
+                  - any:
+                      - kind: identifier
+                      - kind: shorthand_property_identifier_pattern
+                  - pattern: $E
+        stopBy: end
+    - not:
+        inside:
+          any:
+            - kind: function_declaration
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: function_expression
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: generator_function
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: generator_function_declaration
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: method_definition
+              has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - pattern: $E
+            - kind: arrow_function
+              any:
+                - has:
+                    field: parameters
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - pattern: $E
+                - has:
+                    field: parameter
+                    all:
+                      - kind: identifier
+                      - pattern: $E
+            - any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+              has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - pattern: $E
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - pattern: $E
+            - kind: statement_block
+              has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - pattern: $E
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - pattern: $E
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $E
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - pattern: $E
+            - kind: class
+              has:
+                field: name
+                all:
+                  - kind: identifier
+                  - pattern: $E
+            - kind: function_expression
+              has:
+                field: name
+                all:
+                  - kind: identifier
+                  - pattern: $E
+          stopBy:
+            kind: catch_clause
+            has:
+              field: parameter
+              any:
+                - all:
+                    - kind: identifier
+                    - pattern: $E
+                - has:
+                    stopBy: end
+                    all:
+                      - any:
+                          - kind: identifier
+                          - kind: shorthand_property_identifier_pattern
+                      - pattern: $E
+    # Last: an inside with a field costs time per sibling (UPSTREAM.md U10), so it runs only
+    # for identifiers already known to be writes to a catch parameter.
+    - not: { matches: pattern-read }

@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "A missing imported manifest is an error with its chain, never a fetch",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "error": {
+      "code": "MISSING_REFERENCE",
+      "path": "project/policy-deps/gone/.config-src",
+      "chain": [
+        "project/.config-src"
+      ]
+    }
+  }
+}

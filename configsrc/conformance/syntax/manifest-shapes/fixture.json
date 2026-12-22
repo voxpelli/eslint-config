@@ -1,0 +1,123 @@
+{
+  "fixtureVersion": 1,
+  "description": "Valid shorthand and table forms normalize to the same edge objects",
+  "cases": [
+    {
+      "name": "minimal",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "version": 1,
+          "root": false,
+          "extends": [],
+          "sources": {}
+        }
+      }
+    },
+    {
+      "name": "string extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nroot = true\nextends = \"./a\"\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "version": 1,
+          "root": true,
+          "extends": [
+            {
+              "source": "./a"
+            }
+          ],
+          "sources": {}
+        }
+      }
+    },
+    {
+      "name": "array extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = [\"./a\", \"../b/c\"]\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "extends": [
+            {
+              "source": "./a"
+            },
+            {
+              "source": "../b/c"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "table extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[[extends]]\nsource = \"./a\"\n[[extends]]\nsource = \"./b\"\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "extends": [
+            {
+              "source": "./a"
+            },
+            {
+              "source": "./b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "empty extends",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\nextends = []\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "extends": []
+        }
+      }
+    },
+    {
+      "name": "dotdot inside",
+      "request": {
+        "kind": "parse",
+        "text": "version = 1\n[sources]\n\"eslint.config.js\" = \"./a/../index.js\"\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "sources": {
+            "eslint.config.js": "./a/../index.js"
+          }
+        }
+      }
+    },
+    {
+      "name": "leading BOM is ignored",
+      "request": {
+        "kind": "parse",
+        "text": "\ufeffversion = 1\n"
+      },
+      "expected": {
+        "status": "parsed",
+        "manifest": {
+          "version": 1
+        }
+      }
+    }
+  ]
+}

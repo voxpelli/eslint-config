@@ -1,0 +1,52 @@
+id: no-useless-computed-key
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Unnecessarily computed property key.
+url: https://eslint.org/docs/latest/rules/no-useless-computed-key
+metadata: { eslint: no-useless-computed-key }
+note: >-
+  Parentheses around the key literal are looked through to any depth (`[('k')]: 1`), as ESTree
+  drops them.
+utils:
+  # a string or number literal, in parentheses to any depth
+  literal:
+    any:
+      - kind: string
+      # not a BigInt (`[1n]`), which ESLint leaves alone
+      - { kind: number, not: { regex: 'n$' } }
+      - kind: parenthesized_expression
+        has: { matches: literal }
+  literal-key:
+    kind: computed_property_name
+    has: { matches: literal }
+rule:
+  any:
+    - kind: pair_pattern
+      has: { field: key, matches: literal-key, not: { regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]__proto__['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" } }
+    - kind: pair
+      has: { field: key, matches: literal-key, not: { regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]__proto__['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" } }
+    - kind: method_definition
+      inside: { kind: object }
+      has: { field: name, matches: literal-key }
+    # Class members: ["constructor"] is exempt unless static (a static method or field of that
+    # name is not special), ["prototype"] is exempt only when static, as ESLint has it.
+    - kind: method_definition
+      inside: { kind: class_body }
+      has: { field: name, matches: literal-key }
+      not:
+        any:
+          - all:
+              - has: { field: name, regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]constructor['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" }
+              - not: { has: { regex: '^static$' } }
+          - all:
+              - has: { field: name, regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]prototype['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" }
+              - has: { regex: '^static$' }
+    - kind: field_definition
+      has: { field: property, matches: literal-key }
+      not:
+        any:
+          - has: { field: property, regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]constructor['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" }
+          - all:
+              - has: { field: property, regex: "^\\[(?:[\\s(]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*['\"]prototype['\"](?:[\\s)]|(?:/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*(?:\\n|$)))*\\]$" }
+              - has: { regex: '^static$' }

@@ -1,0 +1,28 @@
+# no-new-func: new Function, Function(...) and Function.call/apply/bind; a local Function is skipped.
+id: no-new-func
+valid:
+  - "const a = foo.Function('a', 'return a')"
+  - "const f = Function"
+  - "const f = () => {}"
+  - "Function.prototype.x = 1"
+  - |
+    function f (Function) {
+      return new Function('a', 'return a')
+    }
+  - |
+    {
+      const Function = class {}
+      Function('a')
+    }
+invalid:
+  - "const f = new Function('a', 'return a')"
+  - "const f = Function('a', 'return a')"
+  - "const f = Function.call(null, 'a')"
+  - "const f = Function.apply(null, ['a'])"
+  - "const f = Function.bind(null, 'a')"
+  - "const f = Function['call'](null, 'a')"
+  - |
+    function f (Function) {}
+    const g = new Function('a')
+  - "export const c = new (Function)(\"a\")"
+  - "export const c = (Function)(\"a\")"

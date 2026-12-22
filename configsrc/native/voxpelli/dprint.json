@@ -1,0 +1,16 @@
+{
+  // voxpelli-native: neostandard-native's formatting, with @voxpelli/eslint-config's
+  // differences. Measured by tools/dprint-compliance.js --layer voxpelli.
+  "$schema": "https://dprint.dev/schemas/v0.json",
+  "extends": "../neostandard/dprint.json",
+  "typescript": {
+    // @stylistic/semi: "always"
+    "semicolons": "always",
+    // @stylistic/comma-dangle: always-multiline for arrays, objects, imports and exports;
+    // "never" for function arguments and parameters (kept from neostandard-native).
+    "trailingCommas": "onlyMultiLine",
+    // @stylistic/quote-props: as-needed with keywords and numbers quoted, unnecessary quotes
+    // allowed; dprint has no such mode, so quotes are left as written.
+    "quoteProps": "preserve"
+  }
+}

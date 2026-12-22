@@ -1,0 +1,11 @@
+# default-case-last, as neostandard sets it (no options): the default clause must be the last clause.
+id: default-case-last
+valid:
+  - "switch (a) { case 1: break; default: break }"
+  - "switch (a) { default: break }"
+  - "switch (a) { case 1: case 2: b(); break; default: c() }"
+  - "switch (a) { case 1: break }"
+invalid:
+  - "switch (a) { default: break; case 1: break }"
+  - "switch (a) { default: b(); case 1: c() }"
+  - "switch (a) { case 1: break; default: break; case 2: break }"

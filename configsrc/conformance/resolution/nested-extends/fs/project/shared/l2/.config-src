@@ -1,0 +1,3 @@
+version = 1
+[sources]
+"tsconfig.json" = "./bases/node22.json"

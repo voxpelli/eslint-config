@@ -1,0 +1,27 @@
+# no-new-native-nonconstructor: new Symbol / new BigInt; a local binding of either is skipped.
+id: no-new-native-nonconstructor
+valid:
+  - "const s = Symbol('a')"
+  - "const b = BigInt(1)"
+  - "const o = new Foo()"
+  - "const s = new Foo.Symbol()"
+  - |
+    export function symbolParam (Symbol) {
+      return new Symbol('a')
+    }
+  - |
+    export function bigintLocal () {
+      class BigInt {}
+      return new BigInt()
+    }
+  - |
+    import { Symbol } from './a.js'
+    const s = new Symbol('a')
+invalid:
+  - "export function foo () {\n  return new\n  Symbol('foo')\n}"
+  - "const s = new Symbol('a')"
+  - "const b = new BigInt(1)"
+  - "export const symbolGlobal = () => new Symbol('b')"
+  - |
+    function f (BigInt) {}
+    const b = new BigInt(1)

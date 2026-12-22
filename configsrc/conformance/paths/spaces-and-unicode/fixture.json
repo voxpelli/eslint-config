@@ -1,0 +1,20 @@
+{
+  "fixtureVersion": 1,
+  "description": "Paths with spaces and non-ASCII characters resolve unchanged",
+  "request": {
+    "kind": "expand",
+    "manifest": "project/.config-src",
+    "readRoots": [
+      "project"
+    ]
+  },
+  "expected": {
+    "status": "resolved",
+    "files": {
+      "dprint.json": {
+        "source": "project/Policy Files/förmat – bas.json",
+        "layers": []
+      }
+    }
+  }
+}

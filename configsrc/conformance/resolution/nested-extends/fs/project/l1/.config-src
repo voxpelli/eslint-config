@@ -1,0 +1,2 @@
+version = 1
+extends = "../shared/l2/.config-src"

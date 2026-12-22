@@ -1,0 +1,10 @@
+id: default-case-last
+language: JavaScript
+files: ['**/*.js', '**/*.cjs', '**/*.mjs']
+severity: error
+message: Default clause should be the last clause.
+url: https://eslint.org/docs/latest/rules/default-case-last
+metadata: { eslint: default-case-last }
+rule:
+  kind: switch_default
+  precedes: { kind: switch_case, stopBy: end }
