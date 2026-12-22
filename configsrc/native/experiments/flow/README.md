@@ -61,10 +61,12 @@ comment lookup and patterns, and the analyzer's test for an identifier reference
 imported.
 
 Measured by `tools/owner-evidence.js` like the shipped owners, with one addition: the test cases
-of ESLint's eight other code-path rules (`array-callback-return`, `consistent-return`,
+of ESLint's other code-path rules (`array-callback-return`, `consistent-return`,
 `constructor-super`, `getter-return`, `no-this-before-super`, `no-unreachable-loop`,
 `no-useless-return`, `require-atomic-updates`), 586 snippets that ESLint parses, join as extra
-fixtures, with their variants.
+fixtures, with their variants. `array-callback-return` was one of them before it was measured as a
+rule, so its own tests are counted twice: as extra fixtures and as ESLint's tests (110 findings in
+each).
 
 | Rule | Fixtures | Extra fixtures | Real | ESLint's tests | Parens | Comments |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -77,8 +79,11 @@ Exact on every corpus: 38 fixture files, 586 extra fixtures, 5,110 real files, 3
 `array-callback-return` is measured with neostandard's options (`allowImplicit` and
 `checkForEach` off), as the referee takes them from the effective config.
 
-The measurement compares lines. `columns.mjs` compares line and column over every snippet it used
-(42,783 files, 13,330 findings): no difference.
+The measurement compares lines. `columns.mjs` compares line and column over every file it used:
+the snippets, the 38 fixtures and all 5,195 real files (48,016 files, 13,437 findings), with no
+difference. The measurement leaves out 85 of the real files, which neostandard's `ecmaVersion:
+2022` cannot parse (a `v` regular expression flag, for one); `columns.mjs` parses them with the
+latest version.
 
 ```sh
 node native/experiments/flow/reach.mjs --out native/experiments/flow/results.json
@@ -94,15 +99,25 @@ node native/experiments/flow/cases.mjs
   `continue` across nested `finally` blocks.
 - **Size and depth** (shapes like `tools/stress.js`'s, timed by hand, not by that tool): 10,000
   statements, switch cases, labelled loops or array callbacks take 40–180 ms each, and 500 nested
-  `try`/`finally` or 900 nested `if` blocks a few milliseconds. 900 nested functions overflow the
-  stack, as TypeScript's own parser does at about 1,000 (UPSTREAM U19), where ESLint lints them; a
-  shipped owner would need the unchecked-file guard that `scope.js` and `tsc.js` have.
+  `try`/`finally` or 900 nested `if` blocks a few milliseconds. Nesting overflows the stack, where
+  ESLint lints the file: this pass at 900 nested function declarations (TypeScript's parser at
+  1,200), and TypeScript's parser first at 700 nested arrow functions and 2,000 nested `if` blocks
+  (UPSTREAM U19). A shipped owner would need the unchecked-file guard that `scope.js` and `tsc.js`
+  have.
 - **`array-callback-return`** needed nothing new from the path model: whether the end of a
   callback is reachable, and which returns carry a value. What makes a function a callback
   (`map`, `filter`, `Array.from`'s second argument, through `||`, `? :` and an IIFE's `return`) is
   read from the tree, ported from the rule.
-- **`constructor-super`** is not modelled: it needs per-path facts (`super()` on every path, at
-  most once), which a boolean does not carry.
+- **`constructor-super`** is not modelled, and is not worth modelling against the pinned ESLint.
+  Counted first: 2 findings in 5,110 real files, 41 in its own tests. Both real ones are
+  `return super(INTERNAL).then(…)` in source-map, reported as a duplicate `super()`: a false
+  positive, reported upstream and fixed in ESLint 10.17.0 ([UPSTREAM.md](../../../UPSTREAM.md)
+  U20). Matching 10.16.0 would mean reproducing that bug. A model would also need more than this
+  pass has: per-path facts (`super()` on some and on every path, joined at every fork, including
+  `&&`, `??`, `?.`, `? :`, logical assignment and default parameters) and ESLint's single
+  re-propagation along each loop's back edge, which reports `for (;; super()) {}` and
+  `do { super() } while (a)` as duplicates. The rule stays in ESLint; what it guards in real code,
+  a derived constructor without `super()`, is also TypeScript's TS2377.
 
 ## What it would mean
 

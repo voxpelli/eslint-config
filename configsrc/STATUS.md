@@ -54,17 +54,26 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
    stress shapes where ESLint takes 1–2 s.
 
+6. **`n/process-exit-as-throw` does nothing under ESLint 10.** It is one of the 25 residual rules.
+   It used to patch ESLint's code-path analysis so that code after `process.exit()` is
+   unreachable; with all of neostandard on, a statement after `process.exit()` gets no
+   `no-unreachable`, with or without it, while one after `return` in the same file does
+   ([flow experiment](native/experiments/flow/README.md)): the rule is `meta.supported: false` with an
+   empty visitor on ESLint 10 ([UPSTREAM.md](UPSTREAM.md) U9). It stays counted as a residual rule
+   until the maintainer says whether to drop it (here, or upstream in neostandard).
+
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
 
 | Answer | Rules that leave ESLint | Change |
 | --- | --- | --- |
-| 4 yes: owners that are not ports stay, and the flow model ships as a third | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return` |
-| 4 no: they go back to being spikes | 123, or 124 | − the scope owner's 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
+| 4 yes: the scope owner stays | 129 | none |
+| 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
+| 4 yes, extended to a third owner that is not a port: the flow model | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return`; not built yet: the owner's wiring, the unchecked-file guard and an evidence file |
 | 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args` |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The two are independent: both yes gives 133.
+The answers are independent: yes to both, the flow model included, gives 133.
 
 ## Milestones
 

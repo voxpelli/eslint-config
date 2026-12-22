@@ -26,6 +26,8 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U16](#u16-tree-sitter-javascript-a-parenthesized-element-of-an-array-destructuring-target-does-not-parse) | tree-sitter-javascript (via ast-grep) | A parenthesized element of a destructuring target (`[(a)] = [1]`, `[...(a)] = [...a]`, `({ x: (e) } = obj)`), valid JavaScript, parses with an ERROR node | Yes: no port can see such a write; recorded as `engine defect` in `rule-divergences.yml` | Behaves so in ast-grep 0.51.4 | None found |
 | [U17](#u17-tree-sitter-javascript-a-postfix-update-then-a-parenthesis-on-the-next-line-parses-as-a-call) | tree-sitter-javascript (via ast-grep) | `a++` followed by a line starting with `(` parses as a call of `a++`, where JavaScript inserts a semicolon | Small: one snippet of ESLint's tests gets its `no-unneeded-ternary` report on the line before ESLint's | Behaves so in ast-grep 0.51.4 | None found |
 | [U18](#u18-tree-sitter-javascript-a-line-break-after-let-static-get-set-or-await-ends-the-statement-or-member) | tree-sitter-javascript (via ast-grep) | A line break after `let`, `static`, `get`, `set` or `await` ends the statement or class member there, where JavaScript continues it | Small but over-reporting: shows only with a line break after one of these words, which needs a line comment there in formatted code; 17 comment-sweep variants make ports report what ESLint does not, recorded as `engine defect` | Behaves so in ast-grep 0.51.4 | None found (a related one, closed) |
+| [U19](#u19-typescript-the-parser-and-checker-overflow-the-stack-on-deeply-nested-functions) | TypeScript | The parser and checker overflow the stack on deeply nested functions, where ESLint lints the file | Yes: both owners that are not ports exit 2 on such a file and leave it unchecked | 6.0.3 | No; related reports exist (read-only): TypeScript#64955, TypeScript#64370 |
+| [U20](#u20-eslint-constructor-super-reports-a-duplicate-super-inside-return) | eslint | `constructor-super` reports `return super(…)` and `return new Proxy(super(), …)` as a duplicate `super()` | Yes: the referee's 10.16.0 has it; both of the rule's real-corpus findings are this false positive | **Fixed** in 10.17.0 | No; already reported and fixed: eslint#21620, fix eslint#21644 |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -512,6 +514,35 @@ this for `deep-nesting.js` only.
 **Related cost, not a bug:** TypeScript's control-flow analysis takes about 5 s on a file with
 10,000 bindings in one scope (`isMatchingReference`, `isReachableFlowNodeWorker`), where ESLint
 takes 1–2 s. `tools/stress.js` records two budget exceptions for `tsc.js`.
+
+## U20: eslint: `constructor-super` reports a duplicate `super()` inside `return`
+
+**Found:** 2026-12-22, measuring the control-flow spike against `constructor-super`.
+**Status:** logged here only. Nothing filed.
+
+```js
+class BasicSourceMapConsumer extends SourceMapConsumer {
+  constructor (aSourceMap) {
+    return super(INTERNAL).then(that => that)
+  }
+}
+```
+
+ESLint 10.16.0 reports `Unexpected duplicate 'super()'` at `super`. The rule treats a `return`
+with an argument as if `super()` had been called, and does so when it enters the `return`,
+before the argument's own `super()` is visited. Plain `return super()` is reported the same way;
+ESLint's tests for the rule have no such case.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** eslint#21620, accepted as a false
+positive and fixed by eslint#21644, released in ESLint 10.17.0 (2026-12-11): a `return` with an
+argument now sets separate `satisfied…` flags.
+
+**Effect here:** the referee pins ESLint 10.16.0, where the only two real-corpus findings of
+`constructor-super` (`source-map/lib/source-map-consumer.js:175` and `:732`) are this false
+positive. The control-flow spike does not model the rule against 10.16.0, since that would
+reproduce a fixed bug ([flow experiment](native/experiments/flow/README.md)).
+
+---
 
 ## Observations (not bugs)
 

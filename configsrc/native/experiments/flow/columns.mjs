@@ -1,5 +1,5 @@
-// The measurement compares lines; this compares line and column, over every snippet reach.mjs
-// was measured on (run reach.mjs first). ESLint parses each as a module, then as a script, with
+// The measurement compares lines; this compares line and column, over every file reach.mjs
+// was measured on: the snippets (run reach.mjs first), the fixtures and the real corpus. ESLint parses each as a module, then as a script, with
 // inline config off, as the referee does. Exits 1 on any difference.
 //
 //   node native/experiments/flow/columns.mjs
@@ -11,17 +11,22 @@ import { fileURLToPath } from 'node:url';
 import { Linter } from 'eslint';
 import ts from 'typescript';
 
+import { fixtureCorpus, realCorpus } from '../../tools/differential.js';
 import { analyze } from './reach.mjs';
 const linter = new Linter();
 // neostandard's options: array-callback-return with allowImplicit and checkForEach off (the defaults).
 const rules = { 'array-callback-return': ['error', { allowImplicit: false, checkForEach: false }], 'no-fallthrough': 'error', 'no-unreachable': 'error' };
 const root = fileURLToPath(new URL('../../.work', import.meta.url));
 let files = 0; let unparsable = 0; let differ = 0; let findings = 0;
-for (const dir of ['flow-extra', 'flow-reach/eslint-tests', 'flow-reach/parens-sweep', 'flow-reach/comments-sweep', 'flow-reach/own-fixtures']) {
+/** @type {Array<[string, string[]]>} */
+const corpora = [['fixtures', await fixtureCorpus()], ['real', await realCorpus()]];
+for (const dir of ['flow-extra', 'flow-reach/eslint-tests', 'flow-reach/parens-sweep', 'flow-reach/comments-sweep']) {
   const full = path.join(root, dir);
-  const names = await readdir(full).catch(() => []);
-  for (const name of names) {
-    const file = path.join(full, name); const src = await readFile(file, 'utf8');
+  corpora.push([dir, (await readdir(full).catch(() => [])).map(name => path.join(full, name))]);
+}
+for (const [dir, list] of corpora) {
+  for (const file of list) {
+    const name = path.basename(file); const src = await readFile(file, 'utf8');
     let messages;
     for (const sourceType of ['module', 'commonjs']) {
       const out = linter.verify(src, { languageOptions: { ecmaVersion: 'latest', sourceType }, rules }, { allowInlineConfig: false });
