@@ -372,7 +372,7 @@ What `filtered.mjs` does with TypeScript's diagnostics:
   calls as module loads).
 - **TypeScript's own comments** (`@ts-nocheck`, `@ts-ignore`, `@ts-expect-error`) are neutralized,
   as the owner's evidence does: a referee condition, since ESLint runs with inline config off. The
-  shipped owner honours them as its disables (ADR 0022; open decision 7).
+  shipped owner honours them as its disables (ADR 0022; STATUS decision 7, decided: keep them).
 
 Counts are line grain (file and line), as every owner's evidence is; the placement above is what
 makes the lines agree. Eight fix iterations after the baseline, each measured with

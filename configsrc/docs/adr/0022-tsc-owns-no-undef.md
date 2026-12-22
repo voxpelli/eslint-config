@@ -77,7 +77,8 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
     the checker;
   - `// eslint-disable` comments for `no-undef` stop working; `// @ts-ignore`,
     `// @ts-expect-error` and `// @ts-nocheck` are the disables, and they silence every
-    diagnostic on the line or file, not only this rule's.
+    diagnostic on the line or file, not only this rule's. Confirmed by the maintainer on
+    2026-12-22, after a change that ignored them was reverted; the distribution check pins it.
 - The evidence covers `.js`, `.cjs` and `.mjs`, the measured kinds. TypeScript files are not
   measured.
 - Supersedes ADR 0010 §5 for `no-undef` only.

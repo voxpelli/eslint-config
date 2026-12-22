@@ -62,15 +62,16 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    empty visitor on ESLint 10 ([UPSTREAM.md](UPSTREAM.md) U9). It stays counted as a residual rule
    until the maintainer says whether to drop it (here, or upstream in neostandard).
 
-7. **Are TypeScript's comments the tsc owner's disables?** ADR 0022 says so: `@ts-ignore`,
+7. **Are TypeScript's comments the tsc owner's disables? Decided 2026-12-22: yes, keep them.** ADR 0022 says so: `@ts-ignore`,
    `@ts-expect-error` and `@ts-nocheck` replace `eslint-disable` for `no-undef` (and, by ADR 0025,
    `no-this-before-super`), as "move to the applicable new disable" asks, and they silence every
    diagnostic on the line or in the file, not only this rule's. A file that opts out of type
    checking is therefore also out of these two lint rules, which ESLint would still report. The
    owner's evidence neutralizes the comments, as ESLint runs with inline config off there, so a
    distribution-check row now pins the shipped behaviour (`// @ts-ignore` hides the next line),
-   with two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) for the referee. Unchanged
-   unless the maintainer says otherwise. (Briefly reversed in 7687c51 as a "fix", then restored.)
+   with two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) for the referee. The
+   maintainer chose to keep them. (Briefly reversed in 7687c51 as a "fix", then restored.) For
+   decision 5 this means a rule moved to tsc is silenced by these comments too, as row 131 says.
 
 8. **`no-useless-escape`: an approximate port whose only measured gap is a count per line?** Its ast-grep
    candidate (`native/neostandard/candidates/no-useless-escape.yml`) reports a regular-expression
