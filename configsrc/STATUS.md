@@ -118,7 +118,7 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
    (`result.json`).
 
 9. **Candidates in the shipped owners** ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)).
-   Five rules are built into the two owners that are not ports and ship there, unused unless
+   Eight rules are built into the two owners that are not ports and ship there, unused unless
    `--rules` names them, so that decisions 4 and 5 are each a small, already measured change.
    The alternative is to keep them in the experiments until a yes, measured there.
 10. **`global` comments in the two owners: off by default, or on?** ESLint reads
@@ -126,14 +126,18 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
     declares its globals in configuration (a consumer migration in
     [ADR 0022](docs/adr/0022-tsc-owns-no-undef.md)), and `/* global describe */ describe()` is a
     `no-undef` finding. Both owners now take `--comment-globals` (the `commentGlobals` option),
-    off by default, which reads them as ESLint does: `no-undef` takes the names they declare and
-    reports the ones they turn off, and the scope rules resolve to them (`no-unused-vars` reports
-    an unused one at its name in the comment, `no-redeclare` a name declared again in a later
-    comment). Exact on every file of both owners' corpora that has a block comment containing
-    `global`: 659 files, 1,701 ESLint findings over nine rules, ESLint run with inline config on
-    and its suppressed findings counted (`tools/comment-globals-evidence.js`,
-    `evidence/comment-globals.json`, which `npm run generate` requires fresh and exact). The
-    distribution check pins both halves. The alternatives: on by default (closer to ESLint,
+    off by default, which reads them for the owners' rules as ESLint does: `no-undef` takes the
+    names they declare and reports the ones they turn off, and the scope rules resolve to them
+    (`no-unused-vars` reports an unused one at its name in the comment, `no-redeclare` a name
+    declared again in a later comment). Exact on every file of both owners' corpora that has a
+    block comment containing `global`, ESLint run with inline config on and its suppressed
+    findings counted (`tools/comment-globals-evidence.js`, `evidence/comment-globals.json`, which
+    `npm run generate` requires fresh and exact): 659 files and 1,701 findings over nine rules, of
+    which 510 files and 956 findings are independent of the option's own fixture
+    (`fixtures/scope/comment-globals.js`; the other 149 files are its sweep variants). The
+    distribution check pins both halves. Not covered: the ast-grep ports never read the comments,
+    so `/* global foo */ foo = 1` is ESLint's `no-global-assign` finding (the comment declares a
+    read-only global) and not the port's, with the option or without. The alternatives: on by default (closer to ESLint,
     but a comment then declares a name for the type checker's owner too), or taken out (the
     configuration is the one place).
 11. **The U22 guard changes what both owners do on a valid file.** A member name TypeScript's
