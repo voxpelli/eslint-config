@@ -90,8 +90,13 @@ node native/experiments/flow/cases.mjs
 
 - **Real code has no unreachable code.** The real corpus shows only that the model does not
   over-report there; its findings come from tests and fixtures.
-- **Not measured:** generators' `yield` beyond ESLint's tests, `using` declarations, labelled
-  `continue` across nested `finally` blocks, and deep nesting (not run through `tools/stress.js`).
+- **Not measured:** generators' `yield` beyond ESLint's tests, `using` declarations, and labelled
+  `continue` across nested `finally` blocks.
+- **Size and depth** (shapes like `tools/stress.js`'s, timed by hand, not by that tool): 10,000
+  statements, switch cases, labelled loops or array callbacks take 40–180 ms each, and 500 nested
+  `try`/`finally` or 900 nested `if` blocks a few milliseconds. 900 nested functions overflow the
+  stack, as TypeScript's own parser does at about 1,000 (UPSTREAM U19), where ESLint lints them; a
+  shipped owner would need the unchecked-file guard that `scope.js` and `tsc.js` have.
 - **`array-callback-return`** needed nothing new from the path model: whether the end of a
   callback is reachable, and which returns carry a value. What makes a function a callback
   (`map`, `filter`, `Array.from`'s second argument, through `||`, `? :` and an IIFE's `return`) is
