@@ -71,13 +71,15 @@ against this ADR, and the ledger says so. The same run found two regressions fro
 round (fixed) and a third miss, which brings the registry to 36 entries, 13 of them open misses. The point-4 wording above (fixture for real code, entry otherwise) is the
 coordinator's reading of the decision; the maintainer may change it.
 
-**Note (2026-12-22):** all 15 were fixed; none went back to ESLint. Seven lacked a condition
+**Note (2026-12-22):** the gate is met: 13 of the 15 were fixed and none went back to ESLint; the
+other 2 were reclassified (below), which is not a fix. Seven lacked a condition
 ESLint has (use-isnan: at most two arguments to indexOf; no-implied-eval: no global
 `execScript`; object-shorthand: `__proto__`; no-useless-constructor: simple parameters for
 `super(...arguments)`; no-self-assign: a computed key must be a reference or a literal;
 no-useless-computed-key: BigInt; no-constant-condition: a line continuation in a template).
 Four lacked the shadow guard (prefer-promise-reject-errors, symbol-description, no-throw-literal,
-accessor-pairs) or saw a rebound reject name. accessor-pairs also stopped comparing computed and
+accessor-pairs); prefer-promise-reject-errors also skips a call where a nested function, catch
+clause or loop binds the reject name anywhere inside it (a miss when in doubt). accessor-pairs also stopped comparing computed and
 numeric keys, which ESLint normalises (`[1e2]` is `100`): such a setter is reported only when its
 group has no getter, which adds 13 misses. Five were one report on another line: ast-grep reports a
 node from its first line, ESLint the callee name, the right side or the operator. new-cap,

@@ -1577,7 +1577,7 @@
     "neostandard/rules/no-with/no-with.yml": "sha256:d3e12b1fd968e8e005336df32944ce330e2e873317b76e423a712662d30b0c29",
     "neostandard/rules/object-shorthand/object-shorthand.yml": "sha256:9eaf073cf033b9c2406fad0db65d0ff7ec800e5f09d6ace39f7ec3e1872ca513",
     "neostandard/rules/one-var/one-var.yml": "sha256:11ebbf8c2a9e8dd3aa70413421c9300d84210df48f3ce7efc63fd8c1e506772c",
-    "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml": "sha256:7dd2365665d0e7df287d0f11267889352627d79d1f3f56b7f056f9b24a73dfc4",
+    "neostandard/rules/prefer-promise-reject-errors/prefer-promise-reject-errors.yml": "sha256:9e94b9e63285e4fdff98c1012296952cd936876c4799b9d1caef8f28730ecebb",
     "neostandard/rules/prefer-regex-literals/prefer-regex-literals.yml": "sha256:342f86d15735816a3f235643233e5ddf498e1d7337c39946c5b5ef12f9910003",
     "neostandard/rules/promise__param-names/promise__param-names.yml": "sha256:ae42a16e6c107116f83f683e4c3bde260d183d1a295ea198553bc76f50f4a075",
     "neostandard/rules/symbol-description/symbol-description.yml": "sha256:a677fa3170c8986c4fb759b3d995b14761a2745316bad3c2ed1bc180f2316de8",

@@ -2,6 +2,11 @@
 # lines 29-36.
 id: prefer-promise-reject-errors
 valid:
+  - "new Promise((resolve, reject) => { function g () { if (x) { var reject = y } reject(5) } g() })"
+  - "new Promise((resolve, reject) => { try { f() } catch (reject) { reject(5) } })"
+  - "new Promise((resolve, reject) => { { function reject () {} reject(5) } })"
+  - "new Promise((resolve, reject) => { const g = ({ reject }) => reject(5); g(x) })"
+  - "new Promise((resolve, reject) => { const g = ([reject]) => reject(5); g(x) })"
   - "new Promise((resolve, reject) => { function g () { var reject = y; reject(5) } g() })"
   - "new Promise(function (resolve, reject) { return function (reject) { reject(5) } })"
   - "new Promise(function (resolve, reject) { if (foo) { const reject = somethingElse; reject(5) } })"
@@ -25,6 +30,7 @@ valid:
   - "function f (err) { return Promise.reject(err.a || 1 + 2) }"
   - "function f (err) { return Promise.reject((1, 2, err)) }"
 invalid:
+  - "new Promise((resolve, reject) => { const g = () => reject(5); g() })"
   - "new Promise((resolve, reject) => { if (x) { var reject = y; reject(5) } })"
   - "new Promise((resolve, reject) => { new Promise(((r, reject) => reject(5))) })"
   - "new Promise((resolve, reject) => { new Promise((r, reject) => reject(5)) })"

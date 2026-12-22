@@ -34,8 +34,8 @@ and in [STATUS.md](STATUS.md).
 | | Milestone | Gate | State |
 |---|---|---|---|
 | **D0** | neostandard-native: ports measured exact on fixtures and real code; rule tests; parenthesis sweep | Every shipped port agrees on the measured corpora; every known difference recorded and re-checked | ✅ Done (2026-12-17) |
-| **D1** | **Zero over-reports on independent corpora**: fix or demote the ports of the 15 rules that over-reported on ESLint's own tests | `upstream-gaps.yml` has no `over`; `rule-divergences.yml` has no `port over-reports`; the ports' rule tests gain each fixed snippet | ✅ Done (2026-12-22): all 15 fixed, none demoted; misses 185 → 192 (accessor-pairs no longer compares computed keys); 2 snippets get their one report on another line, a class the maintainer may still rule on ([ADR 0020](docs/adr/0020-shared-shadow-guard-and-port-performance.md) note) |
-| **D2** | An oracle for every port: the tests of eslint-plugin-n, eslint-plugin-promise and ESLint Stylistic, read like ESLint's; a comment-insertion sweep and a shadowing sweep | Every port checked against a corpus its authors did not write; D1's gate holds on each | ⬜ |
+| **D1** | **Zero over-reports on independent corpora**: fix or demote the ports of the 15 rules that over-reported on ESLint's own tests | `upstream-gaps.yml` has no `over`; `rule-divergences.yml` has no `port over-reports`; the ports' rule tests gain each fixed snippet | ✅ Gate met (2026-12-22): 13 rules fixed, none demoted; the other 2 (eqeqeq, no-unneeded-ternary) are one report on another line, now counted as `line`, not over-reports, which the maintainer may still rule on; misses 185 → 192 (accessor-pairs no longer compares computed keys) ([ADR 0020](docs/adr/0020-shared-shadow-guard-and-port-performance.md) note) |
+| **D2** | An oracle for every port: the tests of eslint-plugin-n, eslint-plugin-promise and ESLint Stylistic, read like ESLint's; a comment-insertion sweep and a shadowing sweep | Every port checked against a corpus its authors did not write; D1's gate holds on each | 🟡 **Now** |
 | **D3** | Scope and control flow: the spike ([experiment](native/experiments/scope/README.md)) owns the rules it is exact on, starting with `prefer-const`, `no-redeclare`, `no-use-before-define` | Exact on every corpus, inside the stress budget; the shadow guards could then ask the scope model | ⬜ Spike measured exact on 3 rules |
 | **D4** | The platform: a command per distribution (one run, one report), autofix where the engine has it, editor feedback, TypeScript files | No regression in any of the four for a consumer who switches (VISION guardrail 4) | ⬜ |
 | **D5** | voxpelli-native towards parity: a method for the 325 unicorn rules that is not porting by hand, measured before it is chosen | A plan with a measured pilot | ⬜ No plan yet |
@@ -105,7 +105,7 @@ key. Still open:
   each until something needs it.
 
 **ast-grep's own rule tests: done for every shipped port (2026-12-16).** Each port has
-`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,337
+`<distribution>/rule-tests/<rule directory>-test.yml` (ast-grep's `valid`/`invalid` format; 1,389
 cases), and `native/tools/rule-tests.js` checks every case against ESLint: an `invalid` case must
 be reported on the same lines by ESLint and the ports, a `valid` case by neither. Lines and counts
 are compared, not columns. Differences the tests found are kept in
@@ -113,7 +113,7 @@ are compared, not columns. Differences the tests found are kept in
 1 accepted; the first 24 found were fixed or accepted the same day) with both counts and a verdict, and the check
 fails when a count changes. Both run in `npm run check` in `native/`, which CI does not run (local
 only). The parenthesis sweep (`rule-tests.js --parens`) found 920 disagreements across 50 ports; all
-were fixed and it now agrees on 8,873 of 8,873 variants. ESLint's own tests for the 71 core rules
+were fixed and it now agrees on 8,979 of 8,979 variants. ESLint's own tests for the 71 core rules
 (`native/tools/upstream-tests.js`) then found over-reports on 46 snippets in 15 rules, and misses on 185, which
 the rule tests written next to the ports had not; all 46 were fixed in milestone D1 (misses now 192): see the distributions track below. Not done: the 13 open misses
 (each a gap its port's note states; kept recorded by the maintainer's decision, ADR 0020
