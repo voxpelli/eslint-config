@@ -54,6 +54,14 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
    stress shapes where ESLint takes 1–2 s.
 
+6. **`n/process-exit-as-throw` does nothing under ESLint 10.** It is one of the 25 residual rules.
+   It used to patch ESLint's code-path analysis so that code after `process.exit()` is
+   unreachable; with all of neostandard on, a statement after `process.exit()` gets no
+   `no-unreachable`, with or without it, while one after `return` in the same file does
+   ([flow experiment](native/experiments/flow/README.md)): the rule is `meta.supported: false` with an
+   empty visitor on ESLint 10 ([UPSTREAM.md](UPSTREAM.md) U9). It stays counted as a residual rule
+   until the maintainer says whether to drop it (here, or upstream in neostandard).
+
 7. **Are TypeScript's comments the tsc owner's disables?** ADR 0022 says so: `@ts-ignore`,
    `@ts-expect-error` and `@ts-nocheck` replace `eslint-disable` for `no-undef` (and, by ADR 0025,
    `no-this-before-super`), as "move to the applicable new disable" asks, and they silence every
@@ -64,21 +72,15 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    with two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) for the referee. Unchanged
    unless the maintainer says otherwise. (Briefly reversed in 7687c51 as a "fix", then restored.)
 
-6. **`n/process-exit-as-throw` does nothing under ESLint 10.** It is one of the 25 residual rules.
-   It used to patch ESLint's code-path analysis so that code after `process.exit()` is
-   unreachable; with all of neostandard on, a statement after `process.exit()` gets no
-   `no-unreachable`, with or without it, while one after `return` in the same file does
-   ([flow experiment](native/experiments/flow/README.md)): the rule is `meta.supported: false` with an
-   empty visitor on ESLint 10 ([UPSTREAM.md](UPSTREAM.md) U9). It stays counted as a residual rule
-   until the maintainer says whether to drop it (here, or upstream in neostandard).
-
-8. **`no-useless-escape`: an approximate port whose only gap is a count per line?** Its ast-grep
+8. **`no-useless-escape`: an approximate port whose only measured gap is a count per line?** Its ast-grep
    candidate (`native/neostandard/candidates/no-useless-escape.yml`) reports a regular-expression
    literal once, where ESLint reports each useless escape in it. Checked 2026-12-22 on the real
    corpus: ESLint reports 224 findings on 137 lines; the candidate reports every one of those 137
    lines and no other (142 findings, 0 extras). The 82 it does not count are second and later
-   escapes on a line it already reports. Shipping it would take 130 rules out of ESLint (with
-   neither 4 nor 5), under "close enough, documented"; it stays a candidate until the maintainer
+   escapes on a line it already reports. On the fixtures it is the same: 47 against 44, every line
+   shared, no extras. Only these two corpora run it (the sweeps and ESLint's tests do not).
+   Shipping it would add one rule to whichever row of the table below applies (130 from today's
+   129), under "close enough, documented"; it stays a candidate until the maintainer
    says whether line grain is enough for a port.
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
@@ -90,7 +92,7 @@ ESLint today):
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
 | 4 yes, extended to a third owner that is not a port: the flow model | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return`; not built yet: the owner's wiring, the unchecked-file guard and an evidence file |
 | 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args`; not built: its wiring into `neostandard/tsc.js` |
-| 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 121 of 121; 36 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)); not built: its wiring. Both candidates give the same results in the owner's own program (`filtered.mjs --owner`) |
+| 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 121 of 121; 36 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)); not built: its wiring. Measured with TypeScript's comments neutralized; shipped as decision 7 stands, a finding in a file with `@ts-nocheck` (one on real code) would not be reported. Both candidates give the same results in the owner's own program (`filtered.mjs --owner`) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
 The answers are independent: yes to both, the flow model and `no-unused-vars` included, gives 134; a yes to decision 8 adds `no-useless-escape` to any of these.
