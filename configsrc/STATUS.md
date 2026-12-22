@@ -161,6 +161,15 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
     getters, `join`, effectively constant names): it follows 40 of the 40 real calls whose pattern
     `getStaticValue` resolves, counted with eslint-utils itself. Not built into an owner, not a
     candidate.
+13. **Six syntax and text rules are exact in an experiment: build them in?**
+    [experiments/syntax](native/experiments/syntax/README.md) ports `no-dupe-keys`,
+    `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
+    `no-irregular-whitespace` and `unicode-bom` to TypeScript's parser and scanner, with no scope
+    model and no dependency. All six agree with ESLint on every corpus at line, column and message
+    (27,173 findings over 14,469 files), though they rarely fire on real code (2 real findings). A
+    yes needs only a home, the same choice as decision 12; three approximate ast-grep candidates
+    would go. With decision 12, ten of the 25 residual rules have an exact port over the parser the
+    scope owner already uses. Not built into an owner, not a candidate.
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
@@ -221,11 +230,13 @@ The 25 residual rules by ESLint's findings with neostandard's options (one refer
 
 What the 17 without a candidate need (read from each rule's source, 2026-12-22): a regular-expression
 parser (all four exact in an experiment, decision 12: `no-misleading-character-class`,
-`no-useless-escape`, `no-invalid-regexp`, `no-useless-backreference`), syntax or text only, no scope model (`no-dupe-keys`,
-`no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
-`no-irregular-whitespace`, `unicode-bom`), the project as well as the file (`n/no-deprecated-api`:
-which APIs it reports, and how, follows the nearest `package.json`'s `engines.node` unless
-configured, which owners that read one file at a time do not see), and the blocked ones (the four
+`no-useless-escape`, `no-invalid-regexp`, `no-useless-backreference`), syntax or text only, no scope
+model (all six exact in an experiment, decision 13: `no-dupe-keys`, `no-dupe-class-members`,
+`no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace`, `unicode-bom`), the
+project as well as the file (`n/no-deprecated-api`: which APIs it reports, and how, follows the
+nearest `package.json`'s `engines.node` unless configured, which owners that read one file at a time
+do not see; it also tracks modules through `require`, `import` and `process.getBuiltinModule`,
+which the scope owner's tracker port, globals only, does not), and the blocked ones (the four
 style rules, `constructor-super` for U20, `n/process-exit-as-throw` for decision 6).
 
 ## Milestones
@@ -487,6 +498,7 @@ engines in `test/unit/adapters.test.js`.
 | ast-grep rule tests for every shipped port, **verified** against ESLint: 94 test files, 1,401 cases (`<distribution>/rule-tests/`), each checked by `native/tools/rule-tests.js` (same lines and counts as ESLint, or clean in both; columns are not compared) and run by `ast-grep test`, so they keep working without ESLint. Writing them found **24 snippets where a port and ESLint differ**, none of them in the fixtures or the real corpus: parentheses (`delete (x)`, `((new Foo()))`, `(x) === x`, `x === (NaN)`), `self` taken as a global object, missing shadow guards (`no-implied-eval`, `no-object-constructor`), destructuring (`[a] = [a]`, `{ x: x = 1 }`, `{ NaN }`) and single cases. 23 are fixed and 1 is an accepted improvement. Agents' parenthesis checks then found 47 more snippets. A systematic sweep (`rule-tests.js --parens`, which wraps every expression of every case in one or two pairs of parentheses) showed the class was far wider: 920 of 7,999 variants disagreed, across 50 ports, nearly all misses on parenthesized callees, assignment targets and operands such as `(a) = a` or `new (Promise)(...)`. All 50 were fixed the same day with recursive utils (five by hand, the rest by five agents, each verified with the sweep, the differential and the stress budget): **the sweep now agrees on all 8,979 variants** (2026-12-22), and it runs in `npm run check` with a ratchet (`paren-gaps.yml`, now empty). What the rule tests still find is recorded (52 entries: 12 open misses, each a gap its port's note states; 39 engine defects, U16 and U18; 1 accepted) in `neostandard/rule-divergences.yml`, checked to still differ, and listed in the ledger, which now says "exact" means no difference on the measured corpora: 30 of the 89 shipped ports have no real-corpus finding. 30 cases parse only as CommonJS scripts, where neostandard gives a parse error. Runs in `npm run check` in `native/`, locally only (CI does not run `native/`). ESLint's own tests then contradicted "no over-reports": `native/tools/upstream-tests.js` extracts the 4,667 code snippets of ESLint v10.16.0's tests for the 71 core rules neostandard ports (parsed, never run) and lints each with ESLint and the ports. The ports **over-report on 46 snippets, in 15 rules**, and miss on 185; a snippet counts as an over-report when the ports report more than ESLint on any of its lines, so one snippet can be both (ratchet: `neostandard/upstream-gaps.yml`; listed per port in the ledger). Many over-reports are shadowed names (`function f(Object)`, `function foo(undefined)`). Under ADR 0020 the ports of those 15 rules are fixed or sent back to ESLint; neither has happened yet. The run needs the network once per ESLint version and is not in `npm run check`. Plugin rules (`n/`, `promise/`, `@stylistic/`) have no such corpus here yet. Two adversarial reviews | ✅ tests verified; ⛔ upstream over-reports on 46 snippets in 15 rules, against ADR 0020; 🧪 13 recorded misses, 185 upstream snippets missed, 22 engine defects (U16), 1 accepted |
 | Our own scope analysis, **measured, now shipped** ([experiment](native/experiments/scope/README.md)): a model of about 440 lines over TypeScript's parser (no type checker, nothing installed) and three rules translated from ESLint's source. Exact against ESLint on the fixtures, on spike fixtures and on 5,110 real files: `prefer-const` 2,437 of 2,437, `no-redeclare` 133 of 133, `no-use-before-define` 40 of 40. Also exact, after two fixes, on ESLint's own tests for the three rules (459 snippets) and on their and the spike fixtures' parenthesis and comment variants (3,122 and 14,033), 2026-12-22. It now runs six rules: see the Scope model row above. Deliberate breaks show up as 60 and 600 extras. Graduated 2026-12-22: `native/neostandard/scope.js` owns the three rules (ADR 0024, row above); control flow, `no-undef` and `no-unused-vars` are not attempted | ✅ owner in neostandard-native (maintainer confirmation open) |
 | The four regular-expression rules over TypeScript's parser and ESLint's own regexpp, **measured** ([experiment](native/experiments/regex/README.md)): `no-misleading-character-class`, `no-useless-escape`, `no-useless-backreference` and `no-invalid-regexp`, with `RegExp(…)` calls followed through the scope owner's tracker. Exact on every corpus at line, column and message (49,803 findings over 11,758 files, 1,829 of them real); the pattern evaluator follows all 40 real calls whose pattern eslint-utils resolves. Nothing added to an owner; no dependency added (decision 12) | 🧪 experiment |
+| Six syntax and text rules over TypeScript's parser and scanner, **measured** ([experiment](native/experiments/syntax/README.md)): `no-dupe-keys`, `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace`, `unicode-bom`. Exact on every corpus at line, column and message (27,173 findings over 14,469 files; 2 real). Nothing added to an owner (decision 13) | 🧪 experiment |
 | Engine leads for the residual rules, from the engines research (scratch measurements, **not** in our harness unless marked): `@stylistic/no-tabs` exact by a per-line text check (635/635 after formatting; needs a new engine); `unicode-bom` by dprint (verified behaviour, but no BOM in the corpus); tsc refinements (filter TS2300 by node kind, attribute TS7029 to the next case) that could turn "covers" rows exact for voxpelli but move no ownership | 📝 this table; `curly` → dprint was measured in the harness and applied ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) |
 
 ## Findings from real-engine testing
