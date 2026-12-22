@@ -12,6 +12,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
@@ -42,6 +43,9 @@ const hasAncestor = (node, test) => {
 const atFunction = (node, source) => {
   const fn = node.parent?.parent;
   if (!fn || !ts.isFunctionLike(fn)) return;
+  // TS2300 also lands on a parameter that a function declaration in the body redeclares.
+  const name = node.getText(source);
+  if (fn.parameters.filter(parameter => ts.isIdentifier(parameter.name) && parameter.name.text === name).length < 2) return;
   // ESLint's location: the parameter list's opening parenthesis.
   const paren = fn.getChildren(source).find(child => child.kind === ts.SyntaxKind.OpenParenToken);
   return { at: (paren ?? fn).getStart(source), once: `${fn.pos}:${node.getText(source)}` };
@@ -59,6 +63,10 @@ const RULES = {
   'no-import-assign': { codes: [2632, 2540] },
   'no-obj-calls': { codes: [2349, 2351] },
   'no-this-before-super': { codes: [17009, 17011] },
+  // Control flow (D3): measured before any model of our own is written.
+  'constructor-super': { codes: [2377, 2335, 17005] },
+  'no-fallthrough': { codes: [7029] },
+  'no-unreachable': { codes: [7027] },
 };
 
 /** @type {ts.CompilerOptions} */
@@ -68,7 +76,9 @@ const OPTIONS = {
   lib: ['lib.es2023.d.ts'],
   module: ts.ModuleKind.Preserve,
   moduleDetection: ts.ModuleDetectionKind.Force,
+  allowUnreachableCode: false,
   noEmit: true,
+  noFallthroughCasesInSwitch: true,
   noResolve: true,
   target: ts.ScriptTarget.ESNext,
   types: [],
@@ -133,7 +143,8 @@ const checker = rules => given => {
 const { values } = parseArgs({ options: { out: { type: 'string' }, rules: { type: 'string' } } });
 const rules = values.rules ? values.rules.split(',') : Object.keys(RULES);
 const started = performance.now();
-const result = await measureOwner({ check: checker(rules), name: 'tsc-filtered', rules });
+const fixtures = [fileURLToPath(new URL('fixtures/dupe-args.cjs', import.meta.url))];
+const result = await measureOwner({ check: checker(rules), fixtures, name: 'tsc-filtered', rules });
 if (values.out) await writeFile(path.resolve(values.out), `${JSON.stringify({ result, typescript: ts.version }, undefined, 2)}\n`);
 for (const [rule, { corpora }] of Object.entries(result)) {
   process.stdout.write(`${rule}\n`);

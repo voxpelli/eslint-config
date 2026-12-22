@@ -39,6 +39,11 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    exact for `no-this-before-super`, which now leaves ESLint through the TypeScript owner (decision 5),
    and, once reported where ESLint reports it, for `no-dupe-args` (a candidate for decision 5, not
    shipped: 1 real finding, 10 in ESLint's tests).
+   For control flow, tsc is far off in meaning on `no-unreachable`, `no-fallthrough` and
+   `constructor-super`, but a reachability pass of our own over TypeScript's parser
+   ([flow experiment](native/experiments/flow/README.md), about 620 lines, no ESLint code) is exact
+   for `no-unreachable` and `no-fallthrough` on every corpus, ESLint's other code-path rules' tests
+   included. Not shipped: it would be a third owner that is not a port.
 
 5. **`no-this-before-super` through tsc** ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
    It left ESLint on the standing order "tsc first", without a yes for this rule. The owner file
