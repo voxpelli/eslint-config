@@ -110,6 +110,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-octal-escape` | ast-grep | inherited: neostandard/rules/no-octal-escape |
 | `no-proto` | ast-grep | inherited: neostandard/rules/no-proto |
 | `no-prototype-builtins` | ast-grep | inherited: neostandard/rules/no-prototype-builtins |
+| `no-redeclare` | eslint | voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018) |
 | `no-regex-spaces` | ast-grep | inherited: neostandard/rules/no-regex-spaces |
 | `no-return-assign` | ast-grep | inherited: neostandard/rules/no-return-assign |
 | `no-self-assign` | ast-grep | inherited: neostandard/rules/no-self-assign |
@@ -127,6 +128,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-unsafe-finally` | ast-grep | inherited: neostandard/rules/no-unsafe-finally |
 | `no-unsafe-negation` | ast-grep | inherited: neostandard/rules/no-unsafe-negation |
 | `no-unused-expressions` | eslint | voxpelli sets it differently for test/probe.cjs |
+| `no-use-before-define` | eslint | voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018) |
 | `no-useless-call` | ast-grep | inherited: neostandard/rules/no-useless-call |
 | `no-useless-catch` | ast-grep | inherited: neostandard/rules/no-useless-catch |
 | `no-useless-computed-key` | ast-grep | inherited: neostandard/rules/no-useless-computed-key |
@@ -138,6 +140,7 @@ Rules that leave ESLint, and rules an ancestor moved that this layer keeps in ES
 | `no-with` | ast-grep | inherited: neostandard/rules/no-with |
 | `object-shorthand` | ast-grep | inherited: voxpelli-nostyle/rules/object-shorthand--literal-method, voxpelli-nostyle/rules/object-shorthand; rebinds neostandard/rules/object-shorthand (utilDirs) |
 | `one-var` | ast-grep | inherited: neostandard/rules/one-var |
+| `prefer-const` | eslint | voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018) |
 | `prefer-promise-reject-errors` | ast-grep | inherited: neostandard/rules/prefer-promise-reject-errors |
 | `prefer-regex-literals` | ast-grep | inherited: neostandard/rules/prefer-regex-literals |
 | `promise/param-names` | ast-grep | inherited: neostandard/rules/promise__param-names |

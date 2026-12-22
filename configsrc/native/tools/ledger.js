@@ -10,6 +10,9 @@
 //             evidence/no-undef.json). Plain tsc owns no rule here: it would give every user
 //             all of checkJs's other type errors. Exact tsc results for other rules are
 //             recorded as candidates for layers that already type-check (voxpelli).
+//   scope     neostandard/scope.js, our own scope model (ADR 0024), exact on every corpus of
+//             tools/owner-evidence.js (evidence/scope.json): prefer-const, no-redeclare,
+//             no-use-before-define
 //   dprint    dprint output, measured over the corpus, satisfies the rule
 //             (evidence/dprint-compliance.json)
 //   eslint    everything else: the residual ESLint config keeps enforcing it
@@ -35,6 +38,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
+import { isExact, noUndefInputs, scopeInputs } from './owner-evidence.js';
 import {
   fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
 } from './differential.js';
@@ -94,7 +98,13 @@ const sources = {
   noUndef: {
     command: `no-undef-evidence.js --out ${root.evidence}/no-undef.json`,
     file: `${root.evidence}/no-undef.json`,
-    inputs: [...(await fixtureCorpus()), path.join(DISTRIBUTION, 'no-undef.js'), path.join(DISTRIBUTION, 'globals.d.ts'), ...lockfiles()],
+    inputs: await noUndefInputs(),
+    needed: true,
+  },
+  scope: {
+    command: `scope-evidence.js --out ${root.evidence}/scope.json`,
+    file: `${root.evidence}/scope.json`,
+    inputs: await scopeInputs(),
     needed: true,
   },
   tsc: {
@@ -105,8 +115,26 @@ const sources = {
   },
 };
 const {
-  differential, dprint, noUndef, tsc,
+  differential, dprint, noUndef, scope, tsc,
 } = await freshEvidence(sources);
+
+/**
+ * Rules neostandard-native's scope owner (neostandard/scope.js) may own, by ADR 0024 and ROADMAP
+ * milestone D3, when it is exact on every corpus of tools/owner-evidence.js. The maintainer has
+ * not confirmed this yet: it is on the list of open decisions (ADR 0024).
+ */
+const SCOPE_OWNED = {
+  adr: 'ADR 0024 (D3; maintainer confirmation open)',
+  checker: 'neostandard/scope.js',
+  gaps: 'No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module.',
+  rules: ['no-redeclare', 'no-use-before-define', 'prefer-const'],
+};
+
+/**
+ * @param {Array<{ corpus: { name: string }, eslint: number }>} corpora
+ * @returns {string}
+ */
+const corporaText = corpora => corpora.map(corpus => `${corpus.corpus.name} (${corpus.eslint})`).join(', ');
 
 /**
  * Rules the maintainer decided a filtered TypeScript checker may own in neostandard-native, with
@@ -142,7 +170,7 @@ const reference = /** @type {Record<string, unknown>} */ (variants['probe.js']);
  * @typedef Entry
  * @property {string} rule
  * @property {unknown[]} options
- * @property {'ast-grep'|'tsc'|'dprint'|'eslint'} owner
+ * @property {'ast-grep'|'tsc'|'scope'|'dprint'|'eslint'} owner
  * @property {string} evidence one line: what the ownership rests on
  * @property {string} [why] why ESLint keeps a rule that has an exact replacement
  * @property {Array<{ engine: string, status: string, detail: string }>} candidates replacements measured but not (yet) good enough
@@ -205,14 +233,23 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
   const decision = DECIDED[rule];
   if (decision && entry.owner === 'eslint') {
     const { corpora } = decision.evidence;
-    const exactly = corpora[0]?.corpus.name === 'fixtures' && corpora[1]?.corpus.name === 'real' && corpora.every(corpus => corpus.missed.length === 0 && corpus.extra.length === 0);
-    if (exactly && !varies) {
+    if (isExact(decision.evidence) && !varies) {
       entry.owner = 'tsc';
-      const more = corpora.slice(2).map(corpus => `${corpus.corpus.name} (${corpus.eslint})`).join(', ');
-      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on fixtures (${corpora[0]?.eslint}), real corpus (${corpora[1]?.eslint})${more ? `, ${more}` : ''}; maintainer decision ${decision.decided}`;
+      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on ${corporaText(corpora)}; maintainer decision ${decision.decided}`;
       entry.knownGaps = decision.gaps;
     } else {
       entry.candidates.push({ detail: decision.checker, engine: 'tsc', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });
+    }
+  }
+
+  const scopeEvidence = SCOPE_OWNED.rules.includes(rule) ? scope.rules?.[rule] : undefined;
+  if (scopeEvidence && entry.owner === 'eslint') {
+    if (isExact(scopeEvidence) && !varies) {
+      entry.owner = 'scope';
+      entry.evidence = `${SCOPE_OWNED.checker} (our scope model): exact on ${corporaText(scopeEvidence.corpora)}; ${SCOPE_OWNED.adr}`;
+      entry.knownGaps = SCOPE_OWNED.gaps;
+    } else {
+      entry.candidates.push({ detail: SCOPE_OWNED.checker, engine: 'scope', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });
     }
   }
 
@@ -236,7 +273,7 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
 // The ports neostandard-native runs, and its dprint config, may read only the measured kinds.
 await assertHandOff('neostandard-native', (await portsOf(DISTRIBUTION)).map(port => ({ ...port, file: `neostandard/${port.file}` })), dprintFiles);
 
-const counts = Object.fromEntries(['ast-grep', 'tsc', 'dprint', 'eslint'].map(owner => [owner, entries.filter(entry => entry.owner === owner).length]));
+const counts = Object.fromEntries(['ast-grep', 'tsc', 'scope', 'dprint', 'eslint'].map(owner => [owner, entries.filter(entry => entry.owner === owner).length]));
 const versions = { eslint: installed.eslint, neostandard: installed.neostandard };
 const offFiles = covered.toSorted((a, b) => COVERED_EXTENSIONS.indexOf(a) - COVERED_EXTENSIONS.indexOf(b)).map(extension => `**/*.${extension}`);
 const residual = entries.filter(entry => entry.owner !== 'eslint').map(entry => entry.rule);
@@ -291,10 +328,14 @@ tree-sitter cannot parse (UPSTREAM.md U16) and ${countOf('accepted improvement')
 (\`rule-tests.js --parens\`) checks every case with an expression in parentheses, which ESLint
 sees through; ${parenGaps.size === 0 ? 'every port agrees with ESLint on it' : `${parenGaps.size} ${parenGaps.size === 1 ? 'port does' : 'ports do'} not yet (\`neostandard/paren-gaps.yml\`)`}.${upstreamGaps.tag ? ` On ESLint ${upstreamGaps.tag}'s own tests for the core rules (\`tools/upstream-tests.js\`, \`neostandard/upstream-gaps.yml\`), ${upstreamTotal('over') === 0 ? 'the ports over-report on no snippet' : `the ports over-report on ${upstreamTotal('over')} snippets, in ${upstreamOverPorts} rules, which ADR 0020 sends back to ESLint unless fixed`}, miss on ${upstreamTotal('miss')} (a snippet can be both) and give ${upstreamTotal('line')} snippets their one report on another line than ESLint's.${upstreamGaps.plugins ? ` On the own tests of ${Object.entries(upstreamGaps.plugins).map(([name, pluginTag]) => `${name} ${pluginTag}`).join(' and ')}, the ports of their rules over-report on ${pluginTotal('over')} snippets and miss on ${pluginTotal('miss')}; ports that check dprint output (all of @stylistic's) are compared on the snippets as dprint formats them.` : ''}` : ''} An ast-grep port cannot see
 scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
-which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.
+which the maintainer chose and which is exact on every corpus; it needs \`typescript\` installed. A rule
+owned by scope is checked by \`neostandard/scope.js\`, our own scope model, exact on the same corpora
+(fixtures, its own fixtures, the real corpus, ESLint's own tests and their parenthesis and comment
+variants); it has no autofix.
 See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),
 [ADR 0016](../docs/adr/0016-measured-file-kinds.md) and
-[ADR 0022](../docs/adr/0022-tsc-owns-no-undef.md).
+[ADR 0022](../docs/adr/0022-tsc-owns-no-undef.md) and
+[ADR 0024](../docs/adr/0024-scope-owner.md).
 
 | Owner | Rules |
 |---|---|

@@ -59,7 +59,7 @@ line: the two sides meet in the `.config-src` a maintainer ships and a project e
 studies for this side are neostandard and `@voxpelli/eslint-config`, and the metric and guardrails
 below are about it.
 
-**Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
+**Today:** 🧪 neostandard-native has moved 125 of its 154 rules out of ESLint, and voxpelli-native
 124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
 autofix, editor integration or single command yet. On ESLint's own tests the ports report nothing
 ESLint does not (milestone D1, 2026-12-22); 187 misses are written down.
@@ -131,7 +131,7 @@ holds for every policy; the others are about converting one.
    not from a maintainer decision.
    - **Already in place:** rules leave ESLint only in the file kinds that were measured
      ([ADR 0016](docs/adr/0016-measured-file-kinds.md)).
-   - **Not met:** no port has autofix or editor feedback, and there is no runner yet. The 122
+   - **Not met:** no port has autofix or editor feedback, and there is no runner yet. The 125
      moved rules are fine as an experiment and not yet fine for consumers.
 
 ## Principles

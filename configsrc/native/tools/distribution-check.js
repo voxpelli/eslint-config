@@ -72,7 +72,10 @@ const NAME_DIAGNOSTICS = Object.values(/** @type {Record<string, { code: number,
   .filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error && /^(?:Cannot find name '|No value exists in scope|'\{0\}' only refers to a type, but is being used as a value)/.test(diagnostic.message))
   .map(diagnostic => diagnostic.code);
 
+// neostandard-native's scope owner, neostandard/scope.js (ADR 0024), must report each of its rules
+// with ESLint's message and position, while ESLint has turned them off.
 const BASE_FILES = {
+  'scoped.js': 'let never = 1\nvar twice = 1\nvar twice = 2\nexport const early = later\nconst later = 1\nexport default [never, twice]\n',
   'other.js': 'var fromOtherFile = 1\nglobalThis.fromGlobalThis = 1\n',
   'undef.js': "/** @type {NotAValue} */\nexport const u = typeof gone === 'undefined' && hasOwnProperty.call({}, 'x')\nexport const v = [missing, fromOtherFile, fromGlobalThis]\n",
 };
@@ -167,6 +170,9 @@ try {
   const undefEslint = await exec(BIN.eslint, ['--format', 'json', 'undef.js'], baseDir);
   const undefEslintRules = JSON.parse(undefEslint.out.slice(undefEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
   const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/no-undef.js'), ['undef.js', 'other.js'], baseDir);
+  const scopedEslint = await exec(BIN.eslint, ['--format', 'json', 'scoped.js'], baseDir);
+  const scopedEslintRules = new Set(JSON.parse(scopedEslint.out.slice(scopedEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId));
+  const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
   const tsRules = JSON.parse(tsEslint.out.slice(tsEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
@@ -195,6 +201,8 @@ try {
     ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
     ['checker: no-undef.js lists every name diagnostic of the installed TypeScript', NAME_DIAGNOSTICS.every(code => NO_UNDEF_CODES.has(code))],
     ['base: the no-undef checker reports the three undefined names only, with no declaration leaking from other.js', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined  no-undef"],
+    ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
+    ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
     ['layer: object-shorthand, inherited from the no-style layer, reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],

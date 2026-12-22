@@ -2,8 +2,9 @@
   "counts": {
     "ast-grep": 89,
     "tsc": 1,
+    "scope": 3,
     "dprint": 32,
-    "eslint": 32
+    "eslint": 29
   },
   "entries": [
     {
@@ -1344,14 +1345,15 @@
           "status": "partial"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (5), real (133), eslint-tests (21), parens-sweep (164), comments-sweep (1666); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "builtinGlobals": false
         }
       ],
-      "owner": "eslint",
-      "rule": "no-redeclare"
+      "owner": "scope",
+      "rule": "no-redeclare",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],
@@ -1459,7 +1461,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (389), real corpus (587), eslint-tests (43), parens-sweep (200), comments-sweep (788); maintainer decision 2026-12-16, ADR 0022",
+      "evidence": "neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (389), real (587), eslint-tests (43), parens-sweep (200), comments-sweep (788); maintainer decision 2026-12-16, ADR 0022",
       "options": [
         {
           "typeof": false
@@ -1604,7 +1606,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (129), parens-sweep (2090), comments-sweep (10857); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "classes": false,
@@ -1616,8 +1618,9 @@
           "ignoreTypeReferences": true
         }
       ],
-      "owner": "eslint",
-      "rule": "no-use-before-define"
+      "owner": "scope",
+      "rule": "no-use-before-define",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],
@@ -1750,15 +1753,16 @@
     },
     {
       "candidates": [],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (102), parens-sweep (3116), comments-sweep (11866); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",
           "ignoreReadBeforeAssign": false
         }
       ],
-      "owner": "eslint",
-      "rule": "prefer-const"
+      "owner": "scope",
+      "rule": "prefer-const",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],

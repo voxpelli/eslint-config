@@ -1,14 +1,14 @@
-// Rules over the scope model in scope.mjs. Each is ported from the ESLint rule of the same
-// name (MIT, Copyright OpenJS Foundation and other contributors), with neostandard's options;
-// ESLint is not imported. Each returns the 1-based lines it reports.
+// Rules over the scope model in model.js. Each is ported from the ESLint rule of the same name
+// (MIT, Copyright OpenJS Foundation and other contributors; NOTICE.md), with neostandard's
+// options; ESLint is not imported. Each returns the identifiers it reports, where ESLint does.
 
 import ts from 'typescript';
 
-import { isAssignment, skipParentheses } from './scope.mjs';
+import { isAssignment, skipParentheses } from './model.js';
 
-/** @typedef {import('./scope.mjs').Reference} Reference */
-/** @typedef {import('./scope.mjs').Scope} Scope */
-/** @typedef {import('./scope.mjs').Variable} Variable */
+/** @typedef {import('./model.js').Reference} Reference */
+/** @typedef {import('./model.js').Scope} Scope */
+/** @typedef {import('./model.js').Variable} Variable */
 
 /**
  * The nodes ESLint calls patterns: binding and assignment patterns, their properties, rest
@@ -80,14 +80,6 @@ const variableByName = (scope, name) => {
 };
 
 /**
- * @param {string} name
- * @param {Scope} scope
- * @returns {boolean}
- */
-const isOuterInDestructuring = (name, scope) => scope.through.some(ref => ref.resolved?.name === name) ||
-  (variableByName(scope, name)?.defs.some(def => def.kind === 'parameter') ?? false);
-
-/**
  * The names ESLint reads off a pattern's direct parts (`prop.value.name`, `element.name`).
  *
  * @param {ts.Node} left
@@ -127,6 +119,32 @@ const canBecomeDeclaration = (identifier) => {
 };
 
 /**
+ * Whether a destructuring assignment's pattern writes an outer name or a member, so none of its
+ * names may become const. Cached per pattern and scope: each write in a pattern asks, which would
+ * make a pattern of n names cost n² (the stress file `destructure-wide.js`).
+ *
+ * @type {WeakMap<ts.Node, Map<Scope, boolean>>}
+ */
+const blocksConst = new WeakMap();
+
+/**
+ * @param {ts.Node} left
+ * @param {Scope} scope
+ * @returns {boolean}
+ */
+const patternBlocksConst = (left, scope) => {
+  let byScope = blocksConst.get(left);
+  if (!byScope) blocksConst.set(left, byScope = new Map());
+  let blocked = byScope.get(scope);
+  if (blocked === undefined) {
+    const through = new Set(scope.through.map(ref => ref.resolved?.name));
+    blocked = directNames(left).some(name => through.has(name) || (variableByName(scope, name)?.defs.some(def => def.kind === 'parameter') ?? false)) || hasMemberAssignment(left);
+    byScope.set(scope, blocked);
+  }
+  return blocked;
+};
+
+/**
  * ESLint's getIdentifierIfShouldBeConst.
  *
  * @param {Variable} variable
@@ -142,10 +160,7 @@ const identifierIfShouldBeConst = (variable) => {
       const host = destructuringHost(reference);
       if (host && isAssignment(host)) {
         const left = skipParentheses(host.left);
-        if ((ts.isObjectLiteralExpression(left) || ts.isArrayLiteralExpression(left)) &&
-          (directNames(left).some(name => isOuterInDestructuring(name, variable.scope)) || hasMemberAssignment(left))) {
-          return;
-        }
+        if ((ts.isObjectLiteralExpression(left) || ts.isArrayLiteralExpression(left)) && patternBlocksConst(left, variable.scope)) return;
       }
       writer = reference;
     } else if (reference.read && !writer) {
@@ -159,11 +174,10 @@ const identifierIfShouldBeConst = (variable) => {
 /**
  * prefer-const with `{ destructuring: 'all', ignoreReadBeforeAssign: false }`.
  *
- * @param {ts.SourceFile} source
  * @param {Variable[]} variables
- * @returns {number[]}
+ * @returns {ts.Identifier[]}
  */
-export function preferConst (source, variables) {
+export function preferConst (variables) {
   const lets = variables.filter(variable => variable.defs.some((def) => {
     const list = def.node.parent;
     return def.kind === 'let' && ts.isVariableDeclarationList(list) && !(ts.isForStatement(list.parent) && list.parent.initializer === list);
@@ -181,15 +195,13 @@ export function preferConst (source, variables) {
       if (host) groups.set(host, [...(groups.get(host) ?? []), identifier]);
     }
   }
-  /** @type {number[]} */
-  const lines = [];
+  /** @type {ts.Identifier[]} */
+  const reported = [];
   for (const identifiers of groups.values()) {
     if (identifiers.length === 0 || identifiers.includes(undefined)) continue;
-    for (const identifier of identifiers) {
-      if (identifier) lines.push(source.getLineAndCharacterOfPosition(identifier.getStart(source)).line + 1);
-    }
+    for (const identifier of identifiers) if (identifier) reported.push(identifier);
   }
-  return lines;
+  return reported;
 }
 
 /** The scopes ESLint's no-redeclare visits: not catch, class, class-field or function-name scopes. */
@@ -199,14 +211,13 @@ const REDECLARE_SCOPES = new Set(['module', 'function', 'static-block', 'block',
  * no-redeclare with `{ builtinGlobals: false }`: every declaring identifier of a variable after
  * the first, in the scopes ESLint checks.
  *
- * @param {ts.SourceFile} source
  * @param {Variable[]} variables
- * @returns {number[]}
+ * @returns {ts.Identifier[]}
  */
-export function noRedeclare (source, variables) {
+export function noRedeclare (variables) {
   return variables
     .filter(variable => REDECLARE_SCOPES.has(variable.scope.kind) && variable.defs.length > 1)
-    .flatMap(variable => variable.defs.slice(1).map(def => source.getLineAndCharacterOfPosition(def.name.getStart(source)).line + 1));
+    .flatMap(variable => variable.defs.slice(1).map(def => def.name));
 }
 
 /**
@@ -255,6 +266,7 @@ const isFromSeparateExecutionContext = (reference, variable) => {
   /** @type {Scope|undefined} */
   let scope = reference.from;
   while (scope && variable.scope.variableScope !== scope.variableScope) {
+    /** @type {Scope} */
     const outer = scope.variableScope;
     if (!(isClassStaticInitializer(outer) || isImmediatelyInvoked(outer))) return true;
     scope = outer.parent;
@@ -307,13 +319,12 @@ const isEvaluatedDuringInitialization = (reference, variable) => {
 /**
  * no-use-before-define with `{ functions: false, classes: false, variables: false }`.
  *
- * @param {ts.SourceFile} source
  * @param {Variable[]} variables
- * @returns {number[]}
+ * @returns {ts.Identifier[]}
  */
-export function noUseBeforeDefine (source, variables) {
-  /** @type {number[]} */
-  const lines = [];
+export function noUseBeforeDefine (variables) {
+  /** @type {ts.Identifier[]} */
+  const reported = [];
   for (const variable of variables) {
     const definition = variable.defs[0];
     if (!definition || definition.kind === 'function') continue;
@@ -322,9 +333,9 @@ export function noUseBeforeDefine (source, variables) {
       if (reference.init) continue;
       if (sameContextOnly && isFromSeparateExecutionContext(reference, variable)) continue;
       if (reference.identifier.end < definition.name.end || isEvaluatedDuringInitialization(reference, variable)) {
-        lines.push(source.getLineAndCharacterOfPosition(reference.identifier.getStart(source)).line + 1);
+        reported.push(reference.identifier);
       }
     }
   }
-  return lines;
+  return reported;
 }

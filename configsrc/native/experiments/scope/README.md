@@ -1,8 +1,12 @@
 # Experiment: our own scope analysis
 
-**Status:** 🧪 spike, measured 2026-12-16, and on ESLint's own tests and the sweeps 2026-12-22, for
-[ADR 0021](../../../docs/adr/0021-post-eslint-direction.md) point 2. No ledger, evidence file or
-distribution changes. Nothing was installed.
+**Status:** ✅ graduated 2026-12-22 ([ADR 0024](../../../docs/adr/0024-scope-owner.md)). The model
+and rules are now `native/neostandard/scope/` (`model.js`, `rules.js`), run by
+`native/neostandard/scope.js`. Their evidence is `native/tools/scope-evidence.js` →
+`native/evidence/scope.json`, and their fixtures are `native/fixtures/scope/`. This page is the
+spike's record. It was measured 2026-12-16 for
+[ADR 0021](../../../docs/adr/0021-post-eslint-direction.md) point 2. `results.json` is its last
+run of the spike's `compare.mjs`, which the evidence tool replaced.
 
 ## Question
 
@@ -13,14 +17,14 @@ ESLint exactly?
 
 ## What was built
 
-- **`scope.mjs`** (about 440 lines): a scope model over TypeScript's parser. It uses
+- **`scope.mjs`** (about 440 lines; now `neostandard/scope/model.js`): a scope model over TypeScript's parser. It uses
   `createSourceFile` only: no program, no type checker and no lib globals. TypeScript is already
   an engine here, and its parser also reads TypeScript files, which ADR 0021 point 6 needs.
-- **`rules.mjs`** (about 330 lines): the three rules with neostandard's options.
+- **`rules.mjs`** (about 330 lines; now `neostandard/scope/rules.js`): the three rules with neostandard's options.
   - The rules are ported from ESLint 10's rule source (MIT), and one resolution rule from
     eslint-scope (BSD-2-Clause).
   - Neither is imported at run time; the file headers carry the attribution.
-- **`compare.mjs`**: compares each rule with ESLint per rule, as multisets of (file, line).
+- **`compare.mjs`** (replaced by `tools/scope-evidence.js`): compared each rule with ESLint per rule, as multisets of (file, line).
   - It runs on three corpora:
     - the differential's fixtures;
     - three fixture files of this spike (`fixtures/`), which add cases the shared fixtures
@@ -30,7 +34,7 @@ ESLint exactly?
     which). The spike applies the same scoping to both, which held for these rules.
 
 ```bash
-node native/experiments/scope/compare.mjs --sweep --out native/experiments/scope/results.json
+node native/tools/scope-evidence.js --out native/evidence/scope.json
 ```
 
 **Added 2026-12-22 (milestone D3, first step):** ESLint's own tests for the three rules

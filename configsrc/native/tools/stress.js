@@ -1,4 +1,6 @@
-// Stress test: times every shipped ast-grep port on files with very many siblings.
+// Stress test: times every shipped ast-grep port on files with very many siblings, and
+// neostandard-native's scope owner (neostandard/scope.js, ADR 0024) on the same files and on
+// scope-heavy ones.
 //
 // ast-grep rules can turn quadratic in ways a normal corpus never shows: `inside` with `field`
 // and `nthChild` cost time in proportion to a node's siblings, and constraints are checked only
@@ -7,7 +9,7 @@
 // switch cases, class members, underscored var declarations), one per line so the report's own cost stays out of the
 // measurement (UPSTREAM.md U11). A port over the budget fails the run.
 //
-//   node native/tools/stress.js [--budget 2000] [--rules id,id]
+//   node native/tools/stress.js [--budget 2000] [--rules id,id|scope]
 
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -17,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 
 import { parse as parseYaml } from 'yaml';
+
+import { checkScope } from '../neostandard/scope.js';
 
 const run = promisify(execFile);
 const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -63,13 +67,29 @@ const FILES = {
   'vars-in-function.js': `export function f (my_p) {\n${many(index => `  var my_v${index} = my_p\n  if (my_p) { var my_v${index} }`).join('\n')}\n}\n`,
 };
 
+/**
+ * Shapes that load the scope owner: many variables, references, scopes or pattern names. Only the
+ * owner is timed on them.
+ *
+ * @type {Record<string, string>}
+ */
+const SCOPE_FILES = {
+  'deep-nesting.js': `${'function f () {\n'.repeat(1000)}let a; a = 1; return a\n${'}\n'.repeat(1000)}`,
+  'destructure-outer.js': `export function g (${many(index => `p${index}`).join(', ')}) { let a; [a, ${many(index => `p${index}`).join(', ')}] = arr; return a }\n`,
+  'destructure-wide.js': `let ${many(index => `a${index}`).join(', ')}\n;[${many(index => `a${index}`).join(', ')}] = arr\n;({ ${many(index => `k${index}: a${index}`).join(', ')} } = obj)\n`,
+  'lets.js': `${many(index => `let a${index} = 1\na${index} = a${index} + 1`).join('\n')}\n`,
+  'lets-once.js': `${many(index => `let a${index} = ${index}`).join('\n')}\nexport default [${many(index => `a${index}`).join(', ')}]\n`,
+  'nested-functions.js': `${many(index => `function f${index} (p${index}) { let q = p${index}; return () => q + x }`).join('\n')}\nvar x = 1\n`,
+  'use-before.js': `${many(index => `f${index}(v${index})`).join('\n')}\n${many(index => `let v${index} = 1; function f${index} () {}`).join('\n')}\n`,
+};
+
 const { values } = parseArgs({ options: { budget: { 'default': '2000', type: 'string' }, rules: { type: 'string' } } });
 const budget = Number(values.budget);
 const only = values.rules?.split(',').map(id => id.trim().replaceAll('/', '__'));
 
 const work = await mkdtemp(path.join(os.tmpdir(), 'stress-'));
 try {
-  for (const [name, content] of Object.entries(FILES)) await writeFile(path.join(work, name), content);
+  for (const [name, content] of Object.entries({ ...FILES, ...SCOPE_FILES })) await writeFile(path.join(work, name), content);
   /** @type {string[]} */
   const slow = [];
   let ports = 0;
@@ -97,11 +117,19 @@ try {
       }
     }
   }
+  if (!only || only.includes('scope')) {
+    for (const name of Object.keys({ ...FILES, ...SCOPE_FILES })) {
+      const started = performance.now();
+      checkScope([path.join(work, name)]);
+      const ms = Math.round(performance.now() - started);
+      if (ms > budget) slow.push(`neostandard/scope.js on ${name}: ${ms} ms (budget ${budget} ms)`);
+    }
+  }
   if (slow.length > 0) {
     process.stderr.write(`stress: over the ${budget} ms budget:\n  ${slow.join('\n  ')}\n`);
     process.exitCode = 1;
   } else {
-    process.stdout.write(`stress: ${ports} ports x ${Object.keys(FILES).length} files, each under ${budget} ms\n`);
+    process.stdout.write(`stress: ${ports} ports x ${Object.keys(FILES).length} files, and the scope owner on ${Object.keys(FILES).length + Object.keys(SCOPE_FILES).length} files, each under ${budget} ms\n`);
   }
 } finally {
   await rm(work, { force: true, recursive: true });

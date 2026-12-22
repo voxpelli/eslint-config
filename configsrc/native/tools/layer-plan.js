@@ -82,7 +82,7 @@ export const COVERED_EXTENSIONS = ['js', 'cjs', 'mjs'];
 /**
  * @typedef Entry
  * @property {string} rule
- * @property {'ast-grep'|'dprint'|'tsc'|'eslint'} owner
+ * @property {'ast-grep'|'dprint'|'tsc'|'scope'|'eslint'} owner
  * @property {string} evidence
  * @property {string} [why] for an ESLint-owned rule that the base moved: why it stays
  */
@@ -229,6 +229,8 @@ export function planLayer (input) {
       entry.evidence = `${layer}/tsconfig.json: TS${checker.codes.join('/TS')} (${checker.status})`;
     } else if (movedFurtherUp && (!baseOwner[rule] || baseOwner[rule] === 'eslint')) {
       entry.why = `${governor(rule)} enables it and keeps it in ESLint, so ${movedFurtherUp}'s ownership is not inherited (ADR 0018)`;
+    } else if (baseMoved && (baseOwner[rule] === 'tsc' || baseOwner[rule] === 'scope')) {
+      entry.why = `${layer} does not run neostandard-native's ${baseOwner[rule]} owner (${baseOwner[rule] === 'tsc' ? 'ADR 0022' : 'ADR 0024'})`;
     } else if (baseMoved && baseOwner[rule] === 'dprint' && input.shipsDprint === false) {
       entry.why = `${layer} delivers no dprint config, so no formatter enforces it`;
     } else if (baseMoved) {

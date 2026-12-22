@@ -1,56 +1,56 @@
 {
   "corpora": [
     {
+      "agree": 389,
       "corpus": {
         "excludedUnparsable": 0,
         "files": 38,
         "name": "fixtures"
       },
-      "agree": 389,
       "eslint": 389,
       "extra": [],
       "missed": []
     },
     {
+      "agree": 587,
       "corpus": {
         "excludedUnparsable": 85,
         "files": 5110,
         "name": "real"
       },
-      "agree": 587,
       "eslint": 587,
       "extra": [],
       "missed": []
     },
     {
+      "agree": 43,
       "corpus": {
         "excludedUnparsable": 12,
         "files": 87,
         "name": "eslint-tests"
       },
-      "agree": 43,
       "eslint": 43,
       "extra": [],
       "missed": []
     },
     {
+      "agree": 200,
       "corpus": {
         "excludedUnparsable": 0,
         "files": 387,
         "name": "parens-sweep"
       },
-      "agree": 200,
       "eslint": 200,
       "extra": [],
       "missed": []
     },
     {
+      "agree": 788,
       "corpus": {
         "excludedUnparsable": 0,
         "files": 1607,
         "name": "comments-sweep"
       },
-      "agree": 788,
       "eslint": 788,
       "extra": [],
       "missed": []
@@ -98,6 +98,9 @@
     "neostandard/globals.d.ts": "sha256:1bc6147b110fcf76d9e836cad32340f69db815afdcaa6c434a8281df05902a25",
     "neostandard/no-undef.js": "sha256:fca81b6ff78afb19b7a186aec9db5bf7b5d15d8f51eed3cd7da2a3ea86124e84",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
+    "tools/owner-evidence.js": "sha256:71654a04aeb61b8ed9cb9dbe515824bdf292b400906416e30888c5fdfc521a65",
+    "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
+    "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "labels": {},

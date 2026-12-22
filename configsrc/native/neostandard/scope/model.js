@@ -1,10 +1,10 @@
 // A small scope model over TypeScript's parser (createSourceFile only: no program, no type
-// checker, no lib globals). It records what the rules in rules.mjs need and nothing more:
+// checker, no lib globals). It records what the rules in rules.js need and nothing more:
 // scopes, the variables declared in each, and every identifier reference with whether it
 // reads, writes or initializes. Its shape follows eslint-scope's, because the rules mirror
 // ESLint's. The parameter-default resolution rule is ported from eslint-scope
-// (BSD-2-Clause, Copyright JS Foundation and other contributors); eslint-scope is not
-// imported.
+// (BSD-2-Clause, Copyright JS Foundation and other contributors; NOTICE.md); eslint-scope is not
+// imported. Measured exact against ESLint in native/tools/scope-evidence.js (ADR 0024).
 
 import ts from 'typescript';
 
@@ -245,7 +245,7 @@ export function analyze (source) {
   };
 
   /**
-   * @param {ts.SignatureDeclaration & { body?: ts.Node }} node
+   * @param {ts.SignatureDeclaration & { body?: ts.Node | undefined }} node
    * @param {Scope} outer
    */
   const visitFunction = (node, outer) => {
@@ -376,7 +376,10 @@ export function analyze (source) {
     }
     if (ts.isExportDeclaration(node)) {
       if (!node.moduleSpecifier && node.exportClause && ts.isNamedExports(node.exportClause)) {
-        for (const element of node.exportClause.elements) reference(element.propertyName && ts.isIdentifier(element.propertyName) ? element.propertyName : element.name, scope, { read: true });
+        for (const element of node.exportClause.elements) {
+          const local = element.propertyName ?? element.name;
+          if (ts.isIdentifier(local)) reference(local, scope, { read: true });
+        }
       }
       return;
     }
@@ -411,7 +414,7 @@ export function analyze (source) {
     ts.forEachChild(node, child => visit(child, scope));
   };
 
-  const module = nest('module', source);
+  const module = nest('module', source, undefined);
   for (const statement of source.statements) visit(statement, module);
 
   for (const ref of references) {

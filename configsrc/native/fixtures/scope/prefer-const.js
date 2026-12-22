@@ -15,3 +15,6 @@ export function p13 () { let a; a ??= 1; return a }
 export function p14 () { let a, b = 1; a = 2; return a + b }
 // A parenthesized outer name in an array pattern (the parenthesis sweep, 2026-12-22): not reported.
 export function p15 (x) { let a; [a, (x)] = [1, 2]; return a + x }
+// `arguments` (not a declared name at module level, implicit in a function): reads only.
+export function p16 () { let a; a = arguments[0]; return a }
+export function p17 () { let b = arguments.length; b += 1; return b }

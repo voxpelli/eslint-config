@@ -18,3 +18,10 @@ export function f14 () { g14 = 1; let g14; return g14 }
 export function f15 () { { h15 = 1 } let h15; return h15 }
 export const k16 = k16b; const k16b = 1
 export function f17 () { const m17 = m17 + 1; return m17 }
+// `arguments` is not a declared variable: never used before its definition.
+export function ua () { const n = arguments.length; return n }
+// allowNamedExports: false: a named export before the declaration.
+export { ne1, ne2 as ne2b, ne3 }
+const ne1 = 1
+function ne2 () {}
+class ne3 {}

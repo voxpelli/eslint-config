@@ -1,7 +1,7 @@
 # Native distributions (experiment)
 
 neostandard and `@voxpelli/eslint-config`, converted to general engines (ast-grep, dprint and
-tsc): the maintainers' side of the [north star](../VISION.md#north-star). When a distribution is built,
+tsc, and a scope model of our own): the maintainers' side of the [north star](../VISION.md#north-star). When a distribution is built,
 each rule moves to one of those engines only when it is measured to report nothing ESLint would
 not (except differences accepted as improvements), with every case it misses written down.
 Everything else stays in ESLint. The track is D0–D5 in [ROADMAP.md](../ROADMAP.md). Nothing
@@ -27,7 +27,16 @@ Every port is checked against these, and each check uses ESLint as the referee:
 | Rule tests | `<distribution>/rule-tests/`, written next to the ports; known differences in `rule-divergences.yml` | `node tools/rule-tests.js` | yes |
 | Parenthesis sweep | every rule-test case with each expression wrapped in parentheses; ratchet `paren-gaps.yml` | `node tools/rule-tests.js --parens` | yes |
 | ESLint's own rule tests | the tests of the core rules at the installed ESLint's tag, fetched once into `.work/` and parsed, never run; ratchet `upstream-gaps.yml` | `npm run upstream-tests` (`--write` to update, `--show <rule>` to list) | no: it needs the network once |
-| Stress budget | 12 large files per port, each under 2 s | `npm run stress` | no |
+| Comment sweep | every rule-test case with a block or a line comment between two tokens; per-port counts in `comment-gaps.yml` | `node tools/rule-tests.js --comments` | yes |
+| Stress budget | 12 large files per port, and 19 for the scope owner, each under 2 s | `npm run stress` | no |
+
+The two owners that are not ast-grep ports, `neostandard/no-undef.js` (a filtered TypeScript
+checker, [ADR 0022](../docs/adr/0022-tsc-owns-no-undef.md)) and `neostandard/scope.js` (our scope
+model, [ADR 0024](../docs/adr/0024-scope-owner.md)), are measured by `tools/owner-evidence.js` on
+the fixtures, the real corpus, ESLint's own tests for their rules and those tests' parenthesis
+and comment variants: `node tools/no-undef-evidence.js --out evidence/no-undef.json` and
+`node tools/scope-evidence.js --out evidence/scope.json`. Both need the network once per ESLint
+tag, so `npm run generate` does too when it reports their evidence as stale.
 
 Over-reports are fixed or sent back to ESLint. Misses may stay, written next to the port
 ([ADR 0020](../docs/adr/0020-shared-shadow-guard-and-port-performance.md)). The current counts are
@@ -46,5 +55,5 @@ After a port changes, re-measure the evidence with `npm run differential`, plus 
 runs listed in [STATUS.md](../STATUS.md). Then run `generate` and `check`, and let them finish
 before committing.
 
-Experiments that informed decisions but ship nothing are in [`experiments/`](experiments): tsc,
-the scope spike and polint.
+Experiments that informed decisions are in [`experiments/`](experiments): tsc, the scope spike
+(now `neostandard/scope.js`) and polint.

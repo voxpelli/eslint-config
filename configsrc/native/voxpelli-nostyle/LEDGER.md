@@ -66,6 +66,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-octal-escape` | ast-grep | inherited: neostandard/rules/no-octal-escape |
 | `no-proto` | ast-grep | inherited: neostandard/rules/no-proto |
 | `no-prototype-builtins` | ast-grep | inherited: neostandard/rules/no-prototype-builtins |
+| `no-redeclare` | eslint | voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024) |
 | `no-regex-spaces` | ast-grep | inherited: neostandard/rules/no-regex-spaces |
 | `no-return-assign` | ast-grep | inherited: neostandard/rules/no-return-assign |
 | `no-self-assign` | ast-grep | inherited: neostandard/rules/no-self-assign |
@@ -76,13 +77,14 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-template-curly-in-string` | ast-grep | inherited: neostandard/rules/no-template-curly-in-string |
 | `no-this-before-super` | tsc | voxpelli-nostyle/tsconfig.json: TS17009/TS17011 (exact) |
 | `no-throw-literal` | ast-grep | inherited: neostandard/rules/no-throw-literal |
-| `no-undef` | eslint | the tsc evidence was measured on neostandard's formatting, and is not exact on voxpelli-nostyle's |
+| `no-undef` | eslint | voxpelli-nostyle does not run neostandard-native's tsc owner (ADR 0022) |
 | `no-undef-init` | ast-grep | inherited: neostandard/rules/no-undef-init |
 | `no-unneeded-ternary` | ast-grep | inherited: neostandard/rules/no-unneeded-ternary |
 | `no-unreachable-loop` | ast-grep | inherited: neostandard/rules/no-unreachable-loop |
 | `no-unsafe-finally` | ast-grep | inherited: neostandard/rules/no-unsafe-finally |
 | `no-unsafe-negation` | ast-grep | inherited: neostandard/rules/no-unsafe-negation |
 | `no-unused-expressions` | eslint | voxpelli-nostyle sets it differently for test/probe.cjs |
+| `no-use-before-define` | eslint | voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024) |
 | `no-useless-call` | ast-grep | inherited: neostandard/rules/no-useless-call |
 | `no-useless-catch` | ast-grep | inherited: neostandard/rules/no-useless-catch |
 | `no-useless-computed-key` | ast-grep | inherited: neostandard/rules/no-useless-computed-key |
@@ -94,6 +96,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-with` | ast-grep | inherited: neostandard/rules/no-with |
 | `object-shorthand` | ast-grep | layer ports voxpelli-nostyle/rules/object-shorthand--literal-method, voxpelli-nostyle/rules/object-shorthand, exact under voxpelli-nostyle's options; rebinds neostandard/rules/object-shorthand (utilDirs) |
 | `one-var` | ast-grep | inherited: neostandard/rules/one-var |
+| `prefer-const` | eslint | voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024) |
 | `prefer-promise-reject-errors` | ast-grep | inherited: neostandard/rules/prefer-promise-reject-errors |
 | `prefer-regex-literals` | ast-grep | inherited: neostandard/rules/prefer-regex-literals |
 | `promise/param-names` | ast-grep | inherited: neostandard/rules/promise__param-names |
