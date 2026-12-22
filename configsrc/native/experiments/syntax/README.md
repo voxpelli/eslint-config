@@ -16,7 +16,8 @@ TypeScript's parser and scanner, as the scope owner reads a file. No dependency 
 
 ## The port
 
-`syntax.mjs` (about 300 lines) ports each rule from ESLint 10.16.0, with neostandard's options:
+`neostandard/scope/syntax.js` (about 280 lines; first written as this experiment's `syntax.mjs`) ports
+each rule from ESLint 10.16.0, with neostandard's options:
 
 - `no-dupe-keys` and `no-dupe-class-members`: `getStaticPropertyName` over TypeScript's property
   names, with ESTree's values for numeric, bigint, regex, `null` and boolean keys; the `__proto__`

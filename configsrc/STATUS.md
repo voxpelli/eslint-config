@@ -236,7 +236,8 @@ The 25 residual rules by ESLint's findings with neostandard's options (one refer
 
 </details>
 
-What the 17 without a candidate need (read from each rule's source, 2026-12-22): a regular-expression
+What the 17 then without a candidate need (read from each rule's source, 2026-12-22; the six syntax
+rules have since become scope candidates, so 11 are left without one): a regular-expression
 parser (all four exact in an experiment, decision 12: `no-misleading-character-class`,
 `no-useless-escape`, `no-invalid-regexp`, `no-useless-backreference`), syntax or text only, no scope
 model (all six built as scope candidates, off by default, decision 13: `no-dupe-keys`, `no-dupe-class-members`,
