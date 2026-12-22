@@ -42,7 +42,7 @@
     "fixtures/tsc/ts-ignore.js": "sha256:b7addda664f2cf801b862c4cc4218ee1a017f3eed86d8dbe3501391f31718b1c",
     "fixtures/tsc/ts-nocheck.js": "sha256:c3af8755162cb6ae7a7ba3b62644c634548d30276b84e7feb51746a05d576076",
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
-    "neostandard/tsc.js": "sha256:36a0dc5183aa937b6588308b536e25d300dc654b06d8e6cd0395d3243e2a2e3e",
+    "neostandard/tsc.js": "sha256:ec7fca0cef1b743c1cb9e71e28651cc301904089dd24295438d0d108173ae71a",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
     "tools/owner-evidence.js": "sha256:9eb4e38f4ce1d07b273633a197476f60a4c48598c2a49a6665ba2788faf8a6ad",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",

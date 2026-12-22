@@ -6,14 +6,15 @@
 //
 // Every no-undef difference is listed with a label from labelOf(): the class of difference, whose
 // verdict (match ESLint, policy, improvement, engine defect) is recorded in VERDICTS and LEDGER.md.
-// TypeScript's own comments (@ts-ignore and the rest) are neutralized by the owner itself, as ESLint
-// runs with inline config off; the check goes through the shipped path, so its fixtures test that.
+// TypeScript's suppression comments are neutralized, as ESLint runs with inline config off.
 //
 //   node native/tools/tsc-owner-evidence.js [--out evidence/tsc-owner.json]
 
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+
+import ts from 'typescript';
 
 import { checkTsc, RULES } from '../neostandard/tsc.js';
 import { digestFiles } from './digests.js';
@@ -30,6 +31,8 @@ export const VERDICTS = {
   'unclassified': 'not yet classified',
 };
 
+const neutralize = (/** @type {string} */ text) => text.replaceAll(/@ts-(?=ignore|nocheck|expect-error|check)/g, '@xx-');
+
 /**
  * @param {string} key file:line, relative to the repository root
  * @param {'missed'|'extra'} side
@@ -45,7 +48,7 @@ async function labelOf (key, side) {
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 await writeFile(GLOBALS, await globalsDeclaration());
 const rules = await measureOwner({
-  check: files => checkTsc(files)
+  check: files => checkTsc(files, { readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
     .map(({ file, line, rule }) => ({ file, line, rule })),
   fixtures: await tscFixtures(),
   labelOf: (key, side, rule) => (rule === 'no-undef' ? labelOf(key, side) : Promise.resolve('unclassified')),

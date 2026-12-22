@@ -30,6 +30,7 @@ it is one of the close-but-not-exact ast-grep candidates.
 node native/experiments/tsc/measure.mjs --out native/experiments/tsc/results.json
 node native/experiments/tsc/unused-vars.mjs --out native/experiments/tsc/unused-vars.json
 node native/experiments/tsc/residual.mjs --out native/experiments/tsc/residual.json
+node native/experiments/tsc/filtered.mjs --owner --rules no-unused-vars,no-dupe-args --out native/experiments/tsc/filtered-owner.json
 ```
 
 ## Results
@@ -328,7 +329,7 @@ are ESLint's findings / missed / extra:
 | `constructor-super` (TS2377, TS2335, TS17005) | 2/0/1 | 2/2/0 | 74/46/0 | 600/412/0 | 3,195/2,046/0 | Far off: ESLint also checks what a class extends |
 | `no-unused-vars` (TS6133, TS6196, TS6192, TS6198, TS6199; `noUnusedLocals`) | 246/1/1 | 121/0/0 | 718/50/0 | 6,085/776/0 | 27,716/2,013/0 | **Close** (2026-12-22), after eight fix iterations; see [below](#no-unused-vars-through-filtered-tsc). A candidate for decision 5, not shipped |
 
-`filtered.json` now also holds an own-fixture corpus (`fixtures/dupe-args.cjs` and its variants), so its counts for the rows measured earlier differ slightly from this table's.
+`filtered.json` now also holds an own-fixture corpus (`fixtures/dupe-args.cjs`, `fixtures/unused-vars.js` and their variants), and neutralizes TypeScript's comments, so its counts for the rows measured earlier differ slightly from this table's (`no-fallthrough` on real code, for one: 15 agreed rather than 13).
 
 So, for neostandard-native:
 
@@ -370,7 +371,8 @@ What `filtered.mjs` does with TypeScript's diagnostics:
 - **A local `require`** from `createRequire` stays used when it is called (TypeScript reads such
   calls as module loads).
 - **TypeScript's own comments** (`@ts-nocheck`, `@ts-ignore`, `@ts-expect-error`) are neutralized,
-  as the shipped owner now does too (below).
+  as the owner's evidence does: a referee condition, since ESLint runs with inline config off. The
+  shipped owner honours them as its disables (ADR 0022; open decision 7).
 
 Counts are line grain (file and line), as every owner's evidence is; the placement above is what
 makes the lines agree. Eight fix iterations after the baseline, each measured with
@@ -410,8 +412,10 @@ What is left, labelled by the intent question (match ESLint, or a silent improve
   reference, which is the scope model's work, not a filter's.
 
 So `no-unused-vars` is close: exact on real code (121 of 121) and on the fixtures but for one
-edge case, with its gaps on ESLint's tests named. A candidate for decision 5, not shipped: wiring
-it into `neostandard/tsc.js` is not built, and the counts stay at 129.
+edge case, with its gaps on ESLint's tests named. It is measured with both of the maintainer's
+accepted improvements off: unused JSDoc imports and unused `#private` members (dropped with the
+other class members) are not reported. A candidate for decision 5, not shipped: wiring it into
+`neostandard/tsc.js` is not built, and the counts stay at 129.
 
 The spike's every-rule-on-every-file design applies, so these are also the false positives each
 code would add on files about other rules. `filtered.json` holds the full output.
@@ -423,3 +427,6 @@ code would add on files about other rules. `filtered.json` holds the full output
 - `challenge.mjs` and `challenge.json`: the challenge, with every disagreeing line.
 - `unused-vars.mjs` and `unused-vars.json`: the name-level comparison for `no-unused-vars`.
 - `filtered.mjs` and `filtered.json`: the filtered tsc check, scored by `tools/owner-evidence.js`.
+- `filtered-owner.json`: `no-unused-vars` and `no-dupe-args` in the shipped owner's program (`--owner`).
+- `residual.mjs` and `residual.json`: tsc on the five residual rules the first run left out, with controls.
+- `fixtures/unused-vars.js`: the `no-unused-vars` cases, refereed by ESLint.

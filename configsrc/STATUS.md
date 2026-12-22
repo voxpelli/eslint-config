@@ -52,11 +52,17 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    was renamed to `neostandard/tsc.js`, which now reports both rules from one program. Both
    owners that are not ports leave a file of about 1,000 nested functions unchecked (exit 2),
    where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
-   stress shapes where ESLint takes 1–2 s. Fixed 2026-12-22: `tsc.js` honoured TypeScript's own
-   comments (`@ts-nocheck`, `@ts-ignore`, `@ts-expect-error`), so it reported nothing in or after
-   them where ESLint still reports, while its evidence neutralized them before checking and so did
-   not see this. The owner now neutralizes them itself, the evidence goes through the shipped path,
-   and two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) cover it.
+   stress shapes where ESLint takes 1–2 s.
+
+7. **Are TypeScript's comments the tsc owner's disables?** ADR 0022 says so: `@ts-ignore`,
+   `@ts-expect-error` and `@ts-nocheck` replace `eslint-disable` for `no-undef` (and, by ADR 0025,
+   `no-this-before-super`), as "move to the applicable new disable" asks, and they silence every
+   diagnostic on the line or in the file, not only this rule's. A file that opts out of type
+   checking is therefore also out of these two lint rules, which ESLint would still report. The
+   owner's evidence neutralizes the comments, as ESLint runs with inline config off there, so a
+   distribution-check row now pins the shipped behaviour (`// @ts-ignore` hides the next line),
+   with two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) for the referee. Unchanged
+   unless the maintainer says otherwise. (Briefly reversed in 7687c51 as a "fix", then restored.)
 
 6. **`n/process-exit-as-throw` does nothing under ESLint 10.** It is one of the 25 residual rules.
    It used to patch ESLint's code-path analysis so that code after `process.exit()` is
@@ -65,6 +71,15 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    ([flow experiment](native/experiments/flow/README.md)): the rule is `meta.supported: false` with an
    empty visitor on ESLint 10 ([UPSTREAM.md](UPSTREAM.md) U9). It stays counted as a residual rule
    until the maintainer says whether to drop it (here, or upstream in neostandard).
+
+8. **`no-useless-escape`: an approximate port whose only gap is a count per line?** Its ast-grep
+   candidate (`native/neostandard/candidates/no-useless-escape.yml`) reports a regular-expression
+   literal once, where ESLint reports each useless escape in it. Checked 2026-12-22 on the real
+   corpus: ESLint reports 224 findings on 137 lines; the candidate reports every one of those 137
+   lines and no other (142 findings, 0 extras). The 82 it does not count are second and later
+   escapes on a line it already reports. Shipping it would take 130 rules out of ESLint (with
+   neither 4 nor 5), under "close enough, documented"; it stays a candidate until the maintainer
+   says whether line grain is enough for a port.
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
@@ -78,7 +93,7 @@ ESLint today):
 | 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 121 of 121; 36 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)); not built: its wiring. Both candidates give the same results in the owner's own program (`filtered.mjs --owner`) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The answers are independent: yes to both, the flow model and `no-unused-vars` included, gives 134.
+The answers are independent: yes to both, the flow model and `no-unused-vars` included, gives 134; a yes to decision 8 adds `no-useless-escape` to any of these.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.
@@ -351,7 +366,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 39 of 39 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 40 of 40 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

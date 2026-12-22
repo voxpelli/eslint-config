@@ -193,6 +193,12 @@ try {
   const scopeSample = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['sample.js'], baseDir);
   const tscDeep = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['deep-parse.js', 'derived.js', 'deep-check.js'], baseDir);
   const scopeDeep = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['deep-parse.js', 'scoped.js', 'deep-check.js'], baseDir);
+  // TypeScript's comments are the tsc owner's disables (ADR 0022): pinned here, as the owner's
+  // evidence neutralizes them (ESLint runs with inline config off there). Outside the base project,
+  // so no other check sees the file.
+  const suppressedDir = await mkdtemp(path.join(root, 'suppressed-'));
+  await writeFile(path.join(suppressedDir, 'ts-ignored.js'), 'export const shown = notDefined\n// @ts-ignore\nexport const hidden = alsoNotDefined\n');
+  const tscSuppressed = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['ts-ignored.js'], suppressedDir);
   const scopeCheckerFiltered = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-redeclare', 'scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
@@ -226,6 +232,7 @@ try {
     ['base: the tsc owner reports the three undefined names only, with no declaration leaking from other.js, this before super() but not in a class extending null, and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super\nundef.js:3:19  'missing' is not defined.  no-undef\nundef.js:3:28  'fromOtherFile' is not defined.  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined.  no-undef"],
     ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
     ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
+    ['base: the tsc owner honours `// @ts-ignore` as its disable (ADR 0022): the line after it is not reported, the line before is', tscSuppressed.code === 1 && tscSuppressed.stdout.trim() === "ts-ignored.js:1:22  'notDefined' is not defined.  no-undef"],
     ['base: the tsc owner names both deep files as unchecked, exits 2, and still checks the file between them', tscDeep.code === 2 && tscDeep.err.includes('deep-parse.js: TypeScript could not check') && tscDeep.err.includes('deep-check.js: TypeScript could not check') && tscDeep.stdout.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super"],
     ['base: the scope owner names both deep files as unchecked, exits 2, and still checks the file between them', scopeDeep.code === 2 && scopeDeep.err.includes('deep-parse.js: could not check') && scopeDeep.err.includes('deep-check.js: could not check') && scopeDeep.stdout === scopeChecker.stdout],
     ['base: --rules limits the scope owner to the rules named', scopeCheckerFiltered.code === 1 && scopeCheckerFiltered.out.trim() === "scoped.js:3:5  'twice' is already defined.  no-redeclare"],
