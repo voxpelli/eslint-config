@@ -61,7 +61,7 @@ const neostandardRequire = createRequire(createRequire(import.meta.url).resolve(
 async function versionOf (name) {
   let dir = path.dirname(neostandardRequire.resolve(name));
   for (;;) {
-    const manifest = await readFile(path.join(dir, 'package.json'), 'utf8').then(text => /** @type {{ name?: string, version?: string }} */ (JSON.parse(text))).catch(() => undefined);
+    const manifest = await readFile(path.join(dir, 'package.json'), 'utf8').then(text => /** @type {{ name?: string, version?: string }} */ (JSON.parse(text))).catch(() => {});
     if (manifest?.name === name && manifest.version) return manifest.version;
     const parent = path.dirname(dir);
     if (parent === dir) throw new Error(`no package.json found for ${name}`);
@@ -106,7 +106,6 @@ const textOf = node => {
   if (node?.type === 'TaggedTemplateExpression' && ['$', 'unindent'].includes(node.tag?.name) && node.quasi.expressions.length === 0) {
     return unindent(node.quasi.quasis[0].value.cooked);
   }
-  return undefined;
 };
 
 /**
@@ -139,7 +138,7 @@ function codesOf (source, ts = false) {
   /** @type {unknown} */
   let ast;
   linter.verify(source, {
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', ...(ts ? { parser: tsParser } : {}) },
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', ...(ts && { parser: tsParser }) },
     plugins: { upstream: { rules: { ast: { create: (context) => { ast = context.sourceCode.ast; return {}; } } } } },
     rules: { 'upstream/ast': 'error' },
   });
