@@ -1,4 +1,4 @@
-// The syntax experiment's own fixture: six rules that read syntax or text only.
+// The scope owner's syntax candidates (scope/syntax.js): six rules that read syntax or text only.
 
 export const keys = { a: 1, 'a': 2, 1: 3, '1': 4, 0x1: 5, [`a`]: 6, ['b']: 7, b: 8, __proto__: 1, ['__proto__']: 2, [null]: 1, null: 2 }
 export const accessors = { get x () { return 1 }, set x (v) {}, x: 1, y () {}, get y () { return 2 }, 1n: 1, [1n]: 2, 1e3: 1, 1000: 2 }
@@ -34,3 +34,6 @@ export const fine = String(
   1)
 export const flagsKeyword = a
 /foo/is
+
+await // A top-level await is the operator, in every kind ESLint reads, so no call follows it.
+(async () => {})()

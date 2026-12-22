@@ -123,10 +123,10 @@
     "neostandard/comment-globals.js": "sha256:f01bf3ae869eeb3ca3dfa06c4ca3608bb7f150bde951d583d7b037798b55c7f4",
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
     "neostandard/misread.js": "sha256:73d308dff8f87def28fd0cdcb59779161f1291d22427376ab81b0bea576c6d29",
-    "neostandard/scope/model.js": "sha256:eed61a516ce2072cd63b12207f35fbbf9a4548ddeb2a2ba9a1bad4cf3883e4c1",
+    "neostandard/scope/model.js": "sha256:90c9295c4feed200a114408f68c533acdaf5702936e2f7ff54c76a4728772683",
     "neostandard/tsc.js": "sha256:d96db4f2d9cddb542e81230ccb1e48a44e019c89e7b64a96d3b2659e30d58cd8",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "tools/owner-evidence.js": "sha256:a38c8300e251f96f2b991e0db3f1d9cd7e710146636b27f7c4583600498f80e0",
+    "tools/owner-evidence.js": "sha256:181fbb126bdd42ebb128141a9a99e7f42ccad81dceab7ea6ae39d89db1b4fd25",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"

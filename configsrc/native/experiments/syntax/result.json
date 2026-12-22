@@ -51,26 +51,26 @@
           "missed": []
         },
         {
-          "agree": 756,
+          "agree": 772,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
-          "eslint": 756,
+          "eslint": 772,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 3904,
+          "agree": 3984,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
-          "eslint": 3904,
+          "eslint": 3984,
           "extra": [],
           "missed": []
         }
@@ -127,26 +127,26 @@
           "missed": []
         },
         {
-          "agree": 2404,
+          "agree": 2456,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
-          "eslint": 2404,
+          "eslint": 2456,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 9347,
+          "agree": 9607,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
-          "eslint": 9347,
+          "eslint": 9607,
           "extra": [],
           "missed": []
         }
@@ -207,7 +207,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
           "eslint": 430,
@@ -219,7 +219,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
           "eslint": 1276,
@@ -279,26 +279,26 @@
           "missed": []
         },
         {
-          "agree": 988,
+          "agree": 1008,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
-          "eslint": 988,
+          "eslint": 1008,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 3689,
+          "agree": 3789,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
-          "eslint": 3689,
+          "eslint": 3789,
           "extra": [],
           "missed": []
         }
@@ -355,26 +355,26 @@
           "missed": []
         },
         {
-          "agree": 1224,
+          "agree": 1248,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
-          "eslint": 1224,
+          "eslint": 1248,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 4396,
+          "agree": 4516,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
-          "eslint": 4396,
+          "eslint": 4516,
           "extra": [],
           "missed": []
         }
@@ -435,7 +435,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 1732,
+            "files": 1736,
             "name": "parens-sweep"
           },
           "eslint": 0,
@@ -447,7 +447,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
-            "files": 7023,
+            "files": 7043,
             "name": "comments-sweep"
           },
           "eslint": 12,

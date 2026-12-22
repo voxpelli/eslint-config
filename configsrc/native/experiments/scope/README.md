@@ -157,10 +157,14 @@ function. Exact on every corpus on the first run: real 35 of 35, fixtures 17, it
 tests 15, 3,946 parenthesis and 10,684 comment variants (`fixtures/scope/unmodified-loop.js`
 covers the groups across variables, a write in a called function declaration and the globals).
 
-Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
-included, at line, column and message against ESLint over the fixtures, the owner's own, the real
-corpus and the evidence's snippets: 72,599 files, 165,707 findings, 0 differences (78 files neither
-parses, 10 the owner leaves unchecked: UPSTREAM.md U22), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
+Columns and messages: `columns.mjs` compares every rule of the owner, candidates, the flow rules
+and the syntax rules (`scope/syntax.js`, STATUS decision 13) included, at line, column and message
+against ESLint over the fixtures, the owner's own, the real corpus and the evidence's snippets:
+81,945 files, 203,276 findings, 0 differences (100 files neither parses, 10 the owner leaves
+unchecked: UPSTREAM.md U22), with neostandard's globals configured. Measuring the syntax rules
+found two parse differences in the model, both fixed: a leading BOM was kept (line 1's columns
+were one to the right), and a top-level `await` in a file with no import or export was read as a
+name. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
 distribution-check row: a component's tag and an attribute's value are reads.
 
 ## no-import-assign

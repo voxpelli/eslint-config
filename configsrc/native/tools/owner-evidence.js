@@ -205,11 +205,11 @@ export const scopeFixtures = async () => (await readdir(SCOPE_FIXTURES_DIR)).toS
 
 /** @returns {Promise<string[]>} */
 export const commentGlobalsInputs = async () => ownerInputs([
-  ...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js', 'tsc.js'].map(file => path.join(DISTRIBUTION, file)),
+  ...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js', 'scope/syntax.js', 'tsc.js'].map(file => path.join(DISTRIBUTION, file)),
   path.join(NATIVE_DIR, 'tools/comment-globals-evidence.js'),
   ...(await scopeFixtures()),
   ...(await tscFixtures()),
 ]);
 
 /** @returns {Promise<string[]>} */
-export const scopeInputs = async () => ownerInputs([...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);
+export const scopeInputs = async () => ownerInputs([...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js', 'scope/syntax.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);

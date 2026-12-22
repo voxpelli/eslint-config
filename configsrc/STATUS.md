@@ -33,9 +33,9 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
      it in ESLint). It is not a general engine: its rules are ported from ESLint's source, so the
      question is whether it stays as an owner or is the spike that shows what a general engine
      must provide.
-   - **Built since, off by default (2026-12-22):** seven candidates, exact on every corpus through
+   - **Built since, off by default (2026-12-22):** thirteen candidates, exact on every corpus through
      the shipped path (`evidence/scope.json`), and at line, column and message against ESLint
-     over 72,599 files and 165,707 findings of all thirteen rules (`experiments/scope/columns.mjs`):
+     over 81,945 files and 203,276 findings of all nineteen rules (`experiments/scope/columns.mjs`):
      - `no-unused-vars`, ported onto the same model: real code 121 of 121, and ESLint's tests
        with their parenthesis and comment variants. The tsc route for it is only close (36
        misses on ESLint's tests: self-updates and self-calls, which need reads and writes per
@@ -59,6 +59,10 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
        aliases, destructuring and defaults; a call is reported once for each way a global reaches
        it, as ESLint does. Real 0, its own fixture 23, ESLint's tests 76 and their variants.
        TypeScript's route for it stays partial (see the filtered tsc experiment).
+     - `no-dupe-keys`, `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
+       `no-irregular-whitespace` and `unicode-bom`, in `neostandard/scope/syntax.js`: they read the
+       tree and TypeScript's scanner, not the model (decision 13). Real 2 (both
+       `no-unexpected-multiline`), and ESLint's tests with their variants.
      They run only when `--rules` names them, the evidence writes them apart and the ledger lists
      them but leaves them with ESLint. Neither layer would take them on a yes: voxpelli-nostyle
      does not run the base's owners and sets `no-unused-vars` differently (`args: 'all'`,
@@ -119,7 +123,7 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
    makes this question moot.
 
 9. **Candidates in the shipped owners** ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)).
-   Eight rules are built into the two owners that are not ports and ship there, unused unless
+   Fourteen rules are built into the two owners that are not ports and ship there, unused unless
    `--rules` names them, so that decisions 4 and 5 are each a small, already measured change.
    The alternative is to keep them in the experiments until a yes, measured there.
 10. **`global` comments in the two owners: off by default, or on?** ESLint reads
@@ -161,15 +165,18 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
     getters, `join`, effectively constant names): it follows 40 of the 40 real calls whose pattern
     `getStaticValue` resolves, counted with eslint-utils itself. Not built into an owner, not a
     candidate.
-13. **Six syntax and text rules are exact in an experiment: build them in?**
-    [experiments/syntax](native/experiments/syntax/README.md) ports `no-dupe-keys`,
-    `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
-    `no-irregular-whitespace` and `unicode-bom` to TypeScript's parser and scanner, with no scope
-    model and no dependency. All six agree with ESLint on every corpus at line, column and message
-    (28,771 findings over 14,497 files), though they rarely fire on real code (2 real findings). A
-    yes needs only a home, the same choice as decision 12; three approximate ast-grep candidates
-    would go. With decision 12, ten of the 25 residual rules have an exact port over the parser the
-    scope owner already uses. Not built into an owner, not a candidate.
+13. **Six syntax and text rules, built as scope candidates, off by default: own them?**
+    `neostandard/scope/syntax.js` ports `no-dupe-keys`, `no-dupe-class-members`,
+    `no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace` and `unicode-bom`
+    over TypeScript's parser and scanner, with no scope model and no dependency (measured first in
+    [experiments/syntax](native/experiments/syntax/README.md)). All six agree with ESLint on every
+    corpus at line, column and message, though they rarely fire on real code (2 real findings).
+    They are candidates of the scope owner ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)),
+    which widens what that owner is: decision 4's question. A third owner was considered and not
+    made (it would parse every file a second time). A yes turns them on; the three approximate
+    ast-grep candidates (`no-dupe-keys`, `no-unexpected-multiline`, `no-irregular-whitespace`)
+    would then go. With decision 12, ten of the 25 residual rules have an exact port over the
+    parser the scope owner already uses.
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
@@ -177,13 +184,13 @@ ESLint today):
 | Answer | Rules that leave ESLint | Change |
 | --- | --- | --- |
 | 4 yes: the scope owner stays | 129 | none |
-| 4 yes, with its candidates | 136 | + `no-unused-vars`, `no-unreachable`, `no-fallthrough`, `array-callback-return`, `no-unmodified-loop-condition`, `no-import-assign`, `no-obj-calls` (built, exact, off by default) |
+| 4 yes, with its candidates | 142 | + `no-unused-vars`, `no-unreachable`, `no-fallthrough`, `array-callback-return`, `no-unmodified-loop-condition`, `no-import-assign`, `no-obj-calls`, and the six syntax and text rules of decision 13 (built, exact, off by default) |
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
 | 5 yes, with its candidate | 130 | + `no-dupe-args` (built, exact, off by default) |
 | 4 no, 5 yes, close counts | 125, or 126 | as 4 no, + `no-dupe-args`, + `no-unused-vars` through tsc instead: close, not built (36 of ESLint's 252 test findings missed; a finding under `@ts-nocheck` not reported, by decision 7; [filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The answers are independent: yes to both, with every candidate, gives 137; a yes to decision 8
+The answers are independent: yes to both, with every candidate, gives 143; a yes to decision 8
 adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): remove it
 from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
 `DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
@@ -231,7 +238,7 @@ The 25 residual rules by ESLint's findings with neostandard's options (one refer
 What the 17 without a candidate need (read from each rule's source, 2026-12-22): a regular-expression
 parser (all four exact in an experiment, decision 12: `no-misleading-character-class`,
 `no-useless-escape`, `no-invalid-regexp`, `no-useless-backreference`), syntax or text only, no scope
-model (all six exact in an experiment, decision 13: `no-dupe-keys`, `no-dupe-class-members`,
+model (all six built as scope candidates, off by default, decision 13: `no-dupe-keys`, `no-dupe-class-members`,
 `no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace`, `unicode-bom`), the
 project as well as the file (`n/no-deprecated-api`: which APIs it reports, and how, follows the
 nearest `package.json`'s `engines.node` unless configured, which owners that read one file at a time
@@ -474,7 +481,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 49 of 49 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 50 of 50 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real
@@ -498,7 +505,7 @@ engines in `test/unit/adapters.test.js`.
 | ast-grep rule tests for every shipped port, **verified** against ESLint: 94 test files, 1,401 cases (`<distribution>/rule-tests/`), each checked by `native/tools/rule-tests.js` (same lines and counts as ESLint, or clean in both; columns are not compared) and run by `ast-grep test`, so they keep working without ESLint. Writing them found **24 snippets where a port and ESLint differ**, none of them in the fixtures or the real corpus: parentheses (`delete (x)`, `((new Foo()))`, `(x) === x`, `x === (NaN)`), `self` taken as a global object, missing shadow guards (`no-implied-eval`, `no-object-constructor`), destructuring (`[a] = [a]`, `{ x: x = 1 }`, `{ NaN }`) and single cases. 23 are fixed and 1 is an accepted improvement. Agents' parenthesis checks then found 47 more snippets. A systematic sweep (`rule-tests.js --parens`, which wraps every expression of every case in one or two pairs of parentheses) showed the class was far wider: 920 of 7,999 variants disagreed, across 50 ports, nearly all misses on parenthesized callees, assignment targets and operands such as `(a) = a` or `new (Promise)(...)`. All 50 were fixed the same day with recursive utils (five by hand, the rest by five agents, each verified with the sweep, the differential and the stress budget): **the sweep now agrees on all 8,979 variants** (2026-12-22), and it runs in `npm run check` with a ratchet (`paren-gaps.yml`, now empty). What the rule tests still find is recorded (52 entries: 12 open misses, each a gap its port's note states; 39 engine defects, U16 and U18; 1 accepted) in `neostandard/rule-divergences.yml`, checked to still differ, and listed in the ledger, which now says "exact" means no difference on the measured corpora: 30 of the 89 shipped ports have no real-corpus finding. 30 cases parse only as CommonJS scripts, where neostandard gives a parse error. Runs in `npm run check` in `native/`, locally only (CI does not run `native/`). ESLint's own tests then contradicted "no over-reports": `native/tools/upstream-tests.js` extracts the 4,667 code snippets of ESLint v10.16.0's tests for the 71 core rules neostandard ports (parsed, never run) and lints each with ESLint and the ports. The ports **over-report on 46 snippets, in 15 rules**, and miss on 185; a snippet counts as an over-report when the ports report more than ESLint on any of its lines, so one snippet can be both (ratchet: `neostandard/upstream-gaps.yml`; listed per port in the ledger). Many over-reports are shadowed names (`function f(Object)`, `function foo(undefined)`). Under ADR 0020 the ports of those 15 rules are fixed or sent back to ESLint; neither has happened yet. The run needs the network once per ESLint version and is not in `npm run check`. Plugin rules (`n/`, `promise/`, `@stylistic/`) have no such corpus here yet. Two adversarial reviews | ✅ tests verified; ⛔ upstream over-reports on 46 snippets in 15 rules, against ADR 0020; 🧪 13 recorded misses, 185 upstream snippets missed, 22 engine defects (U16), 1 accepted |
 | Our own scope analysis, **measured, now shipped** ([experiment](native/experiments/scope/README.md)): a model of about 440 lines over TypeScript's parser (no type checker, nothing installed) and three rules translated from ESLint's source. Exact against ESLint on the fixtures, on spike fixtures and on 5,110 real files: `prefer-const` 2,437 of 2,437, `no-redeclare` 133 of 133, `no-use-before-define` 40 of 40. Also exact, after two fixes, on ESLint's own tests for the three rules (459 snippets) and on their and the spike fixtures' parenthesis and comment variants (3,122 and 14,033), 2026-12-22. It now runs six rules: see the Scope model row above. Deliberate breaks show up as 60 and 600 extras. Graduated 2026-12-22: `native/neostandard/scope.js` owns the three rules (ADR 0024, row above); control flow, `no-undef` and `no-unused-vars` are not attempted | ✅ owner in neostandard-native (maintainer confirmation open) |
 | The four regular-expression rules over TypeScript's parser and ESLint's own regexpp, **measured** ([experiment](native/experiments/regex/README.md)): `no-misleading-character-class`, `no-useless-escape`, `no-useless-backreference` and `no-invalid-regexp`, with `RegExp(…)` calls followed through the scope owner's tracker. Exact on every corpus at line, column and message (49,803 findings over 11,758 files, 1,829 of them real); the pattern evaluator follows all 40 real calls whose pattern eslint-utils resolves. Nothing added to an owner; no dependency added (decision 12) | 🧪 experiment |
-| Six syntax and text rules over TypeScript's parser and scanner, **measured** ([experiment](native/experiments/syntax/README.md)): `no-dupe-keys`, `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace`, `unicode-bom`. Exact on every corpus at line, column and message (28,771 findings over 14,497 files; 2 real). Nothing added to an owner (decision 13) | 🧪 experiment |
+| Six syntax and text rules over TypeScript's parser and scanner, **built, off by default** (`neostandard/scope/syntax.js`, scope candidates; [ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): `no-dupe-keys`, `no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`, `no-irregular-whitespace`, `unicode-bom`. Exact on every corpus through the shipped path and at line, column and message (2 real findings). ESLint keeps them until decision 13 | ✅ built · ⏳ decision |
 | Engine leads for the residual rules, from the engines research (scratch measurements, **not** in our harness unless marked): `@stylistic/no-tabs` exact by a per-line text check (635/635 after formatting; needs a new engine); `unicode-bom` by dprint (verified behaviour, but no BOM in the corpus); tsc refinements (filter TS2300 by node kind, attribute TS7029 to the next case) that could turn "covers" rows exact for voxpelli but move no ownership | 📝 this table; `curly` → dprint was measured in the harness and applied ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) |
 
 ## Findings from real-engine testing

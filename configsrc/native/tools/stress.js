@@ -106,6 +106,11 @@ const SCOPE_FILES = {
   // Many names in global comments, read with the commentGlobals option.
   'global-comments.js': `/* global ${many(index => `g${index}`).join(', ')} */\n/* global ${many(index => `g${index}:off`).join(', ')} */\n${many(index => `g${index}()`).join('\n')}\n`,
   'use-before.js': `${many(index => `f${index}(v${index})`).join('\n')}\n${many(index => `let v${index} = 1; function f${index} () {}`).join('\n')}\n`,
+  // Irregular whitespace outside and inside strings on every line: no-irregular-whitespace removes
+  // each string's errors from all of them, quadratic as ESLint's rule is.
+  'irregular-whitespace.js': `${many(index => `export const s${index} = '\u{00A0}'\u{00A0}`).join('\n')}\n`,
+  // Keys and class members, each given twice: the two duplicate rules' maps.
+  'dupe-keys.js': `export default {\n${many(index => `  k${index}: 1, k${index}: 2`).join(',\n')}\n}\nexport class D {\n${many(index => `  m${index} () {}\n  m${index} () {}`).join('\n')}\n}\n`,
 };
 
 const { values } = parseArgs({ options: { budget: { 'default': '2000', type: 'string' }, rules: { type: 'string' } } });

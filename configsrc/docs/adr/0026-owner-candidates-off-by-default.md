@@ -50,6 +50,15 @@ The first candidates are seven in the scope owner and one in the TypeScript owne
 Each is also compared at line, column and message with ESLint, not only at line
 (`experiments/scope/columns.mjs` for the scope owner).
 
+Added later (2026-12-22): six syntax and text rules in the scope owner, `no-dupe-keys`,
+`no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
+`no-irregular-whitespace` and `unicode-bom`, in `neostandard/scope/syntax.js` (STATUS decision 13).
+They were measured first in `experiments/syntax`. They read the tree and TypeScript's scanner, not
+the scope model, so they widen what the scope owner is, which is decision 4's question; they add
+no dependency. A third owner was considered and not made: it would read and parse every file a
+second time for no other gain. The four regular-expression rules (decision 12) stay in an
+experiment, because a yes for them also needs a dependency on regexpp.
+
 ## Consequences
 
 - A yes to decision 4 or 5 is a small, already measured change. A no costs nothing shipped.

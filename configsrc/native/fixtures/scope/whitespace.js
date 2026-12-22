@@ -1,3 +1,4 @@
+// The scope owner's syntax candidates: no-irregular-whitespace, outside and inside strings and templates.
 export const s = "a b"
 export const x = 1
 export const t = `a　b` // c d

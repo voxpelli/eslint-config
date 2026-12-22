@@ -35,6 +35,7 @@ import {
   assignedUnused, importMemberWrites, importWriteNode, noClassAssign, noConstAssign, noFuncAssign, noImportAssign, noObjCalls, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
   isUsedVariable,
 } from './scope/rules.js';
+import { SYNTAX_RULES, syntaxFindings } from './scope/syntax.js';
 
 /**
  * The globals ESLint configures under neostandard (its es2022 builtins and neostandard's
@@ -161,12 +162,14 @@ export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': tru
 
 /**
  * Rules built and measured but not owned: run only when --rules names them, so the distribution
- * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4).
+ * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4). The syntax and
+ * text rules (scope/syntax.js, STATUS decision 13) read the tree and TypeScript's scanner, not the
+ * scope model.
  */
-export const CANDIDATES = new Set(['no-import-assign', 'no-obj-calls', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
+export const CANDIDATES = new Set(['no-import-assign', 'no-obj-calls', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES), ...SYNTAX_RULES]);
 
 /** Every rule the owner has, owned or not. */
-export const ALL = [...new Set([...Object.keys(RULES), ...Object.keys(NODE_RULES), ...Object.keys(FLOW_RULES)])];
+export const ALL = [...new Set([...Object.keys(RULES), ...Object.keys(NODE_RULES), ...Object.keys(FLOW_RULES), ...SYNTAX_RULES])];
 
 /** The rules run when --rules is not given: the owned ones. */
 export const OWNED = ALL.filter(rule => !CANDIDATES.has(rule));
@@ -189,6 +192,7 @@ export function checkScope (files, options = {}) {
   if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${ALL.join(', ')}`);
   const scopeRules = rules.filter(rule => rule in RULES || rule in NODE_RULES);
   const flowRules = rules.filter(rule => rule in FLOW_RULES);
+  const syntaxRules = rules.filter(rule => SYNTAX_RULES.includes(rule));
   /** @type {Finding[]} */
   const findings = [];
   for (const file of files) {
@@ -198,7 +202,8 @@ export function checkScope (files, options = {}) {
     /** @type {Finding[]} */
     const found = [];
     try {
-      const source = parse(file, readFile(file));
+      const text = readFile(file);
+      const source = parse(file, text);
       if (options.commentGlobals) COMMENTS.set(source, commentGlobals(source));
       if (hasMisreadMember(source)) {
         unchecked.push(file);
@@ -218,6 +223,14 @@ export function checkScope (files, options = {}) {
         if (!scopeRules.includes(rule)) continue;
         for (const { at, message } of run(variables, /** @type {import('./scope/model.js').Scope} */ (module))) {
           const { character, line } = source.getLineAndCharacterOfPosition(typeof at === 'number' ? at : at.getStart(source));
+          found.push({
+            column: character + 1, file, line: line + 1, message, rule,
+          });
+        }
+      }
+      if (syntaxRules.length) {
+        for (const { at, message, rule } of syntaxFindings(source, text.startsWith('\u{FEFF}'), syntaxRules)) {
+          const { character, line } = source.getLineAndCharacterOfPosition(at);
           found.push({
             column: character + 1, file, line: line + 1, message, rule,
           });

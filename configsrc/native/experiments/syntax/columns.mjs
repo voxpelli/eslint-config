@@ -1,6 +1,6 @@
 // Experiment, not shipped: the six syntax rules against ESLint at line, column and message, on the
 // real corpus, every snippet the evidence run wrote (.work/syntax-experiment, from measure.mjs) and
-// the experiment's own fixtures. Files ESLint cannot parse, or TypeScript misreads (UPSTREAM.md
+// the syntax fixtures (now the scope owner's, fixtures/scope/). Files ESLint cannot parse, or TypeScript misreads (UPSTREAM.md
 // U22), are left out and counted.
 //
 //   node native/experiments/syntax/measure.mjs && node native/experiments/syntax/columns.mjs
@@ -20,7 +20,7 @@ const files = [...(await realCorpus())];
 const SNIPPETS = path.join(NATIVE_DIR, '.work/syntax-experiment');
 // eslint-disable-next-line n/no-sync -- a measurement, before any file is read
 for (const file of readdirSync(SNIPPETS, { recursive: true })) if (String(file).endsWith('.js')) files.push(path.join(SNIPPETS, String(file)));
-for (const name of ['bom', 'syntax', 'whitespace']) files.push(path.join(NATIVE_DIR, 'experiments/syntax/fixtures', `${name}.js`));
+for (const name of ['bom-only', 'syntax', 'whitespace']) files.push(path.join(NATIVE_DIR, 'fixtures/scope', `${name}.js`));
 
 /** @param {{ line: number, column: number, message: string }} finding @param {string|null} rule */
 const key = (finding, rule) => `${finding.line}:${finding.column} ${finding.message} ${rule}`;

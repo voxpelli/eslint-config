@@ -2,7 +2,7 @@
   "files": {
     "group": 675,
     "ruleConfig": 2,
-    "scanned": 80334,
+    "scanned": 89697,
     "unchecked": 0,
     "unparsable": 14,
     "usable": 659
@@ -46,6 +46,8 @@
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/scope/assign.js": "sha256:cc52354108c68f6e29da793b37e417d044f8df8e60364f6e2d70edd819d3ff94",
+    "fixtures/scope/await.cjs": "sha256:590760a70d857ec0559d57c127bf38e67caad9a6f3b5ba7a4600bd89adee7996",
+    "fixtures/scope/bom-only.js": "sha256:b392cec5337cab667adfe0c9e4a49bf88973cd8c3c4c767f0ef4ee415ad285b7",
     "fixtures/scope/bom.js": "sha256:b959c3dc8eb28fd52bc55b6be98764dbc600e32ddf7d396e34be3fcbccbe7c8e",
     "fixtures/scope/comment-globals.js": "sha256:a252f49918d9d449da50ad5379acde06dd5bf60cd4c0932c884425059bc695bd",
     "fixtures/scope/flow.js": "sha256:d35fe7ab2c8e15c63b7e5faefd80d46795630c68518dfa3a08780e222e1e3b7c",
@@ -53,9 +55,11 @@
     "fixtures/scope/obj-calls.js": "sha256:ac795906691d983d867303110a661d86a741221f7fd90060d32bf0f4ccb47785",
     "fixtures/scope/prefer-const.js": "sha256:b24d553aaa17453772648cd68fe6d6578ee472ba603671cff53637d4afb6ced0",
     "fixtures/scope/redeclare.cjs": "sha256:3df5c8f9ecfa43a597145ae0faae8055e53a2c4eb63d530919ffb0c262af48d0",
+    "fixtures/scope/syntax.js": "sha256:f801d4543a1b6fa756ea26737f30127073b90bbca33a7167558d3216a1a87b5a",
     "fixtures/scope/unmodified-loop.js": "sha256:e1b63783e70221062f439369824e952ab0d121b662454c05e8df0304ad4babf8",
     "fixtures/scope/unused-vars.js": "sha256:3aa1b8cc2efc6d4f1007a5dcf2184f515caead0985e614dda08c22eec57e7ca6",
     "fixtures/scope/use-before-define.js": "sha256:d66be509604e76b74c04f6b13ec1c915d297ed0c8c0816e480083db24bfedfa4",
+    "fixtures/scope/whitespace.js": "sha256:81f89be54123f5df9476e61a470c1ae2a5846a82678a32d022e8dbfeb0bfdc29",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "fixtures/tsc/dupe-args.cjs": "sha256:dee3ae0c7bd71a02b43dc9ebb0729487dde7714fe1975de03e739f9101963ca7",
     "fixtures/tsc/this-before-super.js": "sha256:9f3649100aa09c5fdeeb6f2cbb45eb4efd00a57f421939a45a0fc4201d6b2385",
@@ -64,14 +68,15 @@
     "neostandard/comment-globals.js": "sha256:f01bf3ae869eeb3ca3dfa06c4ca3608bb7f150bde951d583d7b037798b55c7f4",
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
     "neostandard/misread.js": "sha256:73d308dff8f87def28fd0cdcb59779161f1291d22427376ab81b0bea576c6d29",
-    "neostandard/scope.js": "sha256:019ec50267c07811ab038e7784adf4e3e4329c35c9287e47aa9a7ad9e36e8c46",
+    "neostandard/scope.js": "sha256:21c13acd9a0a32d408b0f871fc55e7ecea752ee6f72e5b943fb49d4d6a2d99e0",
     "neostandard/scope/flow.js": "sha256:d2a5c432f582448fc188a91a65fa6892380f4bf9cf6d604cb48f7ea539d3390b",
-    "neostandard/scope/model.js": "sha256:eed61a516ce2072cd63b12207f35fbbf9a4548ddeb2a2ba9a1bad4cf3883e4c1",
+    "neostandard/scope/model.js": "sha256:90c9295c4feed200a114408f68c533acdaf5702936e2f7ff54c76a4728772683",
     "neostandard/scope/rules.js": "sha256:76020e3c6c277fe3d8015e3bfbe305f26da0dab39b016303fc0cde72d83d3383",
+    "neostandard/scope/syntax.js": "sha256:6c5cb64499585de654f0bef9dca3b057d5b4a44b57c376272725b03d558a5f42",
     "neostandard/tsc.js": "sha256:d96db4f2d9cddb542e81230ccb1e48a44e019c89e7b64a96d3b2659e30d58cd8",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
     "tools/comment-globals-evidence.js": "sha256:3a4b1fa903a83bfa92ba36d853c0779fc205c7968afe1065d78592c750c51afe",
-    "tools/owner-evidence.js": "sha256:a38c8300e251f96f2b991e0db3f1d9cd7e710146636b27f7c4583600498f80e0",
+    "tools/owner-evidence.js": "sha256:181fbb126bdd42ebb128141a9a99e7f42ccad81dceab7ea6ae39d89db1b4fd25",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
@@ -104,6 +109,12 @@
     "no-undef": {
       "agree": 188,
       "eslint": 188,
+      "extra": [],
+      "missed": []
+    },
+    "no-unexpected-multiline": {
+      "agree": 3,
+      "eslint": 3,
       "extra": [],
       "missed": []
     },

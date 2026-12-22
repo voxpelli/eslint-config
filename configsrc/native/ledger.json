@@ -1002,6 +1002,11 @@
     {
       "candidates": [
         {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
           "detail": "TS2393/TS2300",
           "engine": "tsc",
           "status": "partial"
@@ -1018,6 +1023,11 @@
           "detail": "neostandard/candidates/no-dupe-keys.yml",
           "engine": "ast-grep",
           "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
         },
         {
           "detail": "TS1117",
@@ -1209,6 +1219,11 @@
           "detail": "neostandard/candidates/no-irregular-whitespace.yml",
           "engine": "ast-grep",
           "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
         }
       ],
       "evidence": "no verified replacement",
@@ -1253,7 +1268,13 @@
       "knownGaps": "Strict-mode semantics, for files ESLint parses as modules (.js and .mjs here). A function declaration counts as block-scoped, so it protects its block. Reports a block that stands alone in a statement list (directly in a block, a program, or a switch case), unless it declares a block-scoped binding directly (let, const or class, or a function declaration). A block whose parent block holds only that block is reported even when it declares a binding, as ESLint does. Sole statements are found by first and last named-child position, not counting comments (ESLint counts statements only). Gaps: (1) strictness is taken from the file type (.js and .mjs are modules here); real projects decide it from package.json \"type\" and from \"use strict\" directives, which this rule does not read; the .cjs sibling uses sloppy semantics; a case clause whose value is the first named child is handled by position, which matches ESLint for the usual `case X: { ... }` layout. Known divergences (rule-divergences.yml): `{ function f () {} f() }` (accepted improvement); `{ let // c  x = 1; use(x) }` (engine defect)."
     },
     {
-      "candidates": [],
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
       "evidence": "no verified replacement",
       "options": [],
       "owner": "eslint",
@@ -1374,7 +1395,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (22), parens-sweep (414), comments-sweep (2635); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (23), parens-sweep (416), comments-sweep (2649); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "builtinGlobals": false
@@ -1515,6 +1536,11 @@
           "detail": "neostandard/candidates/no-unexpected-multiline.yml",
           "engine": "ast-grep",
           "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
         }
       ],
       "evidence": "no verified replacement",
@@ -1652,7 +1678,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (139), parens-sweep (2181), comments-sweep (11162); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (145), parens-sweep (2277), comments-sweep (11346); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "classes": false,
@@ -1799,7 +1825,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (14), real (2437), eslint-tests (134), parens-sweep (3966), comments-sweep (14386); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (14), real (2437), eslint-tests (138), parens-sweep (3978), comments-sweep (14456); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",
@@ -1850,7 +1876,13 @@
       "rule": "symbol-description"
     },
     {
-      "candidates": [],
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
       "evidence": "no verified replacement",
       "options": [
         "never"

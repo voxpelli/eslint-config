@@ -25,6 +25,11 @@ its `TARGET_METHODS`, `getArrayMethodName`, `fullMethodName` and messages, with 
 location of `getFunctionHeadLoc` and the callback cases of `getFunctionNameWithKind`). The path
 model itself, one boolean in place of ESLint's code-path segments, is not a port.
 
+`syntax.js` ports ESLint 10.16.0's `no-dupe-keys`, `no-dupe-class-members`,
+`no-loss-of-precision`, `no-unexpected-multiline` (its messages and its regex flags pattern),
+`no-irregular-whitespace` (its patterns, line scan and `removeWhitespaceError`) and `unicode-bom`,
+with `getStaticPropertyName` from `lib/rules/utils/ast-utils.js`.
+
 Neither package is imported. Their licences:
 
 ## ESLint (MIT)

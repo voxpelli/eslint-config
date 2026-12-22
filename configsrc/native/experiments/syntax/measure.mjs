@@ -1,7 +1,7 @@
 // Experiment, not shipped: measures syntax.mjs against ESLint's no-dupe-keys,
 // no-dupe-class-members, no-loss-of-precision, no-unexpected-multiline, no-irregular-whitespace
 // and unicode-bom under neostandard, on every corpus of tools/owner-evidence.js, with its own
-// fixtures.
+// fixtures (now the scope owner's, fixtures/scope/).
 //
 //   node native/experiments/syntax/measure.mjs [--out experiments/syntax/result.json]
 
@@ -17,7 +17,7 @@ const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const started = performance.now();
 const measured = await measureOwner({
   check: (files, unchecked) => checkSyntax(files, unchecked),
-  fixtures: ['bom.js', 'syntax.js', 'whitespace.js'].map(file => path.join(NATIVE_DIR, 'experiments/syntax/fixtures', file)),
+  fixtures: ['bom-only.js', 'syntax.js', 'whitespace.js'].map(file => path.join(NATIVE_DIR, 'fixtures/scope', file)),
   name: 'syntax-experiment',
   rules: [...RULES],
   typescriptParser: true,

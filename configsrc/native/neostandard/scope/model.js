@@ -452,11 +452,17 @@ export function analyze (source) {
 }
 
 /**
- * Parses as ESLint's SourceCode reads a file: without a leading BOM, so that the columns of line 1
- * are ESLint's.
+ * Parses as ESLint reads a file under neostandard: without a leading BOM, so that the columns of
+ * line 1 are ESLint's, and with a top-level `await` read as the operator, as ESLint does in every
+ * kind (`var await` is a parse error there, even in .cjs). TypeScript reparses top-level `await`
+ * only in a file it takes for a module, one with an import or export: elsewhere `await⏎(f)()`
+ * would be a call of a name.
  *
  * @param {string} fileName
  * @param {string} text
  * @returns {ts.SourceFile}
  */
-export const parse = (fileName, text) => ts.createSourceFile(fileName, text.startsWith('\u{FEFF}') ? text.slice(1) : text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+export const parse = (fileName, text) => ts.createSourceFile(fileName, text.startsWith('\u{FEFF}') ? text.slice(1) : text, {
+  languageVersion: ts.ScriptTarget.Latest,
+  setExternalModuleIndicator: (/** @type {ts.SourceFile} */ file) => { Reflect.set(file, 'externalModuleIndicator', true); },
+}, true, ts.ScriptKind.JS);
