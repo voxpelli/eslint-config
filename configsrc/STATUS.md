@@ -41,9 +41,11 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    shipped: 1 real finding, 10 in ESLint's tests).
    For control flow, tsc is far off in meaning on `no-unreachable`, `no-fallthrough` and
    `constructor-super`, but a reachability pass of our own over TypeScript's parser
-   ([flow experiment](native/experiments/flow/README.md), about 620 lines: the path model our own, the rules' details ported from ESLint with a notice) is exact
-   for `no-unreachable` and `no-fallthrough` on every corpus, ESLint's other code-path rules' tests
-   included. Not shipped: it would be a third owner that is not a port.
+   ([flow experiment](native/experiments/flow/README.md), about 750 lines: the path model our own,
+   the rules' details ported from ESLint with a notice) is exact for `no-unreachable`,
+   `no-fallthrough` and `array-callback-return` on every corpus, ESLint's other code-path rules'
+   tests included, and agrees at line and column on 42,783 snippets. Not shipped: it would be a
+   third owner that is not a port.
 
 5. **`no-this-before-super` through tsc** ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
    It left ESLint on the standing order "tsc first", without a yes for this rule. The owner file
@@ -51,6 +53,18 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    owners that are not ports leave a file of about 1,000 nested functions unchecked (exit 2),
    where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
    stress shapes where ESLint takes 1–2 s.
+
+What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
+ESLint today):
+
+| Answer | Rules that leave ESLint | Change |
+| --- | --- | --- |
+| 4 yes: owners that are not ports stay, and the flow model ships as a third | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return` |
+| 4 no: they go back to being spikes | 123, or 124 | − the scope owner's 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
+| 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args` |
+| 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
+
+The two are independent: both yes gives 133.
 
 ## Milestones
 

@@ -1,5 +1,5 @@
 // Spike (D3, control flow): can a small reachability pass of our own, over TypeScript's parser,
-// report no-unreachable and no-fallthrough exactly as ESLint does? Filtered tsc could not
+// report no-unreachable, no-fallthrough and array-callback-return exactly as ESLint does? Filtered tsc could not
 // (experiments/tsc/README.md): TypeScript evaluates `if (true)`, ESLint does not; ESLint takes a
 // `catch` as unreachable when nothing in the `try` can throw; and so on.
 //
@@ -7,8 +7,8 @@
 // graph. Its rules were read from ESLint's code-path analysis and checked against ESLint on small
 // programs. The rules' own parts are ported from ESLint 10.16.0 (MIT, Copyright OpenJS Foundation
 // and other contributors; NOTICE.md): no-unreachable's grouping of consecutive statements,
-// no-fallthrough's comment lookup and patterns, and the analyzer's isIdentifierReference and
-// literal loop tests. ESLint is not imported. What the model encodes:
+// no-fallthrough's comment lookup and patterns, array-callback-return's test for a callback, and
+// the analyzer's isIdentifierReference and literal loop tests. ESLint is not imported. What the model encodes:
 //
 // - return and throw end the path; return goes through a `finally`, as does throw.
 // - break and continue jump straight to their target, past any `finally`.
@@ -24,9 +24,11 @@
 // no-unreachable reports runs of consecutive unreachable statements once, at the first, as
 // ESLint's rule does; a reachable statement visited in between (such as a function body) ends a
 // run. no-fallthrough reports the case after one whose end is reachable, unless a comment
-// matching /falls?\s?through/iu (and not a directive) precedes it.
+// matching /falls?\s?through/iu (and not a directive) precedes it. array-callback-return, with
+// neostandard's options, reports a callback of an array method (not forEach) whose block body can
+// reach its end, and every return without a value in one.
 //
-//   node native/experiments/flow/reach.mjs [--rules no-unreachable,no-fallthrough] [--out file]
+//   node native/experiments/flow/reach.mjs [--rules no-unreachable,no-fallthrough,array-callback-return] [--out file]
 //
 // Not shipped. Results go in experiments/flow/README.md.
 
@@ -50,7 +52,107 @@ const isFallthroughComment = value => value !== undefined && FALLTHROUGH.test(va
 
 /** @typedef {{ kind: 'loop'|'switch'|'label', labels: Set<string>, loopKind?: ts.SyntaxKind, broken: boolean, continued: boolean }} BreakContext */
 /** @typedef {{ position: 'try'|'catch'|'finally', hasFinalizer: boolean, thrown: boolean, thrownReach: boolean, returned: boolean, returnedReach: boolean }} TryContext */
-/** @typedef {{ breaks: BreakContext[], tries: TryContext[] }} CodePath */
+/** @typedef {{ breaks: BreakContext[], tries: TryContext[], callback?: string }} CodePath callback: the array method a callback is passed to */
+
+const TARGET_METHODS = /^(?:every|filter|find(?:Last)?(?:Index)?|flatMap|forEach|map|reduce(?:Right)?|some|sort|toSorted)$/u;
+
+/**
+ * @param {ts.Node} node
+ * @returns {ts.Node}
+ */
+const unparenthesized = node => {
+  let current = node;
+  while (ts.isParenthesizedExpression(current)) current = current.expression;
+  return current;
+};
+
+/**
+ * ESLint's getStaticPropertyName for a member access: the property's name, if it is static.
+ *
+ * @param {ts.Node} node
+ * @returns {string|undefined}
+ */
+function staticPropertyName (node) {
+  if (ts.isPropertyAccessExpression(node)) return ts.isIdentifier(node.name) ? node.name.text : undefined;
+  if (ts.isElementAccessExpression(node)) {
+    const argument = unparenthesized(node.argumentExpression);
+    if (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument) || ts.isNumericLiteral(argument)) return argument.text;
+  }
+}
+
+/**
+ * @param {ts.Node} callee
+ * @param {RegExp|string|undefined} objectName
+ * @param {RegExp|string} propertyName
+ * @returns {boolean} ESLint's isSpecificMemberAccess
+ */
+function isMemberAccess (callee, objectName, propertyName) {
+  const node = unparenthesized(callee);
+  if (!ts.isPropertyAccessExpression(node) && !ts.isElementAccessExpression(node)) return false;
+  if (objectName !== undefined) {
+    const object = unparenthesized(node.expression);
+    if (!ts.isIdentifier(object) || !(typeof objectName === 'string' ? object.text === objectName : objectName.test(object.text))) return false;
+  }
+  const name = staticPropertyName(node);
+  return name !== undefined && (typeof propertyName === 'string' ? name === propertyName : propertyName.test(name));
+}
+
+/**
+ * array-callback-return's getArrayMethodName, on TypeScript's tree (whose parentheses ESTree does
+ * not have): the array method a function is a callback of, if any.
+ *
+ * @param {ts.FunctionExpression|ts.ArrowFunction} node
+ * @returns {string|undefined}
+ */
+function arrayMethodName (node) {
+  if (ts.isFunctionExpression(node) && node.asteriskToken) return;
+  const isAsync = node.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword);
+  /** @type {ts.Node} */
+  let current = node;
+  for (;;) {
+    let parent = current.parent;
+    while (parent && ts.isParenthesizedExpression(parent)) {
+      current = parent;
+      parent = parent.parent;
+    }
+    if (!parent) return;
+    if (ts.isBinaryExpression(parent) && [ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(parent.operatorToken.kind)) {
+      current = parent;
+      continue;
+    }
+    if (ts.isConditionalExpression(parent)) {
+      current = parent;
+      continue;
+    }
+    if (ts.isReturnStatement(parent)) {
+      // The callback is returned by an IIFE: look where the IIFE's value goes.
+      /** @type {ts.Node|undefined} */
+      let fn = parent.parent;
+      while (fn && !ts.isFunctionLike(fn)) fn = fn.parent;
+      if (!fn) return;
+      let call = fn.parent;
+      let callee = /** @type {ts.Node} */ (fn);
+      while (call && ts.isParenthesizedExpression(call)) {
+        callee = call;
+        call = call.parent;
+      }
+      if (!call || !ts.isCallExpression(call) || call.expression !== callee) return;
+      current = call;
+      continue;
+    }
+    if (ts.isCallExpression(parent)) {
+      const callee = parent.expression;
+      const [first, second] = parent.arguments;
+      if (!isAsync) {
+        if (second === current && isMemberAccess(callee, /Array$/u, 'from')) return 'from';
+        if (first === current && isMemberAccess(callee, undefined, TARGET_METHODS)) return staticPropertyName(unparenthesized(callee));
+      }
+      if (second === current && isMemberAccess(callee, 'Array', 'fromAsync')) return 'fromAsync';
+      return;
+    }
+    return;
+  }
+}
 
 /**
  * @param {ts.Expression} node
@@ -128,13 +230,15 @@ export function hasFallthroughComment (source, clause, next) {
 
 /**
  * @param {ts.SourceFile} source
- * @returns {{ unreachable: number[], fallthrough: number[] }} positions ESLint reports at
+ * @returns {{ unreachable: number[], fallthrough: number[], callbacks: number[] }} positions ESLint reports at
  */
 export function analyze (source) {
   /** @type {number[]} */
   const unreachable = [];
   /** @type {number[]} */
   const fallthrough = [];
+  /** @type {number[]} array-callback-return */
+  const callbacks = [];
 
   let reachable = true;
   /** @type {CodePath} */
@@ -186,10 +290,11 @@ export function analyze (source) {
    * A new code path: a function, a class field initializer or a static block.
    *
    * @param {() => void} walk
+   * @param {string} [callback] the array method this function is a callback of
    */
-  const inNewPath = walk => {
+  const inNewPath = (walk, callback) => {
     const saved = { codePath, reachable };
-    codePath = { breaks: [], tries: [] };
+    codePath = { breaks: [], callback, tries: [] };
     reachable = true;
     walk();
     ({ codePath, reachable } = saved);
@@ -249,12 +354,21 @@ export function analyze (source) {
     if (node.name && ts.isComputedPropertyName(node.name)) expression(node.name.expression);
     const isConstructor = ts.isConstructorDeclaration(node);
     if (isConstructor) constructors.push({ hasSuperCall: false });
+    const callback = ts.isFunctionExpression(node) || ts.isArrowFunction(node) ? arrayMethodName(node) : undefined;
     inNewPath(() => {
       for (const parameter of node.parameters) expression(parameter);
       const body = /** @type {ts.FunctionLikeDeclaration} */ (node).body;
-      if (body && ts.isBlock(body)) statement(body);
-      else expression(body);
-    });
+      if (body && ts.isBlock(body)) {
+        statement(body);
+        // array-callback-return (checkForEach off): a block body whose end is reachable.
+        if (callback && callback !== 'forEach' && reachable) {
+          const head = ts.isArrowFunction(node) ? node.equalsGreaterThanToken : node;
+          callbacks.push(head.getStart(source));
+        }
+      } else {
+        expression(body);
+      }
+    }, callback);
     if (isConstructor) {
       const info = constructors.pop();
       const constructor = /** @type {ts.ConstructorDeclaration} */ (node);
@@ -490,6 +604,8 @@ export function analyze (source) {
       case ts.SyntaxKind.ReturnStatement:
       case ts.SyntaxKind.ThrowStatement:
         reportIfUnreachable(node);
+        // array-callback-return (allowImplicit off): a return without a value, reachable or not.
+        if (ts.isReturnStatement(node) && !node.expression && codePath.callback && codePath.callback !== 'forEach') callbacks.push(node.getStart(source));
         expression(/** @type {ts.ReturnStatement|ts.ThrowStatement} */ (node).expression);
         if (reachable) {
           const isReturn = ts.isReturnStatement(node);
@@ -573,7 +689,7 @@ export function analyze (source) {
 
   for (const inner of source.statements) statement(inner);
   reportIfUnreachable();
-  return { fallthrough, unreachable };
+  return { callbacks, fallthrough, unreachable };
 }
 
 /**
@@ -588,10 +704,11 @@ export const checker = rules => given => {
     // measureOwner's check is synchronous.
     // eslint-disable-next-line n/no-sync
     const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-    const { fallthrough, unreachable } = analyze(source);
+    const { callbacks, fallthrough, unreachable } = analyze(source);
     const line = (/** @type {number} */ position) => source.getLineAndCharacterOfPosition(position).line + 1;
     if (rules.includes('no-unreachable')) for (const position of unreachable) findings.push({ file, line: line(position), rule: 'no-unreachable' });
     if (rules.includes('no-fallthrough')) for (const position of fallthrough) findings.push({ file, line: line(position), rule: 'no-fallthrough' });
+    if (rules.includes('array-callback-return')) for (const position of callbacks) findings.push({ file, line: line(position), rule: 'array-callback-return' });
   }
   return findings;
 };
@@ -601,7 +718,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { codesOf, testFileOf } = await import('../../tools/upstream-snippets.js');
   const { Linter } = await import('eslint');
   const { values } = parseArgs({ options: { out: { type: 'string' }, rules: { type: 'string' } } });
-  const rules = values.rules ? values.rules.split(',') : ['no-unreachable', 'no-fallthrough'];
+  const rules = values.rules ? values.rules.split(',') : ['no-unreachable', 'no-fallthrough', 'array-callback-return'];
   const started = performance.now();
   // Extra fixtures: the snippets ESLint can parse, as a module or as a script.
   const extraDir = fileURLToPath(new URL('../../.work/flow-extra', import.meta.url));

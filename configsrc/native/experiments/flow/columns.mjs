@@ -13,7 +13,8 @@ import ts from 'typescript';
 
 import { analyze } from './reach.mjs';
 const linter = new Linter();
-const rules = { 'no-fallthrough': 'error', 'no-unreachable': 'error' };
+// neostandard's options: array-callback-return with allowImplicit and checkForEach off (the defaults).
+const rules = { 'array-callback-return': ['error', { allowImplicit: false, checkForEach: false }], 'no-fallthrough': 'error', 'no-unreachable': 'error' };
 const root = fileURLToPath(new URL('../../.work', import.meta.url));
 let files = 0; let unparsable = 0; let differ = 0; let findings = 0;
 for (const dir of ['flow-extra', 'flow-reach/eslint-tests', 'flow-reach/parens-sweep', 'flow-reach/comments-sweep', 'flow-reach/own-fixtures']) {
@@ -31,7 +32,7 @@ for (const dir of ['flow-extra', 'flow-reach/eslint-tests', 'flow-reach/parens-s
     const want = messages.map(m => `${m.ruleId}@${m.line}:${m.column}`).sort().join(' ');
     const sf = ts.createSourceFile(name, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
     const r = analyze(sf); const at = (rule, p) => { const { character, line } = sf.getLineAndCharacterOfPosition(p); return `${rule}@${line + 1}:${character + 1}`; };
-    const got = [...r.unreachable.map(p => at('no-unreachable', p)), ...r.fallthrough.map(p => at('no-fallthrough', p))].sort().join(' ');
+    const got = [...r.unreachable.map(p => at('no-unreachable', p)), ...r.fallthrough.map(p => at('no-fallthrough', p)), ...r.callbacks.map(p => at('array-callback-return', p))].sort().join(' ');
     findings += messages.length;
     if (want === got) {
       continue;

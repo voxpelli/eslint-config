@@ -69,13 +69,16 @@ fixtures, with their variants.
 | Rule | Fixtures | Extra fixtures | Real | ESLint's tests | Parens | Comments |
 | --- | --- | --- | --- | --- | --- | --- |
 | `no-unreachable` | 26/0/0 | 16/0/0 | 0/0/0 | 48/0/0 | 477/0/0 | 2,422/0/0 |
-| `no-fallthrough` | 24/0/0 | 6/0/0 | 39/0/0 | 34/0/0 | 452/0/0 | 1,530/0/0 |
+| `no-fallthrough` | 24/0/0 | 6/0/0 | 39/0/0 | 36/0/0 | 486/0/0 | 1,635/0/0 |
+| `array-callback-return` | 0/0/0 | 110/0/0 | 7/0/0 | 110/0/0 | 2,218/0/0 | 5,766/0/0 |
 
-Exact on every corpus: 38 fixture files, 586 extra fixtures, 5,110 real files, 155 test cases,
-7,561 parenthesis and 26,880 comment variants (`results.json`).
+Exact on every corpus: 38 fixture files, 586 extra fixtures, 5,110 real files, 347 test cases
+(the three rules' own), 9,701 parenthesis and 32,149 comment variants (`results.json`).
+`array-callback-return` is measured with neostandard's options (`allowImplicit` and
+`checkForEach` off), as the referee takes them from the effective config.
 
 The measurement compares lines. `columns.mjs` compares line and column over every snippet it used
-(35,182 files, 4,985 findings): no difference.
+(42,783 files, 13,330 findings): no difference.
 
 ```sh
 node native/experiments/flow/reach.mjs --out native/experiments/flow/results.json
@@ -89,14 +92,16 @@ node native/experiments/flow/cases.mjs
   over-report there; its findings come from tests and fixtures.
 - **Not measured:** generators' `yield` beyond ESLint's tests, `using` declarations, labelled
   `continue` across nested `finally` blocks, and deep nesting (not run through `tools/stress.js`).
-- **`array-callback-return` and `constructor-super`** are not modelled yet. The first needs "can
-  the end of this function be reached" and which returns carry a value, both of which this pass
-  has; the second needs per-path facts (`super()` on every path, at most once), which a boolean
-  does not carry.
+- **`array-callback-return`** needed nothing new from the path model: whether the end of a
+  callback is reachable, and which returns carry a value. What makes a function a callback
+  (`map`, `filter`, `Array.from`'s second argument, through `||`, `? :` and an IIFE's `return`) is
+  read from the tree, ported from the rule.
+- **`constructor-super`** is not modelled: it needs per-path facts (`super()` on every path, at
+  most once), which a boolean does not carry.
 
 ## What it would mean
 
-A model this small (about 620 lines; the path model our own, the rules' details ported) matches ESLint's code paths on these two
-rules. That is evidence for decision 4: the scope model is not the only part of ESLint's analysis
+A model this small (about 750 lines; the path model our own, the rules' details ported) matches
+ESLint's code paths on these three rules. That is evidence for decision 4: the scope model is not the only part of ESLint's analysis
 that can be rebuilt over TypeScript's parser. Shipping it would add a third owner that is not a
 port, under the same gaps as the scope owner (ADR 0024): `eslint-disable` comments do not reach it.

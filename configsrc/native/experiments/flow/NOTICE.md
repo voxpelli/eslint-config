@@ -5,7 +5,10 @@
 checks; from `lib/rules/no-fallthrough.js`, its default comment pattern, `getFallthroughComment`
 and `hasBlankLinesBetween`; from `lib/shared/directives.js`, the directive pattern; and from
 `lib/linter/code-path-analysis/code-path-analyzer.js`, `isIdentifierReference` and the literal
-loop tests of `getBooleanValueIfSimpleConstant`. The path model itself, one boolean in place of
+loop tests of `getBooleanValueIfSimpleConstant`; from `lib/rules/array-callback-return.js`, its
+`TARGET_METHODS` and `getArrayMethodName`, with what they use of `lib/rules/utils/ast-utils.js`
+(`isSpecificMemberAccess`, `getStaticPropertyName`, and the head location of
+`getFunctionHeadLoc`). The path model itself, one boolean in place of
 ESLint's code-path segments, is not a port. ESLint is not imported by `reach.mjs` (`cases.mjs`
 and the measurement use it as the referee). Its licence:
 
