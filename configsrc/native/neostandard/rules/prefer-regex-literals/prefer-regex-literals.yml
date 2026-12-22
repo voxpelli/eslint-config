@@ -352,9 +352,9 @@ utils:
         has: { matches: static-regex }
   static-args:
     all:
-      - has: { nthChild: 1, any: [{ matches: static-string }, { matches: static-regex }] }
-      - not: { has: { nthChild: 2, not: { matches: static-string } } }
-      - not: { has: { nthChild: 3 } }
+      - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, any: [{ matches: static-string }, { matches: static-regex }] }
+      - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, not: { matches: static-string } } }
+      - not: { has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } } } }
 rule:
   any:
     - kind: new_expression

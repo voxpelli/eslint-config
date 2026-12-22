@@ -24,7 +24,7 @@ utils:
   first-arg:
     any:
       - all:
-          - nthChild: 1
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
           - inside:
               kind: arguments
               inside:
@@ -358,5 +358,5 @@ rule:
     - kind: arrow_function
     - kind: function_expression
   all:
-    - regex: '^async\s*(\(|function\b|[A-Za-z_$])'
+    - regex: '^async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(\(|function\b|[A-Za-z_$])'
     - matches: first-arg

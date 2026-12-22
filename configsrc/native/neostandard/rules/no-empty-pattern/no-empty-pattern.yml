@@ -8,6 +8,6 @@ metadata: { eslint: no-empty-pattern }
 rule:
   any:
     - kind: object_pattern
-      regex: '^\{\s*\}$'
+      regex: '^\{(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}$'
     - kind: array_pattern
-      regex: '^\[\s*\]$'
+      regex: '^\[(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\]$'

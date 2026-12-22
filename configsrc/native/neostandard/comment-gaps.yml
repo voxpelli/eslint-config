@@ -1,0 +1,19 @@
+# Ports of neostandard that miss some comment variants of their rule tests
+# (`node tools/rule-tests.js --comments`): each variant has ` /* c */ ` at one boundary between two
+# tokens, a change ESLint's rules do not see. The list excuses misses only: a port that reports a
+# line ESLint does not, or more often, fails the sweep whether listed or not (ADR 0020). The ratchet
+# fails when an unlisted port misses or a listed one has become clean. The misses are of two kinds:
+# ports that compare source text (`a /* c */ .b` is not `a.b` to a metavariable, nor to
+# `import.meta.dirname`), and the formatted ports' spacing checks, which do not look past a comment
+# next to a bracket, a brace or a semicolon. First measured 2026-12-22: 348 of 10,604 variants, 31
+# of them over-reports (comments counted as children by nthChild, or not allowed by text tests);
+# after the fixes, 85 misses of 12,458 variants (formatted ports included).
+- '@stylistic__array-bracket-spacing'
+- '@stylistic__brace-style'
+- n/no-path-concat
+- no-duplicate-case
+- no-self-compare
+- no-useless-call
+- no-useless-constructor
+- stylistic__block-spacing--switch
+- stylistic__semi-spacing

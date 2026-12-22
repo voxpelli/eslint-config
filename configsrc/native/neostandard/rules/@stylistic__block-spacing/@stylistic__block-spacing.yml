@@ -14,6 +14,22 @@ note: >-
   switch whose discriminant contains "{" ESLint takes that brace as the opening one.
 url: https://eslint.style/rules/block-spacing
 metadata: { eslint: "@stylistic/block-spacing", corpus: formatted, reportAt: A.end }
+utils:
+  # A switch body after a discriminant holding a brace pair: ESLint checks it against the first
+  # "{" of the statement (see the --switch port), so it is left to that port.
+  quirky-switch-body:
+    kind: switch_body
+    inside:
+      kind: switch_statement
+      has:
+        field: value
+        has:
+          stopBy: end
+          any:
+            - kind: statement_block
+            - kind: object
+            - kind: object_pattern
+            - kind: class_body
 rule:
   any:
     # Left side: report the first child of a block whose "{" is directly followed by a non-space token.
@@ -55,6 +71,7 @@ rule:
               - kind: switch_body
             regex: '^\{[^\s}]'
         - nthChild: 1
+        - not: { inside: { matches: quirky-switch-body } }
     # Right side: report the block when its last token is directly followed by "}".
     - all:
         - pattern: $A
@@ -62,3 +79,4 @@ rule:
             - kind: statement_block
             - kind: switch_body
         - regex: '[^\s{]\}$'
+        - not: { matches: quirky-switch-body }

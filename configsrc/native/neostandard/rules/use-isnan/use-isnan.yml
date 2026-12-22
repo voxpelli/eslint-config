@@ -690,7 +690,7 @@ rule:
         - has: { field: function, matches: index-of }
         - has:
             field: arguments
-            has: { nthChild: 1, matches: nan }
+            has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: nan }
         # ESLint checks only calls with at most two arguments (comments are not arguments).
         - not:
             has:

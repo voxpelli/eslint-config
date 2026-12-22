@@ -62,15 +62,15 @@ utils:
       - has: { kind: shorthand_property_identifier, regex: '^error$', stopBy: { matches: shadow-error } }
   first-err:
     any:
-      - has: { field: parameters, has: { nthChild: 1, kind: identifier, regex: '^err$' } }
-      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^err$' } } }
-      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^err$' } } } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: identifier, regex: '^err$' } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^err$' } } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^err$' } } } }
       - has: { field: parameter, kind: identifier, regex: '^err$' }
   first-error:
     any:
-      - has: { field: parameters, has: { nthChild: 1, kind: identifier, regex: '^error$' } }
-      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^error$' } } }
-      - has: { field: parameters, has: { nthChild: 1, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^error$' } } } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: identifier, regex: '^error$' } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: object_pattern, has: { kind: shorthand_property_identifier_pattern, regex: '^error$' } } }
+      - has: { field: parameters, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: object_pattern, has: { kind: pair_pattern, has: { field: value, kind: identifier, regex: '^error$' } } } }
       - has: { field: parameter, kind: identifier, regex: '^error$' }
 rule:
   all:

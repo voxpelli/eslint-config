@@ -1,5 +1,6 @@
 id: no-useless-constructor
 valid:
+  - "class A { constructor (a) { /* x */ this.a = a /* y */ } }"
   - "class A extends B.C { constructor([a, b, c]) { super(...arguments); } }"
   - "class A extends B.C { constructor(a = f()) { super(...arguments); } }"
   - "class A { constructor() { foo(); } }"

@@ -57,7 +57,7 @@ utils:
   # Statements ESLint exempts as directives: bare strings in the leading run of statements.
   prologue-statement:
     kind: expression_statement
-    has: { kind: string, nthChild: 1 }
+    has: { kind: string, nthChild: { position: 1, ofRule: { not: { kind: comment } } } }
 rule:
   kind: expression_statement
   has: { matches: useless }

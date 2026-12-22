@@ -968,11 +968,11 @@ utils:
               has:
                 field: arguments
                 has:
-                  nthChild: 1
+                  nthChild: { position: 1, ofRule: { not: { kind: comment } } }
           - has:
               field: arguments
               has:
-                nthChild: 1
+                nthChild: { position: 1, ofRule: { not: { kind: comment } } }
                 matches: cb
   cv:
     any:
@@ -1092,11 +1092,11 @@ utils:
               has:
                 field: arguments
                 has:
-                  nthChild: 1
+                  nthChild: { position: 1, ofRule: { not: { kind: comment } } }
           - has:
               field: arguments
               has:
-                nthChild: 1
+                nthChild: { position: 1, ofRule: { not: { kind: comment } } }
                 matches: cb
   in-test-slot:
     any:

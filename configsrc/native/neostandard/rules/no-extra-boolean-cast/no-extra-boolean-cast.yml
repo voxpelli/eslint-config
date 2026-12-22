@@ -359,7 +359,7 @@ utils:
           kind: unary_expression
           has: { field: operator, regex: '^!$' }
       - all:
-          - nthChild: 1
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
           - inside:
               kind: arguments
               inside:

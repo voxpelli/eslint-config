@@ -835,16 +835,16 @@ utils:
           - kind: generator_function
         has:
           field: parameters
-          has: { nthChild: 2, kind: identifier, pattern: $REJ }
+          has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, kind: identifier, pattern: $REJ }
       - kind: parenthesized_expression
         has: { matches: executor }
   bad-args:
     any:
-      - has: { field: arguments, regex: '^\(\s*\)$' }
+      - has: { field: arguments, regex: '^\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\)$' }
       - has:
           field: arguments
           has:
-            nthChild: 1
+            nthChild: { position: 1, ofRule: { not: { kind: comment } } }
             matches: cannot-be-error
 rule:
   kind: call_expression
@@ -861,7 +861,7 @@ rule:
               - has: { field: constructor, matches: promise }
               - has:
                   field: arguments
-                  has: { nthChild: 1, matches: executor }
+                  has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: executor }
         # The reject name rebound between the executor and the call: a nested function's
         # parameter or a let, const or var in a nested block (another executor is its own case).
         - not:

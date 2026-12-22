@@ -34,10 +34,18 @@
 // listed one has become clean (--show-gaps prints the listed ports' disagreements instead). It is
 // the acceptance check for a port fix.
 //
-// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens [--show-gaps]]
+// --comments is the comment sweep, run the same way: each variant has ` /* c */ ` at one boundary
+// between two tokens (the syntax tree is unchanged, and no line moves), and its ratchet is
+// <distribution>/comment-gaps.yml, which excuses misses only: a port that reports a line ESLint
+// does not (or more often on it) fails the sweep whether it is listed or not (ADR 0020). Ports that
+// check dprint output (metadata.corpus "formatted") get each variant as the distribution's dprint
+// formats it, since dprint keeps comments; a variant dprint cannot format is skipped.
+//
+// Usage: node tools/rule-tests.js [--layer neostandard|voxpelli-nostyle] [--only id,id] [--parens|--comments [--show-gaps]]
 
+import { execFile } from 'node:child_process';
 import path from 'node:path';
-import { parseArgs } from 'node:util';
+import { parseArgs, promisify } from 'node:util';
 import {
   mkdir, mkdtemp, readdir, readFile, rm, writeFile,
 } from 'node:fs/promises';
@@ -50,7 +58,13 @@ import {
   loadPortedRules, NATIVE_DIR, runAstGrep, runEslint,
 } from './differential.js';
 
-const { values } = parseArgs({ options: { layer: { type: 'string' }, only: { type: 'string' }, parens: { type: 'boolean' }, 'show-gaps': { type: 'boolean' } } });
+const run = promisify(execFile);
+const DPRINT = path.join(NATIVE_DIR, 'node_modules/.bin/dprint');
+
+const { values } = parseArgs({ options: { comments: { type: 'boolean' }, layer: { type: 'string' }, only: { type: 'string' }, parens: { type: 'boolean' }, 'show-gaps': { type: 'boolean' } } });
+/** @type {'parens'|'comments'|undefined} */
+const sweep = values.parens ? 'parens' : (values.comments ? 'comments' : undefined);
+const gapsFileName = sweep === 'comments' ? 'comment-gaps.yml' : 'paren-gaps.yml';
 const names = values.layer ? [values.layer] : ['neostandard', 'voxpelli-nostyle'];
 const only = values.only ? new Set(values.only.split(',')) : undefined;
 
@@ -67,6 +81,7 @@ let variantsChecked = 0;
 // ESLint's own parser (espree), reached through its Linter, which reads the code as ESLint will.
 const linter = new Linter();
 let knownGapVariants = 0;
+let unformattable = 0;
 
 /**
  * @param {string} code
@@ -122,6 +137,29 @@ const parenVariants = (code) => {
   return [...variants];
 };
 
+/**
+ * Every variant of the code with ` /* c *\/ ` at one boundary between two tokens whose syntax tree
+ * is the original's.
+ *
+ * @param {string} code
+ * @returns {string[]}
+ */
+const commentVariants = (code) => {
+  const parsed = parseJs(code);
+  if (!parsed) return [];
+  const shape = shapeOf(parsed.ast);
+  const tokens = /** @type {{ tokens?: Array<{ range: [number, number] }> }} */ (parsed.ast).tokens ?? [];
+  /** @type {Set<string>} */
+  const variants = new Set();
+  for (const token of tokens.slice(0, -1)) {
+    const at = token.range[1];
+    const variant = `${code.slice(0, at)} /* c */ ${code.slice(at)}`;
+    const reparsed = parseJs(variant, parsed.sourceType);
+    if (reparsed && shapeOf(reparsed.ast) === shape) variants.add(variant);
+  }
+  return [...variants];
+};
+
 for (const name of names) {
   const layer = layerNamed(name);
   const testDir = path.join(layer.dir, 'rule-tests');
@@ -159,12 +197,12 @@ for (const name of names) {
   }
   /** @type {Map<string, number>} paren-gap port id → disagreeing variants this run */
   const parenGaps = new Map();
-  if (values.parens) {
+  if (sweep) {
     /** @type {string[]} */
-    const listed = parseYaml(await readFile(path.join(layer.dir, 'paren-gaps.yml'), 'utf8').catch(() => '[]')) ?? [];
+    const listed = parseYaml(await readFile(path.join(layer.dir, gapsFileName), 'utf8').catch(() => '[]')) ?? [];
     for (const id of listed) {
       if (byId.has(id)) parenGaps.set(id, 0);
-      else failures.push(`${name}/paren-gaps.yml: no port ${id} in ${name}/rules`);
+      else failures.push(`${name}/${gapsFileName}: no port ${id} in ${name}/rules`);
     }
   }
   if (ports.length === 0) failures.push(`${name}: no ports of its own in ${name}/rules, so there is nothing to test`);
@@ -184,11 +222,11 @@ for (const name of names) {
     const extension = globs.includes('**/*.js') ? '.js' : path.extname(globs[0] ?? '.js');
     for (const kind of /** @type {const} */ (['valid', 'invalid'])) {
       for (const [index, code] of test[kind].entries()) {
-        if (values.parens) {
+        if (sweep) {
           const recorded = new Set(registry.filter(entry => entry.id === id).map(entry => entry.code.trim()));
-          for (const [number, variant] of parenVariants(code).entries()) {
+          for (const [number, variant] of (sweep === 'parens' ? parenVariants(code) : commentVariants(code)).entries()) {
             if (recorded.has(variant.trim())) continue;
-            const file = path.join(workDir, id.replaceAll('/', '__'), `${kind}-${index + 1}-${number + 1}${extension}`);
+            const file = path.join(workDir, ...(sweep === 'comments' && port.corpus === 'formatted' ? ['formatted'] : []), id.replaceAll('/', '__'), `${kind}-${index + 1}-${number + 1}${extension}`);
             await mkdir(path.dirname(file), { recursive: true });
             await writeFile(file, variant.endsWith('\n') ? variant : `${variant}\n`);
             written.set(file, { code: variant, id, index, kind: 'variant' });
@@ -204,7 +242,7 @@ for (const name of names) {
   }
   for (const [index, entry] of registry.entries()) {
     const port = byId.get(entry.id);
-    if (!port || values.parens || (only && !only.has(entry.id))) continue;
+    if (!port || sweep || (only && !only.has(entry.id))) continue;
     const rule = parseYaml(await readFile(path.join(layer.dir, port.file), 'utf8'));
     /** @type {string[]} */
     const globs = rule.files ?? ['**/*.js'];
@@ -213,6 +251,18 @@ for (const name of names) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, entry.code.endsWith('\n') ? entry.code : `${entry.code}\n`);
     written.set(file, { code: entry.code, expected: { eslint: entry.eslint, port: entry.port }, id: entry.id, index, kind: 'divergence' });
+  }
+  // Comment variants of ports that check dprint output: as the distribution's dprint formats them.
+  const formattedDir = path.join(workDir, 'formatted');
+  if (sweep === 'comments' && written.keys().some(file => file.startsWith(`${formattedDir}${path.sep}`))) {
+    await writeFile(path.join(workDir, 'dprint.json'), `${JSON.stringify({ 'extends': path.relative(workDir, path.join(layer.dir, 'dprint.json')).split(path.sep).join('/'), includes: ['formatted/**/*'] })}\n`);
+    const { stderr } = await run(DPRINT, ['fmt'], { cwd: workDir, maxBuffer: 64 * 1024 * 1024 }).catch((/** @type {{ stderr?: string }} */ err) => ({ stderr: err.stderr ?? '' }));
+    for (const failed of stderr.matchAll(/^Error formatting (\S+)\./gm)) {
+      if (written.delete(path.resolve(workDir, failed[1] ?? ''))) unformattable++;
+    }
+    for (const [file, entry] of written) {
+      if (file.startsWith(`${formattedDir}${path.sep}`)) entry.code = await readFile(file, 'utf8');
+    }
   }
   if (written.size === 0) continue;
   cases += written.size;
@@ -231,8 +281,9 @@ for (const name of names) {
       const fromEslint = linesOf(eslint.findings, rule, relative);
       const fromAstGrep = linesOf(astGrep, rule, relative);
       if (!eslint.unparsable.includes(file) && !eslint.unparsable.includes(relative) && fromEslint !== fromAstGrep) {
-        // A variant of a listed port's test case counts towards that port's gap.
-        if (parenGaps.has(id) && !values['show-gaps']) {
+        // A variant of a listed port's test case counts towards that port's gap (in the comment
+        // sweep only if the port reports no line more often than ESLint).
+        if (parenGaps.has(id) && !values['show-gaps'] && (sweep === 'parens' || !overReports(fromEslint, fromAstGrep))) {
           knownGapVariants++;
           parenGaps.set(id, (parenGaps.get(id) ?? 0) + 1);
           continue;
@@ -262,11 +313,36 @@ for (const name of names) {
     if (!ok) failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
   }
   for (const [id, count] of parenGaps) {
-    if (count === 0 && !values['show-gaps'] && (!only || only.has(id))) failures.push(`${name}/paren-gaps.yml: ${id} now agrees with ESLint on every variant, so remove it from the list`);
+    if (count === 0 && !values['show-gaps'] && (!only || only.has(id))) failures.push(`${name}/${gapsFileName}: ${id} now agrees with ESLint on every variant, so remove it from the list`);
   }
 }
 
 for (const dir of runDirs) await rm(dir, { force: true, recursive: true });
+
+/**
+ * A `line×count` list as a map from line to count.
+ *
+ * @param {string} words
+ * @returns {Map<string, number>}
+ */
+function countsOf (words) {
+  return new Map(words.split(' ').filter(Boolean).map(word => {
+    const [line = '', count = '0'] = word.split('×', 2);
+    return [line, Number(count)];
+  }));
+}
+
+/**
+ * Whether the second `line×count` list reports some line more often than the first.
+ *
+ * @param {string} expected
+ * @param {string} actual
+ * @returns {boolean}
+ */
+function overReports (expected, actual) {
+  const want = countsOf(expected);
+  return [...countsOf(actual)].some(([line, count]) => count > (want.get(line) ?? 0));
+}
 
 /**
  * One rule's findings in one file, as `line×count` words.
@@ -281,11 +357,11 @@ function linesOf (findings, rule, relative) {
 
 if (failures.length) {
   console.error(failures.join('\n'));
-  console.error(`\n${failures.length} problem(s) in the rule tests (${cases} ${values.parens ? 'variants' : 'cases'} checked against ESLint)`);
+  console.error(`\n${failures.length} problem(s) in the rule tests (${cases} ${sweep ? 'variants' : 'cases'} checked against ESLint)`);
   process.exitCode = 1;
 } else {
-  console.log(values.parens
-    ? `parenthesis sweep agrees with ESLint: ${variantsChecked - knownGapVariants} of ${variantsChecked} variants; the other ${knownGapVariants} belong to ports listed in paren-gaps.yml`
+  console.log(sweep
+    ? `${sweep === 'parens' ? 'parenthesis' : 'comment'} sweep agrees with ESLint: ${variantsChecked - knownGapVariants} of ${variantsChecked} variants; the other ${knownGapVariants} belong to ports listed in ${gapsFileName}${unformattable ? ` (${unformattable} variants skipped: dprint cannot format them)` : ''}`
     : `rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
 }
 if (scriptOnly.length) console.log(`${scriptOnly.length} of them parse only as CommonJS scripts, where neostandard reports a parse error:\n  ${scriptOnly.join('\n  ')}`);

@@ -23,7 +23,7 @@ utils:
           kind: statement_block
           all:
             - has: { kind: throw_statement, has: { matches: rethrown } }
-            - not: { has: { nthChild: 2 } }
+            - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
 rule:
   any:
     # ESLint reports the try statement when there is no finalizer, else the catch clause.

@@ -2,6 +2,7 @@
 # pattern is reported (fixtures: module.js lines 71-72).
 id: no-empty-pattern
 valid:
+  - "const [ /*a*/, b/*, c*/ ] = d"
   - "const { a } = o"
   - "const [a] = o"
   - "function f ({ a }) {}"

@@ -87,23 +87,23 @@ rule:
   any:
     - all:
         - has: { field: function, matches: call-of-member }
-        - has: { field: arguments, has: { nthChild: 1, matches: unparen-a } }
+        - has: { field: arguments, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: unparen-a } }
     - all:
         - has: { field: function, matches: apply-of-member }
         - has:
             field: arguments
             all:
-              - has: { nthChild: 1, matches: unparen-a }
-              - has: { nthChild: 2, matches: array-arg }
-              - not: { has: { nthChild: 3 } }
+              - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: unparen-a }
+              - has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, matches: array-arg }
+              - not: { has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } } } }
     - all:
         - has: { field: function, matches: call-of-plain }
-        - has: { field: arguments, has: { nthChild: 1, matches: nullish } }
+        - has: { field: arguments, has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: nullish } }
     - all:
         - has: { field: function, matches: apply-of-plain }
         - has:
             field: arguments
             all:
-              - has: { nthChild: 1, matches: nullish }
-              - has: { nthChild: 2, matches: array-arg }
-              - not: { has: { nthChild: 3 } }
+              - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: nullish }
+              - has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, matches: array-arg }
+              - not: { has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } } } }

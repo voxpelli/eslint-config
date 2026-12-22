@@ -41,7 +41,7 @@ utils:
               field: arguments
               all:
                 - has: { matches: named-a }
-                - not: { has: { nthChild: 2 } }
+                - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
       - kind: parenthesized_expression
         has: { matches: one-call }
   # The rest identifier $R, in parentheses to any depth.
@@ -61,7 +61,7 @@ utils:
               field: arguments
               all:
                 - has: { kind: spread_element, has: { matches: named-r } }
-                - not: { has: { nthChild: 2 } }
+                - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
       - kind: parenthesized_expression
         has: { matches: rest-call }
   # `arguments`, in parentheses to any depth.
@@ -81,7 +81,7 @@ utils:
               field: arguments
               all:
                 - has: { kind: spread_element, has: { matches: arguments-name } }
-                - not: { has: { nthChild: 2 } }
+                - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
       - kind: parenthesized_expression
         has: { matches: arguments-call }
 rule:
@@ -91,7 +91,7 @@ rule:
   any:
     - all:
         - matches: base-class-member
-        - has: { field: body, regex: '^\{\s*\}$' }
+        - has: { field: body, regex: '^\{(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}$' }
     - all:
         - matches: derived-class-member
         - any:
@@ -103,7 +103,7 @@ rule:
                     field: body
                     all:
                       - has: { kind: expression_statement, has: { matches: list-call } }
-                      - not: { has: { nthChild: 2 } }
+                      - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
             - all:
                 - has:
                     field: parameters
@@ -112,7 +112,7 @@ rule:
                     field: body
                     all:
                       - has: { kind: expression_statement, has: { matches: one-call } }
-                      - not: { has: { nthChild: 2 } }
+                      - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
             - all:
                 - has:
                     field: parameters
@@ -121,7 +121,7 @@ rule:
                     field: body
                     all:
                       - has: { kind: expression_statement, has: { matches: rest-call } }
-                      - not: { has: { nthChild: 2 } }
+                      - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
             # super(...arguments) only with simple parameters: a default or a destructuring
             # parameter can have side effects, so ESLint keeps that constructor.
             - all:
@@ -137,4 +137,4 @@ rule:
                     field: body
                     all:
                       - has: { kind: expression_statement, has: { matches: arguments-call } }
-                      - not: { has: { nthChild: 2 } }
+                      - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }

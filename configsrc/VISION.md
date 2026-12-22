@@ -62,7 +62,7 @@ below are about it.
 **Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
 124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
 autofix, editor integration or single command yet. On ESLint's own tests the ports report nothing
-ESLint does not (milestone D1, 2026-12-22); 192 misses are written down.
+ESLint does not (milestone D1, 2026-12-22); 187 misses are written down.
 
 **Two maintainer cases are not covered yet**, and both are open (📝):
 - a policy written new for general engines, with no earlier linter: it has nothing to move and no

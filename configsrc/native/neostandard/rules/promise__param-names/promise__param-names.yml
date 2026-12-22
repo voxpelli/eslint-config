@@ -29,11 +29,11 @@ utils:
       - all:
           - inside:
               kind: arguments
-              not: { has: { nthChild: 2 } }
+              not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
               inside:
                 kind: new_expression
                 has: { field: constructor, matches: promise }
-          - nthChild: 1
+          - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
       - inside: { kind: parenthesized_expression, matches: placed }
   executor:
     all:
@@ -53,8 +53,8 @@ rule:
             - all:
                 - inside: { kind: arrow_function }
                 - inside: { field: parameter, matches: executor }
-        - nthChild: 1
+        - nthChild: { position: 1, ofRule: { not: { kind: comment } } }
     - all:
         - not: { regex: '^_?reject$' }
         - inside: { kind: formal_parameters, inside: { matches: executor } }
-        - nthChild: 2
+        - nthChild: { position: 2, ofRule: { not: { kind: comment } } }

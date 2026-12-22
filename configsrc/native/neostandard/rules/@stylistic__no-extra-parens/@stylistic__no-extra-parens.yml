@@ -104,7 +104,7 @@ rule:
                       kind: sequence_expression
                       inside:
                         kind: expression_statement
-                        regex: '^\(+\s*(?:async\s+)?function\b'
+                        regex: '^(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
         - all:
             - has: { matches: fn-expr }
             - matches: fn-expr-context
@@ -113,10 +113,10 @@ rule:
                   stopBy: end
                   any:
                     - kind: expression_statement
-                      regex: '^\(+\s*(?:async\s+)?function\b'
+                      regex: '^(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
                     # `export default (function () {}).foo` would otherwise be a declaration
                     - kind: export_statement
-                      regex: '^export\s+default\s+\(+\s*(?:async\s+)?function\b'
+                      regex: '^export(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+default(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
         - all:
             - has: { kind: arrow_function }
             - inside: { kind: expression_statement }

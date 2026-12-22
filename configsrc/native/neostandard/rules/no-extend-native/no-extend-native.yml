@@ -388,4 +388,4 @@ rule:
         - has: { field: function, matches: define-function }
         - has:
             field: arguments
-            has: { nthChild: 1, matches: builtin-prototype }
+            has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: builtin-prototype }

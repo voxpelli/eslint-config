@@ -40,8 +40,6 @@ rules:
     miss: 2
   no-useless-call:
     miss: 4
-  no-useless-catch:
-    miss: 2
   no-useless-computed-key:
     miss: 1
   no-useless-constructor:
@@ -50,10 +48,10 @@ rules:
     miss: 31
     parser: 7
   no-useless-return:
-    miss: 2
+    miss: 1
   prefer-regex-literals:
     directive: 1
-    miss: 29
+    miss: 27
   use-isnan:
     miss: 6
 tag: v10.16.0

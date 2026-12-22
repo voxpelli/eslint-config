@@ -148,49 +148,49 @@ utils:
       - kind: parenthesized_expression
         has: { matches: restarr }
       - kind: array
-        has: { nthChild: 1, kind: spread_element, has: { matches: ref1 } }
-        not: { has: { nthChild: 2 } }
+        has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: spread_element, has: { matches: ref1 } }
+        not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
   arr1:
     any:
       - kind: parenthesized_expression
         has: { matches: arr1 }
       - kind: array
-        has: { nthChild: 1, matches: ref1 }
+        has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
   arr2:
     any:
       - kind: parenthesized_expression
         has: { matches: arr2 }
       - kind: array
-        has: { nthChild: 2, matches: ref1 }
+        has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
   arr3:
     any:
       - kind: parenthesized_expression
         has: { matches: arr3 }
       - kind: array
-        has: { nthChild: 3, matches: ref1 }
+        has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
   arr4:
     any:
       - kind: parenthesized_expression
         has: { matches: arr4 }
       - kind: array
-        has: { nthChild: 4, matches: ref1 }
+        has: { nthChild: { position: 4, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
   arr5:
     any:
       - kind: parenthesized_expression
         has: { matches: arr5 }
       - kind: array
-        has: { nthChild: 5, matches: ref1 }
+        has: { nthChild: { position: 5, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
   arr6:
     any:
       - kind: parenthesized_expression
         has: { matches: arr6 }
       - kind: array
-        has: { nthChild: 6, matches: ref1 }
+        has: { nthChild: { position: 6, ofRule: { not: { kind: comment } } }, matches: ref1 }
         not: { has: { any: [{ kind: spread_element }, { matches: hole }] } }
 
 rule:
@@ -216,8 +216,8 @@ rule:
             field: left
             kind: array_pattern
             all:
-              - has: { nthChild: 1, kind: rest_pattern, has: { matches: ref1 } }
-              - not: { has: { nthChild: 2 } }
+              - has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, kind: rest_pattern, has: { matches: ref1 } }
+              - not: { has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } } } }
         - has:
             field: right
             matches: restarr
@@ -226,7 +226,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 1, matches: ref1 }
+            has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr1 }
     - kind: assignment_expression
@@ -234,7 +234,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 2, matches: ref1 }
+            has: { nthChild: { position: 2, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr2 }
     - kind: assignment_expression
@@ -242,7 +242,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 3, matches: ref1 }
+            has: { nthChild: { position: 3, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr3 }
     - kind: assignment_expression
@@ -250,7 +250,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 4, matches: ref1 }
+            has: { nthChild: { position: 4, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr4 }
     - kind: assignment_expression
@@ -258,7 +258,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 5, matches: ref1 }
+            has: { nthChild: { position: 5, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr5 }
     - kind: assignment_expression
@@ -266,7 +266,7 @@ rule:
         - has:
             field: left
             kind: array_pattern
-            has: { nthChild: 6, matches: ref1 }
+            has: { nthChild: { position: 6, ofRule: { not: { kind: comment } } }, matches: ref1 }
             not: { has: { matches: hole } }
         - has: { field: right, matches: arr6 }
 

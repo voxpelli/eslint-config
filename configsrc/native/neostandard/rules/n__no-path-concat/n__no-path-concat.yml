@@ -381,5 +381,5 @@ rule:
         - has: { field: right, matches: path-sep }
         - matches: path-module-imported
     - kind: template_string
-      regex: '^`\$\{[\s(]*(__dirname|__filename)[\s)]*\}/'
+      regex: '^`\$\{(?:[\s(]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(__dirname|__filename)(?:[\s)]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}/'
       has: { kind: template_substitution, has: { matches: module-path } }

@@ -339,4 +339,4 @@ rule:
   all:
     - has: { field: function, matches: symbol }
     # No argument: only whitespace and comments between the parentheses.
-    - has: { field: arguments, regex: '^\((\s|/\*[\s\S]*?\*/|//[^\n]*)*\)$' }
+    - has: { field: arguments, regex: '^\((\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*)*\)$' }

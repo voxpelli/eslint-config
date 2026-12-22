@@ -39,4 +39,4 @@ utils:
 # differential harness to use $FIRST's end line (the comma follows it directly).
 rule:
   matches: bad-sequence
-  has: { nthChild: 1, pattern: $FIRST }
+  has: { nthChild: { position: 1, ofRule: { not: { kind: comment } } }, pattern: $FIRST }

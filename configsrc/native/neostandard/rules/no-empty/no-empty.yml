@@ -12,7 +12,7 @@ metadata: { eslint: no-empty }
 rule:
   any:
     - kind: statement_block
-      regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[\s\S]*?\*/))*\s*$'
+      regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/))*\s*$'
       not:
         any:
           - inside: { kind: function_declaration }
@@ -24,4 +24,4 @@ rule:
           - inside: { kind: catch_clause }
           - inside: { kind: class_static_block }
     - kind: switch_statement
-      has: { field: body, regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[\s\S]*?\*/))*\s*$' }
+      has: { field: body, regex: '^\{\s*\}(?:\s*(?://[^\n]*|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/))*\s*$' }

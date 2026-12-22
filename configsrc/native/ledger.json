@@ -1640,7 +1640,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-useless-catch",
-      "knownGaps": "The rethrown identifier may be parenthesized to any depth (`throw (err)`), as ESTree drops parentheses. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 2 snippets."
+      "knownGaps": "The rethrown identifier may be parenthesized to any depth (`throw (err)`), as ESTree drops parentheses."
     },
     {
       "candidates": [],
@@ -1699,7 +1699,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "no-useless-return",
-      "knownGaps": "ESLint's rule follows code paths; this port approximates them syntactically by tail position. A `return;` (no argument, not inside a loop or a `finally` block) is reported when nothing that \"uses\" control follows it on the way out of the function: no later sibling, at any enclosing statement level up to the function, is a statement other than a function declaration, break, bare return or comment (a later block counts when it holds such a statement; a `return value;` counts); after a switch clause the later clauses' bodies are checked too (fallthrough, up to a clause that breaks, returns or throws); after a catch clause the `finally` block is checked, and a return in a try block ignores catch and finally code, as ESLint does. A return after return, throw, break or continue (unreachable) is skipped. GAPS: control flow that skips later code without being visible in the tree (a `break` nested inside a switch clause, statements unreachable because an earlier branch always returns, constant conditions), and returns the code-path analysis considers unreachable for other reasons. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 2 snippets."
+      "knownGaps": "ESLint's rule follows code paths; this port approximates them syntactically by tail position. A `return;` (no argument, not inside a loop or a `finally` block) is reported when nothing that \"uses\" control follows it on the way out of the function: no later sibling, at any enclosing statement level up to the function, is a statement other than a function declaration, break, bare return or comment (a later block counts when it holds such a statement; a `return value;` counts); after a switch clause the later clauses' bodies are checked too (fallthrough, up to a clause that breaks, returns or throws); after a catch clause the `finally` block is checked, and a return in a try block ignores catch and finally code, as ESLint does. A return after return, throw, break or continue (unreachable) is skipped. GAPS: control flow that skips later code without being visible in the tree (a `break` nested inside a switch clause, statements unreachable because an earlier branch always returns, constant conditions), and returns the code-path analysis considers unreachable for other reasons. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 1 snippet."
     },
     {
       "candidates": [],
@@ -1782,7 +1782,7 @@
       ],
       "owner": "ast-grep",
       "rule": "prefer-regex-literals",
-      "knownGaps": "Parentheses are looked through to any depth (callee, constructor and arguments). Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping (new RegExp(/x/)) is ported too. A locally bound RegExp is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 29 snippets."
+      "knownGaps": "Parentheses are looked through to any depth (callee, constructor and arguments). Static string (or regex) arguments only, as ESLint checks; disallowRedundantWrapping (new RegExp(/x/)) is ported too. A locally bound RegExp is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-shadowed-names). Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 27 snippets."
     },
     {
       "candidates": [],
