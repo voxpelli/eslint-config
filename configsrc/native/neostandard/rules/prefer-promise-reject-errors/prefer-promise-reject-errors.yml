@@ -12,7 +12,7 @@ note: >-
   `&&` (its right side), `||` and `??` (both sides) and assignments (`=`, `&&=` on the right,
   `||=` and `??=` on both sides), nested to any depth. The reported line is the call's
   line. The reject parameter is matched by name against the executor's second parameter;
-  calls anywhere in the executor, including nested functions, are checked. A locally bound Promise or undefined is skipped (the shadow guard, tools/shadow-guard.js), and so is a reject call where a nested function's parameter or a nested block's declaration rebinds the reject name. Gaps: those of the guard; a destructured rebinding of the reject name is not seen.
+  calls anywhere in the executor, including nested functions, are checked. A locally bound Promise or undefined is skipped (the shadow guard, tools/shadow-guard.js), and so is a reject call where a nested function's parameter or top-level var, or a let or const in a nested block, rebinds the reject name. Gaps: those of the guard; a destructured rebinding of the reject name is not seen.
 url: https://eslint.org/docs/latest/rules/prefer-promise-reject-errors
 metadata: { eslint: prefer-promise-reject-errors }
 utils:
@@ -869,11 +869,14 @@ rule:
                         - any:
                             - has: { field: parameters, has: { stopBy: end, kind: identifier, pattern: $REJ } }
                             - has: { field: parameter, kind: identifier, pattern: $REJ }
+                            # a var at the top of the nested function's body
+                            - has:
+                                field: body
+                                has: { kind: variable_declaration, has: { kind: variable_declarator, has: { field: name, pattern: $REJ } } }
+                    # let or const in a block; a var there is the executor's own reject parameter
                     - all:
                         - kind: statement_block
                         - has:
-                            any:
-                              - kind: lexical_declaration
-                              - kind: variable_declaration
+                            kind: lexical_declaration
                             has: { kind: variable_declarator, has: { field: name, pattern: $REJ } }
         - matches: bad-args

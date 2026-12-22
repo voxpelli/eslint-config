@@ -1,6 +1,8 @@
 # no-self-assign as neostandard sets it: { props: true }, so property assignments count too.
 id: no-self-assign
 valid:
+  - "a[b[{}]] = a[b[{}]]"
+  - "a[b[() => c]] = a[b[() => c]]"
   - "a[b + 1] = a[b + 1]"
   - "a[c[f()]] = a[c[f()]]"
   - "a = b"
@@ -12,6 +14,10 @@ valid:
   - "[a = 1] = [a = 1]"
   - "[...a] = [...a, b]"
 invalid:
+  - "a[undefined] = a[undefined]"
+  - "a[/x/] = a[/x/]"
+  - "a = a\n"
+  - "a[\n  'b'\n] = a[\n  'b'\n]"
   - "a[1] = a[1]"
   - "a = a"
   - "a.b = a.b"

@@ -10,6 +10,7 @@ valid:
   - "const a = new foo.Bar();"
   - "const a = new (foo())();"
 invalid:
+  - "var a = new B.\n  c()"
   - "const a = new foo();"
   - "const a = new foo.bar();"
   - "const a = new foo.Bar.baz();"

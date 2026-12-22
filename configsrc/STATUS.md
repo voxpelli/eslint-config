@@ -290,8 +290,9 @@ engines in `test/unit/adapters.test.js`.
 - **Offline:** network independence is shown by static import analysis, not by a network-namespace
   sandbox.
 - **Native ports are exact only on what was measured:** on ESLint v10.16.0's own tests for the
-  core rules, the ports of 15 rules over-report (on 46 snippets) and the ports miss on 185 snippets
-  (`native/neostandard/upstream-gaps.yml`); ADR 0020 does not allow the over-reports to stay. The
+  core rules, the ports over-report on no snippet and miss on 192, and 2 more get their one report on
+  another line than ESLint's (`native/neostandard/upstream-gaps.yml`; the 46 over-reports found first
+  were fixed in milestone D1, ADR 0020 note of 2026-12-22). The
   rule tests record 36 more snippets in `native/neostandard/rule-divergences.yml`: 13 open misses
   (each a gap its port's note states), 22 that tree-sitter cannot parse (UPSTREAM.md U16)
   and 1 accepted; and

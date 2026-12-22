@@ -336,8 +336,17 @@ utils:
                     - pattern: $G
       stopBy: end
   # shadow-guard: end
+  # the constructor of a new expression, in parentheses to any depth
+  ctor-position:
+    any:
+      # the parent's kind first: a field check scans the parent's children (quadratic in a long array)
+      - all: [{ inside: { kind: new_expression } }, { inside: { kind: new_expression, field: constructor } }]
+      - inside: { kind: parenthesized_expression, matches: ctor-position }
+# Anchored on the name, where ESLint reports, not on the whole new expression.
 rule:
-  kind: new_expression
   all:
-    - has: { field: constructor, matches: native }
+    - kind: identifier
+    - regex: ^(Symbol|BigInt)$
+    - pattern: $G
+    - matches: ctor-position
     - not: { matches: shadowed }

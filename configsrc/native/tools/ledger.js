@@ -58,10 +58,10 @@ const parenGapList = parseYaml(await readFile(path.join(DISTRIBUTION, 'paren-gap
 const parenGaps = new Set(parenGapList);
 /** @param {string} verdict */
 const countOf = verdict => divergences.filter((/** @type {{ verdict: string }} */ divergence) => divergence.verdict === verdict).length;
-/** @type {{ tag?: string, rules?: Record<string, { over?: number, miss?: number, directive?: number, parser?: number }> }} per ESLint rule, from tools/upstream-tests.js */
+/** @type {{ tag?: string, rules?: Record<string, { over?: number, miss?: number, line?: number, directive?: number, parser?: number }> }} per ESLint rule, from tools/upstream-tests.js */
 const upstreamGaps = parseYaml(await readFile(path.join(DISTRIBUTION, 'upstream-gaps.yml'), 'utf8').catch(() => '')) ?? {};
 const upstreamRules = upstreamGaps.rules ?? {};
-/** @param {'over'|'miss'} kind */
+/** @param {'over'|'miss'|'line'} kind */
 const upstreamTotal = kind => Object.values(upstreamRules).reduce((sum, entry) => sum + (entry[kind] ?? 0), 0);
 const upstreamOverPorts = Object.values(upstreamRules).filter(entry => (entry.over ?? 0) > 0).length;
 const eslintOfPort = new Map(allPorts.map(port => [port.id, port.eslint]));
@@ -178,11 +178,12 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
       entry.knownGaps = `${entry.knownGaps ?? ''} Parenthesized shapes: ${parenGapPorts.map(id => `\`${id}\``).join(', ')} not yet sweep-clean (paren-gaps.yml).`.trim();
     }
     const upstream = upstreamRules[rule];
-    if (upstream && ((upstream.over ?? 0) + (upstream.miss ?? 0)) > 0) {
+    if (upstream && ((upstream.over ?? 0) + (upstream.miss ?? 0) + (upstream.line ?? 0)) > 0) {
       const snippets = (/** @type {number} */ count) => `${count} snippet${count === 1 ? '' : 's'}`;
       const parts = [
         upstream.over && `over-reports on ${snippets(upstream.over)}`,
         upstream.miss && `misses on ${snippets(upstream.miss)}`,
+        upstream.line && `reports on another line than ESLint on ${snippets(upstream.line)}`,
       ].filter(Boolean);
       entry.knownGaps = `${entry.knownGaps ?? ''} On ESLint ${upstreamGaps.tag}'s own tests for this rule (upstream-gaps.yml), the port ${parts.join(', ')}.`.trim();
     }
@@ -280,7 +281,7 @@ tests record ${divergences.length} snippets where a port and ESLint differ today
 (\`neostandard/rule-divergences.yml\`, listed next to each port): ${countOf('port misses') + countOf('port over-reports')} open, ${countOf('engine defect')} that
 tree-sitter cannot parse (UPSTREAM.md U16) and ${countOf('accepted improvement')} accepted. The parenthesis sweep
 (\`rule-tests.js --parens\`) checks every case with an expression in parentheses, which ESLint
-sees through; ${parenGaps.size === 0 ? 'every port agrees with ESLint on it' : `${parenGaps.size} ${parenGaps.size === 1 ? 'port does' : 'ports do'} not yet (\`neostandard/paren-gaps.yml\`)`}.${upstreamGaps.tag ? ` On ESLint ${upstreamGaps.tag}'s own tests for the core rules (\`tools/upstream-tests.js\`, \`neostandard/upstream-gaps.yml\`), the ports over-report on ${upstreamTotal('over')} snippets, in ${upstreamOverPorts} rules, and miss on ${upstreamTotal('miss')} (a snippet can be both): ADR 0020 sends an over-reporting port back to ESLint unless it is fixed, and none of those ${upstreamOverPorts} rules' ports has been fixed or sent back yet.` : ''} An ast-grep port cannot see
+sees through; ${parenGaps.size === 0 ? 'every port agrees with ESLint on it' : `${parenGaps.size} ${parenGaps.size === 1 ? 'port does' : 'ports do'} not yet (\`neostandard/paren-gaps.yml\`)`}.${upstreamGaps.tag ? ` On ESLint ${upstreamGaps.tag}'s own tests for the core rules (\`tools/upstream-tests.js\`, \`neostandard/upstream-gaps.yml\`), ${upstreamTotal('over') === 0 ? 'the ports over-report on no snippet' : `the ports over-report on ${upstreamTotal('over')} snippets, in ${upstreamOverPorts} rules, which ADR 0020 sends back to ESLint unless fixed`}, miss on ${upstreamTotal('miss')} (a snippet can be both) and give ${upstreamTotal('line')} snippets their one report on another line than ESLint's.` : ''} An ast-grep port cannot see
 scope (shadowed globals, for example); each port's known gaps are listed next to it. A rule owned by tsc is checked by a TypeScript checker filtered to that rule alone,
 which the maintainer chose and which is exact on both corpora; it needs \`typescript\` installed.
 See [ADR 0010](../docs/adr/0010-evidence-based-rule-ownership.md),

@@ -61,8 +61,8 @@ below are about it.
 
 **Today:** 🧪 neostandard-native has moved 122 of its 154 rules out of ESLint, and voxpelli-native
 124 of 615 ([ledgers](native/README.md)), in JavaScript only, TypeScript next. There is no
-autofix, editor integration or single command yet. ⛔ Not met: on ESLint's own tests, the ports of 15 rules
-over-report (milestone D1).
+autofix, editor integration or single command yet. On ESLint's own tests the ports report nothing
+ESLint does not (milestone D1, 2026-12-22); 192 misses are written down.
 
 **Two maintainer cases are not covered yet**, and both are open (📝):
 - a policy written new for general engines, with no earlier linter: it has nothing to move and no
@@ -112,8 +112,9 @@ holds for every policy; the others are about converting one.
    each port's rule tests, the parenthesis sweep and ESLint's own rule tests. A user cannot satisfy
    a false report, so an over-reporting port is fixed or goes back to ESLint (decision,
    [ADR 0020](docs/adr/0020-shared-shadow-guard-and-port-performance.md)).
-   - **Not met today:** on ESLint's own tests, the ports of 15 rules over-report on 46 snippets
-     ([STATUS](STATUS.md)).
+   - **Met on every corpus we have (2026-12-22)**, after the 46 over-reports ESLint's own tests
+     found were fixed. Open: 2 snippets get their one report on another line than ESLint's, which
+     the maintainer may rule on (ADR 0020 note; [STATUS](STATUS.md)).
 2. **Every miss is written down.** A port may miss what ESLint catches only if the miss is listed
    next to the port: "close enough, documented" (decision). Misses then shrink towards "full parity
    eventually" (decision).
@@ -209,10 +210,10 @@ found something. Without a rule for that, the work has no end and no way to fail
 
 - **A new corpus is a round, not an alarm.** The over-reports a new corpus finds are fixed, or
   their ports sent back to ESLint, before the round closes. Until then the ports keep shipping and
-  the ledger says so, as D1 does now.
+  the ledger says so, as D1 did.
 - **Real code is the exception.** An over-report found in real code sends its port back to ESLint
-  at once, because users meet it. All 46 open over-reports are in ESLint's test snippets; none is
-  in the 5,110 real files.
+  at once, because users meet it. The 46 over-reports ESLint's tests found were all in their
+  snippets, none in the 5,110 real files, and the first round closed them (D1).
 - **The direction is wrong if any of these comes true:**
   - a like-for-like measurement shows the native stack is not faster for a typical project;
   - milestone D5 ends without a measured method for unicorn's 325 rules;

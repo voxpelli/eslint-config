@@ -18,6 +18,7 @@ valid:
     import { Symbol } from './a.js'
     const s = new Symbol('a')
 invalid:
+  - "export function foo () {\n  return new\n  Symbol('foo')\n}"
   - "const s = new Symbol('a')"
   - "const b = new BigInt(1)"
   - "export const symbolGlobal = () => new Symbol('b')"

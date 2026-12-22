@@ -24,6 +24,25 @@ utils:
         has: { field: index, kind: string, has: { kind: string_fragment, matches: lower-name } }
       - kind: parenthesized_expression
         has: { matches: callee }
+  ctor-position:
+    any:
+      # the parent's kind first: a field check scans the parent's children (quadratic in a long array)
+      - all: [{ inside: { kind: new_expression } }, { inside: { kind: new_expression, field: constructor } }]
+      - inside: { kind: parenthesized_expression, matches: ctor-position }
+# Anchored where ESLint reports: the callee name, or the property of a member callee.
 rule:
-  kind: new_expression
-  has: { field: constructor, matches: callee }
+  any:
+    - all:
+        - kind: identifier
+        - matches: lower-name
+        - matches: ctor-position
+    - all:
+        - kind: property_identifier
+        - matches: lower-name
+        - inside: { kind: member_expression }
+        - inside: { kind: member_expression, field: property, matches: ctor-position }
+    - all:
+        - kind: string
+        - has: { kind: string_fragment, matches: lower-name }
+        - inside: { kind: subscript_expression }
+        - inside: { kind: subscript_expression, field: index, matches: ctor-position }

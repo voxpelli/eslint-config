@@ -31,6 +31,12 @@ utils:
       - kind: sequence_expression
       - kind: template_substitution
       - kind: await_expression
+      - kind: yield_expression
+      - kind: object
+      - kind: array
+      - kind: arrow_function
+      - kind: function_expression
+      - kind: class
   # Parentheses are looked through to any depth, as ESTree drops them (`(a).b = a.b`,
   # `a[('b')] = a['b']`, `a = ((a))`). refN is one reference: an identifier, `this`, or a
   # member/subscript link whose object is refN+1. Both sides run through the same utils, so the
@@ -61,7 +67,7 @@ utils:
     any:
       # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }, { kind: undefined }, { kind: regex }]
           - pattern: $I1
       - kind: parenthesized_expression
         has: { matches: idx1 }
@@ -89,7 +95,7 @@ utils:
     any:
       # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }, { kind: undefined }, { kind: regex }]
           - pattern: $I2
       - kind: parenthesized_expression
         has: { matches: idx2 }
@@ -117,7 +123,7 @@ utils:
     any:
       # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }, { kind: undefined }, { kind: regex }]
           - pattern: $I3
       - kind: parenthesized_expression
         has: { matches: idx3 }
@@ -189,15 +195,21 @@ utils:
 
 rule:
   any:
-    - kind: assignment_expression
-      all:
-        - has: { field: left, matches: ref1 }
-        - has: { field: right, matches: ref1 }
-    - kind: augmented_assignment_expression
-      all:
-        - has: { field: operator, regex: '^(&&|\|\||\?\?)=$' }
-        - has: { field: left, matches: ref1 }
-        - has: { field: right, matches: ref1 }
+    # Anchored on the right side, where ESLint reports, for a plain assignment.
+    # the parent's kind first: a field check scans the parent's children (quadratic in a long array)
+    - all:
+        - inside: { kind: assignment_expression }
+        - inside: { kind: assignment_expression, field: right, has: { field: left, matches: ref1 } }
+        - matches: ref1
+    - all:
+        - inside: { kind: augmented_assignment_expression }
+        - inside:
+            kind: augmented_assignment_expression
+            field: right
+            all:
+              - has: { field: operator, regex: '^(&&|\|\||\?\?)=$' }
+              - has: { field: left, matches: ref1 }
+        - matches: ref1
     - kind: assignment_expression
       all:
         - has:

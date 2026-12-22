@@ -24,6 +24,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U14](#u14-typescript-checkjs-selfx--declares-an-otherwise-undeclared-self) | TypeScript | In JavaScript, `self.x = …` makes an undeclared `self` resolve, so no "cannot find name" | Yes: the no-undef checker reports expando-only names | Behaves so in 6.0.3 | None found |
 | [U15](#u15-neostandard-parses-cjs-files-as-modules) | neostandard | `neostandard/base` sets `sourceType: 'module'` with no `files`, so `.cjs` files, which Node.js runs as sloppy scripts, are linted in strict mode; a sloppy-only `.cjs` file does not parse | Yes: `no-lone-blocks--script` follows runtime, not ESLint, on `.cjs` files that parse as modules | Behaves so in 0.14.1 | None found; neostandard#130 is related |
 | [U16](#u16-tree-sitter-javascript-a-parenthesized-element-of-an-array-destructuring-target-does-not-parse) | tree-sitter-javascript (via ast-grep) | A parenthesized element of a destructuring target (`[(a)] = [1]`, `[...(a)] = [...a]`, `({ x: (e) } = obj)`), valid JavaScript, parses with an ERROR node | Yes: no port can see such a write; recorded as `engine defect` in `rule-divergences.yml` | Behaves so in ast-grep 0.51.4 | None found |
+| [U17](#u17-tree-sitter-javascript-a-postfix-update-then-a-parenthesis-on-the-next-line-parses-as-a-call) | tree-sitter-javascript (via ast-grep) | `a++` followed by a line starting with `(` parses as a call of `a++`, where JavaScript inserts a semicolon | Small: one snippet of ESLint's tests gets its `no-unneeded-ternary` report on the line before ESLint's | Behaves so in ast-grep 0.51.4 | None found |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -418,6 +419,29 @@ object assignment pattern (`({ x: (e) } = obj)`, which becomes an ERROR around t
 `native/neostandard/rule-divergences.yml` with the verdict `engine defect`, which the sweep
 skips. `no-sparse-arrays` skips an array inside a subscript with an ERROR child, so it no longer
 reports holes in such misparsed code. No such shape occurs in the fixtures or the real corpus.
+
+
+## U17: tree-sitter-javascript: a postfix update, then a parenthesis on the next line, parses as a call
+
+**Found:** 2026-12-22, by ESLint's own rule tests (`native/tools/upstream-tests.js`, `no-unneeded-ternary`).
+**Status:** logged here only. Nothing filed.
+
+```js
+a++
+(/x/.test(y) === b) ? false : true;
+```
+
+A call cannot follow `a++` (an update expression is not a left-hand-side expression), so
+JavaScript inserts a semicolon after `a++`, and ESTree has two statements. tree-sitter-javascript,
+as bundled in ast-grep 0.51.4, parses one statement: a `ternary_expression` whose condition is a
+`call_expression` with `a++` as its function, and no ERROR node.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** none found for update
+expressions, postfix increments or ASI in tree-sitter/tree-sitter-javascript issues.
+
+**Effect here:** the ternary starts on the line of `a++`, so `no-unneeded-ternary` reports one
+line earlier than ESLint. Counted as `line` in `neostandard/upstream-gaps.yml`. neostandard's own
+style (no semicolons, and no line that starts with `(`) keeps this shape out of formatted code.
 
 ---
 

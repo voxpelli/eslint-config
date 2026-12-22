@@ -838,7 +838,8 @@ utils:
           - has:
               any:
                 - kind: string_fragment
-                - kind: escape_sequence
+                # a line continuation cooks to nothing: `\<newline>${a}` is not constant
+                - { kind: escape_sequence, not: { regex: '^\\(\r\n|\n|\r|\u2028|\u2029)$' } }
           - not:
               has:
                 kind: template_substitution

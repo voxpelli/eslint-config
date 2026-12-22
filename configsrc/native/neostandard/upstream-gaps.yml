@@ -1,20 +1,16 @@
 # Per ESLint rule, how many snippets from ESLint v10.16.0's own rule tests the ports over-report on
 # (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.
+# line counts snippets with as many reports as ESLint, on other lines.
 # directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,
 # or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.
 tag: v10.16.0
 rules:
   accessor-pairs:
-    miss: 5
-    over: 12
+    miss: 18
   eqeqeq:
-    miss: 1
-    over: 1
+    line: 1
   new-cap:
-    miss: 6
-    over: 1
-  no-constant-condition:
-    over: 1
+    miss: 5
   no-duplicate-case:
     miss: 5
   no-eval:
@@ -25,21 +21,16 @@ rules:
     miss: 10
   no-implied-eval:
     miss: 10
-  no-new-native-nonconstructor:
-    miss: 2
-    over: 2
   no-prototype-builtins:
     miss: 2
   no-regex-spaces:
     miss: 17
   no-self-assign:
-    miss: 24
-    over: 1
+    miss: 23
   no-shadow-restricted-names:
     miss: 11
   no-unneeded-ternary:
-    miss: 1
-    over: 1
+    line: 1
   no-unreachable-loop:
     miss: 2
   no-useless-call:

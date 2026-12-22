@@ -1,6 +1,7 @@
 # no-constant-condition with checkLoops false: if and ternary tests are checked, loops are not.
 id: no-constant-condition
 valid:
+  - "if (`\\\n${a}`) {}"
   - "if (x) {}"
   - "if (a === b) {}"
   - "const v = x ? 1 : 2"
@@ -16,6 +17,7 @@ valid:
       if (Boolean(1)) {}
     }
 invalid:
+  - "if (`\\n${a}`) {}"
   - "if (x || true) {}"
   - "if (true) {}"
   - "if (0) {}"

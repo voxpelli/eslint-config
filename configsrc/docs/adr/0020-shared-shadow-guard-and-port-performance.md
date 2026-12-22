@@ -70,3 +70,20 @@ the 15 are fixed or sent back to ESLint; until then they ship
 against this ADR, and the ledger says so. The same run found two regressions from the parenthesis
 round (fixed) and a third miss, which brings the registry to 36 entries, 13 of them open misses. The point-4 wording above (fixture for real code, entry otherwise) is the
 coordinator's reading of the decision; the maintainer may change it.
+
+**Note (2026-12-22):** all 15 were fixed; none went back to ESLint. Seven lacked a condition
+ESLint has (use-isnan: at most two arguments to indexOf; no-implied-eval: no global
+`execScript`; object-shorthand: `__proto__`; no-useless-constructor: simple parameters for
+`super(...arguments)`; no-self-assign: a computed key must be a reference or a literal;
+no-useless-computed-key: BigInt; no-constant-condition: a line continuation in a template).
+Four lacked the shadow guard (prefer-promise-reject-errors, symbol-description, no-throw-literal,
+accessor-pairs) or saw a rebound reject name. accessor-pairs also stopped comparing computed and
+numeric keys, which ESLint normalises (`[1e2]` is `100`): such a setter is reported only when its
+group has no getter, which adds 13 misses. Five were one report on another line: ast-grep reports a
+node from its first line, ESLint the callee name, the right side or the operator. new-cap,
+no-new-native-nonconstructor and no-self-assign now match the node ESLint reports. eqeqeq cannot:
+ast-grep 0.51.4 cannot match an anonymous operator token. no-unneeded-ternary's snippet is misparsed
+by tree-sitter (UPSTREAM.md U17). The oracle now counts a snippet with one report on each side, on
+different lines, as `line`, not as an over-report and a miss: two do. Whether those two may stay is
+the maintainer's call. Result: 0 over-reports, 192 misses (was 185), 2 `line`. Every fixed snippet
+is in its port's rule tests.

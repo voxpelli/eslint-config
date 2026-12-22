@@ -1,6 +1,12 @@
 # neostandard: setWithoutGet only (getWithoutSet false), enforceForClassMembers true.
 id: accessor-pairs
 valid:
+  - "export function f (Object) { Object.defineProperties(foo, { bar: { set (value) {} } }) }"
+  - "var o = { get [1e2] () {}, set 100 (foo) {} }"
+  - "var o = { get abc () {}, set [`abc`] (foo) {} }"
+  - "var o = { get [a] () {}, set [(a)] (foo) {} }"
+  - "Reflect.defineProperty(obj, 'foo', { ['get']: function () {}, set: function (value) {} })"
+  - "class A { static get 1e2 () {} static set [100] (foo) {} }"
   - "({ get a() { return 1; }, set a(v) {} });"
   - "({ get a() { return 1; } });"
   - "({ a: 1 });"
@@ -9,6 +15,8 @@ valid:
   - "Object.defineProperty(o, 'a', { get() {}, set() {} });"
   - "Object.defineProperty(o, 'a', { get() {} });"
 invalid:
+  - "var o = { set [a] (foo) {} }"
+  - "class B { static get a () {} set a (foo) {} }"
   - "({ set a(v) {} });"
   - "class A { set a(v) {} }"
   - "class A { static set a(v) {} }"
