@@ -21,7 +21,7 @@ note: >-
   the rule are covered (not for/for-in heads other than the right side, import(), JSX); the
   statement-start exception is a text test (the statement, or what follows `export default`, starts with `(function`), so a parenthesized
   function elsewhere in such a statement is wrongly skipped in the operator and member contexts;
-  `return` followed by a parenthesized function on the next line; comments inside the parentheses;
+  comments inside the parentheses;
   a `@type` cast comment before one of two pairs of parentheses.
 url: https://eslint.org/docs/latest/rules/no-extra-parens
 metadata: { eslint: '@stylistic/no-extra-parens', corpus: formatted }
@@ -83,6 +83,12 @@ rule:
         follows:
           kind: comment
           regex: '^/\*\*[\s\S]*@type\s*\{[^}]+\}'
+    # `return (` or `throw (` with the argument on a later line: ESLint then reports only a second
+    # pair, as removing the parentheses would end the statement at the line break
+    - not:
+        inside:
+          any: [{ kind: return_statement }, { kind: throw_statement }]
+          regex: '^(?:return|throw)(?:[ \t(]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?://[^\n]*)?\n'
     # parentheses that keep an `in` out of a for statement's head: `for (let a = (b => b in c); ;)`
     - not:
         all:
@@ -104,7 +110,7 @@ rule:
                       kind: sequence_expression
                       inside:
                         kind: expression_statement
-                        regex: '^(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
+                        regex: '^(?:\(|\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\((?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*(?:async(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+)?function\b'
         - all:
             - has: { matches: fn-expr }
             - matches: fn-expr-context
@@ -113,10 +119,10 @@ rule:
                   stopBy: end
                   any:
                     - kind: expression_statement
-                      regex: '^(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
+                      regex: '^(?:\(|\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\((?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*(?:async(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+)?function\b'
                     # `export default (function () {}).foo` would otherwise be a declaration
                     - kind: export_statement
-                      regex: '^export(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+default(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+(?:\(|\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(?:async(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+)?function\b'
+                      regex: '^export(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+default(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+(?:\(|\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\((?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*(?:async(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+)?function\b'
         - all:
             - has: { kind: arrow_function }
             - inside: { kind: expression_statement }

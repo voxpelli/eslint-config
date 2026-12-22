@@ -840,7 +840,7 @@ utils:
         has: { matches: executor }
   bad-args:
     any:
-      - has: { field: arguments, regex: '^\((?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\)$' }
+      - has: { field: arguments, regex: '^\((?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\)$' }
       - has:
           field: arguments
           has:

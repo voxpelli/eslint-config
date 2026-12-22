@@ -1,6 +1,7 @@
 # @stylistic/no-extra-parens with the "functions" option, on dprint output: only parenthesized functions.
 id: '@stylistic__no-extra-parens'
 valid:
+  - "function f () {\n  return ( // c\n    function () {}\n  )\n}"
   - "for (let a = (b => b in c); ;);"
   - "export default (function () {}).foo"
   - "(function () {})()"

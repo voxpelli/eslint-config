@@ -20,7 +20,7 @@ url: https://eslint.org/docs/latest/rules/no-useless-return
 metadata: { eslint: no-useless-return }
 rule:
   kind: return_statement
-  regex: '^return(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*;?(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*$'
+  regex: '^return(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*;?(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*$'
   all:
     - not:
         inside:
@@ -76,7 +76,7 @@ utils:
       - { kind: import_statement }
       - { kind: export_statement }
       - kind: return_statement
-        not: { regex: '^return(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*;?(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*$' }
+        not: { regex: '^return(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*;?(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*$' }
   using:
     any:
       - matches: using-flat

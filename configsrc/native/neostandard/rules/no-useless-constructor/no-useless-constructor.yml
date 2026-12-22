@@ -91,7 +91,7 @@ rule:
   any:
     - all:
         - matches: base-class-member
-        - has: { field: body, regex: '^\{(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\}$' }
+        - has: { field: body, regex: '^\{(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\}$' }
     - all:
         - matches: derived-class-member
         - any:

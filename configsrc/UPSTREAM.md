@@ -25,6 +25,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U15](#u15-neostandard-parses-cjs-files-as-modules) | neostandard | `neostandard/base` sets `sourceType: 'module'` with no `files`, so `.cjs` files, which Node.js runs as sloppy scripts, are linted in strict mode; a sloppy-only `.cjs` file does not parse | Yes: `no-lone-blocks--script` follows runtime, not ESLint, on `.cjs` files that parse as modules | Behaves so in 0.14.1 | None found; neostandard#130 is related |
 | [U16](#u16-tree-sitter-javascript-a-parenthesized-element-of-an-array-destructuring-target-does-not-parse) | tree-sitter-javascript (via ast-grep) | A parenthesized element of a destructuring target (`[(a)] = [1]`, `[...(a)] = [...a]`, `({ x: (e) } = obj)`), valid JavaScript, parses with an ERROR node | Yes: no port can see such a write; recorded as `engine defect` in `rule-divergences.yml` | Behaves so in ast-grep 0.51.4 | None found |
 | [U17](#u17-tree-sitter-javascript-a-postfix-update-then-a-parenthesis-on-the-next-line-parses-as-a-call) | tree-sitter-javascript (via ast-grep) | `a++` followed by a line starting with `(` parses as a call of `a++`, where JavaScript inserts a semicolon | Small: one snippet of ESLint's tests gets its `no-unneeded-ternary` report on the line before ESLint's | Behaves so in ast-grep 0.51.4 | None found |
+| [U18](#u18-tree-sitter-javascript-a-line-break-after-let-static-get-set-or-await-ends-the-statement-or-member) | tree-sitter-javascript (via ast-grep) | A line break after `let`, `static`, `get`, `set` or `await` ends the statement or class member there, where JavaScript continues it | Small: only shows with a comment or a line break after one of these words, which formatted code does not have; the comment sweep skips such variants | Behaves so in ast-grep 0.51.4 | None found (a related one, closed) |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -442,6 +443,37 @@ expressions, postfix increments or ASI in tree-sitter/tree-sitter-javascript iss
 **Effect here:** the ternary starts on the line of `a++`, so `no-unneeded-ternary` reports one
 line earlier than ESLint. Counted as `line` in `neostandard/upstream-gaps.yml`. neostandard's own
 style (no semicolons, and no line that starts with `(`) keeps this shape out of formatted code.
+
+## U18: tree-sitter-javascript: a line break after `let`, `static`, `get`, `set` or `await` ends the statement or member
+
+**Found:** 2026-12-22, by the comment sweep (`native/tools/rule-tests.js --comments`), with a line
+comment after one of these words.
+**Status:** logged here only. Nothing filed.
+
+```js
+{ let // c
+  e = 0 }
+class A { static // c
+  get a () { return 1 } }
+await // c
+  foo()
+```
+
+JavaScript reads each as if the line break were a space: a `let` declaration, a static getter, an
+`await` expression (espree, and so ESLint, agrees; the sweep checks that the ESTree is the one
+without the comment). tree-sitter-javascript, as bundled in ast-grep 0.51.4, ends the statement or
+member at the line break: `let` becomes an identifier statement and `e = 0` an assignment;
+`static` becomes a class field named `static` and `get a () {}` a getter of an instance; `get`
+alone likewise becomes a field and the getter a method; `await` becomes an identifier. No ERROR
+node.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** none for these words. A related
+issue about a newline inside a class body (tree-sitter-javascript#262) is closed.
+
+**Effect here:** a port then sees no declaration (so shadow guards do not see the shadowing
+`let`), no static member, or a getter where there is none, and reports what ESLint does not. The
+comment sweep skips line-comment variants after `async`, `await`, `get`, `let`, `set`, `static`
+and `yield` and counts them. Formatted code keeps these words on the line of what follows them.
 
 ---
 

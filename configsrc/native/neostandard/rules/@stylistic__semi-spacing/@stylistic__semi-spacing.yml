@@ -17,7 +17,12 @@ metadata: { eslint: "@stylistic/semi-spacing", corpus: formatted }
 rule:
   kind: empty_statement
   # A comment between the two semicolons ("for (init; /* c */; update)") separates them.
-  not: { follows: { kind: comment } }
+  not:
+    any:
+      - follows: { kind: comment }
+      # ESLint does not check the space after a semicolon that starts its line
+      # ("let i = 0 // c" and then ";;" on the next line)
+      - inside: { kind: for_statement, regex: '\n[ \t]*;[ \t]*;' }
   inside:
     kind: for_statement
     field: condition

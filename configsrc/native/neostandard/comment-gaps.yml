@@ -1,19 +1,34 @@
-# Ports of neostandard that miss some comment variants of their rule tests
-# (`node tools/rule-tests.js --comments`): each variant has ` /* c */ ` at one boundary between two
-# tokens, a change ESLint's rules do not see. The list excuses misses only: a port that reports a
-# line ESLint does not, or more often, fails the sweep whether listed or not (ADR 0020). The ratchet
-# fails when an unlisted port misses or a listed one has become clean. The misses are of two kinds:
-# ports that compare source text (`a /* c */ .b` is not `a.b` to a metavariable, nor to
-# `import.meta.dirname`), and the formatted ports' spacing checks, which do not look past a comment
-# next to a bracket, a brace or a semicolon. First measured 2026-12-22: 348 of 10,604 variants, 31
-# of them over-reports (comments counted as children by nthChild, or not allowed by text tests);
-# after the fixes, 85 misses of 12,458 variants (formatted ports included).
-- '@stylistic__array-bracket-spacing'
-- '@stylistic__brace-style'
+# Ports of neostandard that disagree with ESLint on some comment variants of their rule tests
+# (`node tools/rule-tests.js --comments`): each variant has a block comment, or a line comment and a
+# line break, at one boundary between two tokens, a change ESLint's rules do not see. The list
+# excuses misses and `line` differences (the same reports but one, on another line) only: a port
+# that reports a line ESLint does not, or more often, fails the sweep whether listed or not
+# (ADR 0020). The ratchet fails when an unlisted port disagrees or a listed one has become clean.
+# What remains: ports that compare source text (`a /* c */ .b` is not `a.b` to a metavariable),
+# the formatted ports' spacing checks next to a comment, and reports at a node's start where ESLint
+# reports at a later token after the comment. First measured 2026-12-22, on the ports as they were:
+# 79 over-reports in 8 ports, 676 misses and 119 `line` differences in 24,549 variants; after the
+# fixes, 166 misses and 138 `line` differences in 24,574 variants, in the 23 ports below.
+- eqeqeq
+- n/handle-callback-err
 - n/no-path-concat
+- no-control-regex
 - no-duplicate-case
+- no-empty
+- no-eval
+- no-prototype-builtins
+- no-self-assign
 - no-self-compare
+- no-sequences
 - no-useless-call
+- no-useless-computed-key
 - no-useless-constructor
+- no-useless-rename
+- no-useless-return
+- no-var
+- '@stylistic__array-bracket-spacing'
 - stylistic__block-spacing--switch
+- '@stylistic__brace-style'
+- '@stylistic__no-extra-parens'
 - stylistic__semi-spacing
+- valid-typeof

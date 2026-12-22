@@ -664,19 +664,19 @@ utils:
   has-set-key:
     any:
       - kind: pair
-        has: { field: key, regex: '^(set|"set"|''set''|\[(?:[\s(]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(''set''|"set"|`set`)(?:[\s)]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\])$' }
+        has: { field: key, regex: '^(set|"set"|''set''|\[(?:[\s(]|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*(''set''|"set"|`set`)(?:[\s)]|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\])$' }
       - kind: shorthand_property_identifier
         regex: '^set$'
       - kind: method_definition
-        regex: '^set(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\('
+        regex: '^set(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\('
   has-get-key:
     any:
       - kind: pair
-        has: { field: key, regex: '^(get|"get"|''get''|\[(?:[\s(]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*(''get''|"get"|`get`)(?:[\s)]|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\])$' }
+        has: { field: key, regex: '^(get|"get"|''get''|\[(?:[\s(]|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*(''get''|"get"|`get`)(?:[\s)]|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\])$' }
       - kind: shorthand_property_identifier
         regex: '^get$'
       - kind: method_definition
-        regex: '^get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)*\('
+        regex: '^get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))*\('
   # `Object` or `Reflect`, in parentheses to any depth, as ESTree drops them.
   descriptor-host:
     any:
@@ -744,7 +744,7 @@ rule:
         - matches: descriptor-argument
     - all:
         - kind: method_definition
-        - regex: '^set(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+        - regex: '^set(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
         - inside: { kind: object }
         - any:
             - all:
@@ -755,14 +755,14 @@ rule:
                       kind: object
                       has:
                         kind: method_definition
-                        regex: '^get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+                        regex: '^get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
                         has: { field: name, any: [{ matches: unsure-key }, { kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
             - all:
                 - has: { field: name, matches: unsure-key }
-                - not: { inside: { kind: object, has: { kind: method_definition, regex: '^get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]' } } }
+                - not: { inside: { kind: object, has: { kind: method_definition, regex: '^get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]' } } }
     - all:
         - kind: method_definition
-        - regex: '^set(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+        - regex: '^set(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
         - inside: { kind: class_body }
         - any:
             - all:
@@ -773,14 +773,14 @@ rule:
                       kind: class_body
                       has:
                         kind: method_definition
-                        regex: '^get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+                        regex: '^get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
                         has: { field: name, any: [{ matches: unsure-key }, { kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
             - all:
                 - has: { field: name, matches: unsure-key }
-                - not: { inside: { kind: class_body, has: { kind: method_definition, regex: '^get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]' } } }
+                - not: { inside: { kind: class_body, has: { kind: method_definition, regex: '^get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]' } } }
     - all:
         - kind: method_definition
-        - regex: '^static(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+set(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+        - regex: '^static(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+set(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
         - inside: { kind: class_body }
         - any:
             - all:
@@ -791,8 +791,8 @@ rule:
                       kind: class_body
                       has:
                         kind: method_definition
-                        regex: '^static(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]'
+                        regex: '^static(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]'
                         has: { field: name, any: [{ matches: unsure-key }, { kind: string, has: { kind: string_fragment, pattern: $K } }, { not: { has: { kind: string_fragment } }, pattern: $K }] }
             - all:
                 - has: { field: name, matches: unsure-key }
-                - not: { inside: { kind: class_body, has: { kind: method_definition, regex: '^static(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+get(?:\s|/\*[^*]*\*+(?:[^/*][^*]*\*+)*/)+[^\s(/]' } } }
+                - not: { inside: { kind: class_body, has: { kind: method_definition, regex: '^static(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+get(?:\s|(?:/\*[^*]*\*+(?:[^/*][^*]*\*+)*/|//[^\n]*(?:\n|$)))+[^\s(/]' } } }
