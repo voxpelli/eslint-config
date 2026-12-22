@@ -76,6 +76,11 @@ const NAME_DIAGNOSTICS = Object.values(/** @type {Record<string, { code: number,
 // with ESLint's message and position, while ESLint has turned them off.
 const BASE_FILES = {
   'scoped.js': 'let never = 1\nvar twice = 1\nvar twice = 2\nexport const early = later\nconst later = 1\nexport default [never, twice]\n',
+  // Deep enough to overflow TypeScript's parser (1,000 nested functions) and its checker (a
+  // 3,000-long member chain): both owners must name them as unchecked, exit 2, and still check
+  // the files between them (UPSTREAM U19).
+  'deep-parse.js': `${'function f () {\n'.repeat(1000)}let a; a = 1; return a\n${'}\n'.repeat(1000)}`,
+  'deep-check.js': `export const x = a${'.b'.repeat(3000)}\n`,
   // A kind ESLint keeps every rule for (ADR 0016): both commands must skip it.
   'unmeasured.ts': 'let never = missingToo\nexport default never\n',
   'other.js': 'var fromOtherFile = 1\nglobalThis.fromGlobalThis = 1\n',
@@ -96,17 +101,21 @@ const LAYER_FILES = {
  * @param {string} file
  * @param {string[]} args
  * @param {string} cwd
- * @returns {Promise<{ code: number, out: string }>}
+ * @returns {Promise<{ code: number, out: string, stdout: string, err: string }>} out is stdout and stderr together
  */
 async function exec (file, args, cwd) {
   const command = file.endsWith('.js') || file.endsWith('tsc') ? process.execPath : file;
   const argv = command === file ? args : [file, ...args];
   try {
     const { stderr, stdout } = await run(command, argv, { cwd, maxBuffer: 64 * 1024 * 1024 });
-    return { code: 0, out: stdout + stderr };
+    return {
+      code: 0, err: stderr, out: stdout + stderr, stdout,
+    };
   } catch (err) {
     const failure = /** @type {{ code: number, stdout: string, stderr: string }} */ (err);
-    return { code: failure.code, out: `${failure.stdout}${failure.stderr}` };
+    return {
+      code: failure.code, err: failure.stderr, out: `${failure.stdout}${failure.stderr}`, stdout: failure.stdout,
+    };
   }
 }
 
@@ -182,6 +191,8 @@ try {
   const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js', 'unmeasured.ts'], baseDir);
   // sample.js, as dprint left it (which moves lines, so the position is not checked).
   const scopeSample = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['sample.js'], baseDir);
+  const tscDeep = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['deep-parse.js', 'derived.js', 'deep-check.js'], baseDir);
+  const scopeDeep = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['deep-parse.js', 'scoped.js', 'deep-check.js'], baseDir);
   const scopeCheckerFiltered = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-redeclare', 'scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
@@ -215,6 +226,8 @@ try {
     ['base: the tsc owner reports the three undefined names only, with no declaration leaking from other.js, this before super() but not in a class extending null, and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super\nundef.js:3:19  'missing' is not defined.  no-undef\nundef.js:3:28  'fromOtherFile' is not defined.  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined.  no-undef"],
     ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
     ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
+    ['base: the tsc owner names both deep files as unchecked, exits 2, and still checks the file between them', tscDeep.code === 2 && tscDeep.err.includes('deep-parse.js: TypeScript could not check') && tscDeep.err.includes('deep-check.js: TypeScript could not check') && tscDeep.stdout.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super"],
+    ['base: the scope owner names both deep files as unchecked, exits 2, and still checks the file between them', scopeDeep.code === 2 && scopeDeep.err.includes('deep-parse.js: could not check') && scopeDeep.err.includes('deep-check.js: could not check') && scopeDeep.stdout === scopeChecker.stdout],
     ['base: --rules limits the scope owner to the rules named', scopeCheckerFiltered.code === 1 && scopeCheckerFiltered.out.trim() === "scoped.js:3:5  'twice' is already defined.  no-redeclare"],
     ['layer: ESLint still reports prefer-const, which only neostandard-native gives to the scope owner', layerScopedRules.has('prefer-const')],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],

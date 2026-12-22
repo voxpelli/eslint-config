@@ -99,6 +99,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow); ESLint still can\n`);
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow on deep nesting)\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

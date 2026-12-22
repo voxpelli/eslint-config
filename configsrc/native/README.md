@@ -36,8 +36,8 @@ checker, [ADR 0022](../docs/adr/0022-tsc-owns-no-undef.md), [ADR 0025](../docs/a
 and `neostandard/scope.js` (our scope model, [ADR 0024](../docs/adr/0024-scope-owner.md)), are measured by `tools/owner-evidence.js` on
 the fixtures, the real corpus, ESLint's own tests for their rules and those tests' parenthesis
 and comment variants: `node tools/tsc-owner-evidence.js --out evidence/tsc-owner.json` and
-`node tools/scope-evidence.js --out evidence/scope.json`. Both need the network once per ESLint
-tag, so `npm run generate` does too when it reports their evidence as stale.
+`node tools/scope-evidence.js --out evidence/scope.json`. Both, and `tools/tsc-coverage.js` (the
+layers' tsc evidence, which faces the same corpora), need the network once per ESLint tag, so `npm run generate` does too when it reports their evidence as stale.
 
 Over-reports are fixed or sent back to ESLint. Misses may stay, written next to the port
 ([ADR 0020](../docs/adr/0020-shared-shadow-guard-and-port-performance.md)). The current counts are

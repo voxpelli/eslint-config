@@ -482,7 +482,7 @@ only with such a comment.
 ## U19: TypeScript: the parser and checker overflow the stack on deeply nested functions
 
 **Found:** 2026-12-22, by `native/tools/stress.js` on its `deep-nesting.js` shape (1,000 nested
-functions). **Status:** logged here only. Nothing filed; not searched upstream yet.
+functions). **Status:** logged here only. Nothing filed.
 
 ```js
 function f () {
@@ -492,10 +492,18 @@ function f () {
 }
 ```
 
-TypeScript 5's parser (inside `createProgram` or `createSourceFile`) and checker recurse once per
-level, and throw `RangeError: Maximum call stack size exceeded` somewhere between 400 and 1,000
-levels with Node's default stack. ESLint with all of neostandard lints the same 1,000-level file
-(2,999 findings), and gives up with a parse error at 5,000.
+TypeScript 6.0.3's parser (inside `createProgram` or `createSourceFile`) and checker recurse once
+per level, and throw `RangeError: Maximum call stack size exceeded` with Node's default stack:
+the parser at about 1,000 nested functions, arrays, calls or objects, the checker at 1,000 nested
+`if` blocks, a 2,000-long member chain or 4,000 nested ternaries. ESLint with all of neostandard lints the same 1,000-level file
+(2,999 findings), and gives up with a parse error at 5,000. On a 3,000-long member chain ESLint
+reports nothing, not even `no-undef`, so "ESLint can" is not shown for every shape.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** TypeScript#64955 says the
+JavaScript parser throws this at roughly 800 levels, while reporting a quadratic check in the Go
+port. A maintainer answered there that performant checking of adversarial inputs is not a design
+goal. TypeScript#64370 covers the Go port aborting on deep nesting. Neither asks for the
+JavaScript compiler to change, so a report would likely be declined.
 
 **Effect here:** `neostandard/tsc.js` and `neostandard/scope.js` catch the overflow, report the
 file as unchecked on stderr and exit 2. Their other files are still checked. The stress run allows

@@ -153,7 +153,7 @@ export const ownerInputs = async files => [...(await fixtureCorpus()), ...TOOLS,
 
 /** @returns {Promise<string[]>} */
 /** tools/tsc-coverage.js's inputs, as `--corpus all` measures them. */
-export const tscInputs = () => ownerInputs([path.join(NATIVE_DIR, 'tools/tsc-coverage.js')]);
+export const tscInputs = async () => ownerInputs([path.join(NATIVE_DIR, 'tools/tsc-coverage.js'), ...(await scopeFixtures()), ...(await tscFixtures())]);
 
 export const TSC_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/tsc');
 

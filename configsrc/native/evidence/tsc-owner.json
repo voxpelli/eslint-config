@@ -40,9 +40,9 @@
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "fixtures/tsc/this-before-super.js": "sha256:9f3649100aa09c5fdeeb6f2cbb45eb4efd00a57f421939a45a0fc4201d6b2385",
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
-    "neostandard/tsc.js": "sha256:75d86577005cba36734ba31c8c6da557afa18273ece3924e06ccdc540c055f18",
+    "neostandard/tsc.js": "sha256:ec7fca0cef1b743c1cb9e71e28651cc301904089dd24295438d0d108173ae71a",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "tools/owner-evidence.js": "sha256:4f172dd7055f6b662b9ff07e02514d1a437deea0c87b423afe188038cad47994",
+    "tools/owner-evidence.js": "sha256:9eb4e38f4ce1d07b273633a197476f60a4c48598c2a49a6665ba2788faf8a6ad",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"

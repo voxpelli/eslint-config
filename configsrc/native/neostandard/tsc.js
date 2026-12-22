@@ -233,13 +233,6 @@ function expandoOnly (source, checker, globals) {
 export const KINDS = ['.js', '.cjs', '.mjs'];
 
 /**
- * @param {string[]} files absolute paths
- * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined }} [options]
- * @returns {Finding[]} no-undef's findings only
- */
-export const checkNoUndef = (files, options) => checkTsc(files, { ...options, rules: ['no-undef'] });
-
-/**
  * @param {string[]} given absolute paths; those of other kinds than KINDS are skipped, as ESLint
  *   keeps the rules for them
  * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined, rules?: string[], unchecked?: string[] }} [options]
@@ -362,6 +355,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
     const { message } = RULES[/** @type {keyof typeof RULES} */ (rule)];
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message(name)}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow); ESLint still can\n`);
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow on deep nesting)\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

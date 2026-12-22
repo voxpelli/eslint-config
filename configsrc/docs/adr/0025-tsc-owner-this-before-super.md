@@ -23,7 +23,7 @@ tsc back to ESLint (STATUS, correction of 2026-12-22).
 1. **One TypeScript owner, `native/neostandard/tsc.js`, for both rules.** It was `no-undef.js`
    (ADR 0022). One program per batch of files serves both rules, so the second rule costs no
    second check. It prints `file:line:column  message  rule` with ESLint's messages, as
-   `scope.js` does, and `--rules` leaves a rule out. `checkNoUndef` remains as a wrapper.
+   `scope.js` does, and `--rules` leaves a rule out.
 2. **`no-this-before-super` is TS17009 and TS17011**, except in a class that extends `null`,
    `undefined` or a `void` expression. ESLint does not treat those classes as derived (its
    `isNullOrUndefined`), and tsc does for `undefined`. The checker loads no lib, as for
@@ -44,7 +44,9 @@ tsc back to ESLint (STATUS, correction of 2026-12-22).
 
 - neostandard-native moves 129 of 154 rules out of ESLint.
 - The layers do not run `tsc.js`. They keep `no-this-before-super` with tsc through their own
-  `tsconfig.json`, exact under their options (`tools/tsc-coverage.js`).
+  `tsconfig.json`, as "covers" under their options (`tools/tsc-coverage.js`): no misses, but plain
+  tsc also reports `this` in a class that extends `undefined` (the own fixture and its variants).
+  A layer that type-checks shows that diagnostic anyway, which is why layers accept "covers".
 - `no-undef`'s gaps apply here too: `eslint-disable` comments do not reach the checker, and
   `@ts-ignore`, `@ts-expect-error` and `@ts-nocheck` silence it.
 - **Limits found by the stress run:** TypeScript overflows the stack on about 1,000 nested

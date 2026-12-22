@@ -36,8 +36,8 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
    - plus names whose only "declaration" is a JavaScript expando assignment (`self.x = …`),
      which tsc accepts and which declare nothing at runtime.
 
-2. **It still has to be exact.** `tools/no-undef-evidence.js` runs the shipped checker against
-   ESLint on the differential's corpora (`evidence/no-undef.json`): 389 of 389 findings on the
+2. **It still has to be exact.** `tools/no-undef-evidence.js` (now `tsc-owner-evidence.js`, writing
+   `evidence/tsc-owner.json`) runs the shipped checker against ESLint on the differential's corpora: 389 of 389 findings on the
    fixtures (38 files, `fixtures/edge-no-undef.js` among them) and 587 of 587 on the real corpus, with no misses and no extras. Both tools run with inline comments ignored: ESLint with
    `allowInlineConfig: false`, so `/* global */` is invisible, and the checker with `@ts-` comments
    neutralized. `tools/ledger.js`
@@ -70,7 +70,7 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
 
 - neostandard-native: 89 ast-grep, 1 tsc, 32 dprint, 32 ESLint, of 154. It needs `typescript`
   installed. The distribution check runs the checker in a project and asserts what it reports.
-- Running it is a separate command (`node node_modules/…/neostandard/no-undef.js <files>`) until
+- Running it is a separate command (`node node_modules/…/neostandard/no-undef.js <files>`, now `tsc.js`) until
   the per-distribution command (ADR 0021 point 5) exists. The evidence run takes about 27 s on 5,110 files, ESLint's run included; the checker alone was not timed.
 - Consumer migrations, documented and not built:
   - globals a project adds (`languageOptions.globals`, `/* global */` comments) do not reach

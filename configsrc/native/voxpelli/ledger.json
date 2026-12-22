@@ -827,7 +827,7 @@
       "rule": "no-template-curly-in-string"
     },
     {
-      "evidence": "voxpelli/tsconfig.json: TS17009/TS17011 (exact)",
+      "evidence": "voxpelli/tsconfig.json: TS17009/TS17011 (covers)",
       "owner": "tsc",
       "rule": "no-this-before-super"
     },

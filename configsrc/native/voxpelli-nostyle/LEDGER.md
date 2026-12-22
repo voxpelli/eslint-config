@@ -72,7 +72,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-shadow-restricted-names` | ast-grep | inherited: neostandard/rules/no-shadow-restricted-names |
 | `no-sparse-arrays` | ast-grep | inherited: neostandard/rules/no-sparse-arrays |
 | `no-template-curly-in-string` | ast-grep | inherited: neostandard/rules/no-template-curly-in-string |
-| `no-this-before-super` | tsc | voxpelli-nostyle/tsconfig.json: TS17009/TS17011 (exact) |
+| `no-this-before-super` | tsc | voxpelli-nostyle/tsconfig.json: TS17009/TS17011 (covers) |
 | `no-throw-literal` | ast-grep | inherited: neostandard/rules/no-throw-literal |
 | `no-undef` | eslint | voxpelli-nostyle does not run neostandard-native's tsc owner (ADR 0022) |
 | `no-undef-init` | ast-grep | inherited: neostandard/rules/no-undef-init |

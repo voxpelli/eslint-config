@@ -262,7 +262,7 @@ misses in source-map.
 ### Outcome
 
 The maintainer decided that tsc owns `no-undef` in neostandard-native. The owner is a checker
-filtered by these verdicts, `native/neostandard/no-undef.js`, and it is exact on both corpora
+filtered by these verdicts, `native/neostandard/no-undef.js` (now `tsc.js`), and it is exact on both corpora
 ([ADR 0022](../../../docs/adr/0022-tsc-owns-no-undef.md)).
 
 ### The corrected sentence
@@ -304,9 +304,9 @@ are ESLint's findings / missed / extra:
 
 So, for neostandard-native:
 
-- **`no-this-before-super`** can leave ESLint through a filtered tsc check, which would be a second
-  tsc owner beside `no-undef.js`, with the ES lib loaded. Not shipped: it needs its own owner
-  file, evidence and ledger entry, like `no-undef`.
+- **`no-this-before-super`** can leave ESLint through a filtered tsc check. It now does: the shipped
+  owner (`neostandard/tsc.js`, was `no-undef.js`) reports it from the same `noLib` program as
+  `no-undef`, and its own evidence is exact on every corpus ([ADR 0025](../../../docs/adr/0025-tsc-owner-this-before-super.md)).
 - **`no-const-assign`** is exact through either owner. **`no-class-assign`** and **`no-func-assign`**
   are exact only through the scope owner: tsc's JavaScript inference treats some functions as
   classes (`this.x = …`) or namespaces (properties assigned to them). This answers part of open decision 4 with data: for those two, tsc is not the better

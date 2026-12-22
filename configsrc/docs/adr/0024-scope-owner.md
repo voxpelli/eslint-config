@@ -56,7 +56,7 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
    - **Every file is analysed as a module.** This held for these rules on every corpus,
      CommonJS files included.
    - **Only the measured file kinds.** Files of other kinds given to it are skipped
-     (`KINDS`), as are `no-undef.js`'s, since ESLint keeps every rule for them (ADR 0016).
+     (`KINDS`), as are `tsc.js`'s (then `no-undef.js`), since ESLint keeps every rule for them (ADR 0016).
      `tools/ledger.js` fails when the list differs from the measured kinds, or when a rule
      either command reports has not left ESLint, which would report every finding twice.
 5. **Authority.** The ledger's `SCOPE_OWNED` cites this ADR and D3, not a maintainer decision.
@@ -87,7 +87,7 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
 - **A second engine kind of our own.** Unlike an ast-grep port, it sees scope. The shadow guards
   of 21 ports could later ask it instead of searching with ast-grep (ROADMAP D3). That change
   needs its own gates and is not part of this decision.
-- **Dependency:** the owner needs `typescript`, as `no-undef.js` does.
+- **Dependency:** the owner needs `typescript`, as `tsc.js` does.
 
 **Note (2026-12-22, second step):** `no-const-assign`, `no-class-assign` and `no-func-assign` were
 added. They need only what the model already records: which variables are `const`, classes or

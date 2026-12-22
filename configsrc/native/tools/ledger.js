@@ -4,10 +4,10 @@
 //
 // Ownership is only ever assigned from measured evidence:
 //   ast-grep  the port agrees exactly with ESLint (evidence/differential.json)
-//   tsc       only by a maintainer decision (DECIDED), through a filtered checker that reports
-//             nothing but its rule, and only when that checker is exact on fixtures and the
-//             real corpus: no-undef and no-this-before-super, through neostandard/tsc.js (ADR
-//             0022, ADR 0025, evidence/tsc-owner.json). Plain tsc owns no rule here: it would give every user
+//   tsc       only by a recorded authority (DECIDED: no-undef by maintainer decision, ADR 0022;
+//             no-this-before-super on the standing order "tsc first", ADR 0021 and 0025, its
+//             confirmation open), through neostandard/tsc.js, which reports nothing but those
+//             rules, and only when it is exact on every corpus (evidence/tsc-owner.json). Plain tsc owns no rule here: it would give every user
 //             all of checkJs's other type errors. Exact tsc results for other rules are
 //             recorded as candidates for layers that already type-check (voxpelli).
 //   scope     neostandard/scope.js, our own scope model (ADR 0024), exact on every corpus of
@@ -143,18 +143,18 @@ const corporaText = corpora => corpora.map(corpus => `${corpus.corpus.name} (${c
  * the maintainer's order "tsc first" (ADR 0025; that rule's confirmation is open). The checker
  * still has to be exact on every corpus.
  *
- * @type {Record<string, { checker: string, decided: string, gaps: string, evidence: undefined|{ corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
+ * @type {Record<string, { checker: string, authority: string, gaps: string, evidence: undefined|{ corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
  */
 const DECIDED = {
   'no-this-before-super': {
     checker: 'neostandard/tsc.js',
-    decided: '"tsc first" (2026-12-17), ADR 0025; confirmation of this rule open',
+    authority: 'the maintainer\'s standing order "tsc first" (ADR 0021, 2026-12-16), not a decision for this rule: ADR 0025, confirmation open',
     evidence: tscOwner.rules['no-this-before-super'],
     gaps: 'eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed.',
   },
   'no-undef': {
     checker: 'neostandard/tsc.js',
-    decided: '2026-12-16, ADR 0022',
+    authority: 'maintainer decision 2026-12-16, ADR 0022',
     evidence: tscOwner.rules['no-undef'],
     gaps: 'Globals a project adds (languageOptions.globals, /* global */ comments) and eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed.',
   },
@@ -244,7 +244,7 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
     const corpora = decision.evidence?.corpora ?? [];
     if (decision.evidence && isExact(decision.evidence) && !varies) {
       entry.owner = 'tsc';
-      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on ${corporaText(corpora)}; decided ${decision.decided}`;
+      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on ${corporaText(corpora)}; ${decision.authority}`;
       entry.knownGaps = decision.gaps;
     } else {
       entry.candidates.push({ detail: decision.checker, engine: 'tsc', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });

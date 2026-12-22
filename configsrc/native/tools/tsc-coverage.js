@@ -15,7 +15,8 @@
 //
 // Corpora (--corpus all, the default): the differential's fixtures, the real corpus, and, as the
 // shipped owners face (tools/owner-evidence.js), ESLint's own tests for the mapped rules and their
-// parenthesis and comment variants. Every rule is compared on every corpus.
+// parenthesis and comment variants, and the owners' own fixtures (fixtures/scope/, fixtures/tsc/).
+// Every rule is compared on every corpus.
 //
 // TypeScript's own suppression comments (@ts-ignore, @ts-nocheck, @ts-expect-error) are
 // neutralized, as ESLint runs with allowInlineConfig: false. Type errors that have no
@@ -34,7 +35,9 @@ import { digestFiles, lockfiles } from './digests.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
-import { ownerCorpora, tscInputs } from './owner-evidence.js';
+import {
+  ownerCorpora, scopeFixtures, tscFixtures, tscInputs,
+} from './owner-evidence.js';
 
 /**
  * ESLint rule -> TypeScript diagnostic codes that express it. Each mapping was checked by
@@ -195,7 +198,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   /** @type {Array<Awaited<ReturnType<typeof measure>>>} */
   const corpora = [];
   if (values.corpus === 'all') {
-    for (const [name, files] of await ownerCorpora({ name: 'tsc-coverage', rules: Object.keys(MAPPING) })) corpora.push(await measure(name, files));
+    for (const [name, files] of await ownerCorpora({ fixtures: [...(await scopeFixtures()), ...(await tscFixtures())], name: 'tsc-coverage', rules: Object.keys(MAPPING) })) corpora.push(await measure(name, files));
   } else {
     if (values.corpus !== 'real') corpora.push(await measure('fixtures', await fixtureCorpus()));
     if (values.corpus !== 'fixtures') corpora.push(await measure('real', await realCorpus()));
