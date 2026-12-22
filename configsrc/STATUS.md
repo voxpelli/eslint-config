@@ -41,7 +41,7 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    shipped: 1 real finding, 10 in ESLint's tests).
    For control flow, tsc is far off in meaning on `no-unreachable`, `no-fallthrough` and
    `constructor-super`, but a reachability pass of our own over TypeScript's parser
-   ([flow experiment](native/experiments/flow/README.md), about 620 lines, no ESLint code) is exact
+   ([flow experiment](native/experiments/flow/README.md), about 620 lines: the path model our own, the rules' details ported from ESLint with a notice) is exact
    for `no-unreachable` and `no-fallthrough` on every corpus, ESLint's other code-path rules' tests
    included. Not shipped: it would be a third owner that is not a port.
 

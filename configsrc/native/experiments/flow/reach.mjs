@@ -3,10 +3,12 @@
 // (experiments/tsc/README.md): TypeScript evaluates `if (true)`, ESLint does not; ESLint takes a
 // `catch` as unreachable when nothing in the `try` can throw; and so on.
 //
-// The model is a boolean "is the current point reachable", not ESLint's segment graph. Its rules
-// were read from ESLint's code-path analysis (lib/linter/code-path-analysis, MIT, Copyright OpenJS
-// Foundation and other contributors) and checked against ESLint on small programs; no ESLint code
-// is copied or imported. What it encodes:
+// The path model is our own: a boolean "is the current point reachable", not ESLint's segment
+// graph. Its rules were read from ESLint's code-path analysis and checked against ESLint on small
+// programs. The rules' own parts are ported from ESLint 10.16.0 (MIT, Copyright OpenJS Foundation
+// and other contributors; NOTICE.md): no-unreachable's grouping of consecutive statements,
+// no-fallthrough's comment lookup and patterns, and the analyzer's isIdentifierReference and
+// literal loop tests. ESLint is not imported. What the model encodes:
 //
 // - return and throw end the path; return goes through a `finally`, as does throw.
 // - break and continue jump straight to their target, past any `finally`.
@@ -94,11 +96,41 @@ function isReference (node) {
 }
 
 /**
+ * @param {string} text
+ * @param {number} position
+ * @returns {string|undefined} the value of the last comment in the trivia at position
+ */
+function lastCommentAt (text, position) {
+  // TypeScript splits trivia into comments on the previous token's line (trailing) and after.
+  const comment = [...(ts.getTrailingCommentRanges(text, position) ?? []), ...(ts.getLeadingCommentRanges(text, position) ?? [])].at(-1);
+  if (!comment) return;
+  const raw = text.slice(comment.pos, comment.end);
+  return comment.kind === ts.SyntaxKind.SingleLineCommentTrivia ? raw.slice(2) : raw.slice(2, -2);
+}
+
+/**
+ * no-fallthrough's getFallthroughComment: a fall-through comment at the end of the falling case's
+ * only block, or right before the next case.
+ *
+ * @param {ts.SourceFile} source
+ * @param {ts.CaseOrDefaultClause} clause the case that falls through
+ * @param {ts.CaseOrDefaultClause} next
+ * @returns {boolean}
+ */
+export function hasFallthroughComment (source, clause, next) {
+  const only = clause.statements.length === 1 ? clause.statements[0] : undefined;
+  if (only && ts.isBlock(only)) {
+    const beforeBrace = only.statements.length > 0 ? only.statements.at(-1)?.getEnd() ?? only.getStart(source) + 1 : only.getStart(source) + 1;
+    if (isFallthroughComment(lastCommentAt(source.text, beforeBrace))) return true;
+  }
+  return isFallthroughComment(lastCommentAt(source.text, next.pos));
+}
+
+/**
  * @param {ts.SourceFile} source
  * @returns {{ unreachable: number[], fallthrough: number[] }} positions ESLint reports at
  */
 export function analyze (source) {
-  const { text } = source;
   /** @type {number[]} */
   const unreachable = [];
   /** @type {number[]} */
@@ -332,7 +364,7 @@ export function analyze (source) {
     /** @type {{ clause: ts.CaseOrDefaultClause, isFallthrough: boolean }|undefined} */
     let previous;
     for (const [index, clause] of clauses.entries()) {
-      if (previous && previous.isFallthrough && !fallthroughComment(previous.clause, clause)) fallthrough.push(clause.getStart(source));
+      if (previous && previous.isFallthrough && !hasFallthroughComment(source, previous.clause, clause)) fallthrough.push(clause.getStart(source));
       previous = undefined;
       if (ts.isDefaultClause(clause)) hasDefault = true;
       reachable = entry || reachable;
@@ -346,30 +378,6 @@ export function analyze (source) {
     codePath.breaks.pop();
     const lastEnd = clauses.length > 0 && reachable;
     reachable = context.broken || lastEnd || (entry && !hasDefault);
-  };
-
-  /**
-   * @param {number} position
-   * @returns {string|undefined} the value of the last comment in the trivia at position
-   */
-  const lastCommentAt = position => {
-    // TypeScript splits trivia into comments on the previous token's line (trailing) and after.
-    const comment = [...(ts.getTrailingCommentRanges(text, position) ?? []), ...(ts.getLeadingCommentRanges(text, position) ?? [])].at(-1);
-    if (!comment) return;
-    const raw = text.slice(comment.pos, comment.end);
-    return comment.kind === ts.SyntaxKind.SingleLineCommentTrivia ? raw.slice(2) : raw.slice(2, -2);
-  };
-  /**
-   * @param {ts.CaseOrDefaultClause} clause the case that falls through
-   * @param {ts.CaseOrDefaultClause} next
-   */
-  const fallthroughComment = (clause, next) => {
-    const only = clause.statements.length === 1 ? clause.statements[0] : undefined;
-    if (only && ts.isBlock(only)) {
-      const beforeBrace = only.statements.length > 0 ? only.statements.at(-1)?.getEnd() ?? only.getStart(source) + 1 : only.getStart(source) + 1;
-      if (isFallthroughComment(lastCommentAt(beforeBrace))) return true;
-    }
-    return isFallthroughComment(lastCommentAt(next.pos));
   };
 
   /** @param {ts.TryStatement} node */

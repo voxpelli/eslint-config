@@ -302,7 +302,7 @@ are ESLint's findings / missed / extra:
 | `no-import-assign` (TS2632, TS2540) | 2/1/2 | 0/0/172 | 59/25/0 | 434/230/0 | 1,504/765/48 | Far off: TS2540 is any read-only property |
 | `no-obj-calls` (TS2349, TS2351) | 4/0/14 | 0/0/11 | 76/20/6 | 484/168/48 | 1,032/424/222 | Far off: TS2349 is any call of a non-callable type |
 | `no-unreachable` (TS7027) | 26/13/5 | 0/0/0 | 52/16/4 | 409/68/28 | 2,059/603/193 | Far off, in meaning: see [the flow experiment](../flow/README.md), whose own model is exact |
-| `no-fallthrough` (TS7029) | 24/17/22 | 39/33/30 | 35/15/26 | 384/160/330 | 1,265/633/1,131 | Far off: placement, comments and empty cases; the flow model is exact |
+| `no-fallthrough` (TS7029) | 24/17/22 | 39/33/30 | 35/15/26 | 384/160/330 | 1,265/633/1,131 | Far off as is. Placed at the next case and skipped after a fall-through comment (measured with `--rules no-fallthrough`, so on its own tests only): ESLint's tests 34/6/0, parens 374/56/0, comments 1,207/174/0, real 39/26/0, fixtures 24/4/1. What is left: empty cases followed by a blank line (no TypeScript diagnostic) and `do … while (1)` (TypeScript only reads `true` as infinite). The flow model is exact |
 | `constructor-super` (TS2377, TS2335, TS17005) | 2/0/1 | 2/2/0 | 74/46/0 | 600/412/0 | 3,195/2,046/0 | Far off: ESLint also checks what a class extends |
 
 `filtered.json` now also holds an own-fixture corpus (`fixtures/dupe-args.cjs` and its variants), so its counts for the rows measured earlier differ slightly from this table's.

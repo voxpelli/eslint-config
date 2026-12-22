@@ -18,6 +18,7 @@ import { parseArgs } from 'node:util';
 import ts from 'typescript';
 
 import { measureOwner } from '../../tools/owner-evidence.js';
+import { hasFallthroughComment } from '../flow/reach.mjs';
 
 const KINDS = new Set(['.js', '.cjs', '.mjs']);
 
@@ -51,6 +52,25 @@ const atFunction = (node, source) => {
   return { at: (paren ?? fn).getStart(source), once: `${fn.pos}:${node.getText(source)}` };
 };
 
+/**
+ * ESLint reports a fall-through at the next case, unless a fall-through comment precedes it;
+ * TypeScript at the case that falls.
+ *
+ * @param {ts.Node} node
+ * @param {ts.SourceFile} source
+ * @returns {{ at: number, once: string }|undefined}
+ */
+const atNextCase = (node, source) => {
+  /** @type {ts.Node|undefined} */
+  let clause = node;
+  while (clause && !ts.isCaseOrDefaultClause(clause)) clause = clause.parent;
+  if (!clause || !ts.isCaseOrDefaultClause(clause)) return;
+  const clauses = clause.parent.clauses;
+  const next = clauses[clauses.indexOf(clause) + 1];
+  if (!next || hasFallthroughComment(source, clause, next)) return;
+  return { at: next.getStart(source), once: String(next.pos) };
+};
+
 /** @type {Record<string, { codes: number[], where?: (node: ts.Node) => boolean, place?: (node: ts.Node, source: ts.SourceFile) => { at: number, once: string }|undefined }>} */
 const RULES = {
   // For comparison with the scope owner, which owns these now (ADR 0024).
@@ -65,7 +85,7 @@ const RULES = {
   'no-this-before-super': { codes: [17009, 17011] },
   // Control flow (D3): measured before any model of our own is written.
   'constructor-super': { codes: [2377, 2335, 17005] },
-  'no-fallthrough': { codes: [7029] },
+  'no-fallthrough': { codes: [7029], place: atNextCase },
   'no-unreachable': { codes: [7027] },
 };
 
