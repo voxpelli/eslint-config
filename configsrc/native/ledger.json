@@ -978,6 +978,11 @@
     {
       "candidates": [
         {
+          "detail": "neostandard/tsc.js",
+          "engine": "tsc",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
           "detail": "TS2300",
           "engine": "tsc",
           "status": "partial"
@@ -1581,6 +1586,11 @@
     },
     {
       "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
         {
           "detail": "TS6133/TS6196/TS6198/TS6199/TS6205",
           "engine": "tsc",

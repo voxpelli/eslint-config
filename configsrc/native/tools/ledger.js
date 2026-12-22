@@ -262,6 +262,11 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
     }
   }
 
+  // Built in an owner, off by default (ADR 0026): turned on by the maintainer's yes.
+  for (const [engine, detail, built] of /** @type {const} */ ([['scope', SCOPE_OWNED.checker, scope.candidates?.[rule]], ['tsc', 'neostandard/tsc.js', tscOwner.candidates?.[rule]]])) {
+    if (built && entry.owner === 'eslint') entry.candidates.push({ detail, engine, status: `${isExact(built) ? 'exact' : 'not exact'}; built, off by default (ADR 0026)` });
+  }
+
   const checker = tsc.rules?.[rule];
   if (checker) {
     entry.candidates.push({ detail: `TS${checker.codes.join('/TS')}`, engine: 'tsc', status: checker.status });

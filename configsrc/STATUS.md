@@ -107,9 +107,11 @@ ESLint today):
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
 The answers are independent: yes to both, with both candidates and the flow model, gives 134; a
-yes to decision 8 adds `no-useless-escape` to any of these. Turning a candidate on is one line ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)):
-remove it from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js`, then re-measure
-that owner's evidence and run `npm run generate`.
+yes to decision 8 adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): remove it
+from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
+`DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
+`npm run generate`, and turn the distribution check's "off by default" row around. Tried for both
+and reverted: 131 left ESLint, and every other check passed.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.

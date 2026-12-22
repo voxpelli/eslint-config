@@ -25,16 +25,21 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    The ledger reads `OWNED` and `rules` only, so a candidate stays with ESLint.
 4. The distribution check pins both halves for each candidate: silent by default, reported with
    `--rules`. The stress run includes candidates.
-5. Turning a candidate on takes three steps: remove it from `CANDIDATES`, re-measure that owner's
-   evidence, and run `npm run generate`. The ledger then owns it only if every corpus agrees
-   exactly, as for any owned rule.
+5. Turning a candidate on means removing it from `CANDIDATES`, re-measuring that owner's
+   evidence and running `npm run generate`. A TypeScript owner's rule also needs an entry in
+   the ledger's `DECIDED`, which records the authority for each rule tsc owns. The ledger then
+   owns the rule only if every corpus agrees exactly, as for any owned rule. The distribution
+   check's row that pins "off by default" becomes a row that pins it on. This was tried for both
+   candidates on 2026-12-22 and reverted. The ledger moved them (tsc 3, scope 7, ESLint 23,
+   in the layers too), and every distribution check passed except the two "off by default" rows.
+6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
 The first candidates are `no-unused-vars` in the scope owner and `no-dupe-args` in the TypeScript
 owner.
 
 ## Consequences
 
-- A yes to decision 4 or 5 is a one-line change, already measured. A no costs nothing shipped.
+- A yes to decision 4 or 5 is a small, already measured change. A no costs nothing shipped.
 - The counts stay at 129 until a candidate is turned on. STATUS's decisions table gives the count
   for each answer.
 - A candidate in the scope owner has the owner's limits: no autofix and no suppression comment.
