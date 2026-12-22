@@ -55,5 +55,8 @@ tsc back to ESLint (STATUS, correction of 2026-12-22).
   on two 10,000-binding shapes, where ESLint takes 1–2 s; `tools/stress.js` records both as
   exceptions. The same run found a quadratic lookup in `tsc.js` itself (11.6 s on 20,000
   undefined names), which is fixed.
+- **Found later (2026-12-22, UPSTREAM U22):** TypeScript's parser misreads `o.⏎f in x`, a member
+  name after a line break, and both owners then reported valid code (`no-undef` on `f`). They now
+  leave such a file unchecked too (`neostandard/misread.js`); 10 of 69,150 measured files.
 - The real corpus has no finding for this rule. Its evidence is ESLint's tests, their variants and
   the own fixtures.

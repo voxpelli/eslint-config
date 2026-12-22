@@ -19,7 +19,7 @@ import { measureOwner, scopeFixtures, scopeInputs } from './owner-evidence.js';
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const started = performance.now();
 const measured = await measureOwner({
-  check: files => checkScope(files, { rules: [...OWNED, ...CANDIDATES] }),
+  check: (files, unchecked) => checkScope(files, { rules: [...OWNED, ...CANDIDATES], unchecked }),
   fixtures: await scopeFixtures(),
   name: 'scope-evidence',
   rules: [...OWNED, ...CANDIDATES],
@@ -36,7 +36,7 @@ if (values.out) await writeFile(path.resolve(NATIVE_DIR, values.out), `${JSON.st
 for (const [rule, { corpora }] of Object.entries(measured)) {
   process.stdout.write(`${rule}${CANDIDATES.has(rule) ? ' (candidate, not owned)' : ''}\n`);
   for (const { agree, corpus, eslint, extra, missed } of corpora) {
-    process.stdout.write(`  ${corpus.name}: ${corpus.files} files, ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
+    process.stdout.write(`  ${corpus.name}: ${corpus.files} files${corpus.excludedUnchecked ? ` (${corpus.excludedUnchecked} unchecked: misread, UPSTREAM.md U22)` : ''}, ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
     for (const { at } of [...missed.slice(0, 10).map(m => ({ at: `missed ${m.at}` })), ...extra.slice(0, 10).map(e => ({ at: `extra ${e.at}` }))]) process.stdout.write(`    ${at}\n`);
   }
 }

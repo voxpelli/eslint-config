@@ -16,17 +16,19 @@
 //
 //   node scope.js [--rules prefer-const,no-redeclare] <file>...
 //     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
-//     not check (stack overflow on very deep nesting)
+//     not check (stack overflow on very deep nesting, or a member name TypeScript's parser
+//     misreads: misread.js)
 
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { hasMisreadMember } from './misread.js';
 import { flowFindings } from './scope/flow.js';
 import { analyze, parse, Variable } from './scope/model.js';
 import {
-  assignedUnused, noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
+  assignedUnused, importMemberWrites, importWriteNode, noClassAssign, noConstAssign, noFuncAssign, noImportAssign, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
 } from './scope/rules.js';
 
 /**
@@ -61,12 +63,17 @@ const configuredGlobals = (module) => {
 /**
  * The rules, with ESLint's message for each reported identifier.
  *
- * @type {Record<string, { run: (variables: Variable[], module: import('./scope/model.js').Scope) => import('typescript').Identifier[], message: (name: string, identifier: import('typescript').Identifier) => string }>}
+ * @type {Record<string, { run: (variables: Variable[], module: import('./scope/model.js').Scope) => import('typescript').Identifier[], message: (name: string, identifier: import('typescript').Identifier) => string, at?: (identifier: import('typescript').Identifier) => import('typescript').Node }>}
  */
 export const RULES = {
   'no-class-assign': { message: name => `'${name}' is a class.`, run: noClassAssign },
   'no-const-assign': { message: name => `'${name}' is constant.`, run: noConstAssign },
   'no-func-assign': { message: name => `'${name}' is a function.`, run: noFuncAssign },
+  'no-import-assign': {
+    at: identifier => importWriteNode.get(identifier) ?? identifier,
+    message: (name, identifier) => (importMemberWrites.has(identifier) ? `The members of '${name}' are read-only.` : `'${name}' is read-only.`),
+    run: noImportAssign,
+  },
   'no-redeclare': { message: name => `'${name}' is already defined.`, run: noRedeclare },
   'no-unmodified-loop-condition': { message: name => `'${name}' is not modified in this loop.`, run: (variables, module) => noUnmodifiedLoopCondition([...variables, ...configuredGlobals(module)]) },
   'no-unused-vars': { message: (name, identifier) => `'${name}' is ${assignedUnused.has(identifier) ? 'assigned a value' : 'defined'} but never used.`, run: noUnusedVars },
@@ -84,7 +91,7 @@ export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': tru
  * Rules built and measured but not owned: run only when --rules names them, so the distribution
  * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4).
  */
-export const CANDIDATES = new Set(['no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
+export const CANDIDATES = new Set(['no-import-assign', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
 
 /** Every rule the owner has, owned or not. */
 export const ALL = [...Object.keys(RULES), ...Object.keys(FLOW_RULES)];
@@ -119,11 +126,15 @@ export function checkScope (files, options = {}) {
     const found = [];
     try {
       const source = parse(file, readFile(file));
+      if (hasMisreadMember(source)) {
+        unchecked.push(file);
+        continue;
+      }
       const { module, variables } = scopeRules.length ? analyze(source) : { module: undefined, variables: [] };
-      for (const [rule, { message, run }] of Object.entries(RULES)) {
+      for (const [rule, { at, message, run }] of Object.entries(RULES)) {
         if (!scopeRules.includes(rule)) continue;
         for (const identifier of run(variables, /** @type {import('./scope/model.js').Scope} */ (module))) {
-          const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
+          const { character, line } = source.getLineAndCharacterOfPosition((at ? at(identifier) : identifier).getStart(source));
           found.push({
             column: character + 1, file, line: line + 1, message: message(identifier.text, identifier), rule,
           });
@@ -144,7 +155,7 @@ export function checkScope (files, options = {}) {
     }
     findings.push(...found);
   }
-  if (unchecked.length && !options.unchecked) throw new Error(`scope.js could not check ${unchecked.join(', ')} (stack overflow; ESLint can)`);
+  if (unchecked.length && !options.unchecked) throw new Error(`scope.js could not check ${unchecked.join(', ')} (stack overflow on deep nesting, or a member name TypeScript's parser misreads; ESLint can)`);
   return findings.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
 }
 
@@ -157,6 +168,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow on deep nesting)\n`);
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow on deep nesting, or a member name TypeScript's parser misreads: UPSTREAM.md U22)\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

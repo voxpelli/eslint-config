@@ -821,3 +821,168 @@ export function noUnmodifiedLoopCondition (variables) {
   }
   return reported;
 }
+
+// no-import-assign. ESTree tells patterns from literals by type; TypeScript does not, so a literal
+// is a pattern by where it stands.
+
+/**
+ * An array or object literal that is a destructuring target: an assignment's left, a for-in or
+ * for-of's left, or a part of such a pattern.
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isDestructuringTarget = (node) => {
+  const { parent } = node;
+  if (isAssignment(parent)) return parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && parent.left === node;
+  if (ts.isForInStatement(parent) || ts.isForOfStatement(parent)) return parent.initializer === node;
+  if (ts.isArrayLiteralExpression(parent)) return isDestructuringTarget(parent);
+  if (ts.isSpreadElement(parent)) return ts.isArrayLiteralExpression(parent.parent) && isDestructuringTarget(parent.parent);
+  if (ts.isPropertyAssignment(parent)) return parent.initializer === node && isDestructuringTarget(parent.parent);
+  if (ts.isSpreadAssignment(parent)) return isDestructuringTarget(parent.parent);
+  return false;
+};
+
+/**
+ * An `=` that ESTree calls an AssignmentPattern: a default inside a destructuring target.
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isPatternDefault = node => isAssignment(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+  ((ts.isArrayLiteralExpression(node.parent) && isDestructuringTarget(node.parent)) ||
+    (ts.isPropertyAssignment(node.parent) && node.parent.initializer === node && isDestructuringTarget(node.parent.parent)));
+
+/**
+ * ESLint's isAssignmentLeft, for a member expression.
+ *
+ * @param {ts.Node} member
+ * @returns {boolean}
+ */
+const isAssignmentLeft = (member) => {
+  const parent = esParent(member);
+  if (isAssignment(parent)) return skipParentheses(parent.left) === member;
+  if (ts.isArrayLiteralExpression(parent)) return isDestructuringTarget(parent);
+  if (ts.isPropertyAssignment(parent)) return skipParentheses(parent.initializer) === member && isDestructuringTarget(parent.parent);
+  if (ts.isSpreadElement(parent)) return ts.isArrayLiteralExpression(parent.parent) && isDestructuringTarget(parent.parent);
+  if (ts.isSpreadAssignment(parent)) return isDestructuringTarget(parent.parent);
+  return false;
+};
+
+/**
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isUpdate = node => (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) &&
+  (node.operator === ts.SyntaxKind.PlusPlusToken || node.operator === ts.SyntaxKind.MinusMinusToken);
+
+/** ESLint's WellKnownMutationFunctions. */
+const MUTATION_FUNCTIONS = {
+  Object: /^(?:assign|definePropert(?:y|ies)|freeze|setPrototypeOf)$/u,
+  Reflect: /^(?:(?:define|delete)Property|set(?:PrototypeOf)?)$/u,
+};
+
+/**
+ * ESLint's getStaticPropertyName, for the names the mutation functions have.
+ *
+ * @param {ts.Node} member
+ * @returns {string|undefined}
+ */
+const staticName = (member) => {
+  if (ts.isPropertyAccessExpression(member)) return ts.isIdentifier(member.name) ? member.name.text : undefined;
+  if (ts.isElementAccessExpression(member)) {
+    const key = skipParentheses(member.argumentExpression);
+    if (ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key)) return key.text;
+  }
+};
+
+/**
+ * ESLint's isArgumentOfWellKnownMutationFunction: the first argument of Object.assign() and the
+ * like, where `Object` or `Reflect` is the global one, looked up from the module scope (a
+ * declaration in an inner function does not count, as in ESLint).
+ *
+ * @param {ts.Identifier} identifier
+ * @param {Scope} module
+ * @returns {boolean}
+ */
+const isMutationArgument = (identifier, module) => {
+  const call = esParent(identifier);
+  if (!ts.isCallExpression(call) || call.expression.kind === ts.SyntaxKind.ImportKeyword || !call.arguments[0] || skipParentheses(call.arguments[0]) !== identifier) return false;
+  const callee = skipParentheses(call.expression);
+  if (!ts.isPropertyAccessExpression(callee) && !ts.isElementAccessExpression(callee)) return false;
+  const object = skipParentheses(callee.expression);
+  if (!ts.isIdentifier(object) || !(object.text === 'Object' || object.text === 'Reflect')) return false;
+  const name = staticName(callee);
+  return name !== undefined && MUTATION_FUNCTIONS[object.text].test(name) && !module.variables.has(object.text);
+};
+
+/**
+ * ESLint's isMemberWrite: a member of the namespace is written, deleted or iterated into, or the
+ * namespace is handed to a mutation function.
+ *
+ * @param {ts.Identifier} identifier
+ * @param {Scope} module
+ * @returns {boolean}
+ */
+const isMemberWrite = (identifier, module) => {
+  const member = esParent(identifier);
+  if ((ts.isPropertyAccessExpression(member) || ts.isElementAccessExpression(member)) && skipParentheses(member.expression) === identifier) {
+    const parent = esParent(member);
+    if (isAssignmentLeft(member) || isUpdate(parent) || ts.isDeleteExpression(parent)) return true;
+    if ((ts.isForInStatement(parent) || ts.isForOfStatement(parent)) && skipParentheses(parent.initializer) === member) return true;
+  }
+  return isMutationArgument(identifier, module);
+};
+
+/**
+ * ESLint's getWriteNode: the nearest assignment, update, unary expression, call, for-in or for-of
+ * around the identifier (an ESTree assignment pattern is not an assignment).
+ *
+ * @param {ts.Identifier} identifier
+ * @returns {ts.Node}
+ */
+const writeNode = (identifier) => {
+  /** @type {ts.Node} */
+  let node = identifier.parent;
+  while (!ts.isSourceFile(node)) {
+    if ((isAssignment(node) && !isPatternDefault(node)) || ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node) ||
+      ts.isTypeOfExpression(node) || ts.isVoidExpression(node) || ts.isDeleteExpression(node) ||
+      (ts.isCallExpression(node) && node.expression.kind !== ts.SyntaxKind.ImportKeyword) ||
+      ts.isForInStatement(node) || ts.isForOfStatement(node)) return node;
+    node = node.parent;
+  }
+  return identifier;
+};
+
+/** The node no-import-assign reports each identifier at. */
+export const importWriteNode = new WeakMap();
+/** The identifiers no-import-assign reports as a namespace's members written. */
+export const importMemberWrites = new WeakSet();
+
+/**
+ * no-import-assign: an imported binding written, or a namespace import's members.
+ *
+ * @param {Variable[]} variables
+ * @param {Scope} module
+ * @returns {ts.Identifier[]}
+ */
+export function noImportAssign (variables, module) {
+  /** @type {ts.Identifier[]} */
+  const reported = [];
+  for (const variable of variables) {
+    if (variable.defs[0]?.kind !== 'import') continue;
+    const checkMembers = variable.defs.some(def => ts.isNamespaceImport(def.name.parent));
+    for (const reference of variable.references) {
+      const { identifier } = reference;
+      if (reference.write) {
+        importWriteNode.set(identifier, writeNode(identifier));
+        reported.push(identifier);
+      } else if (checkMembers && isMemberWrite(identifier, module)) {
+        importWriteNode.set(identifier, writeNode(identifier));
+        importMemberWrites.add(identifier);
+        reported.push(identifier);
+      }
+    }
+  }
+  return reported;
+}

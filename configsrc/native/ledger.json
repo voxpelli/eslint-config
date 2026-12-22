@@ -1179,6 +1179,11 @@
     {
       "candidates": [
         {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
           "detail": "TS2632/TS2540",
           "engine": "tsc",
           "status": "partial"
@@ -1789,7 +1794,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (13), real (2437), eslint-tests (133), parens-sweep (3920), comments-sweep (14162); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (13), real (2437), eslint-tests (134), parens-sweep (3930), comments-sweep (14198); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",

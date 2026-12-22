@@ -38,6 +38,8 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
+import { hasMisreadMember } from './misread.js';
+
 export const GLOBALS_FILE = fileURLToPath(new URL('globals.d.ts', import.meta.url));
 
 /**
@@ -376,6 +378,11 @@ export function checkTsc (given, options = {}) {
       .filter(statement => ts.isVariableStatement(statement))
       .flatMap(statement => statement.declarationList.declarations.map(declaration => (ts.isIdentifier(declaration.name) ? declaration.name.text : ''))));
     for (const [position, file] of list.entries()) {
+      const source = program.getSourceFile(file);
+      if (source && hasMisreadMember(source)) {
+        unchecked.push(file);
+        continue;
+      }
       try {
         findings.push(...checkFile(program, declared, file));
       } catch (error) {
@@ -387,7 +394,7 @@ export function checkTsc (given, options = {}) {
     }
   };
   for (let index = 0; index < files.length; index += batch) runBatch(files.slice(index, index + batch));
-  if (unchecked.length && !options.unchecked) throw new Error(`TypeScript could not check ${unchecked.join(', ')} (stack overflow; ESLint can)`);
+  if (unchecked.length && !options.unchecked) throw new Error(`TypeScript could not check ${unchecked.join(', ')} (stack overflow on deep nesting, or a member name TypeScript's parser misreads; ESLint can)`);
   return findings.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
 }
 
@@ -401,6 +408,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
     const { message } = RULES[/** @type {keyof typeof RULES} */ (rule)];
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message(name)}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow on deep nesting)\n`);
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow on deep nesting, or a member name its parser misreads: UPSTREAM.md U22)\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

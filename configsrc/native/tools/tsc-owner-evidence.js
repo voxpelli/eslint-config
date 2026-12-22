@@ -50,7 +50,7 @@ async function labelOf (key, side) {
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 await writeFile(GLOBALS, await globalsDeclaration());
 const measured = await measureOwner({
-  check: files => checkTsc(files, { rules: [...OWNED, ...CANDIDATES], readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
+  check: (files, unchecked) => checkTsc(files, { rules: [...OWNED, ...CANDIDATES], unchecked, readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
     .map(({ file, line, rule }) => ({ file, line, rule })),
   fixtures: await tscFixtures(),
   labelOf: (key, side, rule) => (rule === 'no-undef' ? labelOf(key, side) : Promise.resolve('unclassified')),
@@ -78,7 +78,7 @@ if (values.out) await writeFile(path.resolve(NATIVE_DIR, values.out), `${JSON.st
 for (const [rule, { corpora: ruleCorpora }] of Object.entries(measured)) {
   process.stdout.write(`${rule}${CANDIDATES.has(rule) ? ' (candidate, not owned)' : ''}\n`);
   for (const { agree, corpus, eslint, extra, missed } of ruleCorpora) {
-    process.stdout.write(`  ${corpus.name}: ${corpus.files} files, ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
+    process.stdout.write(`  ${corpus.name}: ${corpus.files} files${corpus.excludedUnchecked ? ` (${corpus.excludedUnchecked} unchecked: misread, UPSTREAM.md U22)` : ''}, ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
     for (const { at } of [...missed.slice(0, 5).map(m => ({ at: `missed ${m.at}` })), ...extra.slice(0, 5).map(e => ({ at: `extra ${e.at}` }))]) process.stdout.write(`    ${at}\n`);
   }
 }

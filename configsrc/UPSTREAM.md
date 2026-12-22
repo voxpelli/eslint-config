@@ -29,6 +29,7 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U19](#u19-typescript-the-parser-and-checker-overflow-the-stack-on-deeply-nested-functions) | TypeScript | The parser and checker overflow the stack on deeply nested functions, where ESLint lints the file | Yes: both owners that are not ports exit 2 on such a file and leave it unchecked | 6.0.3 | No; related reports exist (read-only): TypeScript#64955, TypeScript#64370 |
 | [U20](#u20-eslint-constructor-super-reports-a-duplicate-super-inside-return) | eslint | `constructor-super` reports `return super(…)` and `return new Proxy(super(), …)` as a duplicate `super()` | Yes: the referee's 10.16.0 has it; both of the rule's real-corpus findings are this false positive | **Fixed** in 10.17.0 (run) | No; already reported and fixed: eslint#21620, fix eslint#21644 |
 | [U21](#u21-neostandard-sets-ecmaversion-2022) | neostandard | `ecmaVersion: 2022`, so ES2024 and ES2025 syntax (the `v` regular-expression flag, import attributes) fails to parse | Yes: every measurement leaves out 85 of the 5,195 real files | 0.14.1 | No; an open report exists: neostandard#307 |
+| [U22](#u22-typescript-a-line-break-after-a-dot-loses-the-member-name) | TypeScript | `o.⏎f in x` loses the member name: the parser's recovery reads `o.<missing>; f in x`, valid JavaScript ESLint reads as `o.f in x` | Yes: both owners that are not ports misjudged such a file (`no-undef` reported `f`); they now exit 2 and leave it unchecked. 10 of 69,150 measured files, all in the comment sweep | 6.0.3 | No; searched, none found |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -567,6 +568,37 @@ option to lower it has been suggested.
 that are not ports, and the control-flow spike, parse them, so their findings on those files are
 not compared with ESLint's, except by `native/experiments/flow/columns.mjs`, which lints them with
 the latest version.
+
+## U22: TypeScript: a line break after a dot loses the member name
+
+**Found:** 2026-12-22, measuring `no-import-assign` on the scope model: 4 comment-sweep misses.
+**Status:** logged here only. Nothing filed.
+
+`parseRightSideOfDot` in TypeScript 6.0.3 (`lib/typescript.js`, line 34809) gives up on the name
+after a dot when a line break follows the dot and the next line starts with two identifiers or
+keywords on one line. It is a deliberate recovery heuristic for half-typed code (`name.` followed by
+a new statement), and it records "Identifier expected." (1003). ESLint reads the same text as valid
+JavaScript:
+
+```js
+const o = {}
+console.log(o.
+f in o)
+```
+
+TypeScript reads `o.<missing>`, then `f in o` as a separate statement, with an unresolved `f`.
+`o.⏎then(x)` is not affected: only one identifier follows.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** none found for the heuristic.
+
+**Effect here:** every rule of both owners that are not ports saw the wrong tree. On valid code the
+TypeScript owner's `no-undef` reported `f` and the scope owner's `no-use-before-define` reported a
+later declaration; candidates missed (`no-import-assign` on `for (ns.⏎f in x)`). Both owners now
+report such a file as unchecked, exit 2 (`neostandard/misread.js`: a property access whose name the
+parser left empty, after diagnostic 1003), as for U19. Other parse diagnostics do not count: the
+only other one on the measured corpora, sloppy-mode octal literals (140 files), leaves the tree as
+ESLint has it. Measured: 10 of 69,150 files, all comment-sweep variants; the evidence counts them
+under `excludedUnchecked`.
 
 ---
 

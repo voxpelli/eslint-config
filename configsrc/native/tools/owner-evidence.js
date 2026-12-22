@@ -27,7 +27,7 @@ import { codesOf, testFileOf } from './upstream-snippets.js';
 
 /** @typedef {{ file: string, line: number, rule: string }} OwnerFinding */
 /** @typedef {{ at: string, label: string }} Difference */
-/** @typedef {{ corpus: { name: string, files: number, excludedUnparsable: number }, agree: number, eslint: number, missed: Difference[], extra: Difference[] }} CorpusResult */
+/** @typedef {{ corpus: { name: string, files: number, excludedUnparsable: number, excludedUnchecked: number }, agree: number, eslint: number, missed: Difference[], extra: Difference[] }} CorpusResult */
 
 /**
  * Writes each snippet to its own file under .work/<name>/<corpus>/, keeping the extension given.
@@ -79,7 +79,8 @@ export async function ownerCorpora ({ fixtures = [], name, rules }) {
  * @param {object} owner
  * @param {string} owner.name names the work directory
  * @param {string[]} owner.rules the ESLint rules it owns
- * @param {(files: string[]) => OwnerFinding[]} owner.check
+ * @param {(files: string[], unchecked: string[]) => OwnerFinding[]} owner.check collects the files it
+ *   could not check in unchecked; ESLint's findings there are left out, and counted
  * @param {string[]} [owner.fixtures] its own fixtures
  * @param {(key: string, side: 'missed'|'extra', rule: string) => Promise<string>} [owner.labelOf] the class of a difference
  * @returns {Promise<Record<string, { corpora: CorpusResult[] }>>} per rule
@@ -97,7 +98,12 @@ export async function measureOwner ({
     const usable = files.filter(file => !unparsable.has(file));
     /** @type {Map<string, Map<string, number>>} */
     const found = new Map(rules.map(rule => [rule, new Map()]));
-    for (const { file, line, rule } of check(usable)) {
+    /** @type {string[]} */
+    const unchecked = [];
+    const findings = check(usable, unchecked);
+    if (corpus === 'own-fixtures' && unchecked.length) throw new Error(`the owner cannot check ${unchecked.join(', ')}`);
+    const uncheckedKeys = new Set(unchecked.map(file => path.relative(REPO_ROOT, file)));
+    for (const { file, line, rule } of findings) {
       const counts = found.get(rule);
       if (!counts) continue;
       const key = `${path.relative(REPO_ROOT, file)}:${line}`;
@@ -113,6 +119,7 @@ export async function measureOwner ({
       /** @type {Difference[]} */
       const extra = [];
       for (const key of [...new Set([...expected.keys(), ...actual.keys()])].toSorted()) {
+        if (uncheckedKeys.has(key.slice(0, key.lastIndexOf(':')))) continue;
         const a = expected.get(key) ?? 0;
         const b = actual.get(key) ?? 0;
         total += a;
@@ -121,7 +128,7 @@ export async function measureOwner ({
         for (let index = a; index < b; index += 1) extra.push({ at: key, label: await labelOf(key, 'extra', rule) });
       }
       result[rule]?.corpora.push({
-        agree, corpus: { excludedUnparsable: unparsable.size, files: usable.length, name: corpus }, eslint: total, extra, missed,
+        agree, corpus: { excludedUnchecked: unchecked.length, excludedUnparsable: unparsable.size, files: usable.length - unchecked.length, name: corpus }, eslint: total, extra, missed,
       });
     }
   }
@@ -160,7 +167,7 @@ export const TSC_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/tsc');
 /** @returns {Promise<string[]>} neostandard/tsc.js's own fixtures */
 export const tscFixtures = async () => (await readdir(TSC_FIXTURES_DIR)).toSorted().map(file => path.join(TSC_FIXTURES_DIR, file));
 
-export const tscOwnerInputs = async () => ownerInputs([...['tsc.js', 'globals.d.ts'].map(file => path.join(DISTRIBUTION, file)), ...(await tscFixtures())]);
+export const tscOwnerInputs = async () => ownerInputs([...['tsc.js', 'globals.d.ts', 'misread.js'].map(file => path.join(DISTRIBUTION, file)), ...(await tscFixtures())]);
 
 export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 
@@ -168,4 +175,4 @@ export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 export const scopeFixtures = async () => (await readdir(SCOPE_FIXTURES_DIR)).toSorted().map(file => path.join(SCOPE_FIXTURES_DIR, file));
 
 /** @returns {Promise<string[]>} */
-export const scopeInputs = async () => ownerInputs([...['globals.d.ts', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);
+export const scopeInputs = async () => ownerInputs([...['globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);

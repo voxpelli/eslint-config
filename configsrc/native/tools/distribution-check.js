@@ -203,9 +203,16 @@ try {
   // JSX turned on, which reports only the tag used before its definition.
   await writeFile(path.join(suppressedDir, 'jsx.js'), 'import Comp from "./c.js"\nimport * as ns from "./n.js"\nconst a = 1\nconst b = 2\nexport const v = <div a={a}><Comp /><ns.Item />{b}</div>\nexport const w = <C2 />\nconst C2 = () => null\n');
   const scopeJsx = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-unused-vars,no-use-before-define', 'jsx.js'], suppressedDir);
+  // A member name TypeScript's parser misreads (UPSTREAM.md U22): both owners report the file as
+  // unchecked rather than check the wrong tree (no-undef would report `f`).
+  await writeFile(path.join(suppressedDir, 'misread.js'), 'const o = {}\nconsole.log(o.\nf in o)\n');
+  const scopeMisread = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['misread.js', 'unused.js'], suppressedDir);
+  const tscMisread = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['misread.js', 'unused.js'], suppressedDir);
   await writeFile(path.join(suppressedDir, 'flow.js'), 'export function f () {\n  return 1\n  console.log(2)\n}\n');
   await writeFile(path.join(suppressedDir, 'loop.js'), 'export function f (n) {\n  while (n) break\n}\n');
-  const scopeCandidateOff = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['unused.js', 'flow.js', 'loop.js'], suppressedDir);
+  await writeFile(path.join(suppressedDir, 'imported.mjs'), "import * as fs from 'node:fs'\nfs.x = 1\n");
+  const scopeCandidateOff = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['unused.js', 'flow.js', 'loop.js', 'imported.mjs'], suppressedDir);
+  const scopeImportOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-import-assign', 'imported.mjs', 'loop.js'], suppressedDir);
   const scopeLoopOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-unmodified-loop-condition', 'loop.js', 'flow.js'], suppressedDir);
   const scopeFlowOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-unreachable,no-fallthrough,array-callback-return', 'flow.js', 'unused.js'], suppressedDir);
   const scopeCandidateOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-unused-vars', 'unused.js'], suppressedDir);
@@ -248,6 +255,8 @@ try {
     ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
     ['base: the scope owner reads JSX tags and attribute values as ESLint 10 does with JSX on', scopeJsx.code === 1 && scopeJsx.stdout.trim() === "jsx.js:6:19  'C2' was used before it was defined.  no-use-before-define"],
     ['base: the scope owner runs its flow candidates (no-unreachable, no-fallthrough, array-callback-return) only when --rules names them (ADR 0026)', scopeFlowOn.code === 1 && scopeFlowOn.stdout.trim() === 'flow.js:3:3  Unreachable code.  no-unreachable' && !scopeCandidateOff.stdout.includes('flow.js')],
+    ['base: both owners report a file whose member name TypeScript misreads as unchecked, and check the rest (UPSTREAM.md U22)', scopeMisread.code === 2 && scopeMisread.stdout === '' && scopeMisread.err.startsWith('misread.js: could not check') && tscMisread.code === 2 && tscMisread.stdout === '' && tscMisread.err.startsWith('misread.js: TypeScript could not check')],
+    ['base: the scope owner runs its candidate no-import-assign only when --rules names it, reporting at the write (ADR 0026)', scopeImportOn.code === 1 && scopeImportOn.stdout.trim() === "imported.mjs:2:1  The members of 'fs' are read-only.  no-import-assign" && !scopeCandidateOff.stdout.includes('imported.mjs')],
     ['base: the scope owner runs its candidate no-unmodified-loop-condition only when --rules names it (ADR 0026)', scopeLoopOn.code === 1 && scopeLoopOn.stdout.trim() === "loop.js:2:10  'n' is not modified in this loop.  no-unmodified-loop-condition" && !scopeCandidateOff.stdout.includes('loop.js')],
     ['base: the scope owner runs its candidate no-unused-vars only when --rules names it (ADR 0026)', scopeCandidateOff.code === 0 && scopeCandidateOff.stdout === '' && scopeCandidateOn.code === 1 && scopeCandidateOn.stdout.trim() === "unused.js:2:7  'dropped' is assigned a value but never used.  no-unused-vars"],
     ['base: the tsc owner runs its candidate no-dupe-args only when --rules names it (ADR 0026)', tscCandidateOff.code === 0 && tscCandidateOff.stdout === '' && tscCandidateOn.code === 1 && tscCandidateOn.stdout.trim() === "dupe.cjs:1:12  Duplicate param 'a'.  no-dupe-args"],

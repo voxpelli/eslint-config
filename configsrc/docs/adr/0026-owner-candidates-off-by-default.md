@@ -37,9 +37,10 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    the "off by default" rows.
 6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
-The first candidates are five in the scope owner and one in the TypeScript owner:
-- `no-unused-vars` and `no-unmodified-loop-condition` in the scope owner, on its model (the
-  second with neostandard's configured globals, which ESLint resolves references to);
+The first candidates are six in the scope owner and one in the TypeScript owner:
+- `no-unused-vars`, `no-unmodified-loop-condition` and `no-import-assign` in the scope owner, on
+  its model (the second with neostandard's configured globals, which ESLint resolves references
+  to);
 - `no-unreachable`, `no-fallthrough` and `array-callback-return` in the scope owner, through
   the flow spike's pass, moved to `neostandard/scope/flow.js`. The same command runs it, but
   only when one of these rules is asked for. This is not a third owner;

@@ -5,7 +5,10 @@
 `getModifyingReferences`), and of `no-unused-vars` (`isUsedVariable`, `isReadForItself`,
 `getRhsNode`, `isStorableFunction`, `isForInOfRef`, `isExported`, `hasRestSibling`, and its choice of
 the reported reference), and of `no-unmodified-loop-condition` (its patterns, `toLoopCondition`,
-`hasDynamicExpressions`, `isWriteReference`, `isInLoop`, `hasModifierInLoop` and its groups), with
+`hasDynamicExpressions`, `isWriteReference`, `isInLoop`, `hasModifierInLoop` and its groups), and
+of `no-import-assign` (`WellKnownMutationFunctions`, `isAssignmentLeft`,
+`isOperandOfMutationUnaryOperator`, `isIterationVariable`, `isArgumentOfWellKnownMutationFunction`,
+`isMemberWrite`, `getWriteNode` and its messages), with
 what they use of `lib/rules/utils/ast-utils.js` (`isInLoop`, `getUpperFunction`,
 `getVariableByName`). `model.js` ports one resolution rule from eslint-scope 9.1.2
 (`FunctionScope.__isValidResolution`).

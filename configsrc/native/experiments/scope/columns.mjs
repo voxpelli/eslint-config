@@ -37,7 +37,7 @@ for (const dir of ['eslint-tests', 'parens-sweep', 'comments-sweep']) {
   const full = path.join(root, dir);
   corpora.push([dir, (await readdir(full).catch(() => [])).map(name => path.join(full, name))]);
 }
-let files = 0; let unparsable = 0; let differ = 0; let findings = 0;
+let files = 0; let unparsable = 0; let uncheckedFiles = 0; let differ = 0; let findings = 0;
 for (const [dir, list] of corpora) {
   for (const file of list) {
     const text = await readFile(file, 'utf8');
@@ -54,11 +54,11 @@ for (const [dir, list] of corpora) {
     const unchecked = [];
     const got = checkScope([file], { readFile: () => text, rules: ALL, unchecked })
       .map(f => `${f.rule}@${f.line}:${f.column} ${f.message}`).toSorted().join('\n');
-    if (unchecked.length) { unparsable++; continue; }
+    if (unchecked.length) { uncheckedFiles++; continue; }
     if (want === got) continue;
     differ++;
     if (differ <= 8) console.log('DIFF', `${dir}/${path.basename(file)}`, '\n  eslint:', want.replaceAll('\n', '\n          '), '\n  ours:  ', got.replaceAll('\n', '\n          '));
   }
 }
-console.log({ differ, files, findings, unparsable });
+console.log({ differ, files, findings, unchecked: uncheckedFiles, unparsable });
 if (differ || !files) process.exitCode = 1;

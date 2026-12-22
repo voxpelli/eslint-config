@@ -162,9 +162,26 @@ covers the groups across variables, a write in a called function declaration and
 
 Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
 included, at line, column and message against ESLint over the fixtures, the owner's own, the real
-corpus and the evidence's snippets: 64,328 files, 122,919 findings, 0 differences (78 files neither
-parses), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
+corpus and the evidence's snippets: 69,118 files, 144,894 findings, 0 differences (78 files neither
+parses, 10 the owner leaves unchecked: UPSTREAM.md U22), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
 distribution-check row: a component's tag and an attribute's value are reads.
+
+## no-import-assign
+
+Ported onto the model (2026-12-22), a candidate. It is the first scope rule that reports somewhere
+other than the identifier: at ESLint's write node, the nearest assignment, update, unary
+expression, call, for-in or for-of. ESTree marks destructuring targets by type (ArrayPattern,
+ObjectPattern, AssignmentPattern); TypeScript has only literals, so a literal is a target by where
+it stands (an assignment's left, a for-in or for-of's left, or part of such a target), and a
+default inside one is not an assignment. `Object.assign(ns)` and the like count when `Object` or
+`Reflect` is not declared at module level, as ESLint looks it up from the module scope.
+
+Measured: fixtures 2, its own fixture (`fixtures/scope/import-assign.mjs`, every form) 26, real 0,
+ESLint's tests 59, parenthesis and comment variants, exact; the column pass agrees on where each is
+reported. The first run missed 4 comment variants: `for (ns. // c⏎f in x)`, which TypeScript's parser
+misreads (UPSTREAM.md U22). That misread also made owned rules report valid code, so both owners
+now leave such a file unchecked (`neostandard/misread.js`), and the evidence counts it apart
+(`excludedUnchecked`).
 
 ## What it means
 
