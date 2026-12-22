@@ -6,7 +6,7 @@ message: Useless constructor.
 note: >-
   A static method named constructor is not a constructor, as in ESLint. An empty constructor in a base class, or a derived-class constructor whose only
   statement passes its simple parameters (or a rest parameter, or arguments) to super
-  unchanged. Parentheses around the call statement and around the forwarded arguments
+  unchanged; `super(...arguments)` counts only when no parameter has a default or a destructuring pattern, as in ESLint. Parentheses around the call statement and around the forwarded arguments
   are looked through to any depth (ESTree drops them), except that a plain argument list of
   two or more parameters is compared textually (tree-sitter offers no per-position
   comparison), so `super((a), b)` is missed there; a single argument is compared through
@@ -122,8 +122,19 @@ rule:
                     all:
                       - has: { kind: expression_statement, has: { matches: rest-call } }
                       - not: { has: { nthChild: 2 } }
-            - has:
-                field: body
-                all:
-                  - has: { kind: expression_statement, has: { matches: arguments-call } }
-                  - not: { has: { nthChild: 2 } }
+            # super(...arguments) only with simple parameters: a default or a destructuring
+            # parameter can have side effects, so ESLint keeps that constructor.
+            - all:
+                - has:
+                    field: parameters
+                    not:
+                      has:
+                        any:
+                          - kind: assignment_pattern
+                          - kind: object_pattern
+                          - kind: array_pattern
+                - has:
+                    field: body
+                    all:
+                      - has: { kind: expression_statement, has: { matches: arguments-call } }
+                      - not: { has: { nthChild: 2 } }

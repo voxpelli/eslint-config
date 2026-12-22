@@ -8,15 +8,401 @@ note: >-
   identifiers, calls, new, member access, yield and await may be errors; an assignment (=, &&=)
   is judged by its right side, ||= and ??= and || and ?? by either side, && by its right side, a
   sequence by its last expression and a conditional by either branch. Everything else, `this`,
-  `undefined`, functions and classes included, is reported. Parentheses and comments around the
+  the global `undefined`, functions and classes included, is reported; a locally bound undefined is not (the shadow guard, tools/shadow-guard.js). Parentheses and comments around the
   thrown expression are looked through to any depth (ESTree drops them).
 url: https://eslint.org/docs/latest/rules/no-throw-literal
 metadata: { eslint: no-throw-literal }
 utils:
+  # shadow-guard: begin undefined
+  shadowed-undefined:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^undefined$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^undefined$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^undefined$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^undefined$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^undefined$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - any:
+                            - kind: identifier
+                            - kind: undefined
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^undefined$
+            - has:
+                field: parameter
+                all:
+                  - any:
+                      - kind: identifier
+                      - kind: undefined
+                  - regex: ^undefined$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - any:
+                          - kind: identifier
+                          - kind: undefined
+                      - regex: ^undefined$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - any:
+                                - kind: identifier
+                                - kind: undefined
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^undefined$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: undefined
+                          - regex: ^undefined$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - any:
+                                    - kind: identifier
+                                    - kind: undefined
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^undefined$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - regex: ^undefined$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - regex: ^undefined$
+        - kind: class
+          has:
+            field: name
+            all:
+              - any:
+                  - kind: identifier
+                  - kind: undefined
+              - regex: ^undefined$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - any:
+                  - kind: identifier
+                  - kind: undefined
+              - regex: ^undefined$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - any:
+                      - kind: identifier
+                      - kind: undefined
+                  - regex: ^undefined$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - any:
+                            - kind: identifier
+                            - kind: undefined
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^undefined$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - any:
+                          - kind: identifier
+                          - kind: undefined
+                      - regex: ^undefined$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - any:
+                                - kind: identifier
+                                - kind: undefined
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^undefined$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - any:
+                            - kind: identifier
+                            - kind: undefined
+                        - regex: ^undefined$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - any:
+                                  - kind: identifier
+                                  - kind: undefined
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^undefined$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: undefined
+                          - regex: ^undefined$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - any:
+                                    - kind: identifier
+                                    - kind: undefined
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^undefined$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - any:
+                                  - kind: identifier
+                                  - kind: undefined
+                              - regex: ^undefined$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - any:
+                                        - kind: identifier
+                                        - kind: undefined
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^undefined$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: undefined
+                        - regex: ^undefined$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: undefined
+                        - regex: ^undefined$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: undefined
+                                - regex: ^undefined$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - any:
+                                          - kind: identifier
+                                          - kind: undefined
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^undefined$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: undefined
+                          - regex: ^undefined$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: undefined
+                          - regex: ^undefined$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: undefined
+                    - regex: ^undefined$
+      stopBy: end
+  # shadow-guard: end
   # ESLint's couldBeError, recursively; parentheses are looked through to any depth.
   could-be-error:
     any:
       - kind: identifier
+      # a locally bound undefined may hold an error
+      - { kind: undefined, matches: shadowed-undefined }
       - kind: call_expression
       - kind: new_expression
       - kind: member_expression

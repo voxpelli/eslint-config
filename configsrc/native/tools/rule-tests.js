@@ -86,7 +86,7 @@ const parseJs = (code, sourceType) => {
   }
 };
 /** @param {unknown} ast */
-const shapeOf = ast => JSON.stringify(ast, (key, value) => (['comments', 'end', 'loc', 'parent', 'range', 'start', 'tokens'].includes(key) ? undefined : value));
+const shapeOf = ast => JSON.stringify(ast, (key, value) => (['comments', 'end', 'loc', 'parent', 'range', 'start', 'tokens'].includes(key) ? undefined : (typeof value === 'bigint' ? `${value}n` : value)));
 
 /**
  * Every variant of the code with one expression in one or two pairs of parentheses whose

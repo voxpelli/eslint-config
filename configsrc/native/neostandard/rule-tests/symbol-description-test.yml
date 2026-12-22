@@ -1,6 +1,8 @@
 # symbol-description, as neostandard sets it (no options). Fixture: module.js lines 51-52, 81.
 id: symbol-description
 valid:
+  - "export function k (Symbol) { Symbol() }"
+  - "var Symbol = function () {}; Symbol()"
   - "c = Symbol('desc')"
   - "c = Symbol('')"
   - "c = Symbol(name)"

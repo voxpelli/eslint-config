@@ -2,6 +2,7 @@
 id: no-implied-eval
 valid:
   - "setTimeout(f, 1)"
+  - "execScript('code')"
   - "setInterval(() => f(), 1)"
   - "c = eval('1')"
   - "c = globalThis.eval('1')"
@@ -51,6 +52,7 @@ valid:
     global.setTimeout('f()')
   - "window[x]('f()')"
 invalid:
+  - "window.execScript('code')"
   - "setTimeout('f()', 1)"
   - "setInterval('f' + 'x', 1)"
   - "setTimeout(`f()`, 1)"

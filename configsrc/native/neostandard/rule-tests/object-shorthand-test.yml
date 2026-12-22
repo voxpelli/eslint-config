@@ -1,6 +1,8 @@
 # neostandard: ["warn", "properties"]; 'a': a and undefined: undefined are reported too.
 id: object-shorthand
 valid:
+  - "const obj = { __proto__: __proto__ }"
+  - "const obj = { '__proto__': __proto__, a }"
   - "({ a });"
   - "({ a: b });"
   - "({ a: 1 });"

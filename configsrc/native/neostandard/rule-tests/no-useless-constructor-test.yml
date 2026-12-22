@@ -1,5 +1,7 @@
 id: no-useless-constructor
 valid:
+  - "class A extends B.C { constructor([a, b, c]) { super(...arguments); } }"
+  - "class A extends B.C { constructor(a = f()) { super(...arguments); } }"
   - "class A { constructor() { foo(); } }"
   - "class A { constructor(a) { this.a = a; } }"
   - "class A extends B { constructor(a) { super(a, 1); } }"
@@ -11,6 +13,7 @@ valid:
   - "class A extends B { static constructor () {} }"
   - "class A { ['constructor'] () {} }"
 invalid:
+  - "class A extends B { constructor(a, ...[b]) { super(...arguments); } }"
   - "class A { constructor() {} }"
   - "class A { constructor(a) {} }"
   - "class A extends B { constructor() { super(); } }"

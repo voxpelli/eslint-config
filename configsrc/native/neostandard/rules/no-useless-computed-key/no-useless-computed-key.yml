@@ -13,7 +13,8 @@ utils:
   literal:
     any:
       - kind: string
-      - kind: number
+      # not a BigInt (`[1n]`), which ESLint leaves alone
+      - { kind: number, not: { regex: 'n$' } }
       - kind: parenthesized_expression
         has: { matches: literal }
   literal-key:

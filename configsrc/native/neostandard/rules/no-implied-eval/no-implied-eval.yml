@@ -4,7 +4,7 @@ files: ['**/*.js', '**/*.cjs', '**/*.mjs']
 severity: error
 message: Implied eval. Consider passing a function instead of a string.
 note: >-
-  A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member with a static name (window['setTimeout']('f()'), window[`setTimeout`]) is reported, a dynamic one is not, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does.
+  A bare execScript(…) is not reported, as neostandard declares no execScript global; window.execScript(…) is. A locally bound setTimeout, setInterval, execScript, globalThis, window or global is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js). self is not a global object here: neostandard does not declare it, so ESLint ignores self.setTimeout. Gaps: those of the guard, which models declarations syntactically and ignores /* global */ comments; a computed member with a static name (window['setTimeout']('f()'), window[`setTimeout`]) is reported, a dynamic one is not, as in ESLint. Parentheses are looked through to any depth, as ESTree drops them: (setTimeout)('f()'), (window).setTimeout('f()'), setTimeout(('f()')), setTimeout(('f') + x). An addition counts as a string when either side is, at any depth, as ESLint does.
 url: https://eslint.org/docs/latest/rules/no-implied-eval
 metadata: { eslint: no-implied-eval }
 utils:
@@ -17,7 +17,9 @@ utils:
   # The callee, in parentheses to any depth (`(setTimeout)('f()')`, `(window.setTimeout)('f()')`).
   callee:
     any:
-      - { kind: identifier, regex: '^(setTimeout|setInterval|execScript)$', pattern: $G, not: { matches: shadowed } }
+      # A bare call needs a declared global: neostandard declares setTimeout and setInterval but not
+      # execScript, so ESLint skips execScript('x') and reports only window.execScript('x').
+      - { kind: identifier, regex: '^(setTimeout|setInterval)$', pattern: $G, not: { matches: shadowed } }
       - kind: member_expression
         all:
           - has: { field: object, matches: global-object }

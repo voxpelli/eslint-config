@@ -25,7 +25,6 @@ rules:
     miss: 10
   no-implied-eval:
     miss: 10
-    over: 2
   no-new-native-nonconstructor:
     miss: 2
     over: 2
@@ -35,11 +34,9 @@ rules:
     miss: 17
   no-self-assign:
     miss: 24
-    over: 2
+    over: 1
   no-shadow-restricted-names:
     miss: 11
-  no-throw-literal:
-    over: 1
   no-unneeded-ternary:
     miss: 1
     over: 1
@@ -51,24 +48,15 @@ rules:
     miss: 2
   no-useless-computed-key:
     miss: 1
-    over: 1
   no-useless-constructor:
     miss: 1
-    over: 2
   no-useless-rename:
     miss: 31
     parser: 7
   no-useless-return:
     miss: 2
-  object-shorthand:
-    over: 3
-  prefer-promise-reject-errors:
-    over: 9
   prefer-regex-literals:
     directive: 1
     miss: 29
-  symbol-description:
-    over: 4
   use-isnan:
     miss: 6
-    over: 4

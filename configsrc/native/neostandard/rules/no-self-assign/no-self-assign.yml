@@ -13,10 +13,24 @@ note: >-
   array pattern (`[(a)] = [a]`) is not parsed by tree-sitter (UPSTREAM.md U16), so those are not
   seen. Gaps: nested patterns, object patterns and rest or spread elements other than a lone
   `[...a] = [...a]` are not followed, an array with a spread element or a hole is skipped, and
-  `a.b` is not taken to be `a['b']`.
+  `a.b` is not taken to be `a['b']`. A computed key counts only when it is a reference or a literal, as in ESLint (`a[b + 1] = a[b + 1]` is not reported). A computed key is compared as text below its outer parentheses (`a[(c).d] = a[c.d]` is missed).
 url: https://eslint.org/docs/latest/rules/no-self-assign
 metadata: { eslint: no-self-assign }
 utils:
+  # Inside a computed key, what ESLint's isSameReference never treats as one reference.
+  not-a-reference:
+    any:
+      - kind: call_expression
+      - kind: new_expression
+      - kind: binary_expression
+      - kind: unary_expression
+      - kind: update_expression
+      - kind: assignment_expression
+      - kind: augmented_assignment_expression
+      - kind: ternary_expression
+      - kind: sequence_expression
+      - kind: template_substitution
+      - kind: await_expression
   # Parentheses are looked through to any depth, as ESTree drops them (`(a).b = a.b`,
   # `a[('b')] = a['b']`, `a = ((a))`). refN is one reference: an identifier, `this`, or a
   # member/subscript link whose object is refN+1. Both sides run through the same utils, so the
@@ -45,8 +59,9 @@ utils:
           - has: { field: index, matches: idx1 }
   idx1:
     any:
+      # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - not: { kind: parenthesized_expression }
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
           - pattern: $I1
       - kind: parenthesized_expression
         has: { matches: idx1 }
@@ -72,8 +87,9 @@ utils:
           - has: { field: index, matches: idx2 }
   idx2:
     any:
+      # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - not: { kind: parenthesized_expression }
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
           - pattern: $I2
       - kind: parenthesized_expression
         has: { matches: idx2 }
@@ -99,8 +115,9 @@ utils:
           - has: { field: index, matches: idx3 }
   idx3:
     any:
+      # ESLint compares only references and literals here (isSameReference): `a[b + 1]` is not one.
       - all:
-          - not: { kind: parenthesized_expression }
+          - any: [{ kind: identifier }, { kind: string }, { kind: number }, { kind: template_string, not: { has: { kind: template_substitution } } }, { kind: this }, { kind: member_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: subscript_expression, not: { has: { stopBy: end, matches: not-a-reference } } }, { kind: 'true' }, { kind: 'false' }, { kind: 'null' }]
           - pattern: $I3
       - kind: parenthesized_expression
         has: { matches: idx3 }
