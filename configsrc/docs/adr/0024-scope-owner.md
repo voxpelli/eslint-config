@@ -63,7 +63,7 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
    Making it a maintainer decision, or reverting it, is one line there. It is on the list of
    open decisions.
 6. **Not a general engine.** VISION's general engines are tools whose own model expresses a
-   policy, such as ast-grep, dprint and tsc. This owner is three ESLint rules, ported, over a
+   policy, such as ast-grep, dprint and tsc. This owner is ESLint rules, ported (three at first, six now), over a
    model we keep. Whether it stays as an owner, or only shows what a general engine must
    provide, is part of the open decision.
 
@@ -97,3 +97,11 @@ own tests and their variants. The model now takes `using` and `await using` as c
 block-scoped bindings, as ESLint does. neostandard's parser cannot read them yet, so no corpus
 measures this. 128 of 154 rules now leave ESLint. The ADR's title names the first three rules;
 `scope.js`'s `RULES` is the list.
+
+This step put tsc second, against the maintainer's order "tsc first, our own PoC spike for what
+remains". The ledger lists tsc candidates for two of the rules: `no-const-assign` (exact) and
+`no-class-assign` (covers). The scope owner took them because it was already measured on every
+corpus, and tsc's checks are not yet filtered to ESLint's reports for these rules. In the layers
+both stay with tsc (ADR 0018). Which owner keeps them in neostandard-native is part of the open
+decision. Until it is made, no rule is added to `RULES`, and the residual rules with tsc
+candidates are measured through a filtered tsc check first, as `no-undef` was (ADR 0022).

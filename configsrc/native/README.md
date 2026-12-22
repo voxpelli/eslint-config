@@ -1,7 +1,7 @@
 # Native distributions (experiment)
 
 neostandard and `@voxpelli/eslint-config`, converted to general engines (ast-grep, dprint and
-tsc), plus, for three rules, a scope model of our own that is not a general engine but rules
+tsc), plus, for six rules, a scope model of our own that is not a general engine but rules
 ported from ESLint's source (ADR 0024): the maintainers' side of the [north star](../VISION.md#north-star). When a distribution is built,
 each rule moves to one of those engines only when it is measured to report nothing ESLint would
 not (except differences accepted as improvements), with every case it misses written down.

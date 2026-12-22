@@ -204,7 +204,7 @@ try {
   const checks = [
     ['base: ast-grep reports yoda and object-shorthand', base.astGrep.includes('yoda') && base.astGrep.includes('object-shorthand')],
     ['base: ESLint has turned yoda and object-shorthand off', !base.eslint.includes('yoda') && !base.eslint.includes('object-shorthand')],
-    ['base: ESLint has turned no-const-assign off, and the scope owner reports it', !base.eslint.includes('no-const-assign') && scopeSample.code === 1 && /^sample\.js:\d+:1  'n' is constant\.  no-const-assign$/m.test(scopeSample.out)],
+    ['base: ESLint has turned no-const-assign off, and the scope owner reports it', !base.eslint.includes('no-const-assign') && scopeSample.code === 1 && /^sample\.js:\d+:1 {2}'n' is constant\. {2}no-const-assign$/m.test(scopeSample.out)],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
     ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
