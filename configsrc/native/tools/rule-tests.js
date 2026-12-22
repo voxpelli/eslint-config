@@ -36,9 +36,10 @@
 //
 // --comments is the comment sweep, run the same way: each variant has ` /* c */ `, or ` // c` and a
 // line break, at one boundary between two tokens (the syntax tree is unchanged), and its ratchet is
-// <distribution>/comment-gaps.yml, which excuses misses and `line` differences (the same reports
-// but one, on another line) only: a port that reports a line ESLint does not (or more often on
-// it) otherwise fails the sweep whether it is listed or not (ADR 0020). Ports that
+// <distribution>/comment-gaps.yml: per port, the number of variants it misses and of `line`
+// differences (the same reports but one, on another line); the sweep fails when a count changes.
+// A port that reports a line ESLint does not (or more often on it) fails whether it is listed or
+// not (ADR 0020); a variant recorded in rule-divergences.yml is skipped. Ports that
 // check dprint output (metadata.corpus "formatted") get each variant as the distribution's dprint
 // formats it, since dprint keeps comments; a variant dprint cannot format is skipped.
 //
@@ -83,9 +84,6 @@ let variantsChecked = 0;
 const linter = new Linter();
 let knownGapVariants = 0;
 let unformattable = 0;
-/** line-comment variants skipped for UPSTREAM.md U18 */
-const engineSkipped = { count: 0 };
-const ASI_WORDS = new Set(['async', 'await', 'get', 'let', 'set', 'static', 'yield']);
 
 /**
  * @param {string} code
@@ -152,18 +150,12 @@ const commentVariants = (code) => {
   const parsed = parseJs(code);
   if (!parsed) return [];
   const shape = shapeOf(parsed.ast);
-  const tokens = /** @type {{ tokens?: Array<{ range: [number, number], value: string }> }} */ (parsed.ast).tokens ?? [];
+  const tokens = /** @type {{ tokens?: Array<{ range: [number, number] }> }} */ (parsed.ast).tokens ?? [];
   /** @type {Set<string>} */
   const variants = new Set();
   for (const token of tokens.slice(0, -1)) {
     const at = token.range[1];
     for (const comment of [' /* c */ ', ' // c\n']) {
-      // A line break after these words makes tree-sitter end the statement or class member where
-      // JavaScript does not (UPSTREAM.md U18), so such a variant tests the engine, not the port.
-      if (comment.endsWith('\n') && ASI_WORDS.has(token.value)) {
-        engineSkipped.count++;
-        continue;
-      }
       const variant = `${code.slice(0, at)}${comment}${code.slice(at)}`;
       const reparsed = parseJs(variant, parsed.sourceType);
       if (reparsed && shapeOf(reparsed.ast) === shape) variants.add(variant);
@@ -212,12 +204,23 @@ for (const name of names) {
   }
   /** @type {Map<string, number>} paren-gap port id → disagreeing variants this run */
   const parenGaps = new Map();
-  if (sweep) {
+  /** @type {Map<string, { miss: number, line: number }>} comment-gap port id → recorded counts */
+  const commentRecorded = new Map();
+  /** @type {Map<string, { miss: number, line: number }>} comment-gap port id → counts this run */
+  const commentNow = new Map();
+  if (sweep === 'parens') {
     /** @type {string[]} */
     const listed = parseYaml(await readFile(path.join(layer.dir, gapsFileName), 'utf8').catch(() => '[]')) ?? [];
     for (const id of listed) {
       if (byId.has(id)) parenGaps.set(id, 0);
       else failures.push(`${name}/${gapsFileName}: no port ${id} in ${name}/rules`);
+    }
+  } else if (sweep === 'comments') {
+    /** @type {Record<string, { miss?: number, line?: number }>} */
+    const listed = parseYaml(await readFile(path.join(layer.dir, gapsFileName), 'utf8').catch(() => '{}')) ?? {};
+    for (const [id, counts] of Object.entries(listed)) {
+      if (!byId.has(id)) failures.push(`${name}/${gapsFileName}: no port ${id} in ${name}/rules`);
+      commentRecorded.set(id, { line: counts.line ?? 0, miss: counts.miss ?? 0 });
     }
   }
   if (ports.length === 0) failures.push(`${name}: no ports of its own in ${name}/rules, so there is nothing to test`);
@@ -296,9 +299,18 @@ for (const name of names) {
       const fromEslint = linesOf(eslint.findings, rule, relative);
       const fromAstGrep = linesOf(astGrep, rule, relative);
       if (!eslint.unparsable.includes(file) && !eslint.unparsable.includes(relative) && fromEslint !== fromAstGrep) {
-        // A variant of a listed port's test case counts towards that port's gap (in the comment
-        // sweep only if the port reports no line more often than ESLint).
-        if (parenGaps.has(id) && !values['show-gaps'] && (sweep === 'parens' || !overReports(fromEslint, fromAstGrep))) {
+        // In the comment sweep, a miss or a `line` difference counts towards the port's recorded
+        // counts; an over-report always fails.
+        const kind = kindOf(fromEslint, fromAstGrep);
+        if (sweep === 'comments' && kind !== 'over' && !values['show-gaps']) {
+          knownGapVariants++;
+          const now = commentNow.get(id) ?? { line: 0, miss: 0 };
+          now[kind]++;
+          commentNow.set(id, now);
+          continue;
+        }
+        // A variant of a listed port's test case counts towards that port's gap.
+        if (parenGaps.has(id) && !values['show-gaps']) {
           knownGapVariants++;
           parenGaps.set(id, (parenGaps.get(id) ?? 0) + 1);
           continue;
@@ -327,6 +339,12 @@ for (const name of names) {
     const ok = kind === 'valid' ? !fromEslint && !fromAstGrep : Boolean(fromEslint) && fromEslint === fromAstGrep;
     if (!ok) failures.push(`${where}: ESLint ${rule} reports [${fromEslint}], ast-grep [${fromAstGrep}]\n    ${code.trim().replaceAll('\n', '\n    ')}`);
   }
+  for (const id of new Set([...commentRecorded.keys(), ...commentNow.keys()])) {
+    if (only && !only.has(id)) continue;
+    const recorded = commentRecorded.get(id) ?? { line: 0, miss: 0 };
+    const now = commentNow.get(id) ?? { line: 0, miss: 0 };
+    if (recorded.miss !== now.miss || recorded.line !== now.line) failures.push(`${name}/${gapsFileName}: ${id} recorded ${JSON.stringify(recorded)}, now ${JSON.stringify(now)}`);
+  }
   for (const [id, count] of parenGaps) {
     if (count === 0 && !values['show-gaps'] && (!only || only.has(id))) failures.push(`${name}/${gapsFileName}: ${id} now agrees with ESLint on every variant, so remove it from the list`);
   }
@@ -349,18 +367,18 @@ function countsOf (words) {
 }
 
 /**
- * Whether the second `line×count` list reports some line more often than the first, unless the
- * lists differ by one report moved to another line.
+ * How the second `line×count` list differs from the first: `over` if it reports some line more
+ * often, unless the only difference is one report moved to another line (`line`); else `miss`.
+ * `line` is wider than upstream-tests.js's (one report on each side): here the other reports may
+ * agree. A comment between a node's start and the token ESLint reports at moves ESLint's report.
  *
  * @param {string} expected
  * @param {string} actual
- * @returns {boolean}
+ * @returns {'over'|'line'|'miss'}
  */
-function overReports (expected, actual) {
+function kindOf (expected, actual) {
   const want = countsOf(expected);
   const got = countsOf(actual);
-  // One report moved to another line is a `line` difference (as in upstream-tests.js): a comment
-  // between the node's start and the token ESLint reports at moves ESLint's report only.
   let excess = 0;
   let deficit = 0;
   for (const line of new Set([...want.keys(), ...got.keys()])) {
@@ -368,7 +386,8 @@ function overReports (expected, actual) {
     if (difference > 0) excess += difference;
     else deficit -= difference;
   }
-  return excess > 0 && !(excess === 1 && deficit === 1);
+  if (excess === 1 && deficit === 1) return 'line';
+  return excess > 0 ? 'over' : 'miss';
 }
 
 /**
@@ -388,7 +407,7 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   console.log(sweep
-    ? `${sweep === 'parens' ? 'parenthesis' : 'comment'} sweep agrees with ESLint: ${variantsChecked - knownGapVariants} of ${variantsChecked} variants; the other ${knownGapVariants} belong to ports listed in ${gapsFileName}${unformattable ? ` (${unformattable} variants skipped: dprint cannot format them)` : ''}${engineSkipped.count ? `; ${engineSkipped.count} line-comment variants after ${[...ASI_WORDS].join('/')} skipped (UPSTREAM.md U18)` : ''}`
+    ? `${sweep === 'parens' ? 'parenthesis' : 'comment'} sweep agrees with ESLint: ${variantsChecked - knownGapVariants} of ${variantsChecked} variants; the other ${knownGapVariants} are recorded in ${gapsFileName}${unformattable ? ` (${unformattable} variants skipped: dprint cannot format them)` : ''}`
     : `rule tests agree with ESLint: ${cases - divergences} cases; ${divergences} recorded divergences unchanged`);
 }
 if (scriptOnly.length) console.log(`${scriptOnly.length} of them parse only as CommonJS scripts, where neostandard reports a parse error:\n  ${scriptOnly.join('\n  ')}`);

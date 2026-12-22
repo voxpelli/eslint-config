@@ -89,3 +89,18 @@ by tree-sitter (UPSTREAM.md U17). The oracle now counts a snippet with one repor
 different lines, as `line`, not as an over-report and a miss: two do. Whether those two may stay is
 the maintainer's call. Result: 0 over-reports, 192 misses (was 185), 2 `line`. Every fixed snippet
 is in its port's rule tests.
+
+**Note (2026-12-22, milestone D2):** the rule tests of eslint-plugin-n, eslint-plugin-promise and
+ESLint Stylistic now feed the same oracle (Stylistic's on dprint-formatted snippets, since its ports
+check dprint output): no over-reports, after one fix. A comment sweep (`rule-tests.js --comments`,
+a block or a line comment between two tokens of every rule-test case) is a second gate in
+`npm run check`: on the ports as they were it found 79 over-reports in 8 ports, all fixed. It
+counts a variant whose reports match ESLint's but for one moved to another line as `line`, not
+as an over-report; this is wider than the oracle's `line` (one report on each side), as a comment
+between a node's start and the token ESLint reports at moves only ESLint's report. 139 such
+variants and 184 misses are counted per port in `comment-gaps.yml`. 17 variants still
+over-report: after `let`, `static`, `get`, `set` or `await` and a line break, tree-sitter ends the
+statement or member (UPSTREAM.md U18), so no port can match ESLint; they are recorded as
+`engine defect` in the divergence registry rather than sent back to ESLint, since they need a line
+comment at that spot. Whether the `line` class (now 2 + 139) and these 17 may stay is the
+maintainer's call.

@@ -407,7 +407,7 @@ create  eslint.config.mjs
     <div class="figs">
       <div class="fig"><b><!--n:enabled-->154<!--/n--></b><span>rules neostandard 0.14.1 enables for a <code>.js</code> file</span></div>
       <div class="fig"><b><!--n:ported-->95<!--/n--></b><span>ported to ast-grep so far</span></div>
-      <div class="fig hot"><b><!--n:exact-->89<!--/n--></b><span>of them show no difference from ESLint 10.16.0 on fixtures and on <!--n:files-->5,110<!--/n--> real files; and their rule tests agree with it on 9,066 parenthesized variants like <code>(a) = a</code>, and report nothing it does not when a comment is slipped between two tokens. On ESLint’s own tests for its 71 core rules they report nothing ESLint does not, bar 2 snippets reported on another line; the 187 they miss are written down. On the plugin rules’ own tests, the same holds</span></div>
+      <div class="fig hot"><b><!--n:exact-->89<!--/n--></b><span>of them show no difference from ESLint 10.16.0 on fixtures and on <!--n:files-->5,110<!--/n--> real files; and their rule tests agree with it on 9,066 parenthesized variants like <code>(a) = a</code>, and, with a comment slipped between two tokens, report nothing it does not, bar one report moved to another line and a parser defect after a line break following <code>let</code> or <code>static</code>. On ESLint’s own tests for its 71 core rules they report nothing ESLint does not, bar 2 snippets reported on another line; the 187 they miss are written down. On the plugin rules’ own tests, the same holds</span></div>
       <div class="fig"><b><!--n:approx-->5<!--/n--></b><span>approximate, documented, and left to ESLint: a few syntactic gaps (a sixth, <code>curly</code>, went to dprint)</span></div>
     </div>
     <div class="surfaces" role="list">

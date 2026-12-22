@@ -326,7 +326,7 @@
     "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml": "sha256:cc02cd187b057d827addf2ee5c6043acc83d48de993f10c2e947cac77ba27484",
     "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml": "sha256:35e7006c1f36805fe5a4aadd88d1d8008e1f773908d4e57d6639d55682a921cb",
     "neostandard/rules/@stylistic__rest-spread-spacing/@stylistic__rest-spread-spacing.yml": "sha256:86129620be73ba2c62b179c2c904536749f3ca510ef72fe7548390aeff6190c7",
-    "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml": "sha256:7dfb4ece7469e7c8f0311debaaf83dd8b875315e1d1bdf2cba0dc69aba44a77b",
+    "neostandard/rules/@stylistic__semi-spacing/@stylistic__semi-spacing.yml": "sha256:3fa407e393b22f31b5e946004ffbd554b1c29a8478938c3654d6171e836a7d23",
     "neostandard/rules/@stylistic__spaced-comment--end/@stylistic__spaced-comment--end.yml": "sha256:a0345723824c0538b50946160685c90ac9437cc1b36cfdeef6c18e89148127ef",
     "neostandard/rules/@stylistic__spaced-comment/@stylistic__spaced-comment.yml": "sha256:2d0d24d8f4f0de51c305f9ea3f7f05a5c6e07c5125a4833e18832dace1db4bb6",
     "neostandard/rules/@stylistic__wrap-iife/@stylistic__wrap-iife.yml": "sha256:d53f8b34aadb30be4a9eab14f46cc1a59dbbed857f3dd23636c2913d89633c0b",

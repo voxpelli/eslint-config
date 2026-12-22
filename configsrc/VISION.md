@@ -112,9 +112,11 @@ holds for every policy; the others are about converting one.
    each port's rule tests, the parenthesis sweep and ESLint's own rule tests. A user cannot satisfy
    a false report, so an over-reporting port is fixed or goes back to ESLint (decision,
    [ADR 0020](docs/adr/0020-shared-shadow-guard-and-port-performance.md)).
-   - **Met on every corpus we have (2026-12-22)**, after the 46 over-reports ESLint's own tests
-     found were fixed. Open: 2 snippets get their one report on another line than ESLint's, which
-     the maintainer may rule on (ADR 0020 note; [STATUS](STATUS.md)).
+   - **Met on every corpus we have (2026-12-22), bar a parser defect (U18)**, after the 46 over-reports ESLint's own tests
+     found were fixed, and the 79 a comment sweep found. Open, for the maintainer (ADR 0020
+     notes; [STATUS](STATUS.md)): 2 snippets of ESLint's tests and 139 comment variants get one
+     report on another line than ESLint's; 17 comment variants over-report because tree-sitter
+     misreads a line break after `let`, `static`, `get`, `set` or `await` (UPSTREAM.md U18).
 2. **Every miss is written down.** A port may miss what ESLint catches only if the miss is listed
    next to the port: "close enough, documented" (decision). Misses then shrink towards "full parity
    eventually" (decision).

@@ -11,7 +11,9 @@ note: >-
   never reported because it is followed by the update, a closing parenthesis or a line break.
   A comment between the semicolons counts as the separator whitespace ESLint sees. An initializer
   wrapped wholly in parentheses is not checked at all, as in ESLint. Gaps: statement-level semicolons (spacing before ";" or after a mid-line ";"), which dprint never
-  leaves; a for-loop written with a space or line break between the two semicolons.
+  leaves; a for-loop written with a space or line break between the two semicolons; a semicolon that starts
+  its line is skipped by a text test on the whole for statement (body included), which can only add
+  misses.
 url: https://eslint.style/rules/semi-spacing
 metadata: { eslint: "@stylistic/semi-spacing", corpus: formatted }
 rule:

@@ -213,3 +213,92 @@
   eslint: 1
   port: 0
   verdict: port misses
+
+# A line break (here after a line comment) after `let`, `static`, `get`, `set` or `await`:
+# tree-sitter ends the statement or class member there, JavaScript does not (UPSTREAM.md U18).
+# Found by the comment sweep (2026-12-22); each port then reports what ESLint does not.
+- id: accessor-pairs
+  code: "class A { static // c\n get 1e2 () {} static set [100] (foo) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { static get // c\n 1e2 () {} static set [100] (foo) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { static get 1e2 () {} static // c\n set [100] (foo) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { get // c\n a() { return 1; } set a(v) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { static // c\n get a() { return 1; } static set a(v) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { static get // c\n a() { return 1; } static set a(v) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: accessor-pairs
+  code: "class A { static get a() { return 1; } static // c\n set a(v) {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: n/no-exports-assign
+  code: "let // c\n exports; exports = {}"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: no-ex-assign
+  code: "try {} catch (e) { { let // c\n e = 0; e = 1; } }"
+  eslint: 0
+  port: 2
+  verdict: engine defect
+- id: no-global-assign
+  code: "{\n  let // c\n Array = 1\n  Array = 2\n}"
+  eslint: 0
+  port: 2
+  verdict: engine defect
+- id: no-lone-blocks
+  code: "{ let // c\n x = 1; use(x) }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: no-unused-expressions
+  code: "await // c\n foo();"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: no-useless-computed-key
+  code: "class K { static // c\n ['prototype'] () {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: no-useless-computed-key
+  code: "class K { static // c\n ['prototype'] = 1 }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: no-useless-constructor
+  code: "class A { static // c\n constructor () {} }"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: use-isnan
+  code: "let // c\n NaN\nexport const c = x === NaN"
+  eslint: 0
+  port: 1
+  verdict: engine defect
+- id: use-isnan
+  code: "let // c\n Number\nexport const c = x === Number?.NaN"
+  eslint: 0
+  port: 1
+  verdict: engine defect
