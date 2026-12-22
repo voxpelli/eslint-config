@@ -56,6 +56,26 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 | `no-unmodified-loop-condition` | no diagnostic | 52 | | | |
 | `n/process-exit-as-throw` | no diagnostic | 0 | | | |
 
+Five residual rules were not in this run. Measured since (2026-12-22) on their own ESLint tests,
+by snippet, with TypeScript's regular-expression diagnostics (TS1499 to TS1538) and TS80008, a
+suggestion diagnostic for numbers too large to be exact, through a language service; and counted
+on the 5,110 real files:
+
+| Rule | ESLint's tests: snippets ESLint reports | tsc reports too | tsc only | Real findings |
+|---|---:|---:|---:|---:|
+| `no-invalid-regexp` | 40 of 99 | 0 | 0 | 0 |
+| `no-misleading-character-class` | 59 of 98 | 0 | 0 | 1,605 |
+| `no-loss-of-precision` | 52 of 141 | 26 | 5 | 0 |
+| `no-useless-backreference` | 0 of 1 (the tests build their cases in code; not extracted) | 0 | 0 | 0 |
+| `n/no-deprecated-api` | not measured: needs Node.js's API list, not a diagnostic | | | 9 |
+
+TypeScript checks regular-expression literals for syntax and for groups that do not exist. ESLint
+checks other things: `no-invalid-regexp` the strings passed to `RegExp`, `no-misleading-character-class`
+surrogate pairs and combining marks inside a character class, `no-useless-backreference`
+backreferences that can never match. So tsc owns none of the three, and `no-loss-of-precision`
+only partly, with extras. The 1,605 real findings of `no-misleading-character-class` are emoji
+tables in generated code (`emoji-regex`).
+
 - **Exact:** three rules, each firing only on the fixtures (1 to 20 findings), never on the real
   corpus.
 - **Mapping too broad:** the extras for `no-import-assign` and `no-class-assign` are not those
