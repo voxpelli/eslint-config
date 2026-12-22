@@ -82,8 +82,8 @@ Exact on every corpus: 38 fixture files, 586 extra fixtures, 5,110 real files, 3
 The measurement compares lines. `columns.mjs` compares line and column over every file it used:
 the snippets, the 38 fixtures and all 5,195 real files (48,016 files, 13,437 findings), with no
 difference. The measurement leaves out 85 of the real files, which neostandard's `ecmaVersion:
-2022` cannot parse (a `v` regular expression flag, for one); `columns.mjs` parses them with the
-latest version.
+2022` cannot parse (75 use the `v` regular-expression flag, 9 import attributes; UPSTREAM U21);
+`columns.mjs` parses them with the latest version.
 
 ```sh
 node native/experiments/flow/reach.mjs --out native/experiments/flow/results.json

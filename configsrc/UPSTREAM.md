@@ -27,7 +27,8 @@ logged here only, so the maintainer can decide whether and where to report them.
 | [U17](#u17-tree-sitter-javascript-a-postfix-update-then-a-parenthesis-on-the-next-line-parses-as-a-call) | tree-sitter-javascript (via ast-grep) | `a++` followed by a line starting with `(` parses as a call of `a++`, where JavaScript inserts a semicolon | Small: one snippet of ESLint's tests gets its `no-unneeded-ternary` report on the line before ESLint's | Behaves so in ast-grep 0.51.4 | None found |
 | [U18](#u18-tree-sitter-javascript-a-line-break-after-let-static-get-set-or-await-ends-the-statement-or-member) | tree-sitter-javascript (via ast-grep) | A line break after `let`, `static`, `get`, `set` or `await` ends the statement or class member there, where JavaScript continues it | Small but over-reporting: shows only with a line break after one of these words, which needs a line comment there in formatted code; 17 comment-sweep variants make ports report what ESLint does not, recorded as `engine defect` | Behaves so in ast-grep 0.51.4 | None found (a related one, closed) |
 | [U19](#u19-typescript-the-parser-and-checker-overflow-the-stack-on-deeply-nested-functions) | TypeScript | The parser and checker overflow the stack on deeply nested functions, where ESLint lints the file | Yes: both owners that are not ports exit 2 on such a file and leave it unchecked | 6.0.3 | No; related reports exist (read-only): TypeScript#64955, TypeScript#64370 |
-| [U20](#u20-eslint-constructor-super-reports-a-duplicate-super-inside-return) | eslint | `constructor-super` reports `return super(…)` and `return new Proxy(super(), …)` as a duplicate `super()` | Yes: the referee's 10.16.0 has it; both of the rule's real-corpus findings are this false positive | **Fixed** in 10.17.0 | No; already reported and fixed: eslint#21620, fix eslint#21644 |
+| [U20](#u20-eslint-constructor-super-reports-a-duplicate-super-inside-return) | eslint | `constructor-super` reports `return super(…)` and `return new Proxy(super(), …)` as a duplicate `super()` | Yes: the referee's 10.16.0 has it; both of the rule's real-corpus findings are this false positive | **Fixed** in 10.17.0 (run) | No; already reported and fixed: eslint#21620, fix eslint#21644 |
+| [U21](#u21-neostandard-sets-ecmaversion-2022) | neostandard | `ecmaVersion: 2022`, so ES2024 and ES2025 syntax (the `v` regular-expression flag, import attributes) fails to parse | Yes: every measurement leaves out 85 of the 5,195 real files | 0.14.1 | No; an open report exists: neostandard#307 |
 
 Last verified: 2026-12-15, Node 22.23.5. Versions: `main` uses ESLint 9.39.5; this branch merges
 voxpelli/eslint-config#510 and uses ESLint 10.16.0, neostandard 0.14.1, eslint-plugin-unicorn 80.0.0
@@ -535,12 +536,37 @@ ESLint's tests for the rule have no such case.
 
 **Existing upstream reports (searched 2026-12-22, read-only):** eslint#21620, accepted as a false
 positive and fixed by eslint#21644, released in ESLint 10.17.0 (2026-12-11): a `return` with an
-argument now sets separate `satisfied…` flags.
+argument now sets separate `satisfied…` flags. Run, not only read: ESLint 10.17.0, installed
+outside the repository, reports neither `return super()` nor `return super(1).then()`, and nothing
+for `constructor-super` in `source-map-consumer.js`. It still reports `for (;; super()) {}`,
+`do { super() } while (a)` and `try { super() } catch { super() }` as duplicates, as intended.
 
 **Effect here:** the referee pins ESLint 10.16.0, where the only two real-corpus findings of
 `constructor-super` (`source-map/lib/source-map-consumer.js:175` and `:732`) are this false
 positive. The control-flow spike does not model the rule against 10.16.0, since that would
 reproduce a fixed bug ([flow experiment](native/experiments/flow/README.md)).
+
+---
+
+## U21: neostandard sets `ecmaVersion: 2022`
+
+**Found:** 2026-12-22, comparing the control-flow spike's column check with the measurement.
+**Status:** logged here only. Nothing filed.
+
+`neostandard/base` sets `languageOptions.ecmaVersion: 2022`. ESLint then fails to parse later
+syntax: a regular expression with the `v` flag (ES2024), and import attributes (`import data from
+'./data.json' with { type: 'json' }`, ES2025), which Node.js supports.
+
+**Existing upstream reports (searched 2026-12-22, read-only):** neostandard#307 (open), "import
+assertions result in: Parsing error: Unexpected token with", where defaulting to `'latest'` with an
+option to lower it has been suggested.
+
+**Effect here:** the referee lints with neostandard's language options, so it leaves out 85 of the
+5,195 real files: 75 for the `v` flag, 9 for import attributes and 1 more; all 85 parse with
+`ecmaVersion: 'latest'`. Every evidence file counts them under `excludedUnparsable`. The owners
+that are not ports, and the control-flow spike, parse them, so their findings on those files are
+not compared with ESLint's, except by `native/experiments/flow/columns.mjs`, which lints them with
+the latest version.
 
 ---
 

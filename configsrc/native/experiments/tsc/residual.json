@@ -1,0 +1,41 @@
+{
+  "controls": 4,
+  "result": {
+    "no-invalid-regexp": {
+      "both": 0,
+      "eslint": 40,
+      "snippets": 99,
+      "tscOnly": 0,
+      "real": 0
+    },
+    "no-loss-of-precision": {
+      "both": 26,
+      "eslint": 52,
+      "snippets": 141,
+      "tscOnly": 5,
+      "real": 0
+    },
+    "no-misleading-character-class": {
+      "both": 0,
+      "eslint": 59,
+      "snippets": 98,
+      "tscOnly": 0,
+      "real": 1605
+    },
+    "no-useless-backreference": {
+      "both": 0,
+      "eslint": 0,
+      "snippets": 1,
+      "tscOnly": 0,
+      "real": 0
+    },
+    "n/no-deprecated-api": {
+      "both": 0,
+      "eslint": 0,
+      "snippets": 0,
+      "tscOnly": 0,
+      "real": 9
+    }
+  },
+  "typescript": "6.0.3"
+}

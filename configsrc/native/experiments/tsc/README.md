@@ -29,6 +29,7 @@ it is one of the close-but-not-exact ast-grep candidates.
 ```bash
 node native/experiments/tsc/measure.mjs --out native/experiments/tsc/results.json
 node native/experiments/tsc/unused-vars.mjs --out native/experiments/tsc/unused-vars.json
+node native/experiments/tsc/residual.mjs --out native/experiments/tsc/residual.json
 ```
 
 ## Results
@@ -56,10 +57,11 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 | `no-unmodified-loop-condition` | no diagnostic | 52 | | | |
 | `n/process-exit-as-throw` | no diagnostic | 0 | | | |
 
-Five residual rules were not in this run. Measured since (2026-12-22) on their own ESLint tests,
-by snippet, with TypeScript's regular-expression diagnostics (TS1499 to TS1538) and TS80008, a
-suggestion diagnostic for numbers too large to be exact, through a language service; and counted
-on the 5,110 real files:
+Five residual rules were not in this run. Measured since (2026-12-22, `residual.mjs`) on their own
+ESLint tests, by snippet, with TypeScript's regular-expression diagnostics (TS1499 to TS1538) and
+TS80008, a suggestion diagnostic for numbers too large to be exact, through a language service;
+and counted on the 5,110 real files. Four controls (a missing group, a duplicate flag, a missing
+named group, 2^53 + 1) show those diagnostics fire in this setup:
 
 | Rule | ESLint's tests: snippets ESLint reports | tsc reports too | tsc only | Real findings |
 |---|---:|---:|---:|---:|
