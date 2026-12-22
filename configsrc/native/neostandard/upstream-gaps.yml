@@ -6,6 +6,7 @@
 plugins:
   eslint-plugin-n: v18.2.2
   eslint-plugin-promise: v7.3.0
+  "@stylistic/eslint-plugin": v5.10.0
 rules:
   accessor-pairs:
     miss: 18

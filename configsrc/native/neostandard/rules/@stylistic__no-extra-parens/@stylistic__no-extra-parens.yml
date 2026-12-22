@@ -13,13 +13,13 @@ note: >-
   their precedence limits: a function expression, precedence 20, is also reported as an operand
   of a binary or unary operator, the test of a conditional, a member object, a `new` callee, and
   after `extends`; an arrow function, precedence 1, only where an assignment expression may stand).
-  Never reported, as in ESLint: a function that is the callee of a call (the IIFE form), a function
+  Never reported, as in ESLint: parentheses in a for statement's head around code holding an `in` operator (skipped wherever such code stands in the head), a function that is the callee of a call (the IIFE form), a function
   expression that starts an expression statement or `export default`, and an arrow function in
   operator operands. Two pairs of parentheses are always reported, at the inner one, which also
   covers `if ((function () {}))` and the other statement heads (except an arrow function that is
   a member object, `((() => {})).x`, where ESLint accepts any number of pairs). Gaps: only the contexts listed in
   the rule are covered (not for/for-in heads other than the right side, import(), JSX); the
-  statement-start exception is a text test (the statement starts with `(function`), so a parenthesized
+  statement-start exception is a text test (the statement, or what follows `export default`, starts with `(function`), so a parenthesized
   function elsewhere in such a statement is wrongly skipped in the operator and member contexts;
   `return` followed by a parenthesized function on the next line; comments inside the parentheses;
   a `@type` cast comment before one of two pairs of parentheses.
@@ -83,6 +83,16 @@ rule:
         follows:
           kind: comment
           regex: '^/\*\*[\s\S]*@type\s*\{[^}]+\}'
+    # parentheses that keep an `in` out of a for statement's head: `for (let a = (b => b in c); ;)`
+    - not:
+        all:
+          # an `in` not already in parentheses of its own, under the outermost pair only
+          - has: { stopBy: { kind: parenthesized_expression }, kind: binary_expression, has: { field: operator, regex: '^in$' } }
+          - not: { inside: { kind: parenthesized_expression } }
+          - inside:
+              stopBy: end
+              any: [{ kind: lexical_declaration }, { kind: variable_declaration }, { kind: expression_statement }]
+              inside: { kind: for_statement }
     - any:
         - all:
             - matches: any-fn-context
@@ -100,9 +110,13 @@ rule:
             - matches: fn-expr-context
             - not:
                 inside:
-                  kind: expression_statement
                   stopBy: end
-                  regex: '^\(+\s*(?:async\s+)?function\b'
+                  any:
+                    - kind: expression_statement
+                      regex: '^\(+\s*(?:async\s+)?function\b'
+                    # `export default (function () {}).foo` would otherwise be a declaration
+                    - kind: export_statement
+                      regex: '^export\s+default\s+\(+\s*(?:async\s+)?function\b'
         - all:
             - has: { kind: arrow_function }
             - inside: { kind: expression_statement }

@@ -1497,7 +1497,7 @@
     "neostandard/rules/@stylistic__block-spacing/@stylistic__block-spacing.yml": "sha256:6ac242047b51358a2526941c21a70845ec7d6d7c66cf305b04eb1d4da52a4f1e",
     "neostandard/rules/@stylistic__brace-style/@stylistic__brace-style.yml": "sha256:5ade8333c33246e3b2bb0fa7e5589b081fce2997bf3a9fd128f976488c6920ce",
     "neostandard/rules/@stylistic__multiline-ternary/@stylistic__multiline-ternary.yml": "sha256:7fce27fb44b44baa4d08b3dbe0334baeb4b7e0f3f3ad5162744b4f51a0cae37f",
-    "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml": "sha256:73de38a62ec3b99e3a7019eb1f03db421290c59999efd03723b68254b20bd808",
+    "neostandard/rules/@stylistic__no-extra-parens/@stylistic__no-extra-parens.yml": "sha256:adffb86706baa5351f3c87c8da55385d3d8c2eb2a9b9d457382161c09f49011f",
     "neostandard/rules/@stylistic__no-mixed-operators/@stylistic__no-mixed-operators.yml": "sha256:ef0174e399a1fed2906273e0bee2bbf5678e49c1c5b7b337652f908cb27326cb",
     "neostandard/rules/@stylistic__quote-props/@stylistic__quote-props.yml": "sha256:cc02cd187b057d827addf2ee5c6043acc83d48de993f10c2e947cac77ba27484",
     "neostandard/rules/@stylistic__quotes/@stylistic__quotes.yml": "sha256:35e7006c1f36805fe5a4aadd88d1d8008e1f773908d4e57d6639d55682a921cb",

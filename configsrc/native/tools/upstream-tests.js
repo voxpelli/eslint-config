@@ -14,10 +14,11 @@
 // a ratchet: the run fails when a count rises, and when one falls, so the file is kept current
 // with --write. Differing snippets with an inline /* global */ or /* eslint */ comment, or that
 // tree-sitter parses with an ERROR node, are also counted, as a likely cause, not an exemption.
-// The plugin rules of eslint-plugin-n and eslint-plugin-promise are read the same way, from their
-// own repositories at the version neostandard installs (MIT and ISC). @stylistic/ is not covered
-// yet: its tests are TypeScript with tagged templates. It needs the network on first run per tag
-// and is not part of `npm run check`.
+// The plugin rules of eslint-plugin-n, eslint-plugin-promise and ESLint Stylistic are read the same
+// way, from their own repositories at the version neostandard installs (MIT, ISC and MIT).
+// Stylistic's tests are TypeScript, parsed with the TypeScript parser neostandard installs, and
+// mostly write code in `$` templates, which are unindented as their test runner does. It needs the
+// network on first run per tag and is not part of `npm run check`.
 //
 // Usage: node tools/upstream-tests.js [--layer neostandard] [--write] [--show <rule>]
 
@@ -29,6 +30,7 @@ import {
   mkdir, mkdtemp, readFile, rm, writeFile,
 } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 
 import { Linter } from 'eslint';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
@@ -43,26 +45,48 @@ const { values } = parseArgs({ options: { layer: { type: 'string' }, show: { typ
 const layer = layerNamed(values.layer ?? 'neostandard');
 const REPO_ROOT = path.resolve(NATIVE_DIR, '../..');
 const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
+const DPRINT = path.join(NATIVE_DIR, 'node_modules/.bin/dprint');
 const version = /** @type {{ version: string }} */ (createRequire(import.meta.url)('eslint/package.json')).version;
 const tag = `v${version}`;
 const cacheDir = path.join(NATIVE_DIR, '.work/upstream-tests', tag);
 const neostandardRequire = createRequire(createRequire(import.meta.url).resolve('neostandard'));
 
 /**
- * Where each rule's tests live, by rule-name prefix: '' is ESLint's core rules.
+ * The installed version of a package neostandard depends on, read from the package.json above
+ * its entry point (some packages do not export their package.json).
  *
- * @type {Array<{ prefix: string, name: string, repo: string, tag: string, cache: string, file: (rule: string) => string }>}
+ * @param {string} name
+ * @returns {Promise<string>}
+ */
+async function versionOf (name) {
+  let dir = path.dirname(neostandardRequire.resolve(name));
+  for (;;) {
+    const manifest = await readFile(path.join(dir, 'package.json'), 'utf8').then(text => /** @type {{ name?: string, version?: string }} */ (JSON.parse(text))).catch(() => undefined);
+    if (manifest?.name === name && manifest.version) return manifest.version;
+    const parent = path.dirname(dir);
+    if (parent === dir) throw new Error(`no package.json found for ${name}`);
+    dir = parent;
+  }
+}
+
+/**
+ * Where each rule's tests live, by rule-name prefix: '' is ESLint's core rules. `files` are tried in
+ * order.
+ *
+ * @type {Array<{ prefix: string, name: string, repo: string, tag: string, cache: string, files: (rule: string) => string[], ts?: boolean }>}
  */
 const SOURCES = [
-  { cache: cacheDir, file: rule => `tests/lib/rules/${rule}.js`, name: 'eslint', prefix: '', repo: 'eslint/eslint', tag },
-  ...[
-    { file: (/** @type {string} */ rule) => `tests/lib/rules/${rule}.js`, name: 'eslint-plugin-n', prefix: 'n/', repo: 'eslint-community/eslint-plugin-n' },
-    { file: (/** @type {string} */ rule) => `__tests__/${rule}.js`, name: 'eslint-plugin-promise', prefix: 'promise/', repo: 'eslint-community/eslint-plugin-promise' },
-  ].map(source => {
-    const pluginTag = `v${/** @type {{ version: string }} */ (neostandardRequire(`${source.name}/package.json`)).version}`;
-    return { ...source, cache: path.join(NATIVE_DIR, '.work/upstream-tests', `${source.name}@${pluginTag}`), tag: pluginTag };
-  }),
+  { cache: cacheDir, files: rule => [`tests/lib/rules/${rule}.js`], name: 'eslint', prefix: '', repo: 'eslint/eslint', tag },
 ];
+for (const source of [
+  { files: (/** @type {string} */ rule) => [`tests/lib/rules/${rule}.js`], name: 'eslint-plugin-n', prefix: 'n/', repo: 'eslint-community/eslint-plugin-n' },
+  { files: (/** @type {string} */ rule) => [`__tests__/${rule}.js`], name: 'eslint-plugin-promise', prefix: 'promise/', repo: 'eslint-community/eslint-plugin-promise' },
+  { files: (/** @type {string} */ rule) => [`packages/eslint-plugin/rules/${rule}/${rule}._js_.test.ts`, `packages/eslint-plugin/rules/${rule}/${rule}.test.ts`], name: '@stylistic/eslint-plugin', prefix: '@stylistic/', repo: 'eslint-stylistic/eslint-stylistic', ts: true },
+]) {
+  const pluginTag = `v${await versionOf(source.name)}`;
+  SOURCES.push({ ...source, cache: path.join(NATIVE_DIR, '.work/upstream-tests', `${source.name.replaceAll('/', '__')}@${pluginTag}`), tag: pluginTag });
+}
+const tsParser = await import(pathToFileURL(neostandardRequire.resolve('@typescript-eslint/parser')).href);
 
 /**
  * @param {string} rule
@@ -76,22 +100,46 @@ const linter = new Linter();
  * @param {any} node
  * @returns {string|undefined}
  */
-const textOf = node => (node?.type === 'Literal' && typeof node.value === 'string'
-  ? node.value
-  : (node?.type === 'TemplateLiteral' && node.expressions.length === 0 ? node.quasis[0].value.cooked : undefined));
+const textOf = node => {
+  if (node?.type === 'Literal' && typeof node.value === 'string') return node.value;
+  if (node?.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis[0].value.cooked;
+  if (node?.type === 'TaggedTemplateExpression' && ['$', 'unindent'].includes(node.tag?.name) && node.quasi.expressions.length === 0) {
+    return unindent(node.quasi.quasis[0].value.cooked);
+  }
+  return undefined;
+};
+
+/**
+ * eslint-vitest-rule-tester's unindent, which ESLint Stylistic's tests use as `$`: drops leading and
+ * trailing blank lines and the indentation common to the other lines.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function unindent (text) {
+  const lines = text.split('\n');
+  const blank = lines.map(line => /^\s*$/.test(line));
+  const indent = Math.min(...lines.filter((_, index) => !blank[index]).map(line => (/^\s*/.exec(line)?.[0].length ?? 0)));
+  let head = 0;
+  while (head < lines.length && blank[head]) head++;
+  let tail = 0;
+  while (tail < lines.length - head && blank[lines.length - tail - 1]) tail++;
+  return lines.slice(head, lines.length - tail).map(line => line.slice(indent)).join('\n');
+}
 
 /**
  * Every `code` string (and every plain string in a valid/invalid array) in a test file, found by
  * walking its syntax tree.
  *
  * @param {string} source
+ * @param {boolean} [ts] parse as TypeScript
  * @returns {string[]}
  */
-function codesOf (source) {
+function codesOf (source, ts = false) {
   /** @type {unknown} */
   let ast;
   linter.verify(source, {
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', ...(ts ? { parser: tsParser } : {}) },
     plugins: { upstream: { rules: { ast: { create: (context) => { ast = context.sourceCode.ast; return {}; } } } } },
     rules: { 'upstream/ast': 'error' },
   });
@@ -133,12 +181,16 @@ async function testFileOf (rule) {
   const source = sourceOf(rule);
   if (!source) throw new Error(`no upstream tests known for ${rule}`);
   const name = rule.slice(source.prefix.length);
-  const file = path.join(source.cache, `${name}.js`);
+  const file = path.join(source.cache, `${name}.${source.ts ? 'ts' : 'js'}`);
   try {
     return await readFile(file, 'utf8');
   } catch {}
-  const response = await fetch(`https://raw.githubusercontent.com/${source.repo}/${source.tag}/${source.file(name)}`);
-  if (!response.ok) throw new Error(`fetching ${source.name}'s tests for ${rule} at ${source.tag}: HTTP ${response.status}`);
+  let response;
+  for (const candidate of source.files(name)) {
+    response = await fetch(`https://raw.githubusercontent.com/${source.repo}/${source.tag}/${candidate}`);
+    if (response.ok) break;
+  }
+  if (!response?.ok) throw new Error(`fetching ${source.name}'s tests for ${rule} at ${source.tag}: HTTP ${response?.status}`);
   const text = await response.text();
   await mkdir(source.cache, { recursive: true });
   await writeFile(file, text);
@@ -159,11 +211,27 @@ const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/upstream-tests', 'run
 /** @type {Map<string, { rule: string, code: string }>} */
 const written = new Map();
 for (const rule of rules) {
-  for (const [index, code] of codesOf(await testFileOf(rule)).entries()) {
+  for (const [index, code] of codesOf(await testFileOf(rule), sourceOf(rule)?.ts).entries()) {
     const file = path.join(workDir, rule.replaceAll('/', '__'), `${index}.js`);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
     written.set(file, { code, rule });
+  }
+}
+// Ports that check dprint's output (metadata.corpus "formatted") are compared on the snippets as
+// the distribution's dprint formats them, as the differential does; a snippet dprint cannot format
+// is skipped.
+const formattedRules = rules.filter(rule => ports.filter(port => port.eslint === rule).every(port => port.corpus === 'formatted'));
+let unformattable = 0;
+if (formattedRules.length) {
+  await writeFile(path.join(workDir, 'dprint.json'), `${JSON.stringify({ 'extends': path.relative(workDir, path.join(layer.dir, 'dprint.json')).split(path.sep).join('/'), includes: formattedRules.map(rule => `${rule.replaceAll('/', '__')}/**/*.js`) })}\n`);
+  const { stderr } = await run(DPRINT, ['fmt'], { cwd: workDir, maxBuffer: 64 * 1024 * 1024 }).catch((/** @type {{ stderr?: string }} */ err) => ({ stderr: err.stderr ?? '' }));
+  for (const failed of stderr.matchAll(/^Error formatting (\S+)\./gm)) {
+    const file = path.resolve(workDir, failed[1] ?? '');
+    if (written.delete(file)) unformattable++;
+  }
+  for (const [file, entry] of written) {
+    if (formattedRules.includes(entry.rule)) entry.code = await readFile(file, 'utf8');
   }
 }
 const files = written.keys().toArray();
@@ -196,12 +264,18 @@ const countsOf = lines => new Map(lines.split(' ').filter(Boolean).map(word => {
 /** @type {Record<string, { over: number, miss: number, line: number, directive: number, parser: number }>} */
 const counts = {};
 let checked = 0;
+let formattedChecked = 0;
+let formattedReported = 0;
 for (const [file, { code, rule }] of written) {
   const relative = path.relative(REPO_ROOT, file);
   if (eslint.unparsable.includes(file) || eslint.unparsable.includes(relative)) continue;
   checked++;
   const fromEslint = linesOf(eslint.findings, rule, relative);
   const fromPorts = linesOf(astGrep, rule, relative);
+  if (formattedRules.includes(rule)) {
+    formattedChecked++;
+    if (fromEslint) formattedReported++;
+  }
   if (fromEslint === fromPorts) continue;
   const eslintCounts = countsOf(fromEslint);
   const portCounts = countsOf(fromPorts);
@@ -225,7 +299,7 @@ await rm(workDir, { force: true, recursive: true });
 const sum = (/** @type {'over'|'miss'|'line'|'directive'|'parser'} */ kind) => Object.values(counts).reduce((acc, entry) => acc + entry[kind], 0);
 const overRules = Object.values(counts).filter(entry => entry.over > 0).length;
 const pluginTags = Object.fromEntries(SOURCES.filter(source => source.prefix).map(source => [source.name, source.tag]));
-console.log(`ESLint ${tag} and ${Object.entries(pluginTags).map(([name, pluginTag]) => `${name} ${pluginTag}`).join(', ')} rule tests, ${rules.length} rules, ${checked} snippets: the ports over-report on ${sum('over')} snippets (in ${overRules} rules) and miss on ${sum('miss')}; ${sum('line')} more have as many reports as ESLint on other lines; of the snippets that differ, ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
+console.log(`ESLint ${tag} and ${Object.entries(pluginTags).map(([name, pluginTag]) => `${name} ${pluginTag}`).join(', ')} rule tests, ${rules.length} rules, ${checked} snippets: the ports over-report on ${sum('over')} snippets (in ${overRules} rules) and miss on ${sum('miss')}; ${sum('line')} more have as many reports as ESLint on other lines; the ${formattedRules.length} rules whose ports check dprint output were compared on ${formattedChecked} formatted snippets, ${formattedReported} of which ESLint still reports (${unformattable} skipped: dprint cannot format them); of the snippets that differ, ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
 
 const gapsFile = path.join(layer.dir, 'upstream-gaps.yml');
 const header = `# Per ESLint rule, how many snippets from its own rule tests (ESLint ${tag}'s, or the plugin's at the tag below) the ports over-report on\n# (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.\n# line counts snippets with as many reports as ESLint, on other lines.\n# directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,\n# or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.\n`;

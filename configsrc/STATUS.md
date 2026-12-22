@@ -293,8 +293,10 @@ engines in `test/unit/adapters.test.js`.
   core rules, the ports over-report on no snippet and miss on 192, and 2 more get their one report on
   another line than ESLint's (`native/neostandard/upstream-gaps.yml`; the 46 over-reports found first
   were fixed in milestone D1, ADR 0020 note of 2026-12-22). The same oracle reads the tests of
-  eslint-plugin-n v18.2.2 and eslint-plugin-promise v7.3.0 for their 6 ported rules: no over-reports,
-  5 misses (`n/no-path-concat`'s static evaluation of path strings); ESLint Stylistic's are not read yet. The
+  eslint-plugin-n v18.2.2, eslint-plugin-promise v7.3.0 and ESLint Stylistic v5.10.0 for their 18
+  ported rules: no over-reports, 5 misses (`n/no-path-concat`'s static evaluation of path strings).
+  The 12 Stylistic ports check dprint output, so they are compared on the snippets as dprint formats
+  them: 1,433 snippets, 119 of them still reported by ESLint, all alike. The
   rule tests record 36 more snippets in `native/neostandard/rule-divergences.yml`: 13 open misses
   (each a gap its port's note states), 22 that tree-sitter cannot parse (UPSTREAM.md U16)
   and 1 accepted; and
