@@ -63,7 +63,7 @@ const NONE = new Map();
  * @param {(name: string) => boolean} [only] the names to make
  * @returns {Variable[]}
  */
-const configuredGlobals = (module, only) => {
+export const configuredGlobals = (module, only) => {
   const fromComments = COMMENTS.get(/** @type {import('typescript').SourceFile} */ (module.node)) ?? NONE;
   const isGlobal = (/** @type {string} */ name) => {
     const comment = fromComments.get(name);

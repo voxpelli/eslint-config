@@ -1041,15 +1041,17 @@ const patternKey = (property) => {
 };
 
 /**
- * no-obj-calls: a call or `new` of Math, JSON and the other global objects that are not functions,
- * directly, through a global object, or through a variable or property it was stored in.
+ * eslint-utils' ReferenceTracker#iterateGlobalReferences for `{ [name]: { [CALL]: true,
+ * [CONSTRUCT]: true } }`: each call or `new` of the named globals, directly, through a global
+ * object, or through a variable or property it was stored in, with the path it was reached by. A
+ * call is listed once for each way a global reaches it, as the tracker does.
  *
  * @param {Variable[]} variables
  * @param {Map<string, Variable>} globals the configured globals, as variables
- * @returns {Array<{ at: ts.Node, message: string }>} a call may be reported once for each way a
- *   global reaches it, as ESLint does
+ * @param {string[]} names the globals to follow
+ * @returns {Array<{ call: ts.CallExpression|ts.NewExpression, path: string[] }>}
  */
-export function noObjCalls (variables, globals) {
+export function trackGlobalCalls (variables, globals, names) {
   /** @type {Map<ts.Node, Variable>} */
   const declared = new Map();
   /** @type {Map<ts.Node, Variable>} */
@@ -1058,31 +1060,18 @@ export function noObjCalls (variables, globals) {
     for (const def of variable.defs) declared.set(def.name, variable);
     for (const reference of variable.references) referenced.set(reference.identifier, variable);
   }
-  /** @type {Array<{ at: ts.Node, message: string }>} */
+  /** @type {Array<{ call: ts.CallExpression|ts.NewExpression, path: string[] }>} */
   const reported = [];
   /** @type {Variable[]} */
   const stack = [];
-
-  /**
-   * ESLint's getReportNodeName: an identifier's name, a member's static name (null when it has
-   * none), and for anything else no name at all ('undefined').
-   *
-   * @param {ts.Node} call
-   * @param {string[]} path
-   */
-  const report = (call, path) => {
-    const callee = skipParentheses(/** @type {ts.CallExpression|ts.NewExpression} */ (call).expression);
-    let name = 'undefined';
-    if (ts.isIdentifier(callee)) name = callee.text;
-    else if (ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee)) name = staticName(callee) ?? 'null';
-    const [ref] = path;
-    reported.push({ at: call, message: name === ref ? `'${name}' is not a function.` : `'${name}' is reference to '${ref}', which is not a function.` });
+  const report = (/** @type {ts.CallExpression|ts.NewExpression} */ call, /** @type {string[]} */ path) => {
+    reported.push({ call, path });
   };
 
   /**
    * @param {ts.Node} root
    * @param {string[]} path
-   * @param {boolean} traced whether path names a global object of NON_CALLABLE (else it is a global object)
+   * @param {boolean} traced whether path names one of names (else it is a global object)
    */
   const properties = (root, path, traced) => {
     let node = root;
@@ -1091,7 +1080,7 @@ export function noObjCalls (variables, globals) {
     if ((ts.isPropertyAccessExpression(parent) || ts.isElementAccessExpression(parent)) && skipParentheses(parent.expression) === node) {
       if (traced) return;
       const key = staticName(parent);
-      if (key === undefined || !NON_CALLABLE.includes(key)) return;
+      if (key === undefined || !names.includes(key)) return;
       properties(parent, [...path, key], true);
       return;
     }
@@ -1148,7 +1137,7 @@ export function noObjCalls (variables, globals) {
     if (traced || !(ts.isObjectBindingPattern(target) || ts.isObjectLiteralExpression(target))) return;
     for (const property of ts.isObjectBindingPattern(target) ? target.elements : target.properties) {
       const key = patternKey(property);
-      if (key === undefined || !NON_CALLABLE.includes(key)) continue;
+      if (key === undefined || !names.includes(key)) continue;
       if (ts.isBindingElement(property)) lhs(property.name, [...path, key], true);
       else if (ts.isPropertyAssignment(property)) lhs(property.initializer, [...path, key], true);
       else if (ts.isShorthandPropertyAssignment(property)) lhs(property.name, [...path, key], true);
@@ -1159,7 +1148,7 @@ export function noObjCalls (variables, globals) {
     const variable = globals.get(name);
     return variable && !variable.references.some(reference => reference.write) ? variable : undefined;
   };
-  for (const name of NON_CALLABLE) {
+  for (const name of names) {
     const variable = unmodified(name);
     if (variable) references(variable, [name], true);
   }
@@ -1168,4 +1157,26 @@ export function noObjCalls (variables, globals) {
     if (variable) references(variable, [], false);
   }
   return reported;
+}
+
+/**
+ * no-obj-calls: a call or `new` of Math, JSON and the other global objects that are not functions,
+ * directly, through a global object, or through a variable or property it was stored in.
+ *
+ * @param {Variable[]} variables
+ * @param {Map<string, Variable>} globals the configured globals, as variables
+ * @returns {Array<{ at: ts.Node, message: string }>} a call may be reported once for each way a
+ *   global reaches it, as ESLint does
+ */
+export function noObjCalls (variables, globals) {
+  return trackGlobalCalls(variables, globals, NON_CALLABLE).map(({ call, path }) => {
+    // ESLint's getReportNodeName: an identifier's name, a member's static name (null when it has
+    // none), and for anything else no name at all ('undefined').
+    const callee = skipParentheses(call.expression);
+    let name = 'undefined';
+    if (ts.isIdentifier(callee)) name = callee.text;
+    else if (ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee)) name = staticName(callee) ?? 'null';
+    const [ref] = path;
+    return { at: call, message: name === ref ? `'${name}' is not a function.` : `'${name}' is reference to '${ref}', which is not a function.` };
+  });
 }
