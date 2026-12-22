@@ -24,7 +24,7 @@ import {
 
 import ts from 'typescript';
 
-import { CODES as NO_UNDEF_CODES } from '../neostandard/no-undef.js';
+import { CODES as NO_UNDEF_CODES } from '../neostandard/tsc.js';
 import { NATIVE_DIR, REPO_ROOT } from './differential.js';
 
 const run = promisify(execFile);
@@ -63,7 +63,7 @@ if (n > 3)
 //   typed.ts             ast-grep never reads TypeScript, so ESLint must still report yoda
 //   test/unused.test.js  voxpelli configures no-unused-expressions differently in tests
 //                        (mocha), so the rule stays in ESLint and ast-grep must not report it
-// neostandard-native's no-undef owner, neostandard/no-undef.js (ADR 0022), must report the
+// neostandard-native's TypeScript owner, neostandard/tsc.js (ADR 0022, ADR 0025), must report the
 // undefined names, including a top-level var of another file (ESLint lints each file alone), and
 // nothing ESLint's no-undef accepts: a JSDoc type, a typeof operand, a builtin ESLint declares
 // (hasOwnProperty).
@@ -79,6 +79,9 @@ const BASE_FILES = {
   // A kind ESLint keeps every rule for (ADR 0016): both commands must skip it.
   'unmeasured.ts': 'let never = missingToo\nexport default never\n',
   'other.js': 'var fromOtherFile = 1\nglobalThis.fromGlobalThis = 1\n',
+  // no-this-before-super, through the same checker: reported in a derived class, not in one that
+  // extends null, which ESLint does not take as derived.
+  'derived.js': 'class Base {}\nexport class Early extends Base { constructor () { this.a = 1; super() } }\nexport class Nothing extends null { constructor () { this.a = 1 } }\n',
   'undef.js': "/** @type {NotAValue} */\nexport const u = typeof gone === 'undefined' && hasOwnProperty.call({}, 'x')\nexport const v = [missing, fromOtherFile, fromGlobalThis]\n",
 };
 
@@ -171,9 +174,9 @@ const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'configsrc-nati
 try {
   const baseDir = await project(root, 'base', 'version = 1\nroot = true\nextends = "./node_modules/native/neostandard/.config-src"\n', BASE_FILES);
   const base = await engines(baseDir);
-  const undefEslint = await exec(BIN.eslint, ['--format', 'json', 'undef.js'], baseDir);
-  const undefEslintRules = JSON.parse(undefEslint.out.slice(undefEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
-  const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/no-undef.js'), ['undef.js', 'other.js', 'unmeasured.ts'], baseDir);
+  const undefEslint = await exec(BIN.eslint, ['--format', 'json', 'undef.js', 'derived.js'], baseDir);
+  const undefEslintRules = new Set(JSON.parse(undefEslint.out.slice(undefEslint.out.indexOf('['))).flatMap((/** @type {{ messages: Array<{ ruleId: string }> }} */ result) => result.messages.map(message => message.ruleId)));
+  const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['undef.js', 'other.js', 'unmeasured.ts', 'derived.js'], baseDir);
   const scopedEslint = await exec(BIN.eslint, ['--format', 'json', 'scoped.js'], baseDir);
   const scopedEslintRules = new Set(JSON.parse(scopedEslint.out.slice(scopedEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId));
   const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js', 'unmeasured.ts'], baseDir);
@@ -207,9 +210,9 @@ try {
     ['base: ESLint has turned no-const-assign off, and the scope owner reports it', !base.eslint.includes('no-const-assign') && scopeSample.code === 1 && /^sample\.js:\d+:1 {2}'n' is constant\. {2}no-const-assign$/m.test(scopeSample.out)],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
-    ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
-    ['checker: no-undef.js lists every name diagnostic of the installed TypeScript', NAME_DIAGNOSTICS.every(code => NO_UNDEF_CODES.has(code))],
-    ['base: the no-undef checker reports the three undefined names only, with no declaration leaking from other.js and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined  no-undef"],
+    ['base: ESLint has turned no-undef and no-this-before-super off', !undefEslintRules.has('no-undef') && !undefEslintRules.has('no-this-before-super')],
+    ['checker: tsc.js lists every name diagnostic of the installed TypeScript', NAME_DIAGNOSTICS.every(code => NO_UNDEF_CODES.has(code))],
+    ['base: the tsc owner reports the three undefined names only, with no declaration leaking from other.js, this before super() but not in a class extending null, and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super\nundef.js:3:19  'missing' is not defined.  no-undef\nundef.js:3:28  'fromOtherFile' is not defined.  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined.  no-undef"],
     ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
     ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
     ['base: --rules limits the scope owner to the rules named', scopeCheckerFiltered.code === 1 && scopeCheckerFiltered.out.trim() === "scoped.js:3:5  'twice' is already defined.  no-redeclare"],

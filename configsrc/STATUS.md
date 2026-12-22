@@ -36,7 +36,14 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    until this is decided. Measured since ([filtered tsc](native/experiments/tsc/README.md)): tsc
    is exact for `no-const-assign` too, but over-reports `no-class-assign` and misses 17 real
    `no-func-assign` findings: in JavaScript it takes some functions as classes or as namespaces. It is also
-   exact for `no-this-before-super`, which could leave ESLint through a second tsc owner.
+   exact for `no-this-before-super`, which now leaves ESLint through the TypeScript owner (decision 5).
+
+5. **`no-this-before-super` through tsc** ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
+   It left ESLint on the standing order "tsc first", without a yes for this rule. The owner file
+   was renamed to `neostandard/tsc.js`, which now reports both rules from one program. Both
+   owners that are not ports leave a file of about 1,000 nested functions unchecked (exit 2),
+   where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
+   stress shapes where ESLint takes 1–2 s.
 
 ## Milestones
 
@@ -132,9 +139,9 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 |---|---|---|---|
 | ast-grep 0.51.4 | 89 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus, including the edge-case fixtures below | 6 ports are approximate (`native/neostandard/candidates/`). Five stay with ESLint (`no-dupe-keys`, `no-fallthrough`, `no-irregular-whitespace`, `no-unexpected-multiline`, `no-useless-escape`); `curly` went to dprint instead (ADR 0019) |
 | dprint 0.67.1 | 32: 31 of 47 @stylistic rules, and `curly` ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
-| TypeScript checker | 1: `no-undef`, through `native/neostandard/no-undef.js`, a checker filtered to that rule, by maintainer decision ([ADR 0022](docs/adr/0022-tsc-owns-no-undef.md)) | `native/evidence/no-undef.json`: 389 of 389 fixture and 587 of 587 real findings, 43 of 43 on ESLint's own no-undef tests, 200 and 788 on their parenthesis and comment variants, no extras. Plain tsc: `native/evidence/tsc-coverage.json`, 3 rules exact, 4 covered, 8 partial | Plain tsc owns nothing: neostandard does not type-check. The checker needs `typescript`, and ignores globals a project adds |
+| TypeScript checker | 2, through `native/neostandard/tsc.js` (was `no-undef.js`), one program filtered per rule: `no-undef` by maintainer decision ([ADR 0022](docs/adr/0022-tsc-owns-no-undef.md)), `no-this-before-super` on "tsc first" ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md); confirmation open) | `native/evidence/tsc-owner.json`, both rules on every rule's corpora: `no-undef` 389 of 389 fixture and 587 of 587 real findings, 121 on ESLint's tests, 1,206 and 4,903 on their variants; `no-this-before-super` 1 fixture, 12 own-fixture, 23 on ESLint's tests, 3,608 and 14,302 on their variants; no extras, no misses. Plain tsc: `native/evidence/tsc-coverage.json`, 3 rules exact, 4 covered, 8 partial | Plain tsc owns nothing: neostandard does not type-check. The checker needs `typescript`, and ignores globals a project adds |
 | Scope model (ours) | 6: `prefer-const`, `no-redeclare`, `no-use-before-define`, `no-const-assign`, `no-class-assign`, `no-func-assign`, through `native/neostandard/scope.js` ([ADR 0024](docs/adr/0024-scope-owner.md); maintainer confirmation open) | `native/evidence/scope.json`: exact on the fixtures, its own fixtures, 5,110 real files, ESLint's own tests for the six rules and their parenthesis and comment variants (2,437 real `prefer-const` and 46 `no-func-assign` findings) | No autofix (ESLint fixes `prefer-const`), no suppression comment (`--rules` leaves a rule out); needs `typescript`. In the layers, `no-const-assign` and `no-class-assign` stay with tsc (ADR 0018) and the other four stay in ESLint |
-| Residual ESLint | 26 rules | `native/neostandard/eslint.config.js`, generated | — |
+| Residual ESLint | 25 rules | `native/neostandard/eslint.config.js`, generated | — |
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),

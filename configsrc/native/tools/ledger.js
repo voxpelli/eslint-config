@@ -6,8 +6,8 @@
 //   ast-grep  the port agrees exactly with ESLint (evidence/differential.json)
 //   tsc       only by a maintainer decision (DECIDED), through a filtered checker that reports
 //             nothing but its rule, and only when that checker is exact on fixtures and the
-//             real corpus: no-undef, through neostandard/no-undef.js (ADR 0022,
-//             evidence/no-undef.json). Plain tsc owns no rule here: it would give every user
+//             real corpus: no-undef and no-this-before-super, through neostandard/tsc.js (ADR
+//             0022, ADR 0025, evidence/tsc-owner.json). Plain tsc owns no rule here: it would give every user
 //             all of checkJs's other type errors. Exact tsc results for other rules are
 //             recorded as candidates for layers that already type-check (voxpelli).
 //   scope     neostandard/scope.js, our own scope model (ADR 0024), exact on every corpus of
@@ -38,9 +38,9 @@ import { parse as parseYaml } from 'yaml';
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
 import {
-  isExact, noUndefInputs, scopeInputs, tscInputs,
+  isExact, scopeInputs, tscInputs, tscOwnerInputs,
 } from './owner-evidence.js';
-import { KINDS as NO_UNDEF_KINDS } from '../neostandard/no-undef.js';
+import { KINDS as TSC_KINDS, RULES as TSC_RULES } from '../neostandard/tsc.js';
 import { KINDS as SCOPE_KINDS, RULES as SCOPE_RULES } from '../neostandard/scope.js';
 import { fixtureFiles, loadPortedRules, NATIVE_DIR } from './differential.js';
 import {
@@ -96,10 +96,10 @@ const sources = {
     inputs: [...dprintFiles, ...lockfiles()],
     needed: true,
   },
-  noUndef: {
-    command: `no-undef-evidence.js --out ${root.evidence}/no-undef.json`,
-    file: `${root.evidence}/no-undef.json`,
-    inputs: await noUndefInputs(),
+  tscOwner: {
+    command: `tsc-owner-evidence.js --out ${root.evidence}/tsc-owner.json`,
+    file: `${root.evidence}/tsc-owner.json`,
+    inputs: await tscOwnerInputs(),
     needed: true,
   },
   scope: {
@@ -116,7 +116,7 @@ const sources = {
   },
 };
 const {
-  differential, dprint, noUndef, scope, tsc,
+  differential, dprint, scope, tsc, tscOwner,
 } = await freshEvidence(sources);
 
 /**
@@ -138,16 +138,24 @@ const SCOPE_OWNED = {
 const corporaText = corpora => corpora.map(corpus => `${corpus.corpus.name} (${corpus.eslint})`).join(', ');
 
 /**
- * Rules the maintainer decided a filtered TypeScript checker may own in neostandard-native, with
- * the checker and its evidence. The checker still has to be exact.
+ * Rules a filtered TypeScript checker (neostandard/tsc.js) may own in neostandard-native, with the
+ * decision, the checker and its evidence: no-undef by maintainer decision, no-this-before-super on
+ * the maintainer's order "tsc first" (ADR 0025; that rule's confirmation is open). The checker
+ * still has to be exact on every corpus.
  *
- * @type {Record<string, { checker: string, decided: string, gaps: string, evidence: { corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
+ * @type {Record<string, { checker: string, decided: string, gaps: string, evidence: undefined|{ corpora: Array<{ corpus: { name: string }, eslint: number, agree: number, missed: unknown[], extra: unknown[] }> } }>}
  */
 const DECIDED = {
+  'no-this-before-super': {
+    checker: 'neostandard/tsc.js',
+    decided: '"tsc first" (2026-12-17), ADR 0025; confirmation of this rule open',
+    evidence: tscOwner.rules['no-this-before-super'],
+    gaps: 'eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed.',
+  },
   'no-undef': {
-    checker: 'neostandard/no-undef.js',
+    checker: 'neostandard/tsc.js',
     decided: '2026-12-16, ADR 0022',
-    evidence: noUndef,
+    evidence: tscOwner.rules['no-undef'],
     gaps: 'Globals a project adds (languageOptions.globals, /* global */ comments) and eslint-disable comments do not reach the checker; @ts-ignore, @ts-expect-error and @ts-nocheck silence it, and every other diagnostic on the line. Needs typescript installed.',
   },
 };
@@ -233,10 +241,10 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
 
   const decision = DECIDED[rule];
   if (decision && entry.owner === 'eslint') {
-    const { corpora } = decision.evidence;
-    if (isExact(decision.evidence) && !varies) {
+    const corpora = decision.evidence?.corpora ?? [];
+    if (decision.evidence && isExact(decision.evidence) && !varies) {
       entry.owner = 'tsc';
-      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on ${corporaText(corpora)}; maintainer decision ${decision.decided}`;
+      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on ${corporaText(corpora)}; decided ${decision.decided}`;
       entry.knownGaps = decision.gaps;
     } else {
       entry.candidates.push({ detail: decision.checker, engine: 'tsc', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });
@@ -277,10 +285,10 @@ await assertHandOff('neostandard-native', (await portsOf(DISTRIBUTION)).map(port
 // The two commands report every rule they have, in the kinds they read: each such rule must have
 // left ESLint there, or a user would get every finding twice (once from ESLint).
 const measuredKinds = COVERED_EXTENSIONS.map(extension => `.${extension}`).toSorted();
-for (const [command, kinds] of /** @type {const} */ ([['neostandard/no-undef.js', NO_UNDEF_KINDS], ['neostandard/scope.js', SCOPE_KINDS]])) {
+for (const [command, kinds] of /** @type {const} */ ([['neostandard/tsc.js', TSC_KINDS], ['neostandard/scope.js', SCOPE_KINDS]])) {
   if (JSON.stringify(kinds.toSorted()) !== JSON.stringify(measuredKinds)) throw new Error(`${command} reads ${kinds.join(', ')}, but the measured kinds are ${measuredKinds.join(', ')} (ADR 0016)`);
 }
-for (const [owner, rules] of /** @type {const} */ ([['tsc', Object.keys(DECIDED)], ['scope', SCOPE_OWNED.rules]])) {
+for (const [owner, rules] of /** @type {const} */ ([['tsc', Object.keys(TSC_RULES)], ['scope', SCOPE_OWNED.rules]])) {
   for (const rule of rules) {
     const entry = entries.find(candidate => candidate.rule === rule);
     if (entry?.owner !== owner) throw new Error(`${rule}: its ${owner} owner reports it, but the ledger leaves it with ${entry?.owner ?? 'no one'}; fix the owner or remove the rule from it`);

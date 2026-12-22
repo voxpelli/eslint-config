@@ -2511,7 +2511,7 @@
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "tools/owner-evidence.js": "sha256:17ae804474ff73f1b3738c43ef23da95bc1f248a0450cd2d360e350fc86f5ba2",
+    "tools/owner-evidence.js": "sha256:4f172dd7055f6b662b9ff07e02514d1a437deea0c87b423afe188038cad47994",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/tsc-coverage.js": "sha256:228ba87baa2006cf12e0bbb028088e0fdfc38f11147cf6a861c845c1c5a586e5",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",

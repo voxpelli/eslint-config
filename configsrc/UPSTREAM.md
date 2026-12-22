@@ -372,7 +372,7 @@ ReferenceError where `self` is undefined. It also holds with `moduleDetection: f
 **Existing upstream reports (searched 2026-12-16, read-only):** none found. microsoft/TypeScript#32437
 ("Not reporting errors of undeclared variables in js file") was a missing `checkJs`, not this.
 
-**Effect here:** `native/neostandard/no-undef.js` reports names whose only declarations are bare
+**Effect here:** `native/neostandard/tsc.js` (was `no-undef.js`) reports names whose only declarations are bare
 identifiers (and that the globals file does not declare); fixture `edge-no-undef.js` covers it.
 
 ## U15: neostandard parses `.cjs` files as modules
@@ -478,6 +478,32 @@ words on the line of what follows them unless a line comment sits between, so re
 only with such a comment.
 
 ---
+
+## U19: TypeScript: the parser and checker overflow the stack on deeply nested functions
+
+**Found:** 2026-12-22, by `native/tools/stress.js` on its `deep-nesting.js` shape (1,000 nested
+functions). **Status:** logged here only. Nothing filed; not searched upstream yet.
+
+```js
+function f () {
+  function f () {
+    // … 1,000 levels …
+  }
+}
+```
+
+TypeScript 5's parser (inside `createProgram` or `createSourceFile`) and checker recurse once per
+level, and throw `RangeError: Maximum call stack size exceeded` somewhere between 400 and 1,000
+levels with Node's default stack. ESLint with all of neostandard lints the same 1,000-level file
+(2,999 findings), and gives up with a parse error at 5,000.
+
+**Effect here:** `neostandard/tsc.js` and `neostandard/scope.js` catch the overflow, report the
+file as unchecked on stderr and exit 2. Their other files are still checked. The stress run allows
+this for `deep-nesting.js` only.
+
+**Related cost, not a bug:** TypeScript's control-flow analysis takes about 5 s on a file with
+10,000 bindings in one scope (`isMatchingReference`, `isReachableFlowNodeWorker`), where ESLint
+takes 1–2 s. `tools/stress.js` records two budget exceptions for `tsc.js`.
 
 ## Observations (not bugs)
 

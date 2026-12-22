@@ -21,7 +21,7 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
 ## Decision
 
 1. **The owner is `native/neostandard/scope.js`.** It runs on the files it is given, as
-   `no-undef.js` does, and prints `file:line:column  message  rule`, with ESLint's messages.
+   `no-undef.js` (now `tsc.js`) does, and prints `file:line:column  message  rule`, with ESLint's messages.
    - The model is `neostandard/scope/model.js`, which uses TypeScript's `createSourceFile` only:
      no program, no type checker and no lib.
    - The rules are `neostandard/scope/rules.js`, with neostandard's options.

@@ -1,6 +1,7 @@
 // Stress test: times every shipped ast-grep port on files with very many siblings, and
-// neostandard-native's scope owner (neostandard/scope.js, ADR 0024) on the same files and on
-// scope-heavy ones.
+// neostandard-native's two owners that are not ports, the scope owner (neostandard/scope.js, ADR
+// 0024) and the TypeScript owner (neostandard/tsc.js, ADR 0022, ADR 0025), on the same files and
+// on scope- and class-heavy ones.
 //
 // ast-grep rules can turn quadratic in ways a normal corpus never shows: `inside` with `field`
 // and `nthChild` cost time in proportion to a node's siblings, and constraints are checked only
@@ -9,7 +10,7 @@
 // switch cases, class members, underscored var declarations), one per line so the report's own cost stays out of the
 // measurement (UPSTREAM.md U11). A port over the budget fails the run.
 //
-//   node native/tools/stress.js [--budget 2000] [--rules id,id|scope]
+//   node native/tools/stress.js [--budget 2000] [--rules id,id|scope|tsc]
 
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -21,6 +22,7 @@ import { parseArgs, promisify } from 'node:util';
 import { parse as parseYaml } from 'yaml';
 
 import { checkScope } from '../neostandard/scope.js';
+import { checkTsc } from '../neostandard/tsc.js';
 
 const run = promisify(execFile);
 const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,6 +35,14 @@ const N = 5000;
  * @type {Record<string, { budget: number, reason: string }>}
  */
 const EXCEPTIONS = {
+  'neostandard/tsc.js on destructure-wide.js': {
+    budget: 10_000,
+    reason: 'TypeScript\'s control-flow analysis (isMatchingReference) over 10,000 bindings assigned in one statement: about 5 s, where ESLint with all of neostandard takes under 1 s',
+  },
+  'neostandard/tsc.js on use-before.js': {
+    budget: 10_000,
+    reason: 'TypeScript\'s reachability analysis (isReachableFlowNodeWorker) over 10,000 calls and declarations in one scope: about 5 s, where ESLint with all of neostandard takes about 2 s',
+  },
   'neostandard/no-duplicate-case on cases.js': {
     budget: 15_000,
     reason: 'compares each case with every earlier case (`follows` to the start of the switch); quadratic in the number of cases, which ESLint avoids with a hash set',
@@ -67,9 +77,12 @@ const FILES = {
   'vars-in-function.js': `export function f (my_p) {\n${many(index => `  var my_v${index} = my_p\n  if (my_p) { var my_v${index} }`).join('\n')}\n}\n`,
 };
 
+/** Why the owners may leave deep-nesting.js unchecked, and still pass (the ADRs' known gaps). */
+const UNCHECKED_REASON = 'TypeScript\'s parser and checker overflow the stack on about 1,000 nested functions, where ESLint does not; the file is reported as unchecked, exit code 2 (ADR 0024, ADR 0025)';
+
 /**
- * Shapes that load the scope owner: many variables, references, scopes or pattern names. Only the
- * owner is timed on them.
+ * Shapes that load the owners that are not ports: many variables, references, scopes, pattern
+ * names or derived classes. Only those owners are timed on them.
  *
  * @type {Record<string, string>}
  */
@@ -80,6 +93,7 @@ const SCOPE_FILES = {
   'lets.js': `${many(index => `let a${index} = 1\na${index} = a${index} + 1`).join('\n')}\n`,
   'lets-once.js': `${many(index => `let a${index} = ${index}`).join('\n')}\nexport default [${many(index => `a${index}`).join(', ')}]\n`,
   'nested-functions.js': `${many(index => `function f${index} (p${index}) { let q = p${index}; return () => q + x }`).join('\n')}\nvar x = 1\n`,
+  'derived-classes.js': `class Base {}\n${many(index => `export class C${index} extends Base { constructor (p) { if (p) { super() } else { super(p) } this.v = p } }`).join('\n')}\n`,
   'use-before.js': `${many(index => `f${index}(v${index})`).join('\n')}\n${many(index => `let v${index} = 1; function f${index} () {}`).join('\n')}\n`,
 };
 
@@ -117,19 +131,27 @@ try {
       }
     }
   }
-  if (!only || only.includes('scope')) {
+  for (const [owner, check] of /** @type {const} */ ([['scope', checkScope], ['tsc', checkTsc]])) {
+    if (only && !only.includes(owner)) continue;
     for (const name of Object.keys({ ...FILES, ...SCOPE_FILES })) {
+      /** @type {string[]} */
+      const unchecked = [];
       const started = performance.now();
-      checkScope([path.join(work, name)]);
+      check([path.join(work, name)], { unchecked });
       const ms = Math.round(performance.now() - started);
-      if (ms > budget) slow.push(`neostandard/scope.js on ${name}: ${ms} ms (budget ${budget} ms)`);
+      const key = `neostandard/${owner}.js on ${name}`;
+      const allowed = EXCEPTIONS[key]?.budget ?? budget;
+      if (ms > allowed) slow.push(`${key}: ${ms} ms (budget ${allowed} ms)`);
+      else if (EXCEPTIONS[key]) process.stdout.write(`stress: exception ${key}: ${ms} ms, ${EXCEPTIONS[key].reason}\n`);
+      if (unchecked.length && name !== 'deep-nesting.js') slow.push(`neostandard/${owner}.js could not check ${name} (stack overflow)`);
+      if (unchecked.length && name === 'deep-nesting.js') process.stdout.write(`stress: neostandard/${owner}.js could not check ${name}: ${UNCHECKED_REASON}\n`);
     }
   }
   if (slow.length > 0) {
     process.stderr.write(`stress: over the ${budget} ms budget:\n  ${slow.join('\n  ')}\n`);
     process.exitCode = 1;
   } else {
-    process.stdout.write(`stress: ${ports} ports x ${Object.keys(FILES).length} files, and the scope owner on ${Object.keys(FILES).length + Object.keys(SCOPE_FILES).length} files, each under ${budget} ms\n`);
+    process.stdout.write(`stress: ${ports} ports x ${Object.keys(FILES).length} files, and the scope and TypeScript owners on ${Object.keys(FILES).length + Object.keys(SCOPE_FILES).length} files each, all under ${budget} ms\n`);
   }
 } finally {
   await rm(work, { force: true, recursive: true });

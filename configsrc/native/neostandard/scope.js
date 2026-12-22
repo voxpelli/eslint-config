@@ -15,7 +15,8 @@
 // `eslint-disable` comments do not reach it).
 //
 //   node scope.js [--rules prefer-const,no-redeclare] <file>...
-//     prints file:line:column  message  rule, and exits 1 on any finding
+//     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
+//     not check (stack overflow on very deep nesting)
 
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
@@ -48,37 +49,56 @@ export const KINDS = ['.js', '.cjs', '.mjs'];
 
 /**
  * @param {string[]} files absolute paths; those of other kinds than KINDS are skipped
- * @param {{ readFile?: (file: string) => string, rules?: string[] }} [options]
+ * @param {{ readFile?: (file: string) => string, rules?: string[], unchecked?: string[] }} [options]
+ *   unchecked: collects the files that could not be checked; without it, such a file throws
  * @returns {Finding[]}
  */
-export function checkScope (files, { readFile = file => readFileSync(file, 'utf8'), rules = Object.keys(RULES) } = {}) {
+export function checkScope (files, options = {}) {
+  const { readFile = file => readFileSync(file, 'utf8'), rules = Object.keys(RULES) } = options;
+  /** @type {string[]} */
+  const unchecked = options.unchecked ?? [];
   const unknown = rules.filter(rule => !(rule in RULES));
   if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${Object.keys(RULES).join(', ')}`);
   /** @type {Finding[]} */
   const findings = [];
   for (const file of files) {
     if (!KINDS.includes(path.extname(file))) continue;
-    const source = parse(file, readFile(file));
-    const { variables } = analyze(source);
-    for (const [rule, { message, run }] of Object.entries(RULES)) {
-      if (!rules.includes(rule)) continue;
-      for (const identifier of run(variables)) {
-        const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
-        findings.push({
-          column: character + 1, file, line: line + 1, message: message(identifier.text), rule,
-        });
+    // TypeScript's parser and our model recurse, and overflow the stack on very deep nesting
+    // (about 1,000 nested functions) where ESLint does not: such a file is reported as unchecked.
+    /** @type {Finding[]} */
+    const found = [];
+    try {
+      const source = parse(file, readFile(file));
+      const { variables } = analyze(source);
+      for (const [rule, { message, run }] of Object.entries(RULES)) {
+        if (!rules.includes(rule)) continue;
+        for (const identifier of run(variables)) {
+          const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
+          found.push({
+            column: character + 1, file, line: line + 1, message: message(identifier.text), rule,
+          });
+        }
       }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      unchecked.push(file);
+      continue;
     }
+    findings.push(...found);
   }
+  if (unchecked.length && !options.unchecked) throw new Error(`scope.js could not check ${unchecked.join(', ')} (stack overflow; ESLint can)`);
   return findings.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
 }
 
 // Run as a command, also through a symlink (an installed package can be one).
 if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
   const { positionals, values } = parseArgs({ allowPositionals: true, options: { rules: { type: 'string' } } });
-  const findings = checkScope(positionals.map(file => path.resolve(file)), values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {});
+  /** @type {string[]} */
+  const unchecked = [];
+  const findings = checkScope(positionals.map(file => path.resolve(file)), { unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }
-  process.exitCode = findings.length > 0 ? 1 : 0;
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow); ESLint still can\n`);
+  process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

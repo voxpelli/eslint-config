@@ -1,61 +1,4 @@
 {
-  "corpora": [
-    {
-      "agree": 389,
-      "corpus": {
-        "excludedUnparsable": 0,
-        "files": 38,
-        "name": "fixtures"
-      },
-      "eslint": 389,
-      "extra": [],
-      "missed": []
-    },
-    {
-      "agree": 587,
-      "corpus": {
-        "excludedUnparsable": 85,
-        "files": 5110,
-        "name": "real"
-      },
-      "eslint": 587,
-      "extra": [],
-      "missed": []
-    },
-    {
-      "agree": 43,
-      "corpus": {
-        "excludedUnparsable": 12,
-        "files": 87,
-        "name": "eslint-tests"
-      },
-      "eslint": 43,
-      "extra": [],
-      "missed": []
-    },
-    {
-      "agree": 200,
-      "corpus": {
-        "excludedUnparsable": 0,
-        "files": 387,
-        "name": "parens-sweep"
-      },
-      "eslint": 200,
-      "extra": [],
-      "missed": []
-    },
-    {
-      "agree": 788,
-      "corpus": {
-        "excludedUnparsable": 0,
-        "files": 1607,
-        "name": "comments-sweep"
-      },
-      "eslint": 788,
-      "extra": [],
-      "missed": []
-    }
-  ],
   "inputs": {
     "fixtures/batch-a.cjs": "sha256:f33f2ab51518d47ecaf69978ed3489d03bc13c350819adc1d40a72a19aaa8623",
     "fixtures/batch-a.js": "sha256:64c2a2a7009d41b31dfeaf984e1d60cb2032047dc21ef7deda26a94dd2a69152",
@@ -95,16 +38,158 @@
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
-    "neostandard/globals.d.ts": "sha256:1bc6147b110fcf76d9e836cad32340f69db815afdcaa6c434a8281df05902a25",
-    "neostandard/no-undef.js": "sha256:a4f9c60cb562f3831535df3882e729b64e56f2097f16e7d30cad18e2ca55e79a",
+    "fixtures/tsc/this-before-super.js": "sha256:9f3649100aa09c5fdeeb6f2cbb45eb4efd00a57f421939a45a0fc4201d6b2385",
+    "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
+    "neostandard/tsc.js": "sha256:75d86577005cba36734ba31c8c6da557afa18273ece3924e06ccdc540c055f18",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "tools/owner-evidence.js": "sha256:17ae804474ff73f1b3738c43ef23da95bc1f248a0450cd2d360e350fc86f5ba2",
+    "tools/owner-evidence.js": "sha256:4f172dd7055f6b662b9ff07e02514d1a437deea0c87b423afe188038cad47994",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"
   },
   "labels": {},
-  "rule": "no-undef",
+  "rules": {
+    "no-this-before-super": {
+      "corpora": [
+        {
+          "agree": 1,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 38,
+            "name": "fixtures"
+          },
+          "eslint": 1,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 12,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 1,
+            "name": "own-fixtures"
+          },
+          "eslint": 12,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 0,
+          "corpus": {
+            "excludedUnparsable": 85,
+            "files": 5110,
+            "name": "real"
+          },
+          "eslint": 0,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 23,
+          "corpus": {
+            "excludedUnparsable": 12,
+            "files": 149,
+            "name": "eslint-tests"
+          },
+          "eslint": 23,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 3608,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 1327,
+            "name": "parens-sweep"
+          },
+          "eslint": 3608,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 14302,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 5490,
+            "name": "comments-sweep"
+          },
+          "eslint": 14302,
+          "extra": [],
+          "missed": []
+        }
+      ]
+    },
+    "no-undef": {
+      "corpora": [
+        {
+          "agree": 389,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 38,
+            "name": "fixtures"
+          },
+          "eslint": 389,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 0,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 1,
+            "name": "own-fixtures"
+          },
+          "eslint": 0,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 587,
+          "corpus": {
+            "excludedUnparsable": 85,
+            "files": 5110,
+            "name": "real"
+          },
+          "eslint": 587,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 121,
+          "corpus": {
+            "excludedUnparsable": 12,
+            "files": 149,
+            "name": "eslint-tests"
+          },
+          "eslint": 121,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 1206,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 1327,
+            "name": "parens-sweep"
+          },
+          "eslint": 1206,
+          "extra": [],
+          "missed": []
+        },
+        {
+          "agree": 4903,
+          "corpus": {
+            "excludedUnparsable": 0,
+            "files": 5490,
+            "name": "comments-sweep"
+          },
+          "eslint": 4903,
+          "extra": [],
+          "missed": []
+        }
+      ]
+    }
+  },
   "verdicts": {
     "self assigned as an expando": "engine defect: in a JavaScript file, tsc takes `self.x = …` as declaring `self`",
     "unclassified": "not yet classified"

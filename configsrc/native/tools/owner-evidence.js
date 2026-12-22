@@ -1,4 +1,4 @@
-// The evidence runner for owners that are not ast-grep ports (neostandard/no-undef.js,
+// The evidence runner for owners that are not ast-grep ports (neostandard/tsc.js,
 // neostandard/scope.js): the owner against ESLint under neostandard, per rule, compared per
 // (file, line) as multisets, on every corpus the ports face (ADR 0020):
 //
@@ -155,7 +155,12 @@ export const ownerInputs = async files => [...(await fixtureCorpus()), ...TOOLS,
 /** tools/tsc-coverage.js's inputs, as `--corpus all` measures them. */
 export const tscInputs = () => ownerInputs([path.join(NATIVE_DIR, 'tools/tsc-coverage.js')]);
 
-export const noUndefInputs = () => ownerInputs(['no-undef.js', 'globals.d.ts'].map(file => path.join(DISTRIBUTION, file)));
+export const TSC_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/tsc');
+
+/** @returns {Promise<string[]>} neostandard/tsc.js's own fixtures */
+export const tscFixtures = async () => (await readdir(TSC_FIXTURES_DIR)).toSorted().map(file => path.join(TSC_FIXTURES_DIR, file));
+
+export const tscOwnerInputs = async () => ownerInputs([...['tsc.js', 'globals.d.ts'].map(file => path.join(DISTRIBUTION, file)), ...(await tscFixtures())]);
 
 export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 

@@ -1,0 +1,367 @@
+// Written by hand, not generated: neostandard-native's TypeScript owner, of `no-undef` (ADR 0022)
+// and `no-undef`'s program shares `no-this-before-super` (ADR 0025). One program per batch of
+// files serves both rules.
+//
+// `no-this-before-super`: TS17009 (`this`) and TS17011 (`super.x`) before `super()`, except in a
+// class that extends `null`, `undefined` or a `void` expression, which ESLint does not take as
+// derived (its isNullOrUndefined). No lib is needed for these diagnostics.
+//
+// `no-undef`: the TypeScript checker, filtered to what ESLint's `no-undef` means under neostandard:
+//
+// - Names: only "cannot find name" diagnostics (and their variants), reported at an identifier.
+// - Globals: exactly ESLint's, from globals.d.ts beside this file, which
+//   tools/tsc-owner-evidence.js generates from ESLint's builtins for neostandard's ecmaVersion plus
+//   neostandard's `globals`. No TypeScript lib and no @types are loaded (`noLib`, `types: []`),
+//   so nothing else is declared.
+// - Files: each file is its own module (`moduleDetection: force`), as ESLint lints files one at a
+//   time; one script's top-level `var` does not declare a name in another.
+// - JSDoc: names inside JSDoc comments are not checked; ESLint's rule never reads them.
+// - typeof: the operand of `typeof`, parenthesized or not, is not checked (neostandard sets
+//   `typeof: false`).
+// - Expandos: in JavaScript, tsc takes `self.x = …` as declaring `self` when nothing else does,
+//   recording the identifier itself as the declaration. Such a name is reported, with code 0.
+//
+// - Kinds: only .js, .cjs and .mjs files are read (ADR 0016); ESLint keeps both rules for the rest.
+//
+// Documented differences are in LEDGER.md and native/experiments/tsc/README.md.
+//
+//   node tsc.js [--rules no-undef] <file>...
+//     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
+//     not check (stack overflow on very deep nesting)
+
+import { realpathSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+import ts from 'typescript';
+
+export const GLOBALS_FILE = fileURLToPath(new URL('globals.d.ts', import.meta.url));
+
+/**
+ * Every diagnostic that says a name does not resolve to a value: "Cannot find name" and its
+ * variants, a type used as a value, and 18004 for a shorthand property. Namespace lookups (TS2503,
+ * TS2833) are left out: they are type positions. tools/distribution-check.js fails when the
+ * installed TypeScript has a variant this list lacks.
+ */
+export const CODES = new Set([2304, 2311, 2552, 2580, 2581, 2582, 2583, 2584, 2585, 2591, 2592, 2593, 2662, 2663, 2690, 2693, 2867, 2868, 18004]);
+
+/** @type {ts.CompilerOptions} */
+export const OPTIONS = {
+  allowJs: true,
+  checkJs: true,
+  module: ts.ModuleKind.Preserve,
+  moduleDetection: ts.ModuleDetectionKind.Force,
+  noEmit: true,
+  noLib: true,
+  noResolve: true,
+  target: ts.ScriptTarget.ESNext,
+  types: [],
+};
+
+/**
+ * @typedef Finding
+ * @property {string} file
+ * @property {number} line 1-based
+ * @property {number} column 1-based
+ * @property {string} name the identifier, or `this` or `super`
+ * @property {number} code the TypeScript diagnostic code
+ * @property {string} rule
+ */
+
+/** The rules, with ESLint's message for each finding. */
+export const RULES = {
+  'no-this-before-super': { message: (/** @type {string} */ name) => `'${name}' is not allowed before 'super()'.` },
+  'no-undef': { message: (/** @type {string} */ name) => `'${name}' is not defined.` },
+};
+
+/** TS17009 `this` and TS17011 `super` property access, before `super()`. */
+const BEFORE_SUPER = new Set([17_009, 17_011]);
+
+/**
+ * Whether ESLint takes the class around a position as not derived: it extends `null`, `undefined`
+ * or a `void` expression (through parentheses, which ESTree does not keep).
+ *
+ * @param {ts.SourceFile} source
+ * @param {number} position
+ * @returns {boolean}
+ */
+function extendsNothing (source, position) {
+  /** @type {ts.Node|undefined} */
+  let node = innermostAt(source, position);
+  while (node && !ts.isClassLike(node)) node = node.parent;
+  const heritage = node?.heritageClauses?.find(clause => clause.token === ts.SyntaxKind.ExtendsKeyword)?.types[0]?.expression;
+  if (!heritage) return false;
+  /** @type {ts.Expression} */
+  let expression = heritage;
+  while (ts.isParenthesizedExpression(expression)) expression = expression.expression;
+  return expression.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(expression) && expression.text === 'undefined') || ts.isVoidExpression(expression);
+}
+
+/**
+ * @param {ts.SourceFile} source
+ * @param {number} position
+ * @returns {ts.Node} the innermost node that contains position
+ */
+function innermostAt (source, position) {
+  /** @type {ts.Node} */
+  let found = source;
+  const visit = (/** @type {ts.Node} */ node) => {
+    if (position < node.getStart(source) || position >= node.getEnd()) return;
+    found = node;
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(source, visit);
+  return found;
+}
+
+/**
+ * @param {ts.SourceFile} source
+ * @returns {Array<[number, number]>} the [start, end) of every JSDoc comment
+ */
+function jsDocRanges (source) {
+  /** @type {Array<[number, number]>} */
+  const ranges = [];
+  const visit = (/** @type {ts.Node} */ node) => {
+    const docs = /** @type {{ jsDoc?: ts.JSDoc[] }} */ (/** @type {unknown} */ (node)).jsDoc;
+    for (const doc of docs ?? []) ranges.push([doc.pos, doc.end]);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return ranges;
+}
+
+/**
+ * Every identifier of a file by its start, built once per file: looking each diagnostic's
+ * identifier up from the root instead cost time in proportion to diagnostics times statements
+ * (11.6 s on 10,000 statements with 20,000 undefined names; tools/stress.js).
+ *
+ * @param {ts.SourceFile} source
+ * @returns {Map<number, ts.Identifier>}
+ */
+function identifiersByStart (source) {
+  /** @type {Map<number, ts.Identifier>} */
+  const byStart = new Map();
+  const visit = (/** @type {ts.Node} */ node) => {
+    if (ts.isIdentifier(node)) byStart.set(node.getStart(source), node);
+    else ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return byStart;
+}
+
+/**
+ * Whether the identifier is the operand of `typeof`, through any parentheses: ESTree has no node
+ * for parentheses, so ESLint exempts `typeof (x)` too.
+ *
+ * @param {ts.Identifier} identifier
+ * @returns {boolean}
+ */
+function isTypeofOperand (identifier) {
+  /** @type {ts.Node} */
+  let node = identifier;
+  while (node.parent && ts.isParenthesizedExpression(node.parent)) node = node.parent;
+  return Boolean(node.parent && ts.isTypeOfExpression(node.parent));
+}
+
+/**
+ * The declaration kinds of JavaScript expando assignments: `name.x = …` (the identifier),
+ * `globalThis.name = …` and `globalThis['name'] = …` (the property access), a top-level
+ * `this.name = …` (the assignment) and `Object.defineProperty(globalThis, 'name', …)` (the call).
+ */
+const EXPANDO_KINDS = new Set([
+  ts.SyntaxKind.BinaryExpression,
+  ts.SyntaxKind.CallExpression,
+  ts.SyntaxKind.ElementAccessExpression,
+  ts.SyntaxKind.Identifier,
+  ts.SyntaxKind.PropertyAccessExpression,
+]);
+
+/**
+ * Whether an identifier reads a variable, rather than naming a property, a member, a label or an
+ * import or export alias: only those are what no-undef judges.
+ *
+ * @param {ts.Identifier} node
+ * @returns {boolean}
+ */
+function isValueReference (node) {
+  const { parent } = node;
+  if (!parent) return false;
+  if (ts.isPropertyAccessExpression(parent) && parent.name === node) return false;
+  if (ts.isQualifiedName(parent) && parent.right === node) return false;
+  if ((ts.isBindingElement(parent) || ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) && parent.propertyName === node) return false;
+  if (ts.isExportSpecifier(parent) || ts.isMetaProperty(parent)) return false;
+  if ((ts.isPropertyAssignment(parent) || ts.isPropertyDeclaration(parent) || ts.isMethodDeclaration(parent) || ts.isGetAccessorDeclaration(parent) || ts.isSetAccessorDeclaration(parent)) && parent.name === node) return false;
+  if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) return false;
+  return true;
+}
+
+/**
+ * Identifiers whose only "declarations" are JavaScript expando assignments, which declare nothing
+ * at runtime: `name.x = …` (declared by the identifier `name`) and `globalThis.name = …` (by the
+ * property access; tsc makes that a global for every file in the program, whatever
+ * moduleDetection says), and likewise a top-level `this.name = …` and
+ * `Object.defineProperty(globalThis, 'name', …)`. A shorthand property `{ name }` is judged by
+ * its value's symbol.
+ *
+ * @param {ts.SourceFile} source
+ * @param {ts.TypeChecker} checker
+ * @param {Set<string>} globals names the globals file declares (tsc binds `module` and `exports`
+ *   in CommonJS files the same way)
+ * @returns {ts.Identifier[]}
+ */
+function expandoOnly (source, checker, globals) {
+  /** @type {ts.Identifier[]} */
+  const found = [];
+  const visit = (/** @type {ts.Node} */ node) => {
+    if (ts.isIdentifier(node) && !globals.has(node.text) && isValueReference(node)) {
+      const symbol = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
+        ? checker.getShorthandAssignmentValueSymbol(node.parent)
+        : checker.getSymbolAtLocation(node);
+      const declarations = symbol?.declarations;
+      if (declarations?.length && declarations.every(declaration => EXPANDO_KINDS.has(declaration.kind))) {
+        found.push(node);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+/** The file kinds the checker reads: the measured ones (ADR 0016). tools/ledger.js checks the list. */
+export const KINDS = ['.js', '.cjs', '.mjs'];
+
+/**
+ * @param {string[]} files absolute paths
+ * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined }} [options]
+ * @returns {Finding[]} no-undef's findings only
+ */
+export const checkNoUndef = (files, options) => checkTsc(files, { ...options, rules: ['no-undef'] });
+
+/**
+ * @param {string[]} given absolute paths; those of other kinds than KINDS are skipped, as ESLint
+ *   keeps the rules for them
+ * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined, rules?: string[], unchecked?: string[] }} [options]
+ *   unchecked: collects the files TypeScript could not check; without it, such a file throws
+ * @returns {Finding[]}
+ */
+export function checkTsc (given, options = {}) {
+  const {
+    batch = 400, globalsFile = GLOBALS_FILE, readFile, rules = Object.keys(RULES),
+  } = options;
+  /** @type {string[]} the files TypeScript could not check */
+  const unchecked = options.unchecked ?? [];
+  const unknown = rules.filter(rule => !(rule in RULES));
+  if (unknown.length) throw new Error(`tsc.js has no rule ${unknown.join(', ')}; it has ${Object.keys(RULES).join(', ')}`);
+  const undef = rules.includes('no-undef');
+  const beforeSuper = rules.includes('no-this-before-super');
+  const files = given.filter(file => KINDS.includes(path.extname(file)));
+  const host = ts.createCompilerHost(OPTIONS);
+  if (readFile) {
+    const original = host.getSourceFile.bind(host);
+    const wanted = new Set(files);
+    host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
+      if (!wanted.has(path.resolve(fileName))) return original(fileName, languageVersion, onError, shouldCreate);
+      const text = readFile(fileName);
+      return text === undefined ? undefined : ts.createSourceFile(fileName, text, languageVersion, true);
+    };
+  }
+  /** @type {Finding[]} */
+  const findings = [];
+  /**
+   * @param {ts.Program} program
+   * @param {Set<string>} declared
+   * @param {string} file
+   * @returns {Finding[]} the file's findings, kept only if the whole file was checked
+   */
+  const checkFile = (program, declared, file) => {
+    /** @type {Finding[]} */
+    const found = [];
+    const source = program.getSourceFile(file);
+    if (!source) return found;
+    /** @type {Array<[number, number]>|undefined} */
+    let docs;
+    /** @type {Map<number, ts.Identifier>|undefined} */
+    let identifiers;
+    for (const diagnostic of program.getSemanticDiagnostics(source)) {
+      if (diagnostic.start === undefined) continue;
+      if (beforeSuper && BEFORE_SUPER.has(diagnostic.code) && !extendsNothing(source, diagnostic.start)) {
+        const { character, line } = source.getLineAndCharacterOfPosition(diagnostic.start);
+        found.push({
+          code: diagnostic.code, column: character + 1, file, line: line + 1, name: diagnostic.code === 17_009 ? 'this' : 'super', rule: 'no-this-before-super',
+        });
+      }
+      if (!undef || !CODES.has(diagnostic.code)) continue;
+      const start = diagnostic.start;
+      docs ??= jsDocRanges(source);
+      if (docs.some(([from, to]) => start >= from && start < to)) continue;
+      identifiers ??= identifiersByStart(source);
+      const identifier = identifiers.get(start);
+      if (!identifier) continue;
+      if (isTypeofOperand(identifier)) continue;
+      const { character, line } = source.getLineAndCharacterOfPosition(start);
+      found.push({
+        code: diagnostic.code, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-undef',
+      });
+    }
+    if (!undef) return found;
+    for (const identifier of expandoOnly(source, program.getTypeChecker(), declared)) {
+      if (isTypeofOperand(identifier)) continue;
+      const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
+      found.push({
+        code: 0, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-undef',
+      });
+    }
+    return found;
+  };
+
+  // A program per batch. TypeScript's parser and checker recurse, and overflow the stack on very
+  // deep nesting (about 1,000 nested functions) where ESLint does not: such a file is reported as
+  // unchecked. When building the program overflows, its files are tried one at a time; when
+  // checking a file does, the rest of the batch goes on in a new program, as the overflow can
+  // leave the checker in any state.
+  /** @param {string[]} list */
+  const runBatch = list => {
+    /** @type {ts.Program} */
+    let program;
+    try {
+      program = ts.createProgram([...list, globalsFile], OPTIONS, host);
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      if (list.length === 1) unchecked.push(...list);
+      else for (const file of list) runBatch([file]);
+      return;
+    }
+    const declared = new Set(program.getSourceFile(globalsFile)?.statements
+      .filter(statement => ts.isVariableStatement(statement))
+      .flatMap(statement => statement.declarationList.declarations.map(declaration => (ts.isIdentifier(declaration.name) ? declaration.name.text : ''))));
+    for (const [position, file] of list.entries()) {
+      try {
+        findings.push(...checkFile(program, declared, file));
+      } catch (error) {
+        if (!(error instanceof RangeError)) throw error;
+        unchecked.push(file);
+        if (position + 1 < list.length) runBatch(list.slice(position + 1));
+        return;
+      }
+    }
+  };
+  for (let index = 0; index < files.length; index += batch) runBatch(files.slice(index, index + batch));
+  if (unchecked.length && !options.unchecked) throw new Error(`TypeScript could not check ${unchecked.join(', ')} (stack overflow; ESLint can)`);
+  return findings.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
+}
+
+// Run as a command, also through a symlink (an installed package can be one).
+if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { rules: { type: 'string' } } });
+  /** @type {string[]} */
+  const unchecked = [];
+  const findings = checkTsc(positionals.map(file => path.resolve(file)), { unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
+  for (const { column, file, line, name, rule } of findings) {
+    const { message } = RULES[/** @type {keyof typeof RULES} */ (rule)];
+    process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message(name)}  ${rule}\n`);
+  }
+  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow); ESLint still can\n`);
+  process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
+}

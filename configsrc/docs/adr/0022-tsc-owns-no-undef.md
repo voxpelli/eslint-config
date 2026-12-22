@@ -15,7 +15,8 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
 
 ## Decision
 
-1. **The owner is a filtered checker, not plain tsc.** `native/neostandard/no-undef.js` runs
+1. **The owner is a filtered checker, not plain tsc.** `native/neostandard/no-undef.js` (renamed
+   `tsc.js` by ADR 0025, which adds `no-this-before-super` to the same program) runs
    the TypeScript checker and reports only what ESLint's `no-undef` means under neostandard:
    - only "cannot find name" diagnostics and their variants, at an identifier: 19 codes,
      including TS2693 for a type used as a value and TS18004 for a shorthand property, but not
