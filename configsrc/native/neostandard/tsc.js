@@ -80,7 +80,7 @@ export const RULES = {
 
 /**
  * Rules built and measured but not owned: run only when --rules names them, so the distribution
- * keeps them in ESLint until the maintainer decides (STATUS decision 5).
+ * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 5).
  */
 export const CANDIDATES = new Set(['no-dupe-args']);
 

@@ -38,6 +38,9 @@ the fixtures, the real corpus, ESLint's own tests for their rules and those test
 and comment variants: `node tools/tsc-owner-evidence.js --out evidence/tsc-owner.json` and
 `node tools/scope-evidence.js --out evidence/scope.json`. Both, and `tools/tsc-coverage.js` (the
 layers' tsc evidence, which faces the same corpora), need the network once per ESLint tag, so `npm run generate` does too when it reports their evidence as stale.
+Each owner also carries candidates, built and measured in the same run but off by default and
+written apart in the evidence ([ADR 0026](../docs/adr/0026-owner-candidates-off-by-default.md));
+`experiments/scope/columns.mjs` compares the scope owner's findings at line, column and message.
 
 Over-reports are fixed or sent back to ESLint. Misses may stay, written next to the port
 ([ADR 0020](../docs/adr/0020-shared-shadow-guard-and-port-performance.md)). The current counts are

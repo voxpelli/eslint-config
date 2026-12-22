@@ -1,7 +1,9 @@
 # Experiment: reachability of our own (D3, control flow)
 
-**Status:** spike, measured 2026-12-22. Not shipped: whether neostandard-native grows owners of its
-own beyond the scope model is open decision 4 in [STATUS.md](../../../STATUS.md).
+**Status:** spike, measured 2026-12-22; since moved into the scope owner as candidates, off by
+default ([ADR 0026](../../../docs/adr/0026-owner-candidates-off-by-default.md)): the pass is now
+`neostandard/scope/flow.js`, with ESLint's messages, and `reach.mjs` imports it. Whether they are
+owned is open decision 4 in [STATUS.md](../../../STATUS.md).
 
 ## Question
 
@@ -123,5 +125,7 @@ node native/experiments/flow/cases.mjs
 
 A model this small (about 750 lines; the path model our own, the rules' details ported) matches
 ESLint's code paths on these three rules. That is evidence for decision 4: the scope model is not the only part of ESLint's analysis
-that can be rebuilt over TypeScript's parser. Shipping it would add a third owner that is not a
-port, under the same gaps as the scope owner (ADR 0024): `eslint-disable` comments do not reach it.
+that can be rebuilt over TypeScript's parser. It ships inside the scope owner, not as a third
+owner, with the same gaps (ADR 0024): `eslint-disable` comments do not reach it. Measured there
+through the shipped path (`tools/scope-evidence.js`), it is exact on every corpus, and the scope
+owner's column pass agrees at line, column and message.

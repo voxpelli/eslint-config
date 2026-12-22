@@ -2,8 +2,24 @@
 
 `rules.js` ports parts of ESLint 10.16.0's rules `prefer-const`, `no-redeclare`,
 `no-use-before-define`, `no-const-assign`, `no-class-assign` and `no-func-assign` (and its
-`getModifyingReferences`), and `model.js` ports one resolution rule from eslint-scope 9.1.2
-(`FunctionScope.__isValidResolution`). Neither package is imported. Their licences:
+`getModifyingReferences`), and of `no-unused-vars` (`isUsedVariable`, `isReadForItself`,
+`getRhsNode`, `isStorableFunction`, `isForInOfRef`, `isExported`, `hasRestSibling`, and its choice of
+the reported reference), with what they use of `lib/rules/utils/ast-utils.js` (`isInLoop`,
+`getUpperFunction`). `model.js` ports one resolution rule from eslint-scope 9.1.2
+(`FunctionScope.__isValidResolution`).
+
+`flow.js` ports parts of ESLint 10.16.0: from `lib/rules/no-unreachable.js`, its
+`ConsecutiveRange` (how runs of unreachable statements are grouped) and the list of statements it
+checks; from `lib/rules/no-fallthrough.js`, its default comment pattern, `getFallthroughComment`,
+`hasBlankLinesBetween` and its messages; from `lib/shared/directives.js`, the directive pattern;
+from `lib/linter/code-path-analysis/code-path-analyzer.js`, `isIdentifierReference` and the
+literal loop tests of `getBooleanValueIfSimpleConstant`; from `lib/rules/array-callback-return.js`,
+its `TARGET_METHODS`, `getArrayMethodName`, `fullMethodName` and messages, with what they use of
+`lib/rules/utils/ast-utils.js` (`isSpecificMemberAccess`, `getStaticPropertyName`, the head
+location of `getFunctionHeadLoc` and the callback cases of `getFunctionNameWithKind`). The path
+model itself, one boolean in place of ESLint's code-path segments, is not a port.
+
+Neither package is imported. Their licences:
 
 ## ESLint (MIT)
 

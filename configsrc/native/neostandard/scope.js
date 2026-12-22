@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { flowFindings } from './scope/flow.js';
 import { analyze, parse } from './scope/model.js';
 import {
   assignedUnused, noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUnusedVars, noUseBeforeDefine, preferConst,
@@ -46,13 +47,22 @@ export const RULES = {
 };
 
 /**
- * Rules built and measured but not owned: run only when --rules names them, so the distribution
- * keeps them in ESLint until the maintainer decides (STATUS decision 5).
+ * The rules of the reachability pass (scope/flow.js), which reports with its own messages. It runs
+ * only when one of them is asked for.
  */
-export const CANDIDATES = new Set(['no-unused-vars']);
+export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': true, 'no-unreachable': true };
+
+/**
+ * Rules built and measured but not owned: run only when --rules names them, so the distribution
+ * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4).
+ */
+export const CANDIDATES = new Set(['no-unused-vars', ...Object.keys(FLOW_RULES)]);
+
+/** Every rule the owner has, owned or not. */
+export const ALL = [...Object.keys(RULES), ...Object.keys(FLOW_RULES)];
 
 /** The rules run when --rules is not given: the owned ones. */
-export const OWNED = Object.keys(RULES).filter(rule => !CANDIDATES.has(rule));
+export const OWNED = ALL.filter(rule => !CANDIDATES.has(rule));
 
 /** The file kinds the owner reads: the measured ones (ADR 0016). tools/ledger.js checks the list. */
 export const KINDS = ['.js', '.cjs', '.mjs'];
@@ -67,8 +77,10 @@ export function checkScope (files, options = {}) {
   const { readFile = file => readFileSync(file, 'utf8'), rules = OWNED } = options;
   /** @type {string[]} */
   const unchecked = options.unchecked ?? [];
-  const unknown = rules.filter(rule => !(rule in RULES));
-  if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${Object.keys(RULES).join(', ')}`);
+  const unknown = rules.filter(rule => !(rule in RULES) && !(rule in FLOW_RULES));
+  if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${[...Object.keys(RULES), ...Object.keys(FLOW_RULES)].join(', ')}`);
+  const scopeRules = rules.filter(rule => rule in RULES);
+  const flowRules = rules.filter(rule => rule in FLOW_RULES);
   /** @type {Finding[]} */
   const findings = [];
   for (const file of files) {
@@ -79,13 +91,21 @@ export function checkScope (files, options = {}) {
     const found = [];
     try {
       const source = parse(file, readFile(file));
-      const { variables } = analyze(source);
+      const { variables } = scopeRules.length ? analyze(source) : { variables: [] };
       for (const [rule, { message, run }] of Object.entries(RULES)) {
-        if (!rules.includes(rule)) continue;
+        if (!scopeRules.includes(rule)) continue;
         for (const identifier of run(variables)) {
           const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
           found.push({
             column: character + 1, file, line: line + 1, message: message(identifier.text, identifier), rule,
+          });
+        }
+      }
+      if (flowRules.length) {
+        for (const { at, message, rule } of flowFindings(source, flowRules)) {
+          const { character, line } = source.getLineAndCharacterOfPosition(at);
+          found.push({
+            column: character + 1, file, line: line + 1, message, rule,
           });
         }
       }

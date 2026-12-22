@@ -21,8 +21,8 @@ import { parseArgs, promisify } from 'node:util';
 
 import { parse as parseYaml } from 'yaml';
 
-import { checkScope, RULES as SCOPE_RULES } from '../neostandard/scope.js';
-import { checkTsc } from '../neostandard/tsc.js';
+import { ALL as SCOPE_ALL, checkScope } from '../neostandard/scope.js';
+import { checkTsc, RULES as TSC_RULES } from '../neostandard/tsc.js';
 
 const run = promisify(execFile);
 const NATIVE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -131,9 +131,10 @@ try {
       }
     }
   }
-  // The scope owner with its candidates too, so that a candidate is ready to own when decided.
-  const checkAllScope = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkScope(files, { ...options, rules: Object.keys(SCOPE_RULES) });
-  for (const [owner, check] of /** @type {const} */ ([['scope', checkAllScope], ['tsc', checkTsc]])) {
+  // Both owners with their candidates too (ADR 0026), so that a candidate is ready to own when decided.
+  const checkAllScope = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkScope(files, { ...options, rules: SCOPE_ALL });
+  const checkAllTsc = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkTsc(files, { ...options, rules: Object.keys(TSC_RULES) });
+  for (const [owner, check] of /** @type {const} */ ([['scope', checkAllScope], ['tsc', checkAllTsc]])) {
     if (only && !only.includes(owner)) continue;
     for (const name of Object.keys({ ...FILES, ...SCOPE_FILES })) {
       /** @type {string[]} */

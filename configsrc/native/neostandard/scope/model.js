@@ -411,7 +411,23 @@ export function analyze (source) {
       visit(node.statement, scope);
       return;
     }
-    if (ts.isBreakOrContinueStatement(node) || ts.isMetaProperty(node) || ts.isTypeNode(node) || ts.isJsxAttribute(node)) return;
+    // JSX, which ESLint parses in no measured kind under neostandard (a .js file with JSX is a
+    // parse error there, so no corpus has one): a component's tag and an attribute's value read
+    // the variables they name, as eslint-scope's JSX references do; an attribute's name and a
+    // lower-case (intrinsic) tag do not.
+    if (ts.isJsxAttribute(node)) {
+      if (node.initializer) visit(node.initializer, scope);
+      return;
+    }
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName;
+      if (ts.isIdentifier(tag) && /^[A-Z]/.test(tag.text)) reference(tag, scope, { read: true });
+      else if (ts.isPropertyAccessExpression(tag)) visit(tag.expression, scope);
+      visit(node.attributes, scope);
+      return;
+    }
+    if (ts.isJsxClosingElement(node)) return;
+    if (ts.isBreakOrContinueStatement(node) || ts.isMetaProperty(node) || ts.isTypeNode(node)) return;
     ts.forEachChild(node, child => visit(child, scope));
   };
 

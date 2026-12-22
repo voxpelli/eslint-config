@@ -37,7 +37,7 @@ for (const [dir, list] of corpora) {
     const want = messages.map(m => `${m.ruleId}@${m.line}:${m.column}`).sort().join(' ');
     const sf = ts.createSourceFile(name, src, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
     const r = analyze(sf); const at = (rule, p) => { const { character, line } = sf.getLineAndCharacterOfPosition(p); return `${rule}@${line + 1}:${character + 1}`; };
-    const got = [...r.unreachable.map(p => at('no-unreachable', p)), ...r.fallthrough.map(p => at('no-fallthrough', p)), ...r.callbacks.map(p => at('array-callback-return', p))].sort().join(' ');
+    const got = [...r.unreachable.map(p => at('no-unreachable', p)), ...r.fallthrough.map(p => at('no-fallthrough', p)), ...r.callbacks.map(c => at('array-callback-return', c.at))].sort().join(' ');
     findings += messages.length;
     if (want === got) {
       continue;

@@ -10,6 +10,8 @@ decisions (STATUS 4 and 5). Two more rules had a route by the end of 2026-12-22:
 - `no-unused-vars`. Ported onto the scope model, it is exact on every corpus. Through filtered tsc
   it is only close, with 36 misses on ESLint's tests.
 - `no-dupe-args`. TS2300, reported where ESLint reports it, is exact on every corpus.
+- `no-unreachable`, `no-fallthrough` and `array-callback-return`. The flow spike's reachability
+  pass is exact on every corpus. STATUS had them as a possible third owner that is not a port.
 
 Moving a third and fourth rule without a yes would widen the open decisions. Leaving them in the
 experiments would mean they were measured in a spike's program, not through the owner that would
@@ -29,13 +31,21 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    evidence and running `npm run generate`. A TypeScript owner's rule also needs an entry in
    the ledger's `DECIDED`, which records the authority for each rule tsc owns. The ledger then
    owns the rule only if every corpus agrees exactly, as for any owned rule. The distribution
-   check's row that pins "off by default" becomes a row that pins it on. This was tried for both
-   candidates on 2026-12-22 and reverted. The ledger moved them (tsc 3, scope 7, ESLint 23,
-   in the layers too), and every distribution check passed except the two "off by default" rows.
+   check's row that pins "off by default" becomes a row that pins it on. This was tried with
+   every candidate on (2026-12-22) and reverted. 134 rules left ESLint (tsc 3, scope 10, ESLint
+   20), both layers kept all five in ESLint, and every distribution check passed but the two
+   "off by default" rows.
 6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
-The first candidates are `no-unused-vars` in the scope owner and `no-dupe-args` in the TypeScript
-owner.
+The first candidates are four in the scope owner and one in the TypeScript owner:
+- `no-unused-vars` in the scope owner, on its model;
+- `no-unreachable`, `no-fallthrough` and `array-callback-return` in the scope owner, through
+  the flow spike's pass, moved to `neostandard/scope/flow.js`. The same command runs it, but
+  only when one of these rules is asked for. This is not a third owner;
+- `no-dupe-args` in the TypeScript owner.
+
+Each is also compared at line, column and message with ESLint, not only at line
+(`experiments/scope/columns.mjs` for the scope owner).
 
 ## Consequences
 

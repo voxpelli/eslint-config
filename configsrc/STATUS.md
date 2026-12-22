@@ -24,35 +24,40 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    does not count them.
 3. **accessor-pairs' trade.** Computed and numeric keys are not compared, which costs 13 misses
    and avoids over-reports (ADR 0020 note).
-4. **The scope owner** ([ADR 0024](docs/adr/0024-scope-owner.md)). `prefer-const`, `no-redeclare`,
-   `no-use-before-define`, `no-const-assign`, `no-class-assign` and `no-func-assign` left ESLint for `neostandard/scope.js` on the D3 plan, without the
-   explicit yes that `no-undef` had. It has no autofix and no suppression comment (`--rules`
-   leaves a rule out, for a project that keeps it in ESLint). **Built since, off by default:**
-   `no-unused-vars`, ported from ESLint's rule onto the same model (2026-12-22), exact on every
-   corpus through the shipped path: real code 121 of 121, all 965 of ESLint's test files for the
-   owner's rules (653 findings), 6,385 parenthesis and 27,653 comment variants, with ESLint's
-   columns and messages on its own fixture. It is the owner's `CANDIDATES`: it runs only when
-   `--rules` names it, the evidence writes it apart (`candidates` in `evidence/scope.json`) and the
-   ledger leaves it with ESLint. The tsc route for the same rule is only close (36 misses on
-   ESLint's tests: self-updates and self-calls, which need reads and writes per reference, which
-   this model has). It is also not a general engine:
-   its rules are ported from ESLint's source, so the question is whether it stays as an owner or
-   is the spike that shows what a general engine must provide. Two of the six, `no-const-assign`
-   (tsc exact) and `no-class-assign` (tsc covers), had tsc candidates, against the order "tsc
-   first": scope took them because tsc's are not filtered to ESLint's reports yet. Moving them to
-   a filtered tsc check, as `no-undef` is, is one option. No rule is owned by the scope owner beyond the six
-   until this is decided. Measured since ([filtered tsc](native/experiments/tsc/README.md)): tsc
-   is exact for `no-const-assign` too, but over-reports `no-class-assign` and misses 17 real
-   `no-func-assign` findings: in JavaScript it takes some functions as classes or as namespaces. It is also
-   exact for `no-this-before-super`, which now leaves ESLint through the TypeScript owner (decision 5),
-   and, once reported where ESLint reports it, for `no-dupe-args` (decision 5's candidate).
-   For control flow, tsc is far off in meaning on `no-unreachable`, `no-fallthrough` and
-   `constructor-super`, but a reachability pass of our own over TypeScript's parser
-   ([flow experiment](native/experiments/flow/README.md), about 750 lines: the path model our own,
-   the rules' details ported from ESLint with a notice) is exact for `no-unreachable`,
-   `no-fallthrough` and `array-callback-return` on every corpus, ESLint's other code-path rules'
-   tests included, and agrees at line and column on 42,783 snippets. Not shipped: it would be a
-   third owner that is not a port.
+4. **The scope owner** ([ADR 0024](docs/adr/0024-scope-owner.md)), and its candidates
+   ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)).
+   - **Owned without a yes:** `prefer-const`, `no-redeclare`, `no-use-before-define`,
+     `no-const-assign`, `no-class-assign` and `no-func-assign` left ESLint for
+     `neostandard/scope.js` on the D3 plan, without the explicit yes that `no-undef` had. It has
+     no autofix and no suppression comment (`--rules` leaves a rule out, for a project that keeps
+     it in ESLint). It is not a general engine: its rules are ported from ESLint's source, so the
+     question is whether it stays as an owner or is the spike that shows what a general engine
+     must provide.
+   - **Built since, off by default (2026-12-22):** four candidates, exact on every corpus through
+     the shipped path, and at line, column and message against ESLint over 61,474 files and
+     106,246 findings of all ten rules (`experiments/scope/columns.mjs`):
+     - `no-unused-vars`, ported onto the same model: real code 121 of 121, ESLint's tests 740,
+       7,044 parenthesis and 31,163 comment variants. The tsc route for it is only close (36
+       misses on ESLint's tests: self-updates and self-calls, which need reads and writes per
+       reference, which this model has).
+     - `no-unreachable`, `no-fallthrough` and `array-callback-return`, from the flow spike's
+       reachability pass, moved to `neostandard/scope/flow.js` and run by the same command
+       (not a third owner): real 0, 39 and 7, ESLint's tests 49, 41 and 112, and the variants.
+       It runs only when one of them is asked for, so the default run's time and unchecked
+       files do not change; when it runs, it overflows the stack a little earlier (about 900
+       nested function declarations, against about 1,000).
+     They run only when `--rules` names them, the evidence writes them apart and the ledger lists
+     them but leaves them with ESLint. Neither layer would take them on a yes: voxpelli-nostyle
+     does not run the base's owners and sets `no-unused-vars` differently (`args: 'all'`,
+     `argsIgnorePattern: '^_'`).
+   - **tsc for the six:** two of them, `no-const-assign` (tsc exact) and `no-class-assign` (tsc
+     covers), had tsc candidates, against the order "tsc first": scope took them because tsc's
+     were not filtered to ESLint's reports yet. Measured since
+     ([filtered tsc](native/experiments/tsc/README.md)): tsc is exact for `no-const-assign`, but
+     over-reports `no-class-assign` and misses 17 real `no-func-assign` findings (in JavaScript it
+     takes some functions as classes or as namespaces). For control flow it is far off in
+     meaning (`no-unreachable`, `no-fallthrough`, `constructor-super`): TypeScript evaluates
+     `if (true)`, ESLint does not.
 
 5. **`no-this-before-super` through tsc** ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
    It left ESLint on the standing order "tsc first", without a yes for this rule. The owner file
@@ -91,7 +96,13 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
    parenthesis variants, template literals with bare carriage-return line breaks, where ESLint
    counts one more line than ast-grep and the same finding lands a line apart (decision 1's
    `line` class). Shipping it would add one rule to whichever row of the table below applies, under "close enough, documented"; it stays a candidate until the maintainer
-   says whether line grain is enough for a port.
+   says whether line grain is enough for a port. The run: `experiments/useless-escape/measure.mjs`
+   (`result.json`).
+
+9. **Candidates in the shipped owners** ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)).
+   Five rules are built into the two owners that are not ports and ship there, unused unless
+   `--rules` names them, so that decisions 4 and 5 are each a small, already measured change.
+   The alternative is to keep them in the experiments until a yes, measured there.
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
@@ -99,19 +110,19 @@ ESLint today):
 | Answer | Rules that leave ESLint | Change |
 | --- | --- | --- |
 | 4 yes: the scope owner stays | 129 | none |
-| 4 yes, with its candidate | 130 | + `no-unused-vars` (built, exact, off by default) |
+| 4 yes, with its candidates | 133 | + `no-unused-vars`, `no-unreachable`, `no-fallthrough`, `array-callback-return` (built, exact, off by default) |
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
-| 4 yes, extended to a third owner that is not a port: the flow model | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return`; not built yet: the owner's wiring, the unchecked-file guard and an evidence file |
 | 5 yes, with its candidate | 130 | + `no-dupe-args` (built, exact, off by default) |
 | 4 no, 5 yes, close counts | 125, or 126 | as 4 no, + `no-dupe-args`, + `no-unused-vars` through tsc instead: close, not built (36 of ESLint's 252 test findings missed; a finding under `@ts-nocheck` not reported, by decision 7; [filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The answers are independent: yes to both, with both candidates and the flow model, gives 134; a
-yes to decision 8 adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): remove it
+The answers are independent: yes to both, with every candidate, gives 134; a yes to decision 8
+adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](docs/adr/0026-owner-candidates-off-by-default.md)): remove it
 from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
 `DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
-`npm run generate`, and turn the distribution check's "off by default" row around. Tried for both
-and reverted: 131 left ESLint, and every other check passed.
+`npm run generate`, and turn the distribution check's "off by default" row around. Tried with
+every candidate on and reverted: 134 left ESLint (tsc 3, scope 10, ESLint 20), both layers kept
+all five in ESLint, and every check passed but the two "off by default" rows.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.
@@ -384,7 +395,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 42 of 42 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 44 of 44 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

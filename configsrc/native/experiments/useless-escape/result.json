@@ -1,0 +1,63 @@
+[
+  {
+    "agree": 44,
+    "corpus": "fixtures",
+    "eslint": 47,
+    "extra": [],
+    "linesNotReported": [],
+    "missed": 3,
+    "missedOnLines": 2
+  },
+  {
+    "agree": 142,
+    "corpus": "real",
+    "eslint": 224,
+    "extra": [],
+    "linesNotReported": [],
+    "missed": 82,
+    "missedOnLines": 54
+  },
+  {
+    "agree": 38,
+    "corpus": "eslint-tests",
+    "eslint": 42,
+    "extra": [
+      "configsrc/native/.work/useless-escape/eslint-tests/105.js:3",
+      "configsrc/native/.work/useless-escape/eslint-tests/106.js:3"
+    ],
+    "linesNotReported": [
+      "configsrc/native/.work/useless-escape/eslint-tests/105.js:4",
+      "configsrc/native/.work/useless-escape/eslint-tests/106.js:4"
+    ],
+    "missed": 4,
+    "missedOnLines": 4
+  },
+  {
+    "agree": 94,
+    "corpus": "parens-sweep",
+    "eslint": 102,
+    "extra": [
+      "configsrc/native/.work/useless-escape/parens-sweep/248.js:3",
+      "configsrc/native/.work/useless-escape/parens-sweep/249.js:3",
+      "configsrc/native/.work/useless-escape/parens-sweep/250.js:3",
+      "configsrc/native/.work/useless-escape/parens-sweep/251.js:3"
+    ],
+    "linesNotReported": [
+      "configsrc/native/.work/useless-escape/parens-sweep/248.js:4",
+      "configsrc/native/.work/useless-escape/parens-sweep/249.js:4",
+      "configsrc/native/.work/useless-escape/parens-sweep/250.js:4",
+      "configsrc/native/.work/useless-escape/parens-sweep/251.js:4"
+    ],
+    "missed": 8,
+    "missedOnLines": 8
+  },
+  {
+    "agree": 296,
+    "corpus": "comments-sweep",
+    "eslint": 312,
+    "extra": [],
+    "linesNotReported": [],
+    "missed": 16,
+    "missedOnLines": 16
+  }
+]

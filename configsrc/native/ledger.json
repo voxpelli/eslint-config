@@ -713,7 +713,13 @@
       "knownGaps": "Options fixed to ESLint's neostandard values: only setWithoutGet is checked (getWithoutSet false), class members enforced, TS types not applicable. Reports a setter with no getter of the same key in the same object literal or class body (static and instance grouped separately), and a property-descriptor object (second argument of Object.defineProperty or Reflect.defineProperty, the third argument (index 2), or a value of the map passed to Object.create / Object.defineProperties as its second argument) that has a set key and no get key. Accessor keys are compared by name, so 'a', \"a\" and a pair (a key with an escape in it is compared as written). Parentheses are looked through to any depth (around the callee, its object, and the descriptor). A locally bound Object or Reflect is skipped (the shadow guard, tools/shadow-guard.js). A computed or numeric accessor key, which ESLint normalises (`[1e2]` is `100`), is not compared: such a setter is reported only when its object or class group has no getter at all, and such a getter pairs with every setter. Gaps: those two, those of the guard, and the descriptor check is limited to the documented call shapes. On ESLint v10.16.0's own tests for this rule (upstream-gaps.yml), the port misses on 18 snippets. Known divergences (rule-divergences.yml): `class A { static // c  get 1e2 () {} static set [100] (foo) {} }` (engine defect); `class A { static get // c  1e2 () {} static set [100] (foo) {} }` (engine defect); `class A { static get 1e2 () {} static // c  set [100] (foo) {} }` (engine defect); `class A { get // c  a() { return 1; } set a(v) {} }` (engine defect); `class A { static // c  get a() { return 1; } static set a(v) {} }` (engine defect); `class A { static get // c  a() { return 1; } static set a(v) {} }` (engine defect); `class A { static get a() { return 1; } static // c  set a(v) {} }` (engine defect)."
     },
     {
-      "candidates": [],
+      "candidates": [
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        }
+      ],
       "evidence": "no verified replacement",
       "options": [
         {
@@ -1119,6 +1125,11 @@
           "detail": "neostandard/candidates/no-fallthrough.yml",
           "engine": "ast-grep",
           "status": "approximate"
+        },
+        {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
         }
       ],
       "evidence": "no verified replacement",
@@ -1527,6 +1538,11 @@
     {
       "candidates": [
         {
+          "detail": "neostandard/scope.js",
+          "engine": "scope",
+          "status": "exact; built, off by default (ADR 0026)"
+        },
+        {
           "detail": "TS7027",
           "engine": "tsc",
           "status": "partial"
@@ -1620,7 +1636,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (131), parens-sweep (2098), comments-sweep (10879); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (139), parens-sweep (2181), comments-sweep (11162); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "classes": false,
@@ -1767,7 +1783,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (129), parens-sweep (3414), comments-sweep (12795); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (130), parens-sweep (3418), comments-sweep (12842); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",

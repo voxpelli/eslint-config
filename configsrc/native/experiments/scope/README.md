@@ -146,6 +146,12 @@ Its own fixture also agrees at column and message. Against the filtered tsc rout
 ESLint's 252 test findings for the rule, this closes the self-update and self-call cases and
 the catch-redeclare fixture pair. It is a candidate, off by default (ADR 0026, STATUS decision 4).
 
+Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
+included, at line, column and message against ESLint over the fixtures, the owner's own, the real
+corpus and the evidence's snippets: 61,474 files, 106,246 findings, 0 differences (78 files neither
+parses). JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
+distribution-check row: a component's tag and an attribute's value are reads.
+
 ## What it means
 
 - The scope part of what tsc cannot do is small, and exact agreement is reachable without

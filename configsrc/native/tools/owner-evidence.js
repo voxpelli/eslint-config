@@ -168,4 +168,4 @@ export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 export const scopeFixtures = async () => (await readdir(SCOPE_FIXTURES_DIR)).toSorted().map(file => path.join(SCOPE_FIXTURES_DIR, file));
 
 /** @returns {Promise<string[]>} */
-export const scopeInputs = async () => ownerInputs([...['scope.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);
+export const scopeInputs = async () => ownerInputs([...['scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);
