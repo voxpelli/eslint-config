@@ -195,9 +195,10 @@ adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](doc
 from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
 `DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
 `npm run generate`, and turn the distribution check's "off by default" row around. Tried with
-all seven candidates on and reverted (2026-12-22): 136 left ESLint (tsc 3, scope 12, ESLint 18),
-both layers kept all seven in ESLint, and every check passed but the five "off by default" rows.
-`no-obj-calls`, built after, is turned on the same way.
+all fourteen candidates on and reverted (2026-12-22, after the syntax rules were built): 143 left
+ESLint (tsc 3, scope 19, ESLint 11), both layers kept all fourteen in ESLint, and every check
+passed but the seven "off by default" rows (43 of 50). The comment-globals evidence must be
+re-measured too, as it reads both owners.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.

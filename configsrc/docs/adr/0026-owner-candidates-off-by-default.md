@@ -34,7 +34,10 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    check's row that pins "off by default" becomes a row that pins it on. This was tried with
    all seven candidates on (2026-12-22) and reverted. 136 rules left ESLint (tsc 3, scope 12,
    ESLint 18), both layers kept all seven in ESLint, and every distribution check passed but the
-   five "off by default" rows.
+   five "off by default" rows. Tried again with all fourteen on, the six syntax rules and
+   `no-obj-calls` included, and reverted: 143 left ESLint (tsc 3, scope 19, ESLint 11), the layers
+   unchanged, every check passed but the seven "off by default" rows. The comment-globals
+   evidence reads both owners, so it is re-measured too.
 6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
 The first candidates are seven in the scope owner and one in the TypeScript owner:
