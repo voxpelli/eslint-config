@@ -21,13 +21,17 @@
 // - Expandos: in JavaScript, tsc takes `self.x = …` as declaring `self` when nothing else does,
 //   recording the identifier itself as the declaration. Such a name is reported, with code 0.
 //
+// - Comments: `global` comments are read only with --comment-globals (comment-globals.js; off by
+//   default, STATUS decision 10). Then a name they declare is not reported, and a name they turn
+//   `off` is reported wherever the file does not declare it (found with scope/model.js), as ESLint
+//   does.
 // - Kinds: only .js, .cjs and .mjs files are read (ADR 0016); ESLint keeps both rules for the rest.
 // - Candidates: no-dupe-args (TS2300 on a parameter) is built and measured, but runs only when
 //   --rules names it, until the maintainer decides (STATUS decision 5).
 //
 // Documented differences are in LEDGER.md and native/experiments/tsc/README.md.
 //
-//   node tsc.js [--rules no-undef] <file>...
+//   node tsc.js [--rules no-undef] [--comment-globals] <file>...
 //     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
 //     not check (stack overflow on very deep nesting)
 
@@ -38,6 +42,8 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
+import { commentGlobals } from './comment-globals.js';
+import { analyze } from './scope/model.js';
 import { hasMisreadMember, uncheckedMessage } from './misread.js';
 
 export const GLOBALS_FILE = fileURLToPath(new URL('globals.d.ts', import.meta.url));
@@ -268,8 +274,9 @@ export const KINDS = ['.js', '.cjs', '.mjs'];
 /**
  * @param {string[]} given absolute paths; those of other kinds than KINDS are skipped, as ESLint
  *   keeps the rules for them
- * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined, rules?: string[], unchecked?: string[] }} [options]
- *   unchecked: collects the files TypeScript could not check; without it, such a file throws
+ * @param {{ commentGlobals?: boolean, globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined, rules?: string[], unchecked?: string[] }} [options]
+ *   unchecked: collects the files TypeScript could not check; without it, such a file throws;
+ *   commentGlobals: read `global` comments as ESLint does (off by default, STATUS decision 10)
  * @returns {Finding[]}
  */
 export function checkTsc (given, options = {}) {
@@ -313,6 +320,12 @@ export function checkTsc (given, options = {}) {
     let identifiers;
     /** @type {Set<string>} each duplicated parameter name once per function */
     const duplicates = new Set();
+    const comments = options.commentGlobals ? commentGlobals(source) : undefined;
+    /** the names `global` comments declare, which ESLint's no-undef accepts */
+    const commented = (/** @type {string} */ name) => {
+      const comment = comments?.get(name);
+      return comment !== undefined && comment.value !== 'off';
+    };
     for (const diagnostic of program.getSemanticDiagnostics(source)) {
       if (diagnostic.start === undefined) continue;
       if (dupeArgs && diagnostic.code === 2300) {
@@ -340,15 +353,27 @@ export function checkTsc (given, options = {}) {
       identifiers ??= identifiersByStart(source);
       const identifier = identifiers.get(start);
       if (!identifier) continue;
-      if (isTypeofOperand(identifier)) continue;
+      if (isTypeofOperand(identifier) || commented(identifier.text)) continue;
       const { character, line } = source.getLineAndCharacterOfPosition(start);
       found.push({
         code: diagnostic.code, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-undef',
       });
     }
     if (!undef) return found;
+    const off = new Set([...comments ?? []].filter(([, { value }]) => value === 'off').map(([name]) => name));
+    if (off.size) {
+      const reported = new Set(found.filter(finding => finding.rule === 'no-undef').map(finding => `${finding.line}:${finding.column}`));
+      for (const { identifier } of analyze(source).module.through) {
+        if (!off.has(identifier.text) || isTypeofOperand(identifier)) continue;
+        const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
+        if (reported.has(`${line + 1}:${character + 1}`)) continue;
+        found.push({
+          code: 0, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-undef',
+        });
+      }
+    }
     for (const identifier of expandoOnly(source, program.getTypeChecker(), declared)) {
-      if (isTypeofOperand(identifier)) continue;
+      if (isTypeofOperand(identifier) || commented(identifier.text)) continue;
       const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
       found.push({
         code: 0, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-undef',
@@ -384,7 +409,7 @@ export function checkTsc (given, options = {}) {
         continue;
       }
       try {
-        findings.push(...checkFile(program, declared, file));
+        for (const finding of checkFile(program, declared, file)) findings.push(finding);
       } catch (error) {
         if (!(error instanceof RangeError)) throw error;
         unchecked.push(file);
@@ -400,10 +425,10 @@ export function checkTsc (given, options = {}) {
 
 // Run as a command, also through a symlink (an installed package can be one).
 if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { rules: { type: 'string' } } });
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { 'comment-globals': { type: 'boolean' }, rules: { type: 'string' } } });
   /** @type {string[]} */
   const unchecked = [];
-  const findings = checkTsc(positionals.map(file => path.resolve(file)), { unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
+  const findings = checkTsc(positionals.map(file => path.resolve(file)), { commentGlobals: values['comment-globals'] ?? false, unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
   for (const { column, file, line, name, rule } of findings) {
     const { message } = RULES[/** @type {keyof typeof RULES} */ (rule)];
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message(name)}  ${rule}\n`);

@@ -106,3 +106,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+`../comment-globals.js`, shared by both owners, ports ESLint 10.16.0's reading of `global`
+comments (`SourceCode#applyInlineConfig`, `normalizeConfigGlobal`, ast-utils'
+`getNameLocationInGlobalDirectiveComment`; MIT, as above) and, from @eslint/plugin-kit 0.7.3,
+`ConfigCommentParser#parseDirective`, `#extractDirectiveComment` and `#parseStringConfig`
+(Apache-2.0; the licence is in `LICENSE-plugin-kit-Apache-2.0.txt` beside this file, and the
+package has no NOTICE file). Changed from the originals: rewritten over TypeScript's comment
+ranges and reduced to `global` and `globals` comments. Neither package is imported.

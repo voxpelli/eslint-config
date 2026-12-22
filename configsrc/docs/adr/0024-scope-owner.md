@@ -117,4 +117,4 @@ helpers). So for `no-class-assign` the scope owner is the better owner, on the d
 (`o.⏎f in x`, UPSTREAM.md U22), and the owned `no-use-before-define` then reported valid code. The
 owner now leaves such a file unchecked and exits 2, naming the dot and the fix, as it does for deep
 nesting (U19); `neostandard/misread.js` is shared with `tsc.js`. This changes what an owned rule
-does on a valid file without a separate yes, so it is listed with the open decisions.
+does on a valid file without a separate yes, so it is listed with the open decisions (STATUS decision 11).

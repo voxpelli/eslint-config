@@ -567,7 +567,7 @@ const functionDefinitions = (variable) => {
  * @param {Variable} variable
  * @returns {boolean}
  */
-const isUsedVariable = (variable) => {
+export const isUsedVariable = (variable) => {
   const functions = functionDefinitions(variable);
   /** @type {ts.Node|undefined} */
   let rhs;
@@ -817,7 +817,7 @@ export function noUnmodifiedLoopCondition (variables) {
     }
   }
   for (const conditions of groups.values()) {
-    if (conditions.every(condition => !condition.modified)) reported.push(...conditions.map(condition => condition.reference.identifier));
+    if (conditions.every(condition => !condition.modified)) for (const condition of conditions) reported.push(condition.reference.identifier);
   }
   return reported;
 }

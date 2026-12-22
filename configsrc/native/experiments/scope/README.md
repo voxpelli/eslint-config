@@ -130,17 +130,14 @@ already records reads, writes and initializations per reference. ESTree's lack o
 its flat sequences are mapped where the rule looks at parents.
 
 Measured through the shipped owner (`tools/scope-evidence.js`, its `candidates`), on the first
-run and after; the test corpus grows with the owner's rules (965 files when it was built, 1,468
-with the later candidates' tests; `evidence/scope.json` has the current figures):
+run and after. ESLint's tests and both sweeps also agree exactly; they grow with every rule the
+owner gains, so their counts are kept only in `evidence/scope.json`:
 
 | Corpus | ESLint | Agree | Missed | Extra |
 | --- | ---: | ---: | ---: | ---: |
 | fixtures | 246 | 246 | 0 | 0 |
-| own fixtures (with `fixtures/scope/unused-vars.js`) | 18 | 18 | 0 | 0 |
+| own fixture (`fixtures/scope/unused-vars.js`) | 18 | 18 | 0 | 0 |
 | real (5,110 files) | 121 | 121 | 0 | 0 |
-| ESLint's tests for the owner's rules (1,468 files) | 786 | 786 | 0 | 0 |
-| parenthesis variants | 7,498 | 7,498 | 0 | 0 |
-| comment variants (10 files unchecked, U22) | 32,829 | 32,829 | 0 | 0 |
 
 Its own fixture also agrees at column and message. Against the filtered tsc route
 ([tsc experiment](../tsc/README.md#no-unused-vars-through-filtered-tsc)), which misses 36 of
@@ -162,7 +159,7 @@ covers the groups across variables, a write in a called function declaration and
 
 Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
 included, at line, column and message against ESLint over the fixtures, the owner's own, the real
-corpus and the evidence's snippets: 72,254 files, 159,600 findings, 0 differences (78 files neither
+corpus and the evidence's snippets: 72,599 files, 165,707 findings, 0 differences (78 files neither
 parses, 10 the owner leaves unchecked: UPSTREAM.md U22), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
 distribution-check row: a component's tag and an attribute's value are reads.
 
@@ -197,6 +194,21 @@ every corpus: fixtures 4, its own (`fixtures/scope/obj-calls.js`) 23, real 0, ES
 and their variants. Its own fixture first showed two differences, both fixed before measuring:
 `'null'` where ESLint names a callee that has no name `'undefined'`, and one finding per call where
 ESLint gives one per path.
+
+## `arguments` and `global` comments
+
+eslint-scope declares `arguments` in every function but an arrow function; the model does not, so
+`while (arguments) break` was a miss of `no-unmodified-loop-condition` (found 2026-12-22, by a
+probe, not by a corpus). `scope.js` now makes those variables from the references that reach the
+module unresolved, for that rule only; the own fixture pins both the function and the arrow case.
+
+`/* global name */` comments are read only with `--comment-globals` (STATUS decision 10;
+`neostandard/comment-globals.js`, shared with the TypeScript owner). Then the comment's globals
+join the configured ones, in a scope above the module's, as in eslint-scope: `no-unused-vars`
+reports one nothing reads at its name in the comment, `no-redeclare` one declared again in a later
+comment, and `no-obj-calls` and the loop rule follow them. Measured on its own row
+(`tools/comment-globals-evidence.js`), with ESLint's inline config on, because every other row runs
+ESLint with it off.
 
 ## What it means
 

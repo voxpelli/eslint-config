@@ -196,7 +196,7 @@ export const TSC_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/tsc');
 /** @returns {Promise<string[]>} neostandard/tsc.js's own fixtures */
 export const tscFixtures = async () => (await readdir(TSC_FIXTURES_DIR)).toSorted().map(file => path.join(TSC_FIXTURES_DIR, file));
 
-export const tscOwnerInputs = async () => ownerInputs([...['tsc.js', 'globals.d.ts', 'misread.js'].map(file => path.join(DISTRIBUTION, file)), ...(await tscFixtures())]);
+export const tscOwnerInputs = async () => ownerInputs([...['comment-globals.js', 'tsc.js', 'globals.d.ts', 'misread.js', 'scope/model.js'].map(file => path.join(DISTRIBUTION, file)), ...(await tscFixtures())]);
 
 export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 
@@ -204,4 +204,12 @@ export const SCOPE_FIXTURES_DIR = path.join(NATIVE_DIR, 'fixtures/scope');
 export const scopeFixtures = async () => (await readdir(SCOPE_FIXTURES_DIR)).toSorted().map(file => path.join(SCOPE_FIXTURES_DIR, file));
 
 /** @returns {Promise<string[]>} */
-export const scopeInputs = async () => ownerInputs([...['globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);
+export const commentGlobalsInputs = async () => ownerInputs([
+  ...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js', 'tsc.js'].map(file => path.join(DISTRIBUTION, file)),
+  path.join(NATIVE_DIR, 'tools/comment-globals-evidence.js'),
+  ...(await scopeFixtures()),
+  ...(await tscFixtures()),
+]);
+
+/** @returns {Promise<string[]>} */
+export const scopeInputs = async () => ownerInputs([...['comment-globals.js', 'globals.d.ts', 'misread.js', 'scope.js', 'scope/flow.js', 'scope/model.js', 'scope/rules.js'].map(file => path.join(DISTRIBUTION, file)), ...(await scopeFixtures())]);

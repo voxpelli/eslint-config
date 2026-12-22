@@ -51,3 +51,16 @@ export async function waits (n) {
   while (n > import(n)) break
   while (n < `${n}`) break
 }
+
+export function implicitArguments () {
+  while (arguments) break
+  const inner = () => {
+    while (arguments) break
+  }
+  return inner
+}
+
+export function shadowedArguments (...rest) {
+  let arguments_ = rest
+  while (arguments_) arguments_ = undefined
+}

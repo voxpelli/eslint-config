@@ -38,7 +38,7 @@ import { parse as parseYaml } from 'yaml';
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
 import {
-  isExact, scopeInputs, tscInputs, tscOwnerInputs,
+  commentGlobalsInputs, isExact, scopeInputs, tscInputs, tscOwnerInputs,
 } from './owner-evidence.js';
 import { KINDS as TSC_KINDS, OWNED as TSC_OWNED_RULES } from '../neostandard/tsc.js';
 import { KINDS as SCOPE_KINDS, OWNED as SCOPE_OWNED_RULES } from '../neostandard/scope.js';
@@ -108,6 +108,12 @@ const sources = {
     inputs: await scopeInputs(),
     needed: true,
   },
+  commentGlobals: {
+    command: `comment-globals-evidence.js --out ${root.evidence}/comment-globals.json`,
+    file: `${root.evidence}/comment-globals.json`,
+    inputs: await commentGlobalsInputs(),
+    needed: true,
+  },
   tsc: {
     command: `tsc-coverage.js --out ${root.evidence}/tsc-coverage.json`,
     file: `${root.evidence}/tsc-coverage.json`,
@@ -116,8 +122,12 @@ const sources = {
   },
 };
 const {
-  differential, dprint, scope, tsc, tscOwner,
+  commentGlobals, differential, dprint, scope, tsc, tscOwner,
 } = await freshEvidence(sources);
+// The owners' commentGlobals option (STATUS decision 10) owns nothing, but is shipped: it must stay
+// exact where it matters.
+const commentDifferences = Object.entries(commentGlobals.rules).filter(([, { extra, missed }]) => extra.length || missed.length).map(([rule]) => rule);
+if (commentDifferences.length) throw new Error(`${sources.commentGlobals.file} is not exact for ${commentDifferences.join(', ')}: fix the option or take it out`);
 
 /**
  * Rules neostandard-native's scope owner (neostandard/scope.js) may own, by ADR 0024 and ROADMAP

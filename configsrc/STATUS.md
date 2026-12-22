@@ -35,7 +35,7 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
      must provide.
    - **Built since, off by default (2026-12-22):** seven candidates, exact on every corpus through
      the shipped path (`evidence/scope.json`), and at line, column and message against ESLint
-     over 72,254 files and 159,600 findings of all thirteen rules (`experiments/scope/columns.mjs`):
+     over 72,599 files and 165,707 findings of all thirteen rules (`experiments/scope/columns.mjs`):
      - `no-unused-vars`, ported onto the same model: real code 121 of 121, and ESLint's tests
        with their parenthesis and comment variants. The tsc route for it is only close (36
        misses on ESLint's tests: self-updates and self-calls, which need reads and writes per
@@ -121,6 +121,26 @@ inline config off there. (Briefly reversed in 7687c51 as a "fix", then restored.
    Five rules are built into the two owners that are not ports and ship there, unused unless
    `--rules` names them, so that decisions 4 and 5 are each a small, already measured change.
    The alternative is to keep them in the experiments until a yes, measured there.
+10. **`global` comments in the two owners: off by default, or on?** ESLint reads
+    `/* global name */`, `name:writable` and `name:off`, and the owners did not: under them a project
+    declares its globals in configuration (a consumer migration in
+    [ADR 0022](docs/adr/0022-tsc-owns-no-undef.md)), and `/* global describe */ describe()` is a
+    `no-undef` finding. Both owners now take `--comment-globals` (the `commentGlobals` option),
+    off by default, which reads them as ESLint does: `no-undef` takes the names they declare and
+    reports the ones they turn off, and the scope rules resolve to them (`no-unused-vars` reports
+    an unused one at its name in the comment, `no-redeclare` a name declared again in a later
+    comment). Exact on every file of both owners' corpora that has a block comment containing
+    `global`: 659 files, 1,701 ESLint findings over nine rules, ESLint run with inline config on
+    and its suppressed findings counted (`tools/comment-globals-evidence.js`,
+    `evidence/comment-globals.json`, which `npm run generate` requires fresh and exact). The
+    distribution check pins both halves. The alternatives: on by default (closer to ESLint,
+    but a comment then declares a name for the type checker's owner too), or taken out (the
+    configuration is the one place).
+11. **The U22 guard changes what both owners do on a valid file.** A member name TypeScript's
+    parser misreads (`o.⏎f in x`, [UPSTREAM.md](UPSTREAM.md) U22) leaves that file unchecked: the
+    owners report it and exit 2, where ESLint checks it. 10 files of 69,150 measured, none in real
+    code. Added without a yes, because the alternative was reporting valid code
+    ([ADR 0024](docs/adr/0024-scope-owner.md), [ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
 
 What each answer to decisions 4 and 5 would ship in neostandard-native (129 of 154 rules leave
 ESLint today):
@@ -178,6 +198,15 @@ The 25 residual rules by ESLint's findings with neostandard's options (one refer
 | `unicode-bom` | 0 | 1 |
 
 </details>
+
+What the 17 without a candidate need (read from each rule's source, 2026-12-22): a regular-expression
+parser (`no-misleading-character-class`, `no-useless-escape`, `no-invalid-regexp`,
+`no-useless-backreference`), syntax or text only, no scope model (`no-dupe-keys`,
+`no-dupe-class-members`, `no-loss-of-precision`, `no-unexpected-multiline`,
+`no-irregular-whitespace`, `unicode-bom`), the project as well as the file (`n/no-deprecated-api`:
+which APIs it reports, and how, follows the nearest `package.json`'s `engines.node` unless
+configured, which owners that read one file at a time do not see), and the blocked ones (the four
+style rules, `constructor-super` for U20, `n/process-exit-as-throw` for decision 6).
 
 ## Milestones
 
@@ -414,7 +443,7 @@ voxpelli-native, a project three manifests deep, and voxpelli-nostyle-native) an
 ast-grep, dprint and tsc findings, including the rebound rule in both layers, the inherited
 formatted `quotes` port, the inherited `tsconfig.json` and the hand-off (ESLint still reports a
 moved rule in `.ts`; ast-grep leaves a rule set differently in tests alone; no style at all in the
-no-style project, and `curly` braced by dprint): 48 of 48 pass. `npm run check` in
+no-style project, and `curly` braced by dprint): 49 of 49 pass. `npm run check` in
 `native/` runs it and `--check`s every generated file; it needs `native/node_modules` and is not
 run in CI. The dprint, ast-grep and tsconfig ponyfill adapters
 ([ADR 0011](docs/adr/0011-adapters-for-non-eslint-engines.md)) are tested against the real

@@ -39,6 +39,10 @@ const EXCEPTIONS = {
     budget: 10_000,
     reason: 'TypeScript\'s control-flow analysis (isMatchingReference) over 10,000 bindings assigned in one statement: about 5 s, where ESLint with all of neostandard takes under 1 s',
   },
+  'neostandard/scope.js on loop-conditions.js': {
+    budget: 15_000,
+    reason: 'no-unmodified-loop-condition compares each loop condition with each write of its variable, quadratic as ESLint\'s rule is: about 6 s on 10,000 loops of one variable, where ESLint\'s rule alone takes about 4 s (2026-12-22)',
+  },
   'neostandard/tsc.js on use-before.js': {
     budget: 10_000,
     reason: 'TypeScript\'s reachability analysis (isReachableFlowNodeWorker) over 10,000 calls and declarations in one scope: about 5 s, where ESLint with all of neostandard takes about 2 s',
@@ -94,6 +98,13 @@ const SCOPE_FILES = {
   'lets-once.js': `${many(index => `let a${index} = ${index}`).join('\n')}\nexport default [${many(index => `a${index}`).join(', ')}]\n`,
   'nested-functions.js': `${many(index => `function f${index} (p${index}) { let q = p${index}; return () => q + x }`).join('\n')}\nvar x = 1\n`,
   'derived-classes.js': `class Base {}\n${many(index => `export class C${index} extends Base { constructor (p) { if (p) { super() } else { super(p) } this.v = p } }`).join('\n')}\n`,
+  // One variable tested and written in every loop: no-unmodified-loop-condition's modifier search.
+  'loop-conditions.js': `export function f (n, m) {\n${many(index => `  while (n > ${index}) { n-- }\n  while (m) { if (n) break }`).join('\n')}\n}\n`,
+  // An alias chain that doubles no-obj-calls' paths at each step, as it does ESLint's
+  // ReferenceTracker: 2^16 findings (ESLint about 0.4 s, 2026-12-22).
+  'obj-call-aliases.js': `const a0 = Math\n${Array.from({ length: 16 }, (_, index) => `const a${index + 1} = a${index} || a${index}`).join('\n')}\nexport default a16()\n`,
+  // Many names in global comments, read with the commentGlobals option.
+  'global-comments.js': `/* global ${many(index => `g${index}`).join(', ')} */\n/* global ${many(index => `g${index}:off`).join(', ')} */\n${many(index => `g${index}()`).join('\n')}\n`,
   'use-before.js': `${many(index => `f${index}(v${index})`).join('\n')}\n${many(index => `let v${index} = 1; function f${index} () {}`).join('\n')}\n`,
 };
 
@@ -132,8 +143,8 @@ try {
     }
   }
   // Both owners with their candidates too (ADR 0026), so that a candidate is ready to own when decided.
-  const checkAllScope = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkScope(files, { ...options, rules: SCOPE_ALL });
-  const checkAllTsc = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkTsc(files, { ...options, rules: Object.keys(TSC_RULES) });
+  const checkAllScope = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkScope(files, { ...options, commentGlobals: true, rules: SCOPE_ALL });
+  const checkAllTsc = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkTsc(files, { ...options, commentGlobals: true, rules: Object.keys(TSC_RULES) });
   for (const [owner, check] of /** @type {const} */ ([['scope', checkAllScope], ['tsc', checkAllTsc]])) {
     if (only && !only.includes(owner)) continue;
     for (const name of Object.keys({ ...FILES, ...SCOPE_FILES })) {

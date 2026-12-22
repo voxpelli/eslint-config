@@ -12,9 +12,10 @@
 // its rules, for a project that keeps one in ESLint (it has no suppression comment).
 //
 // Not done: no autofix (ESLint fixes prefer-const), no suppression comments (ESLint's
-// `eslint-disable` comments do not reach it).
+// `eslint-disable` comments do not reach it). `global` comments are read only with
+// --comment-globals (comment-globals.js; off by default, STATUS decision 10).
 //
-//   node scope.js [--rules prefer-const,no-redeclare] <file>...
+//   node scope.js [--rules prefer-const,no-redeclare] [--comment-globals] <file>...
 //     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
 //     not check (stack overflow on very deep nesting, or a member name TypeScript's parser
 //     misreads: misread.js)
@@ -24,11 +25,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import ts from 'typescript';
+
+import { commentGlobals } from './comment-globals.js';
 import { hasMisreadMember, uncheckedMessage } from './misread.js';
 import { flowFindings } from './scope/flow.js';
-import { analyze, parse, Variable } from './scope/model.js';
+import { analyze, parse, Reference, Scope, Variable } from './scope/model.js';
 import {
   assignedUnused, importMemberWrites, importWriteNode, noClassAssign, noConstAssign, noFuncAssign, noImportAssign, noObjCalls, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
+  isUsedVariable,
 } from './scope/rules.js';
 
 /**
@@ -39,23 +44,66 @@ import {
 const GLOBALS = new Set([...readFileSync(new URL('globals.d.ts', import.meta.url), 'utf8').matchAll(/^declare var (\S+): any;$/gmu)].map(match => match[1]));
 
 /**
- * ESLint resolves the references no declaration takes to the configured globals of the same name:
- * those globals as variables (the model has none).
+ * The `global` comments of each file read with the commentGlobals option, and only those
+ * (comment-globals.js). Without it, they are not read: a project declares its globals in
+ * configuration (ADR 0022 lists them as a consumer migration).
+ *
+ * @type {WeakMap<import('typescript').SourceFile, Map<string, import('./comment-globals.js').CommentGlobal>>}
+ */
+const COMMENTS = new WeakMap();
+/** @type {Map<string, import('./comment-globals.js').CommentGlobal>} */
+const NONE = new Map();
+
+/**
+ * ESLint resolves the references no declaration takes to the configured globals of the same name,
+ * and, with the commentGlobals option, to those the file's `global` comments declare (`off` takes
+ * one away): those globals as variables (the model has none).
  *
  * @param {import('./scope/model.js').Scope} module
+ * @param {(name: string) => boolean} [only] the names to make
  * @returns {Variable[]}
  */
-const configuredGlobals = (module) => {
+const configuredGlobals = (module, only) => {
+  const fromComments = COMMENTS.get(/** @type {import('typescript').SourceFile} */ (module.node)) ?? NONE;
+  const isGlobal = (/** @type {string} */ name) => {
+    const comment = fromComments.get(name);
+    return comment ? comment.value !== 'off' : GLOBALS.has(name);
+  };
+  // eslint-scope's global scope, above the module scope: code in the file is never in it.
+  const global = new Scope('module', module.node, undefined);
   /** @type {Map<string, Variable>} */
   const byName = new Map();
   for (const reference of module.through) {
     const { text } = reference.identifier;
-    if (!GLOBALS.has(text)) continue;
-    const variable = byName.get(text) ?? new Variable(text, module);
+    if (!isGlobal(text) || (only && !only(text))) continue;
+    const variable = byName.get(text) ?? new Variable(text, global);
     byName.set(text, variable);
-    variable.references.push(reference);
+    // A copy resolved to the global, as ESLint resolves it; the model's own stays unresolved.
+    variable.references.push(Object.assign(Object.create(Reference.prototype), reference, { resolved: variable }));
   }
   return [...byName.values()];
+};
+
+/**
+ * eslint-scope declares `arguments` in every function but an arrow function; the model declares
+ * no such variable, so its references reach the module unresolved. Those variables, from them.
+ *
+ * @param {import('./scope/model.js').Scope} module
+ * @returns {Variable[]}
+ */
+const implicitArguments = (module) => {
+  /** @type {Map<import('./scope/model.js').Scope, Variable>} */
+  const byFunction = new Map();
+  for (const reference of module.through) {
+    if (reference.identifier.text !== 'arguments') continue;
+    let scope = /** @type {import('./scope/model.js').Scope|undefined} */ (reference.from);
+    while (scope && !(scope.kind === 'function' && !ts.isArrowFunction(scope.node))) scope = scope.parent;
+    if (!scope) continue;
+    const variable = byFunction.get(scope) ?? new Variable('arguments', scope);
+    byFunction.set(scope, variable);
+    variable.references.push(Object.assign(Object.create(Reference.prototype), reference, { resolved: variable }));
+  }
+  return [...byFunction.values()];
 };
 
 /** @typedef {{ file: string, line: number, column: number, rule: string, message: string }} Finding */
@@ -75,7 +123,7 @@ export const RULES = {
     run: noImportAssign,
   },
   'no-redeclare': { message: name => `'${name}' is already defined.`, run: noRedeclare },
-  'no-unmodified-loop-condition': { message: name => `'${name}' is not modified in this loop.`, run: (variables, module) => noUnmodifiedLoopCondition([...variables, ...configuredGlobals(module)]) },
+  'no-unmodified-loop-condition': { message: name => `'${name}' is not modified in this loop.`, run: (variables, module) => noUnmodifiedLoopCondition([...variables, ...implicitArguments(module), ...configuredGlobals(module)]) },
   'no-unused-vars': { message: (name, identifier) => `'${name}' is ${assignedUnused.has(identifier) ? 'assigned a value' : 'defined'} but never used.`, run: noUnusedVars },
   'no-use-before-define': { message: name => `'${name}' was used before it was defined.`, run: noUseBeforeDefine },
   'prefer-const': { message: name => `'${name}' is never reassigned. Use 'const' instead.`, run: preferConst },
@@ -84,9 +132,24 @@ export const RULES = {
 /**
  * Rules that report their own nodes and messages: one call may be reported more than once.
  *
- * @type {Record<string, (variables: Variable[], module: import('./scope/model.js').Scope) => Array<{ at: import('typescript').Node, message: string }>>}
+ * @type {Record<string, (variables: Variable[], module: import('./scope/model.js').Scope) => Array<{ at: import('typescript').Node|number, message: string }>>}
  */
 export const NODE_RULES = {
+  // With the commentGlobals option, ESLint's no-unused-vars also reports a global a `global`
+  // comment declares and nothing reads, at its name in the comment.
+  'no-unused-vars': (_variables, module) => {
+    const declared = [...COMMENTS.get(/** @type {import('typescript').SourceFile} */ (module.node)) ?? NONE].filter(([, { value }]) => value !== 'off');
+    if (!declared.length) return [];
+    const names = new Set(declared.map(([name]) => name));
+    const used = new Set(configuredGlobals(module, name => names.has(name)).filter(variable => isUsedVariable(variable)).map(variable => variable.name));
+    return declared.filter(([name]) => !used.has(name)).map(([name, { at }]) => ({ at, message: `'${name}' is defined but never used.` }));
+  },
+  // With the commentGlobals option, ESLint's no-redeclare also reports a global declared again in
+  // a later `global` comment, at its name there (its getDeclarations: the global scope holds only
+  // the comments' globals, as neostandard sets builtinGlobals: false).
+  'no-redeclare': (_variables, module) => [...COMMENTS.get(/** @type {import('typescript').SourceFile} */ (module.node)) ?? NONE]
+    .filter(([, { value }]) => value !== 'off')
+    .flatMap(([name, { comments }]) => comments.slice(1).map(at => ({ at, message: `'${name}' is already defined.` }))),
   'no-obj-calls': (variables, module) => noObjCalls(variables, new Map(configuredGlobals(module).map(variable => [variable.name, variable]))),
 };
 
@@ -103,7 +166,7 @@ export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': tru
 export const CANDIDATES = new Set(['no-import-assign', 'no-obj-calls', 'no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
 
 /** Every rule the owner has, owned or not. */
-export const ALL = [...Object.keys(RULES), ...Object.keys(NODE_RULES), ...Object.keys(FLOW_RULES)];
+export const ALL = [...new Set([...Object.keys(RULES), ...Object.keys(NODE_RULES), ...Object.keys(FLOW_RULES)])];
 
 /** The rules run when --rules is not given: the owned ones. */
 export const OWNED = ALL.filter(rule => !CANDIDATES.has(rule));
@@ -113,8 +176,9 @@ export const KINDS = ['.js', '.cjs', '.mjs'];
 
 /**
  * @param {string[]} files absolute paths; those of other kinds than KINDS are skipped
- * @param {{ readFile?: (file: string) => string, rules?: string[], unchecked?: string[] }} [options]
- *   unchecked: collects the files that could not be checked; without it, such a file throws
+ * @param {{ commentGlobals?: boolean, readFile?: (file: string) => string, rules?: string[], unchecked?: string[] }} [options]
+ *   unchecked: collects the files that could not be checked; without it, such a file throws;
+ *   commentGlobals: read `global` comments as ESLint does (off by default, STATUS decision 10)
  * @returns {Finding[]}
  */
 export function checkScope (files, options = {}) {
@@ -135,6 +199,7 @@ export function checkScope (files, options = {}) {
     const found = [];
     try {
       const source = parse(file, readFile(file));
+      if (options.commentGlobals) COMMENTS.set(source, commentGlobals(source));
       if (hasMisreadMember(source)) {
         unchecked.push(file);
         continue;
@@ -152,7 +217,7 @@ export function checkScope (files, options = {}) {
       for (const [rule, run] of Object.entries(NODE_RULES)) {
         if (!scopeRules.includes(rule)) continue;
         for (const { at, message } of run(variables, /** @type {import('./scope/model.js').Scope} */ (module))) {
-          const { character, line } = source.getLineAndCharacterOfPosition(at.getStart(source));
+          const { character, line } = source.getLineAndCharacterOfPosition(typeof at === 'number' ? at : at.getStart(source));
           found.push({
             column: character + 1, file, line: line + 1, message, rule,
           });
@@ -171,7 +236,8 @@ export function checkScope (files, options = {}) {
       unchecked.push(file);
       continue;
     }
-    findings.push(...found);
+    // Not push(...found): a spread of some 100,000 findings overflows the stack.
+    for (const finding of found) findings.push(finding);
   }
   if (unchecked.length && !options.unchecked) throw new Error(`scope.js could not check ${unchecked.join(', ')} (stack overflow on deep nesting, or a member name TypeScript's parser misreads; ESLint can)`);
   return findings.toSorted((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column);
@@ -179,10 +245,10 @@ export function checkScope (files, options = {}) {
 
 // Run as a command, also through a symlink (an installed package can be one).
 if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
-  const { positionals, values } = parseArgs({ allowPositionals: true, options: { rules: { type: 'string' } } });
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { 'comment-globals': { type: 'boolean' }, rules: { type: 'string' } } });
   /** @type {string[]} */
   const unchecked = [];
-  const findings = checkScope(positionals.map(file => path.resolve(file)), { unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
+  const findings = checkScope(positionals.map(file => path.resolve(file)), { commentGlobals: values['comment-globals'] ?? false, unchecked, ...(values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {}) });
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }

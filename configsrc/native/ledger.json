@@ -1799,7 +1799,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (13), real (2437), eslint-tests (134), parens-sweep (3930), comments-sweep (14198); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (13), real (2437), eslint-tests (134), parens-sweep (3966), comments-sweep (14382); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",

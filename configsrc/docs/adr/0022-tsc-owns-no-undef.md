@@ -74,7 +74,8 @@ and `typeof` operands. The maintainer then decided that tsc should own `no-undef
   the per-distribution command (ADR 0021 point 5) exists. The evidence run takes about 27 s on 5,110 files, ESLint's run included; the checker alone was not timed.
 - Consumer migrations, documented and not built:
   - globals a project adds (`languageOptions.globals`, `/* global */` comments) do not reach
-    the checker;
+    the checker; since 2026-12-22, `--comment-globals` reads the comments as ESLint does, off
+    by default and measured exact (STATUS decision 10);
   - `// eslint-disable` comments for `no-undef` stop working; `// @ts-ignore`,
     `// @ts-expect-error` and `// @ts-nocheck` are the disables, and they silence every
     diagnostic on the line or file, not only this rule's. Confirmed by the maintainer on
