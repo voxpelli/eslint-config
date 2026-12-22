@@ -30,14 +30,31 @@ const hasAncestor = (node, test) => {
   return false;
 };
 
-/** @type {Record<string, { codes: number[], where?: (node: ts.Node) => boolean }>} */
+/**
+ * ESLint reports a duplicated parameter once per name, at the function; TypeScript reports every
+ * declaration. This places the finding where ESLint does (the opening parenthesis of the
+ * parameters), and names it so it counts once.
+ *
+ * @param {ts.Node} node the parameter's identifier
+ * @param {ts.SourceFile} source
+ * @returns {{ at: number, once: string }|undefined}
+ */
+const atFunction = (node, source) => {
+  const fn = node.parent?.parent;
+  if (!fn || !ts.isFunctionLike(fn)) return;
+  // ESLint's location: the parameter list's opening parenthesis.
+  const paren = fn.getChildren(source).find(child => child.kind === ts.SyntaxKind.OpenParenToken);
+  return { at: (paren ?? fn).getStart(source), once: `${fn.pos}:${node.getText(source)}` };
+};
+
+/** @type {Record<string, { codes: number[], where?: (node: ts.Node) => boolean, place?: (node: ts.Node, source: ts.SourceFile) => { at: number, once: string }|undefined }>} */
 const RULES = {
   // For comparison with the scope owner, which owns these now (ADR 0024).
   'no-class-assign': { codes: [2629] },
   'no-const-assign': { codes: [2588] },
   'no-func-assign': { codes: [2630] },
   // The residual rules with a tsc candidate.
-  'no-dupe-args': { codes: [2300], where: node => node.parent !== undefined && ts.isParameter(node.parent) },
+  'no-dupe-args': { codes: [2300], place: atFunction, where: node => node.parent !== undefined && ts.isParameter(node.parent) },
   'no-dupe-class-members': { codes: [2300, 2393], where: node => hasAncestor(node, ts.isClassLike) && (node.parent === undefined || !ts.isParameter(node.parent)) },
   'no-import-assign': { codes: [2632, 2540] },
   'no-obj-calls': { codes: [2349, 2351] },
@@ -90,13 +107,22 @@ const checker = rules => given => {
     for (const file of chunk) {
       const source = program.getSourceFile(file);
       if (!source) continue;
+      /** @type {Set<string>} */
+      const once = new Set();
       for (const diagnostic of [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]) {
         if (diagnostic.start === undefined) continue;
         for (const rule of rules) {
-          const { codes, where } = RULES[rule] ?? { codes: [] };
+          const { codes, place, where } = RULES[rule] ?? { codes: [] };
           if (!codes.includes(diagnostic.code)) continue;
-          if (where && !where(nodeAt(source, diagnostic.start))) continue;
-          findings.push({ file, line: source.getLineAndCharacterOfPosition(diagnostic.start).line + 1, rule });
+          const node = nodeAt(source, diagnostic.start);
+          if (where && !where(node)) continue;
+          const placed = place ? place(node, source) : { at: diagnostic.start, once: undefined };
+          if (!placed) continue;
+          if (placed.once !== undefined) {
+            if (once.has(`${rule}:${placed.once}`)) continue;
+            once.add(`${rule}:${placed.once}`);
+          }
+          findings.push({ file, line: source.getLineAndCharacterOfPosition(placed.at).line + 1, rule });
         }
       }
     }

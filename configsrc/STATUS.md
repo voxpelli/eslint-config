@@ -36,7 +36,9 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    until this is decided. Measured since ([filtered tsc](native/experiments/tsc/README.md)): tsc
    is exact for `no-const-assign` too, but over-reports `no-class-assign` and misses 17 real
    `no-func-assign` findings: in JavaScript it takes some functions as classes or as namespaces. It is also
-   exact for `no-this-before-super`, which now leaves ESLint through the TypeScript owner (decision 5).
+   exact for `no-this-before-super`, which now leaves ESLint through the TypeScript owner (decision 5),
+   and, once reported where ESLint reports it, for `no-dupe-args` (a candidate for decision 5, not
+   shipped: 1 real finding, 10 in ESLint's tests).
 
 5. **`no-this-before-super` through tsc** ([ADR 0025](docs/adr/0025-tsc-owner-this-before-super.md)).
    It left ESLint on the standing order "tsc first", without a yes for this rule. The owner file
