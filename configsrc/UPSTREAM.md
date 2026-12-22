@@ -496,8 +496,8 @@ TypeScript 6.0.3's parser (inside `createProgram` or `createSourceFile`) and che
 per level, and throw `RangeError: Maximum call stack size exceeded` with Node's default stack:
 the parser at about 1,000 nested functions, arrays, calls or objects, the checker at 1,000 nested
 `if` blocks, a 2,000-long member chain or 4,000 nested ternaries. ESLint with all of neostandard lints the same 1,000-level file
-(2,999 findings), and gives up with a parse error at 5,000. On a 3,000-long member chain ESLint
-reports nothing, not even `no-undef`, so "ESLint can" is not shown for every shape.
+(2,999 findings), and gives up with a parse error at 5,000. With `no-undef` on, ESLint also reports
+the undefined `a` in a 3,000-long member chain.
 
 **Existing upstream reports (searched 2026-12-22, read-only):** TypeScript#64955 says the
 JavaScript parser throws this at roughly 800 levels, while reporting a quadratic check in the Go

@@ -40,7 +40,7 @@ Summed over the fixture corpus and the real corpus. **ESLint** and **tsc agrees*
 |---|---|---:|---:|---:|---:|
 | `no-const-assign` | exact | 20 | 20 | 0 | 0 |
 | `no-obj-calls` | exact | 4 | 4 | 0 | 0 |
-| `no-this-before-super` | exact | 1 | 1 | 0 | 0 |
+| `no-this-before-super` | exact here; "covers" once the owners' fixtures joined (below) | 1 | 1 | 0 | 0 |
 | `no-unused-vars` | close; see [below](#unused-variables-matched-by-name) | 367 | 327 | 34 | 61 |
 | `no-class-assign` | mapping too broad | 1 | 1 | 0 | 4 |
 | `no-import-assign` | mapping too broad | 2 | 2 | 0 | 17 |
@@ -293,7 +293,7 @@ are ESLint's findings / missed / extra:
 
 | Rule | Fixtures | Real | ESLint's tests | Parens | Comments | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `no-this-before-super` (TS17009, TS17011) | 1/0/0 | 0/0/0 | 23/0/0 | 272/0/0 | 1,126/0/0 | **Exact.** A tsc owner candidate |
+| `no-this-before-super` (TS17009, TS17011) | 1/0/0 | 0/0/0 | 23/0/0 | 272/0/0 | 1,126/0/0 | **Exact** on these corpora. A tsc owner candidate. The own fixtures added later (`fixtures/tsc/`) show plain tsc also reports `this` in a class that extends `undefined`, which ESLint does not take as derived; the shipped `tsc.js` skips such classes, plain tsc in the layers does not ("covers") |
 | `no-const-assign` (TS2588) | 20/0/0 | 0/0/0 | 13/0/0 | 138/0/0 | 342/0/0 | **Exact**, as the scope owner is |
 | `no-class-assign` (TS2629) | 1/0/0 | 0/0/**4** | 9/0/0 | 68/0/0 | 194/0/0 | Over-reports: tsc takes a constructor function with `this.x = …` as a class (graceful-fs) |
 | `no-func-assign` (TS2630) | 2/0/0 | 46/**17**/0 | 10/0/0 | 70/0/0 | 258/0/0 | Misses 17 real findings: a function that also takes properties (Babel's helpers, assigned to `module.exports`, which then takes `__esModule`) is merged into a namespace, and a write to it is type-checked instead of refused |
