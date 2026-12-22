@@ -17,6 +17,7 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
+import { GLOBALS_FILE, OPTIONS as OWNER_OPTIONS } from '../../neostandard/tsc.js';
 import { measureOwner } from '../../tools/owner-evidence.js';
 import { hasFallthroughComment } from '../flow/reach.mjs';
 
@@ -172,7 +173,9 @@ const unusedNamesAt = (node, diagnostic) => {
   const { code } = diagnostic;
   if (code === 6133 || code === 6196) {
     // `this.x = 1` in a JS file declares a property for TypeScript; it is not a variable.
-    if (ts.isIdentifier(node)) return ts.isPropertyAccessExpression(node.parent) ? [] : [node];
+    // Class members are not variables: ESLint's rule never reports them. TypeScript reports a member
+    // tagged `@private` in JSDoc even where another file calls it.
+    if (ts.isIdentifier(node)) return ts.isPropertyAccessExpression(node.parent) || ts.isClassElement(node.parent) ? [] : [node];
     // On a single-name import or destructuring, the diagnostic spans the whole declaration or
     // pattern; the message names the binding.
     const name = /'([^']+)'/u.exec(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))?.[1];
@@ -184,6 +187,8 @@ const unusedNamesAt = (node, diagnostic) => {
       if (ts.isIdentifier(child) && child.text === name && ts.getNameOfDeclaration(/** @type {ts.Declaration} */ (child.parent)) === child) found = child;
       else ts.forEachChild(child, find);
     };
+    // Inside JSDoc the node found is the whole file, where the name could be any binding.
+    if (ts.isSourceFile(node)) return [];
     find(node);
     return found ? [found] : [];
   }
@@ -236,7 +241,8 @@ const isForInOfReturn = id => {
  */
 const hasRestSibling = id => {
   const parent = id.parent;
-  if (ts.isBindingElement(parent) && parent.name === id && ts.isObjectBindingPattern(parent.parent)) {
+  // ESLint tests a Property, so the rest element itself is not exempt.
+  if (ts.isBindingElement(parent) && parent.name === id && !parent.dotDotDotToken && ts.isObjectBindingPattern(parent.parent)) {
     return parent.parent.elements.at(-1)?.dotDotDotToken !== undefined;
   }
   if ((ts.isShorthandPropertyAssignment(parent) && parent.name === id) || (ts.isPropertyAssignment(parent) && parent.initializer === id)) {
@@ -274,7 +280,12 @@ const underscoreUnused = (source, checker) => {
   const placed = [];
   /** @param {ts.Node} node */
   const visit = node => {
-    if (ts.isBindingElement(node) && ts.isIdentifier(node.name) && node.name.text.startsWith('_') && !ts.isParameter(ts.walkUpBindingElementsAndPatterns(node))) {
+    // Not anchored on a TypeScript diagnostic, so ESLint's exemptions apply here: parameters
+    // (`args: 'none'`), catch bindings (`caughtErrors: 'none'`) and exported declarations.
+    const root = ts.isBindingElement(node) ? ts.walkUpBindingElementsAndPatterns(node) : undefined;
+    const exempt = !root || ts.isParameter(root) || ts.isCatchClause(root.parent) ||
+      (ts.isVariableDeclaration(root) && ts.isVariableStatement(root.parent.parent) && root.parent.parent.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword));
+    if (ts.isBindingElement(node) && !exempt && ts.isIdentifier(node.name) && node.name.text.startsWith('_')) {
       const symbol = checker.getSymbolAtLocation(node.name);
       const identifiers = symbol ? symbolsOf(source, checker).get(symbol) ?? [] : [];
       if (symbol && identifiers.every(id => !isRead(id))) {
@@ -337,8 +348,10 @@ const RULES = {
   },
 };
 
-/** @type {ts.CompilerOptions} */
-const OPTIONS = {
+const { values } = parseArgs({ options: { owner: { type: 'boolean' }, out: { type: 'string' }, rules: { type: 'string' } } });
+
+/** @type {ts.CompilerOptions} the spike's: TypeScript's ES lib */
+const SPIKE_OPTIONS = {
   allowJs: true,
   checkJs: true,
   lib: ['lib.es2023.d.ts'],
@@ -376,13 +389,30 @@ const nodeAt = (source, position) => {
  * @param {string[]} rules
  * @returns {(files: string[]) => Array<{ file: string, line: number, rule: string }>}
  */
+// --owner: the shipped owner's program instead (noLib, with its globals file), to see whether a
+// candidate holds there, where it would ship. The rules' own options are added.
+const OPTIONS = values.owner
+  ? { ...OWNER_OPTIONS, allowUnreachableCode: false, noFallthroughCasesInSwitch: true, noUnusedLocals: true }
+  : SPIKE_OPTIONS;
+const ROOTS = values.owner ? [GLOBALS_FILE] : [];
+
+// As the shipped owner (neostandard/tsc.js) does: TypeScript's own comments opt code out of type
+// checking, not out of linting, so they are neutralized, with the same length.
+const host = ts.createCompilerHost(OPTIONS);
+const readSource = host.getSourceFile.bind(host);
+host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
+  if (!KINDS.has(path.extname(fileName))) return readSource(fileName, languageVersion, onError, shouldCreate);
+  const text = ts.sys.readFile(fileName);
+  return text === undefined ? undefined : ts.createSourceFile(fileName, text.replaceAll(/@ts-(?=ignore|nocheck|expect-error|check)/gu, '@xx-'), languageVersion, true);
+};
+
 const checker = rules => given => {
   const files = given.filter(file => KINDS.has(path.extname(file)));
   /** @type {Array<{ file: string, line: number, rule: string }>} */
   const findings = [];
   for (let index = 0; index < files.length; index += 400) {
     const chunk = files.slice(index, index + 400);
-    const program = ts.createProgram(chunk, OPTIONS);
+    const program = ts.createProgram([...chunk, ...ROOTS], OPTIONS, host);
     for (const file of chunk) {
       const source = program.getSourceFile(file);
       if (!source) continue;
@@ -422,10 +452,9 @@ const checker = rules => given => {
   return findings;
 };
 
-const { values } = parseArgs({ options: { out: { type: 'string' }, rules: { type: 'string' } } });
 const rules = values.rules ? values.rules.split(',') : Object.keys(RULES);
 const started = performance.now();
-const fixtures = [fileURLToPath(new URL('fixtures/dupe-args.cjs', import.meta.url))];
+const fixtures = ['fixtures/dupe-args.cjs', 'fixtures/unused-vars.js'].map(file => fileURLToPath(new URL(file, import.meta.url)));
 const result = await measureOwner({ check: checker(rules), fixtures, name: 'tsc-filtered', rules });
 if (values.out) await writeFile(path.resolve(values.out), `${JSON.stringify({ result, typescript: ts.version }, undefined, 2)}\n`);
 for (const [rule, { corpora }] of Object.entries(result)) {

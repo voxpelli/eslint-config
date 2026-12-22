@@ -52,7 +52,11 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    was renamed to `neostandard/tsc.js`, which now reports both rules from one program. Both
    owners that are not ports leave a file of about 1,000 nested functions unchecked (exit 2),
    where ESLint still lints it (UPSTREAM U19), and `tsc.js` takes about 5 s on two 10,000-binding
-   stress shapes where ESLint takes 1–2 s.
+   stress shapes where ESLint takes 1–2 s. Fixed 2026-12-22: `tsc.js` honoured TypeScript's own
+   comments (`@ts-nocheck`, `@ts-ignore`, `@ts-expect-error`), so it reported nothing in or after
+   them where ESLint still reports, while its evidence neutralized them before checking and so did
+   not see this. The owner now neutralizes them itself, the evidence goes through the shipped path,
+   and two own fixtures (`fixtures/tsc/ts-nocheck.js`, `ts-ignore.js`) cover it.
 
 6. **`n/process-exit-as-throw` does nothing under ESLint 10.** It is one of the 25 residual rules.
    It used to patch ESLint's code-path analysis so that code after `process.exit()` is
@@ -70,8 +74,8 @@ ESLint today):
 | 4 yes: the scope owner stays | 129 | none |
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
 | 4 yes, extended to a third owner that is not a port: the flow model | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return`; not built yet: the owner's wiring, the unchecked-file guard and an evidence file |
-| 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args` |
-| 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 120 of 121, one extra in a class the maintainer accepted; 42 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)) |
+| 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args`; not built: its wiring into `neostandard/tsc.js` |
+| 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 121 of 121; 36 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)); not built: its wiring. Both candidates give the same results in the owner's own program (`filtered.mjs --owner`) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
 The answers are independent: yes to both, the flow model and `no-unused-vars` included, gives 134.

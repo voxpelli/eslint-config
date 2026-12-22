@@ -1443,7 +1443,7 @@
           "status": "covers"
         }
       ],
-      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (1), own-fixtures (12), real (0), eslint-tests (23), parens-sweep (3608), comments-sweep (14302); the maintainer's standing order \"tsc first\" (ADR 0021, 2026-12-16), not a decision for this rule: ADR 0025, confirmation open",
+      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (1), own-fixtures (13), real (0), eslint-tests (23), parens-sweep (3622), comments-sweep (14352); the maintainer's standing order \"tsc first\" (ADR 0021, 2026-12-16), not a decision for this rule: ADR 0025, confirmation open",
       "options": [],
       "owner": "tsc",
       "rule": "no-this-before-super",
@@ -1465,7 +1465,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (389), own-fixtures (0), real (587), eslint-tests (121), parens-sweep (1206), comments-sweep (4903); maintainer decision 2026-12-16, ADR 0022",
+      "evidence": "neostandard/tsc.js (TypeScript, filtered to this rule): exact on fixtures (389), own-fixtures (2), real (587), eslint-tests (121), parens-sweep (1224), comments-sweep (4971); maintainer decision 2026-12-16, ADR 0022",
       "options": [
         {
           "typeof": false

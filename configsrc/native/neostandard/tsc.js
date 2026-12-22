@@ -251,15 +251,16 @@ export function checkTsc (given, options = {}) {
   const beforeSuper = rules.includes('no-this-before-super');
   const files = given.filter(file => KINDS.includes(path.extname(file)));
   const host = ts.createCompilerHost(OPTIONS);
-  if (readFile) {
-    const original = host.getSourceFile.bind(host);
-    const wanted = new Set(files);
-    host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
-      if (!wanted.has(path.resolve(fileName))) return original(fileName, languageVersion, onError, shouldCreate);
-      const text = readFile(fileName);
-      return text === undefined ? undefined : ts.createSourceFile(fileName, text, languageVersion, true);
-    };
-  }
+  const original = host.getSourceFile.bind(host);
+  const wanted = new Set(files);
+  host.getSourceFile = (fileName, languageVersion, onError, shouldCreate) => {
+    if (!wanted.has(path.resolve(fileName))) return original(fileName, languageVersion, onError, shouldCreate);
+    const text = readFile ? readFile(fileName) : ts.sys.readFile(fileName);
+    // TypeScript's own comments (`@ts-nocheck`, `@ts-ignore`, `@ts-expect-error`) opt code out of
+    // type checking, not out of linting: ESLint still reports there. They are neutralized as the
+    // owner's evidence is measured, with the same length, so every position stays where it was.
+    return text === undefined ? undefined : ts.createSourceFile(fileName, text.replaceAll(/@ts-(?=ignore|nocheck|expect-error|check)/gu, '@xx-'), languageVersion, true);
+  };
   /** @type {Finding[]} */
   const findings = [];
   /**

@@ -39,8 +39,10 @@
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "fixtures/tsc/this-before-super.js": "sha256:9f3649100aa09c5fdeeb6f2cbb45eb4efd00a57f421939a45a0fc4201d6b2385",
+    "fixtures/tsc/ts-ignore.js": "sha256:b7addda664f2cf801b862c4cc4218ee1a017f3eed86d8dbe3501391f31718b1c",
+    "fixtures/tsc/ts-nocheck.js": "sha256:c3af8755162cb6ae7a7ba3b62644c634548d30276b84e7feb51746a05d576076",
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
-    "neostandard/tsc.js": "sha256:ec7fca0cef1b743c1cb9e71e28651cc301904089dd24295438d0d108173ae71a",
+    "neostandard/tsc.js": "sha256:36a0dc5183aa937b6588308b536e25d300dc654b06d8e6cd0395d3243e2a2e3e",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
     "tools/owner-evidence.js": "sha256:9eb4e38f4ce1d07b273633a197476f60a4c48598c2a49a6665ba2788faf8a6ad",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
@@ -63,13 +65,13 @@
           "missed": []
         },
         {
-          "agree": 12,
+          "agree": 13,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 1,
+            "files": 3,
             "name": "own-fixtures"
           },
-          "eslint": 12,
+          "eslint": 13,
           "extra": [],
           "missed": []
         },
@@ -96,24 +98,24 @@
           "missed": []
         },
         {
-          "agree": 3608,
+          "agree": 3622,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 1327,
+            "files": 1345,
             "name": "parens-sweep"
           },
-          "eslint": 3608,
+          "eslint": 3622,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 14302,
+          "agree": 14352,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 5490,
+            "files": 5558,
             "name": "comments-sweep"
           },
-          "eslint": 14302,
+          "eslint": 14352,
           "extra": [],
           "missed": []
         }
@@ -133,13 +135,13 @@
           "missed": []
         },
         {
-          "agree": 0,
+          "agree": 2,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 1,
+            "files": 3,
             "name": "own-fixtures"
           },
-          "eslint": 0,
+          "eslint": 2,
           "extra": [],
           "missed": []
         },
@@ -166,24 +168,24 @@
           "missed": []
         },
         {
-          "agree": 1206,
+          "agree": 1224,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 1327,
+            "files": 1345,
             "name": "parens-sweep"
           },
-          "eslint": 1206,
+          "eslint": 1224,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 4903,
+          "agree": 4971,
           "corpus": {
             "excludedUnparsable": 0,
-            "files": 5490,
+            "files": 5558,
             "name": "comments-sweep"
           },
-          "eslint": 4903,
+          "eslint": 4971,
           "extra": [],
           "missed": []
         }
