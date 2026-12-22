@@ -278,7 +278,8 @@ export function analyze (source) {
     if (node.name) define(scope, node.name, 'class', node);
     for (const clause of node.heritageClauses ?? []) for (const type of clause.types) visit(type.expression, scope);
     for (const member of node.members) {
-      if (member.name && ts.isComputedPropertyName(member.name)) visit(member.name.expression, scope);
+      // A method's computed key is visited by visitFunction, in this same scope.
+      if (member.name && ts.isComputedPropertyName(member.name) && !isFunctionLike(member)) visit(member.name.expression, scope);
       if (ts.isPropertyDeclaration(member) && member.initializer) {
         visit(member.initializer, nest('class-field', member, scope));
       } else if (ts.isClassStaticBlockDeclaration(member)) {

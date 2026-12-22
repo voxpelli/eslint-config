@@ -1,6 +1,6 @@
 # Experiment: our own scope analysis
 
-**Status:** 🧪 spike, measured 2026-12-16, for
+**Status:** 🧪 spike, measured 2026-12-16, and on ESLint's own tests and the sweeps 2026-12-22, for
 [ADR 0021](../../../docs/adr/0021-post-eslint-direction.md) point 2. No ledger, evidence file or
 distribution changes. Nothing was installed.
 
@@ -30,18 +30,33 @@ ESLint exactly?
     which). The spike applies the same scoping to both, which held for these rules.
 
 ```bash
-node native/experiments/scope/compare.mjs --out native/experiments/scope/results.json
+node native/experiments/scope/compare.mjs --sweep --out native/experiments/scope/results.json
 ```
+
+**Added 2026-12-22 (milestone D3, first step):** ESLint's own tests for the three rules
+(`tools/upstream-snippets.js`, shared with `tools/upstream-tests.js`), and with `--sweep` their
+parenthesis and comment variants and the spike fixtures' (`tools/sweep-variants.js`, shared with
+`tools/rule-tests.js`). Two defects found and fixed:
+- ESLint's tests: a method's computed key (`class C { [a]() {} }`) was visited twice, so
+  `no-use-before-define` reported it twice (14 snippets).
+- The parenthesis sweep: `prefer-const` read an array pattern's names without removing
+  parentheses, so `[a, (x)] = …` with an outer `x` was reported (4 variants; fixture `p15`).
+
+The run fails when ESLint cannot parse a fixture: a duplicate name in `fixtures/` had silently
+removed one file from the comparison.
 
 ## Results
 
-| Rule (neostandard's options) | Fixtures | Spike fixtures | Real corpus |
-|---|---:|---:|---:|
-| `prefer-const` (`destructuring: all`) | 43 of 43 | 10 of 10 | 2,437 of 2,437 |
-| `no-redeclare` (`builtinGlobals: false`) | 12 of 12 | 5 of 5 | 133 of 133 |
-| `no-use-before-define` (functions, classes and variables `false`) | 1 of 1 | 10 of 10 | 40 of 40 |
+| Rule (neostandard's options) | Fixtures | Spike fixtures | Real corpus | ESLint's tests | Parenthesis sweep | Comment sweep |
+|---|---:|---:|---:|---:|---:|---:|
+| `prefer-const` (`destructuring: all`) | 43 of 43 | 10 of 10 | 2,437 of 2,437 | 102 of 102 | 2,686 of 2,686 | 10,339 of 10,339 |
+| `no-redeclare` (`builtinGlobals: false`) | 12 of 12 | 5 of 5 | 133 of 133 | 21 of 21 | 164 of 164 | 1,666 of 1,666 |
+| `no-use-before-define` (functions, classes and variables `false`) | 1 of 1 | 10 of 10 | 40 of 40 | 129 of 129 | 1,762 of 1,762 | 8,785 of 8,785 |
 
-All three agree exactly with ESLint, with no extra findings, on every corpus.
+All three agree exactly with ESLint, with no extra findings, on every corpus (2026-12-22). ESLint's
+tests give 459 snippets ESLint parses under neostandard (68 more are TypeScript, JSX or sloppy-mode
+code it cannot parse); the sweeps give 3,122 and 14,033 variants. Every rule runs on every file of
+every corpus, not only on its own tests.
 - **The comparison can fail.** Two deliberate breaks in `prefer-const` produced 60 and 600 extra
   findings on the real corpus:
   - accepting partly reassigned destructuring;

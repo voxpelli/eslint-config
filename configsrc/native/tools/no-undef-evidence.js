@@ -1,7 +1,9 @@
 // Evidence for neostandard-native's no-undef owner (ADR 0022): the shipped checker,
-// neostandard/no-undef.js, against ESLint's no-undef under neostandard, on the differential's
-// corpora, compared per (file, line) as multisets. Also writes neostandard/globals.d.ts, which
-// the checker reads.
+// neostandard/no-undef.js, against ESLint's no-undef under neostandard, compared per (file, line)
+// as multisets on the differential's corpora (fixtures, real code), on ESLint's own tests for
+// no-undef (upstream-snippets.js; the network on first run), and on those snippets' parenthesis
+// and comment variants (sweep-variants.js), as the ports are (ADR 0020). Also writes
+// neostandard/globals.d.ts, which the checker reads.
 //
 // Every difference is listed with a label from labelOf(): the class of difference, whose verdict
 // (match ESLint, policy, improvement, engine defect) is recorded in VERDICTS and LEDGER.md.
@@ -9,7 +11,9 @@
 //
 //   node native/tools/no-undef-evidence.js [--out evidence/no-undef.json]
 
-import { readFile, writeFile } from 'node:fs/promises';
+import {
+  mkdir, readFile, rm, writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -19,6 +23,8 @@ import { checkNoUndef } from '../neostandard/no-undef.js';
 import { digestFiles } from './digests.js';
 import { installed, lockfiles } from './evidence.js';
 import { globalsDeclaration } from './no-undef-globals.js';
+import { commentVariants, parenVariants } from './sweep-variants.js';
+import { codesOf, testFileOf } from './upstream-snippets.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
@@ -92,7 +98,35 @@ async function measure (name, files) {
 
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 await writeFile(GLOBALS, await globalsDeclaration());
-const corpora = [await measure('fixtures', await fixtureCorpus()), await measure('real', await realCorpus())];
+/**
+ * Writes each snippet to its own file under .work/no-undef-evidence/<name>/.
+ *
+ * @param {string} name
+ * @param {string[]} codes
+ * @returns {Promise<string[]>}
+ */
+async function snippetFiles (name, codes) {
+  const dir = path.join(NATIVE_DIR, '.work/no-undef-evidence', name);
+  await rm(dir, { force: true, recursive: true });
+  await mkdir(dir, { recursive: true });
+  /** @type {string[]} */
+  const files = [];
+  for (const code of codes) {
+    const file = path.join(dir, `${files.length}.js`);
+    await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
+    files.push(file);
+  }
+  return files;
+}
+
+const snippets = codesOf(await testFileOf('no-undef'));
+const corpora = [
+  await measure('fixtures', await fixtureCorpus()),
+  await measure('real', await realCorpus()),
+  await measure('eslint-tests', await snippetFiles('eslint-tests', snippets)),
+  await measure('parens-sweep', await snippetFiles('parens-sweep', snippets.flatMap(code => parenVariants(code)))),
+  await measure('comments-sweep', await snippetFiles('comments-sweep', snippets.flatMap(code => commentVariants(code)))),
+];
 /** @type {Record<string, number>} */
 const labels = {};
 for (const { extra, missed } of corpora) {

@@ -1459,7 +1459,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (389) and real corpus (587); maintainer decision 2026-12-16, ADR 0022",
+      "evidence": "neostandard/no-undef.js (TypeScript, filtered to this rule): exact on fixtures (389), real corpus (587), eslint-tests (43), parens-sweep (200), comments-sweep (788); maintainer decision 2026-12-16, ADR 0022",
       "options": [
         {
           "typeof": false

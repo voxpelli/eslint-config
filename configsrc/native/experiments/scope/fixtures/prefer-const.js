@@ -13,3 +13,5 @@ export function p11 (x) { let a; [a, x] = [1, 2]; return a + x }
 export function p12 () { const o = {}; let a; ({ a, b: o.b } = { a: 1, b: 2 }); return a }
 export function p13 () { let a; a ??= 1; return a }
 export function p14 () { let a, b = 1; a = 2; return a + b }
+// A parenthesized outer name in an array pattern (the parenthesis sweep, 2026-12-22): not reported.
+export function p15 (x) { let a; [a, (x)] = [1, 2]; return a + x }

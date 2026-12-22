@@ -4,7 +4,7 @@
       "corpus": {
         "commonjs": 5,
         "excludedUnparsable": 0,
-        "files": 37,
+        "files": 38,
         "name": "fixtures"
       },
       "perRule": {
@@ -30,7 +30,7 @@
           "spike": 43
         }
       },
-      "spikeMs": 96
+      "spikeMs": 186
     },
     {
       "corpus": {
@@ -62,7 +62,7 @@
           "spike": 10
         }
       },
-      "spikeMs": 6
+      "spikeMs": 4
     },
     {
       "corpus": {
@@ -94,7 +94,103 @@
           "spike": 2437
         }
       },
-      "spikeMs": 3927
+      "spikeMs": 6605
+    },
+    {
+      "corpus": {
+        "commonjs": 7,
+        "excludedUnparsable": 68,
+        "files": 459,
+        "name": "eslint-tests"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 21,
+          "eslint": 21,
+          "extra": [],
+          "missed": [],
+          "spike": 21
+        },
+        "no-use-before-define": {
+          "agree": 129,
+          "eslint": 129,
+          "extra": [],
+          "missed": [],
+          "spike": 129
+        },
+        "prefer-const": {
+          "agree": 102,
+          "eslint": 102,
+          "extra": [],
+          "missed": [],
+          "spike": 102
+        }
+      },
+      "spikeMs": 140
+    },
+    {
+      "corpus": {
+        "commonjs": 58,
+        "excludedUnparsable": 8,
+        "files": 3122,
+        "name": "parens-sweep"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 164,
+          "eslint": 164,
+          "extra": [],
+          "missed": [],
+          "spike": 164
+        },
+        "no-use-before-define": {
+          "agree": 1762,
+          "eslint": 1762,
+          "extra": [],
+          "missed": [],
+          "spike": 1762
+        },
+        "prefer-const": {
+          "agree": 2686,
+          "eslint": 2686,
+          "extra": [],
+          "missed": [],
+          "spike": 2686
+        }
+      },
+      "spikeMs": 971
+    },
+    {
+      "corpus": {
+        "commonjs": 409,
+        "excludedUnparsable": 23,
+        "files": 14033,
+        "name": "comments-sweep"
+      },
+      "perRule": {
+        "no-redeclare": {
+          "agree": 1666,
+          "eslint": 1666,
+          "extra": [],
+          "missed": [],
+          "spike": 1666
+        },
+        "no-use-before-define": {
+          "agree": 8785,
+          "eslint": 8785,
+          "extra": [],
+          "missed": [],
+          "spike": 8785
+        },
+        "prefer-const": {
+          "agree": 10339,
+          "eslint": 10339,
+          "extra": [],
+          "missed": [],
+          "spike": 10339
+        }
+      },
+      "spikeMs": 3949
     }
   ]
 }

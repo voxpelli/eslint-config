@@ -105,7 +105,7 @@ const directNames = (left) => {
       return [];
     });
   }
-  if (ts.isArrayLiteralExpression(target)) return target.elements.filter(element => ts.isIdentifier(element)).map(element => element.text);
+  if (ts.isArrayLiteralExpression(target)) return target.elements.map(element => skipParentheses(element)).filter(element => ts.isIdentifier(element)).map(element => element.text);
   return [];
 };
 

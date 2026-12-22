@@ -21,6 +21,39 @@
       "eslint": 587,
       "extra": [],
       "missed": []
+    },
+    {
+      "corpus": {
+        "excludedUnparsable": 12,
+        "files": 87,
+        "name": "eslint-tests"
+      },
+      "agree": 43,
+      "eslint": 43,
+      "extra": [],
+      "missed": []
+    },
+    {
+      "corpus": {
+        "excludedUnparsable": 0,
+        "files": 387,
+        "name": "parens-sweep"
+      },
+      "agree": 200,
+      "eslint": 200,
+      "extra": [],
+      "missed": []
+    },
+    {
+      "corpus": {
+        "excludedUnparsable": 0,
+        "files": 1607,
+        "name": "comments-sweep"
+      },
+      "agree": 788,
+      "eslint": 788,
+      "extra": [],
+      "missed": []
     }
   ],
   "inputs": {

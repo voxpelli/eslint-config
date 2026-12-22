@@ -205,10 +205,11 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
   const decision = DECIDED[rule];
   if (decision && entry.owner === 'eslint') {
     const { corpora } = decision.evidence;
-    const exactly = corpora.length === 2 && corpora.every(corpus => corpus.missed.length === 0 && corpus.extra.length === 0);
+    const exactly = corpora[0]?.corpus.name === 'fixtures' && corpora[1]?.corpus.name === 'real' && corpora.every(corpus => corpus.missed.length === 0 && corpus.extra.length === 0);
     if (exactly && !varies) {
       entry.owner = 'tsc';
-      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on fixtures (${corpora[0]?.eslint}) and real corpus (${corpora[1]?.eslint}); maintainer decision ${decision.decided}`;
+      const more = corpora.slice(2).map(corpus => `${corpus.corpus.name} (${corpus.eslint})`).join(', ');
+      entry.evidence = `${decision.checker} (TypeScript, filtered to this rule): exact on fixtures (${corpora[0]?.eslint}), real corpus (${corpora[1]?.eslint})${more ? `, ${more}` : ''}; maintainer decision ${decision.decided}`;
       entry.knownGaps = decision.gaps;
     } else {
       entry.candidates.push({ detail: decision.checker, engine: 'tsc', status: varies ? `exact, but neostandard sets it differently for ${varies[0]}` : 'not exact' });
