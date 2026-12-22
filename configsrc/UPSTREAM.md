@@ -598,7 +598,10 @@ report such a file as unchecked, exit 2 (`neostandard/misread.js`: a property ac
 parser left empty, after diagnostic 1003), as for U19. Other parse diagnostics do not count: the
 only other one on the measured corpora, sloppy-mode octal literals (140 files), leaves the tree as
 ESLint has it. Measured: 10 of 69,150 files, all comment-sweep variants; the evidence counts them
-under `excludedUnchecked`.
+under `excludedUnchecked`. The owners' evidence now fails on any other parse diagnostic where ESLint
+parses the file (the sloppy-mode octal literals and escapes and leading-zero decimals are allowed:
+`neostandard/misread.js` HARMLESS), and on a file left unchecked for another reason. The owners
+print the dot's position and the fix: put the name on the dot's line.
 
 ---
 

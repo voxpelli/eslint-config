@@ -112,3 +112,9 @@ Measured the same day (`native/experiments/tsc/filtered.mjs`): tsc is exact for
 `this.x` is taken as a class (graceful-fs), and one that takes properties as a namespace (Babel's
 helpers). So for `no-class-assign` the scope owner is the better owner, on the data, and
 `no-const-assign` could go either way.
+
+**Note (2026-12-22, parser limit):** TypeScript's parser misreads a member name after a line break
+(`o.⏎f in x`, UPSTREAM.md U22), and the owned `no-use-before-define` then reported valid code. The
+owner now leaves such a file unchecked and exits 2, naming the dot and the fix, as it does for deep
+nesting (U19); `neostandard/misread.js` is shared with `tsc.js`. This changes what an owned rule
+does on a valid file without a separate yes, so it is listed with the open decisions.

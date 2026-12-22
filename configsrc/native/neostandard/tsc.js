@@ -31,14 +31,14 @@
 //     prints file:line:column  message  rule, and exits 1 on any finding, 2 on a file it could
 //     not check (stack overflow on very deep nesting)
 
-import { realpathSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
-import { hasMisreadMember } from './misread.js';
+import { hasMisreadMember, uncheckedMessage } from './misread.js';
 
 export const GLOBALS_FILE = fileURLToPath(new URL('globals.d.ts', import.meta.url));
 
@@ -408,6 +408,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
     const { message } = RULES[/** @type {keyof typeof RULES} */ (rule)];
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message(name)}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: TypeScript could not check this file (stack overflow on deep nesting, or a member name its parser misreads: UPSTREAM.md U22)\n`);
+  for (const file of unchecked) process.stderr.write(`${uncheckedMessage(path.relative(process.cwd(), file), readFileSync(file, 'utf8'), 'TypeScript could not check')}\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

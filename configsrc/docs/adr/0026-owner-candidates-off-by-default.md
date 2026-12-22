@@ -32,9 +32,9 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    the ledger's `DECIDED`, which records the authority for each rule tsc owns. The ledger then
    owns the rule only if every corpus agrees exactly, as for any owned rule. The distribution
    check's row that pins "off by default" becomes a row that pins it on. This was tried with
-   the first five candidates on (2026-12-22) and reverted. 134 rules left ESLint (tsc 3, scope
-   10, ESLint 20), both layers kept all five in ESLint, and every distribution check passed but
-   the "off by default" rows.
+   all seven candidates on (2026-12-22) and reverted. 136 rules left ESLint (tsc 3, scope 12,
+   ESLint 18), both layers kept all seven in ESLint, and every distribution check passed but the
+   five "off by default" rows.
 6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
 The first candidates are six in the scope owner and one in the TypeScript owner:

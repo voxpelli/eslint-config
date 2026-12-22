@@ -73,7 +73,10 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    owners that are not ports leave a file of about 1,000 nested functions unchecked (exit 2),
    where ESLint still lints it (UPSTREAM U19), and also a file with a member name TypeScript's
    parser misreads (`o.⏎f in x`, UPSTREAM U22: before this guard, `no-undef` reported `f` on such
-   valid code; 10 of 69,150 measured files, all comment-sweep variants), and `tsc.js` takes about 5 s on two 10,000-binding
+   valid code; 10 of 69,150 measured files, all comment-sweep variants). The owners' evidence now
+   fails on a file ESLint parses where TypeScript reports a parse diagnostic other than the
+   harmless sloppy-mode ones (octal literals and escapes, a leading-zero decimal), and on a file
+   left unchecked for any reason but this one, and `tsc.js` takes about 5 s on two 10,000-binding
    stress shapes where ESLint takes 1–2 s. **Built since, off by default:** `no-dupe-args` in
    `tsc.js` (TS2300 on a parameter, reported once per name at the parameter list, as ESLint
    does), exact on every corpus through the shipped path (real 1, ESLint's tests 10, 190 and 1,538
@@ -131,9 +134,8 @@ adds `no-useless-escape` to any of these. Turning a candidate on ([ADR 0026](doc
 from `CANDIDATES` in `neostandard/scope.js` or `neostandard/tsc.js` (for tsc, also add its
 `DECIDED` entry in `tools/ledger.js`, the authority), re-measure that owner's evidence, run
 `npm run generate`, and turn the distribution check's "off by default" row around. Tried with
-the first five candidates on and reverted: 134 left ESLint (tsc 3, scope 10, ESLint 20), both
-layers kept all five in ESLint, and every check passed but the "off by default" rows. The later two,
-`no-unmodified-loop-condition` and `no-import-assign`, are turned on the same way.
+all seven candidates on and reverted (2026-12-22): 136 left ESLint (tsc 3, scope 12, ESLint 18),
+both layers kept all seven in ESLint, and every check passed but the five "off by default" rows.
 
 The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
 2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.

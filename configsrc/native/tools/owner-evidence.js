@@ -18,6 +18,10 @@ import {
 } from 'node:fs/promises';
 import path from 'node:path';
 
+import ts from 'typescript';
+
+import { HARMLESS, hasMisreadMember, OF_MISREAD, parseDiagnostics } from '../neostandard/misread.js';
+import { parse } from '../neostandard/scope/model.js';
 import {
   fixtureCorpus, NATIVE_DIR, realCorpus, REPO_ROOT, runEslint,
 } from './differential.js';
@@ -76,17 +80,41 @@ export async function ownerCorpora ({ fixtures = [], name, rules }) {
 }
 
 /**
+ * The owners read files with TypeScript's parser, which ESLint's referee does not: a file both
+ * accept must have the tree ESLint has. Fails on a parse diagnostic outside what was measured
+ * harmless (misread.js HARMLESS), and on an unchecked file that is not a misread member name
+ * (UPSTREAM.md U22): an unchecked file for any other reason, such as a stack overflow, would
+ * otherwise leave the comparison unseen.
+ *
+ * @param {string[]} usable the files ESLint parses
+ * @param {string[]} unchecked the files the owner left unchecked
+ * @returns {Promise<void>}
+ */
+async function assertParsedAsEslint (usable, unchecked) {
+  const left = new Set(unchecked);
+  for (const file of usable) {
+    const source = parse(file, await readFile(file, 'utf8'));
+    const misread = hasMisreadMember(source);
+    if (left.has(file) !== misread) throw new Error(`${file}: ${misread ? 'misread by TypeScript (U22) but checked' : 'left unchecked, not for a misread member name (U22)'}`);
+    const unexpected = parseDiagnostics(source).filter(diagnostic => !HARMLESS.has(diagnostic.code) && !(misread && OF_MISREAD.has(diagnostic.code)));
+    if (unexpected.length) throw new Error(`${file}: TypeScript reports ${unexpected.map(diagnostic => `${diagnostic.code} ${ts.flattenDiagnosticMessageText(diagnostic.messageText, ' ')}`).join('; ')}, where ESLint parses it: its tree may differ`);
+  }
+}
+
+/**
  * @param {object} owner
  * @param {string} owner.name names the work directory
  * @param {string[]} owner.rules the ESLint rules it owns
  * @param {(files: string[], unchecked: string[]) => OwnerFinding[]} owner.check collects the files it
  *   could not check in unchecked; ESLint's findings there are left out, and counted
  * @param {string[]} [owner.fixtures] its own fixtures
+ * @param {boolean} [owner.typescriptParser] it reads files with TypeScript's parser: fail on a file
+ *   whose tree may differ from ESLint's, or that it left unchecked for another reason
  * @param {(key: string, side: 'missed'|'extra', rule: string) => Promise<string>} [owner.labelOf] the class of a difference
  * @returns {Promise<Record<string, { corpora: CorpusResult[] }>>} per rule
  */
 export async function measureOwner ({
-  check, fixtures = [], labelOf = async () => 'unclassified', name, rules,
+  check, fixtures = [], labelOf = async () => 'unclassified', name, rules, typescriptParser = false,
 }) {
   const corpora = await ownerCorpora({ fixtures, name, rules });
   /** @type {Record<string, { corpora: CorpusResult[] }>} */
@@ -102,6 +130,7 @@ export async function measureOwner ({
     const unchecked = [];
     const findings = check(usable, unchecked);
     if (corpus === 'own-fixtures' && unchecked.length) throw new Error(`the owner cannot check ${unchecked.join(', ')}`);
+    if (typescriptParser) await assertParsedAsEslint(usable, unchecked);
     const uncheckedKeys = new Set(unchecked.map(file => path.relative(REPO_ROOT, file)));
     for (const { file, line, rule } of findings) {
       const counts = found.get(rule);

@@ -130,17 +130,17 @@ already records reads, writes and initializations per reference. ESTree's lack o
 its flat sequences are mapped where the rule looks at parents.
 
 Measured through the shipped owner (`tools/scope-evidence.js`, its `candidates`), on the first
-run and after; the test corpus grows with the owner's rules (965 files when it was built, 1,352
-with the flow rules' and `no-unmodified-loop-condition`'s tests):
+run and after; the test corpus grows with the owner's rules (965 files when it was built, 1,468
+with the later candidates' tests; `evidence/scope.json` has the current figures):
 
 | Corpus | ESLint | Agree | Missed | Extra |
 | --- | ---: | ---: | ---: | ---: |
 | fixtures | 246 | 246 | 0 | 0 |
-| own fixtures (with `fixtures/scope/unused-vars.js`) | 17 | 17 | 0 | 0 |
+| own fixtures (with `fixtures/scope/unused-vars.js`) | 18 | 18 | 0 | 0 |
 | real (5,110 files) | 121 | 121 | 0 | 0 |
-| ESLint's tests for the owner's rules (1,352 files) | 743 | 743 | 0 | 0 |
-| parenthesis variants | 7,068 | 7,068 | 0 | 0 |
-| comment variants | 31,268 | 31,268 | 0 | 0 |
+| ESLint's tests for the owner's rules (1,468 files) | 786 | 786 | 0 | 0 |
+| parenthesis variants | 7,498 | 7,498 | 0 | 0 |
+| comment variants (10 files unchecked, U22) | 32,829 | 32,829 | 0 | 0 |
 
 Its own fixture also agrees at column and message. Against the filtered tsc route
 ([tsc experiment](../tsc/README.md#no-unused-vars-through-filtered-tsc)), which misses 36 of

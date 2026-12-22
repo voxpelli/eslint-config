@@ -20,6 +20,7 @@ const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const started = performance.now();
 const measured = await measureOwner({
   check: (files, unchecked) => checkScope(files, { rules: [...OWNED, ...CANDIDATES], unchecked }),
+  typescriptParser: true,
   fixtures: await scopeFixtures(),
   name: 'scope-evidence',
   rules: [...OWNED, ...CANDIDATES],

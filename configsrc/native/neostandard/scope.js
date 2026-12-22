@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { hasMisreadMember } from './misread.js';
+import { hasMisreadMember, uncheckedMessage } from './misread.js';
 import { flowFindings } from './scope/flow.js';
 import { analyze, parse, Variable } from './scope/model.js';
 import {
@@ -168,6 +168,6 @@ if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLTo
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }
-  for (const file of unchecked) process.stderr.write(`${path.relative(process.cwd(), file)}: could not check this file (stack overflow on deep nesting, or a member name TypeScript's parser misreads: UPSTREAM.md U22)\n`);
+  for (const file of unchecked) process.stderr.write(`${uncheckedMessage(path.relative(process.cwd(), file), readFileSync(file, 'utf8'), 'could not check')}\n`);
   process.exitCode = unchecked.length > 0 ? 2 : (findings.length > 0 ? 1 : 0);
 }

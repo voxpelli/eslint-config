@@ -50,6 +50,7 @@ async function labelOf (key, side) {
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 await writeFile(GLOBALS, await globalsDeclaration());
 const measured = await measureOwner({
+  typescriptParser: true,
   check: (files, unchecked) => checkTsc(files, { rules: [...OWNED, ...CANDIDATES], unchecked, readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
     .map(({ file, line, rule }) => ({ file, line, rule })),
   fixtures: await tscFixtures(),
