@@ -14,8 +14,10 @@
 // a ratchet: the run fails when a count rises, and when one falls, so the file is kept current
 // with --write. Differing snippets with an inline /* global */ or /* eslint */ comment, or that
 // tree-sitter parses with an ERROR node, are also counted, as a likely cause, not an exemption.
-// Plugin rules (n/, promise/, @stylistic/) are not covered yet. It needs the network on first
-// run per tag and is not part of `npm run check`.
+// The plugin rules of eslint-plugin-n and eslint-plugin-promise are read the same way, from their
+// own repositories at the version neostandard installs (MIT and ISC). @stylistic/ is not covered
+// yet: its tests are TypeScript with tagged templates. It needs the network on first run per tag
+// and is not part of `npm run check`.
 //
 // Usage: node tools/upstream-tests.js [--layer neostandard] [--write] [--show <rule>]
 
@@ -44,6 +46,28 @@ const AST_GREP = path.join(NATIVE_DIR, 'node_modules/.bin/ast-grep');
 const version = /** @type {{ version: string }} */ (createRequire(import.meta.url)('eslint/package.json')).version;
 const tag = `v${version}`;
 const cacheDir = path.join(NATIVE_DIR, '.work/upstream-tests', tag);
+const neostandardRequire = createRequire(createRequire(import.meta.url).resolve('neostandard'));
+
+/**
+ * Where each rule's tests live, by rule-name prefix: '' is ESLint's core rules.
+ *
+ * @type {Array<{ prefix: string, name: string, repo: string, tag: string, cache: string, file: (rule: string) => string }>}
+ */
+const SOURCES = [
+  { cache: cacheDir, file: rule => `tests/lib/rules/${rule}.js`, name: 'eslint', prefix: '', repo: 'eslint/eslint', tag },
+  ...[
+    { file: (/** @type {string} */ rule) => `tests/lib/rules/${rule}.js`, name: 'eslint-plugin-n', prefix: 'n/', repo: 'eslint-community/eslint-plugin-n' },
+    { file: (/** @type {string} */ rule) => `__tests__/${rule}.js`, name: 'eslint-plugin-promise', prefix: 'promise/', repo: 'eslint-community/eslint-plugin-promise' },
+  ].map(source => {
+    const pluginTag = `v${/** @type {{ version: string }} */ (neostandardRequire(`${source.name}/package.json`)).version}`;
+    return { ...source, cache: path.join(NATIVE_DIR, '.work/upstream-tests', `${source.name}@${pluginTag}`), tag: pluginTag };
+  }),
+];
+
+/**
+ * @param {string} rule
+ */
+const sourceOf = rule => SOURCES.find(source => source.prefix === '' ? !rule.includes('/') : rule.startsWith(source.prefix));
 const linter = new Linter();
 
 /**
@@ -102,20 +126,23 @@ function codesOf (source) {
 }
 
 /**
- * @param {string} rule a core rule name
+ * @param {string} rule a rule name, core or from a covered plugin
  * @returns {Promise<string>}
  */
 async function testFileOf (rule) {
-  const file = path.join(cacheDir, `${rule}.js`);
+  const source = sourceOf(rule);
+  if (!source) throw new Error(`no upstream tests known for ${rule}`);
+  const name = rule.slice(source.prefix.length);
+  const file = path.join(source.cache, `${name}.js`);
   try {
     return await readFile(file, 'utf8');
   } catch {}
-  const response = await fetch(`https://raw.githubusercontent.com/eslint/eslint/${tag}/tests/lib/rules/${rule}.js`);
-  if (!response.ok) throw new Error(`fetching ESLint's tests for ${rule} at ${tag}: HTTP ${response.status}`);
-  const source = await response.text();
-  await mkdir(cacheDir, { recursive: true });
-  await writeFile(file, source);
-  return source;
+  const response = await fetch(`https://raw.githubusercontent.com/${source.repo}/${source.tag}/${source.file(name)}`);
+  if (!response.ok) throw new Error(`fetching ${source.name}'s tests for ${rule} at ${source.tag}: HTTP ${response.status}`);
+  const text = await response.text();
+  await mkdir(source.cache, { recursive: true });
+  await writeFile(file, text);
+  return text;
 }
 
 /** @param {string} code */
@@ -125,7 +152,7 @@ async function parsesWithError (code) {
 }
 
 const ports = (await loadPortedRules(undefined, layer.dir)).filter(port => port.file.startsWith('rules/'));
-const rules = [...new Set(ports.map(port => port.eslint))].filter(rule => !rule.includes('/')).toSorted();
+const rules = [...new Set(ports.map(port => port.eslint))].filter(rule => sourceOf(rule)).toSorted();
 
 await mkdir(path.join(NATIVE_DIR, '.work/upstream-tests'), { recursive: true });
 const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/upstream-tests', 'run-'));
@@ -133,7 +160,7 @@ const workDir = await mkdtemp(path.join(NATIVE_DIR, '.work/upstream-tests', 'run
 const written = new Map();
 for (const rule of rules) {
   for (const [index, code] of codesOf(await testFileOf(rule)).entries()) {
-    const file = path.join(workDir, rule, `${index}.js`);
+    const file = path.join(workDir, rule.replaceAll('/', '__'), `${index}.js`);
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, code.endsWith('\n') ? code : `${code}\n`);
     written.set(file, { code, rule });
@@ -197,19 +224,20 @@ await rm(workDir, { force: true, recursive: true });
 
 const sum = (/** @type {'over'|'miss'|'line'|'directive'|'parser'} */ kind) => Object.values(counts).reduce((acc, entry) => acc + entry[kind], 0);
 const overRules = Object.values(counts).filter(entry => entry.over > 0).length;
-console.log(`ESLint ${tag} rule tests, ${rules.length} core rules, ${checked} snippets: the ports over-report on ${sum('over')} snippets (in ${overRules} rules) and miss on ${sum('miss')}; ${sum('line')} more have as many reports as ESLint on other lines; of the snippets that differ, ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
+const pluginTags = Object.fromEntries(SOURCES.filter(source => source.prefix).map(source => [source.name, source.tag]));
+console.log(`ESLint ${tag} and ${Object.entries(pluginTags).map(([name, pluginTag]) => `${name} ${pluginTag}`).join(', ')} rule tests, ${rules.length} rules, ${checked} snippets: the ports over-report on ${sum('over')} snippets (in ${overRules} rules) and miss on ${sum('miss')}; ${sum('line')} more have as many reports as ESLint on other lines; of the snippets that differ, ${sum('directive')} carry inline directives and ${sum('parser')} do not parse in tree-sitter`);
 
 const gapsFile = path.join(layer.dir, 'upstream-gaps.yml');
-const header = `# Per ESLint rule, how many snippets from ESLint ${tag}'s own rule tests the ports over-report on\n# (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.\n# line counts snippets with as many reports as ESLint, on other lines.\n# directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,\n# or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.\n`;
+const header = `# Per ESLint rule, how many snippets from its own rule tests (ESLint ${tag}'s, or the plugin's at the tag below) the ports over-report on\n# (more reports than ESLint on some line) and miss on (fewer on some line); a snippet can be both.\n# line counts snippets with as many reports as ESLint, on other lines.\n# directive and parser count differing snippets with an inline /* global */ or /* eslint */ comment,\n# or a tree-sitter parse error. tools/upstream-tests.js; a ratchet: a run fails on any change.\n`;
 const sorted = Object.fromEntries(Object.entries(counts).toSorted(([a], [b]) => a.localeCompare(b)).map(([rule, entry]) => [rule, Object.fromEntries(Object.entries(entry).filter(([, count]) => count > 0))]));
 if (values.write) {
-  await writeFile(gapsFile, `${header}${stringifyYaml({ tag, rules: sorted })}`);
+  await writeFile(gapsFile, `${header}${stringifyYaml({ plugins: pluginTags, rules: sorted, tag })}`);
   console.log(`wrote ${path.relative(NATIVE_DIR, gapsFile)}`);
 } else {
   const recorded = parseYaml(await readFile(gapsFile, 'utf8').catch(() => 'rules: {}'));
   const before = JSON.stringify(recorded?.rules ?? {});
   const now = JSON.stringify(sorted);
-  if (recorded?.tag !== tag || before !== now) {
+  if (recorded?.tag !== tag || JSON.stringify(recorded?.plugins ?? {}) !== JSON.stringify(pluginTags) || before !== now) {
     for (const rule of new Set([...Object.keys(recorded?.rules ?? {}), ...Object.keys(sorted)])) {
       const was = JSON.stringify(recorded?.rules?.[rule] ?? {});
       const is = JSON.stringify(sorted[rule] ?? {});

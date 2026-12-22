@@ -17,11 +17,333 @@ note: >-
 url: https://eslint.org/docs/latest/rules/no-control-regex
 metadata: { eslint: no-control-regex }
 utils:
-  # `RegExp`, in parentheses to any depth (`(RegExp)("\x1f")`), as ESTree drops them.
+  # shadow-guard: begin RegExp
+  shadowed-regexp:
+    inside:
+      any:
+        - kind: function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^RegExp$
+        - kind: function_expression
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^RegExp$
+        - kind: generator_function
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^RegExp$
+        - kind: generator_function_declaration
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^RegExp$
+        - kind: method_definition
+          has:
+            field: parameters
+            has:
+              stopBy: end
+              all:
+                - any:
+                    - kind: identifier
+                    - kind: shorthand_property_identifier_pattern
+                - regex: ^RegExp$
+        - kind: arrow_function
+          any:
+            - has:
+                field: parameters
+                has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^RegExp$
+            - has:
+                field: parameter
+                all:
+                  - kind: identifier
+                  - regex: ^RegExp$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: variable_declaration
+            has:
+              kind: variable_declarator
+              any:
+                - has:
+                    field: name
+                    all:
+                      - kind: identifier
+                      - regex: ^RegExp$
+                - has:
+                    field: name
+                    has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^RegExp$
+        - kind: statement_block
+          has:
+            any:
+              - kind: lexical_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^RegExp$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^RegExp$
+              - kind: function_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^RegExp$
+              - kind: class_declaration
+                has:
+                  field: name
+                  all:
+                    - kind: identifier
+                    - regex: ^RegExp$
+        - kind: class
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^RegExp$
+        - kind: function_expression
+          has:
+            field: name
+            all:
+              - kind: identifier
+              - regex: ^RegExp$
+        - kind: catch_clause
+          has:
+            field: parameter
+            any:
+              - all:
+                  - kind: identifier
+                  - regex: ^RegExp$
+              - has:
+                  stopBy: end
+                  all:
+                    - any:
+                        - kind: identifier
+                        - kind: shorthand_property_identifier_pattern
+                    - regex: ^RegExp$
+        - kind: for_in_statement
+          all:
+            - has:
+                field: kind
+                regex: ^(let|const)$
+            - has:
+                field: left
+                any:
+                  - all:
+                      - kind: identifier
+                      - regex: ^RegExp$
+                  - has:
+                      stopBy: end
+                      all:
+                        - any:
+                            - kind: identifier
+                            - kind: shorthand_property_identifier_pattern
+                        - regex: ^RegExp$
+        - any:
+            - kind: function_declaration
+            - kind: function_expression
+            - kind: generator_function
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - kind: arrow_function
+            - kind: program
+          has:
+            stopBy:
+              any:
+                - kind: function_declaration
+                - kind: function_expression
+                - kind: generator_function
+                - kind: generator_function_declaration
+                - kind: method_definition
+                - kind: arrow_function
+            kind: for_in_statement
+            all:
+              - has:
+                  field: kind
+                  regex: ^var$
+              - has:
+                  field: left
+                  any:
+                    - all:
+                        - kind: identifier
+                        - regex: ^RegExp$
+                    - has:
+                        stopBy: end
+                        all:
+                          - any:
+                              - kind: identifier
+                              - kind: shorthand_property_identifier_pattern
+                          - regex: ^RegExp$
+        - kind: program
+          any:
+            - has:
+                stopBy:
+                  any:
+                    - kind: function_declaration
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: generator_function_declaration
+                    - kind: method_definition
+                    - kind: arrow_function
+                kind: variable_declaration
+                has:
+                  kind: variable_declarator
+                  any:
+                    - has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^RegExp$
+                    - has:
+                        field: name
+                        has:
+                          stopBy: end
+                          all:
+                            - any:
+                                - kind: identifier
+                                - kind: shorthand_property_identifier_pattern
+                            - regex: ^RegExp$
+            - has:
+                any:
+                  - kind: lexical_declaration
+                    has:
+                      kind: variable_declarator
+                      any:
+                        - has:
+                            field: name
+                            all:
+                              - kind: identifier
+                              - regex: ^RegExp$
+                        - has:
+                            field: name
+                            has:
+                              stopBy: end
+                              all:
+                                - any:
+                                    - kind: identifier
+                                    - kind: shorthand_property_identifier_pattern
+                                - regex: ^RegExp$
+                  - kind: function_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^RegExp$
+                  - kind: class_declaration
+                    has:
+                      field: name
+                      all:
+                        - kind: identifier
+                        - regex: ^RegExp$
+            - has:
+                kind: export_statement
+                has:
+                  any:
+                    - kind: lexical_declaration
+                      has:
+                        kind: variable_declarator
+                        any:
+                          - has:
+                              field: name
+                              all:
+                                - kind: identifier
+                                - regex: ^RegExp$
+                          - has:
+                              field: name
+                              has:
+                                stopBy: end
+                                all:
+                                  - any:
+                                      - kind: identifier
+                                      - kind: shorthand_property_identifier_pattern
+                                  - regex: ^RegExp$
+                    - kind: function_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^RegExp$
+                    - kind: class_declaration
+                      has:
+                        field: name
+                        all:
+                          - kind: identifier
+                          - regex: ^RegExp$
+            - has:
+                kind: import_statement
+                has:
+                  stopBy: end
+                  all:
+                    - kind: identifier
+                    - regex: ^RegExp$
+      stopBy: end
+  # shadow-guard: end
+  # `RegExp`, in parentheses to any depth (`(RegExp)("\x1f")`), as ESTree drops them; a locally
+  # bound RegExp is skipped, as ESLint checks for the global (isGlobalReference).
   regexp-name:
     any:
       - kind: identifier
         regex: '^RegExp$'
+        not: { matches: shadowed-regexp }
       - kind: parenthesized_expression
         has: { matches: regexp-name }
   # The first argument, a string holding a control escape, in parentheses to any depth.

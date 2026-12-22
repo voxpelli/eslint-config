@@ -806,7 +806,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "n/no-callback-literal",
-      "knownGaps": "Reports a call of an identifier named callback or cb whose first argument cannot be an error object, following ESLint's couldBeError: string, number, boolean, regex, template, array and object literals (also in parentheses, as an assignment's right side, or as both sides of a logical or conditional expression, recursively; parentheses are looked through to any depth, also around the callee). Not reported for null, undefined, identifiers, calls, member access, new, await, unary, binary and function arguments, which may be errors. Reported on the call expression. Approximate: the sequence-expression case is not matched. Known divergences (rule-divergences.yml): `function f (cb) { cb((0, \"x\")) }` (port misses)."
+      "knownGaps": "Reports a call of an identifier named callback or cb whose first argument cannot be an error object, following ESLint's couldBeError: string, number, boolean, regex, template, array and object literals (also in parentheses, as an assignment's right side, or as both sides of a logical or conditional expression, recursively; parentheses are looked through to any depth, also around the callee). Not reported for null, undefined, identifiers, calls, member access, new, await, unary, binary and function arguments, which may be errors. Reported on the call expression. A sequence counts as its last expression, as in the plugin."
     },
     {
       "candidates": [],
@@ -821,7 +821,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "n/no-exports-assign",
-      "knownGaps": "Reports an assignment to `exports` unless it is part of `module.exports = exports = ...` (or `exports = module.exports = ...`). Parentheses are looked through to any depth, as ESLint does (`(exports) = {}`, `(module).exports = exports = {}`, `module.exports = (exports = {})`)."
+      "knownGaps": "Reports an assignment to `exports` unless it is part of `module.exports = exports = ...` (or `exports = module.exports = ...`). Parentheses are looked through to any depth, as ESLint does (`(exports) = {}`, `(module).exports = exports = {}`, `module.exports = (exports = {})`). A locally bound exports or module is not the global one, which is all the rule checks (the shadow guard, tools/shadow-guard.js)."
     },
     {
       "candidates": [],
@@ -837,7 +837,7 @@
       "options": [],
       "owner": "ast-grep",
       "rule": "n/no-path-concat",
-      "knownGaps": "Flags __dirname or __filename (and import.meta.dirname / import.meta.filename) directly followed by + with a right operand whose first character is \"/\" (string literal or template literal), or a template literal that starts with `${__dirname}/`, reported on the concatenation like ESLint. path.sep on the right counts only in a file that imports or requires the path module (ESLint tracks path.sep references). Parentheses are looked through to any depth, as ESTree drops them (`(__dirname) + ('/x')`, `${(__dirname)}/x`). A locally bound __dirname or __filename is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-scope-notes.js), with the guard's gaps (declarations modelled syntactically, /* global */ comments ignored). Other gaps: a right operand that is a constant identifier holding \"/\" is missed; escaped first characters are matched on source text; template forms with a leading non-__dirname substitution are missed."
+      "knownGaps": "Flags __dirname or __filename (and import.meta.dirname / import.meta.filename) directly followed by + with a right operand whose first character is \"/\" (string literal or template literal), or a template literal that starts with `${__dirname}/`, reported on the concatenation like ESLint. path.sep on the right counts only in a file that imports or requires the path module (ESLint tracks path.sep references). Parentheses are looked through to any depth, as ESTree drops them (`(__dirname) + ('/x')`, `${(__dirname)}/x`). A locally bound __dirname or __filename is skipped, as ESLint does (the shadow guard, tools/shadow-guard.js; fixture edge-scope-notes.js), with the guard's gaps (declarations modelled syntactically, /* global */ comments ignored). Other gaps: a right operand that is a constant identifier holding \"/\" is missed; escaped first characters are matched on source text; template forms with a leading non-__dirname substitution are missed. On eslint-plugin-n v18.2.2's own tests for this rule (upstream-gaps.yml), the port misses on 5 snippets."
     },
     {
       "candidates": [],

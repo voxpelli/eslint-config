@@ -25,17 +25,25 @@ utils:
       - kind: method_definition
       - kind: arrow_function
   shadow-err:
-    all:
-      - matches: fn
-      - any:
-          - has: { field: parameters, has: { kind: identifier, regex: '^err$' } }
-          - has: { field: parameter, kind: identifier, regex: '^err$' }
+    any:
+      - all:
+          - matches: fn
+          - any:
+              - has: { field: parameters, has: { kind: identifier, regex: '^err$' } }
+              - has: { field: parameter, kind: identifier, regex: '^err$' }
+      # `catch (err)` binds its own err
+      - kind: catch_clause
+        has: { field: parameter, kind: identifier, regex: '^err$' }
   shadow-error:
-    all:
-      - matches: fn
-      - any:
-          - has: { field: parameters, has: { kind: identifier, regex: '^error$' } }
-          - has: { field: parameter, kind: identifier, regex: '^error$' }
+    any:
+      - all:
+          - matches: fn
+          - any:
+              - has: { field: parameters, has: { kind: identifier, regex: '^error$' } }
+              - has: { field: parameter, kind: identifier, regex: '^error$' }
+      # `catch (error)` binds its own error
+      - kind: catch_clause
+        has: { field: parameter, kind: identifier, regex: '^error$' }
   uses-err:
     any:
       - kind: identifier

@@ -10,6 +10,7 @@ valid:
   - "function f (data, err) { return data }"
   - "obj.m = function (err) { return handle({ err }) }"
 invalid:
+  - "export function test (err) { try {} catch (err) {} }"
   - "function f (err) { return 1 }"
   - "function f (error, data) { return data }"
   - "const f = function (err) {}"

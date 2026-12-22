@@ -3,6 +3,7 @@
 # escapes. Fixtures: batch-b.js (r6-r13). Strings are single-quoted YAML, so backslashes are raw.
 id: no-control-regex
 valid:
+  - "export function f (RegExp) { return RegExp('\\x1f') }"
   - '/\x41/'
   - '/\cA/'
   - '/\\x1f/'

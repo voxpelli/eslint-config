@@ -3,6 +3,7 @@
 # batch-c.js; the nested checks in the port are one level deep (see its note).
 id: n/no-callback-literal
 valid:
+  - "callback((a, err), data)"
   - "cb(null, 1)"
   - "callback(new Error('x'))"
   - "callback(err)"
@@ -11,6 +12,8 @@ valid:
   - "cb(f())"
   - "other('x')"
 invalid:
+  - "export function f (cb) { cb((0, \"x\")) }"
+  - "callback((a, 1), data)"
   - "cb('x')"
   - "callback(1)"
   - "cb(true)"

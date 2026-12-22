@@ -9,7 +9,7 @@ note: >-
   array and object literals (also in parentheses, as an assignment's right side, or as both sides of a logical or
   conditional expression, recursively; parentheses are looked through to any depth, also around the callee). Not reported for null, undefined,
   identifiers, calls, member access, new, await, unary, binary and function arguments, which
-  may be errors. Reported on the call expression. Approximate: the sequence-expression case is not matched.
+  may be errors. Reported on the call expression. A sequence counts as its last expression, as in the plugin.
 url: https://github.com/eslint-community/eslint-plugin-n/blob/HEAD/docs/rules/no-callback-literal.md
 metadata: { eslint: n/no-callback-literal }
 utils:
@@ -33,6 +33,9 @@ utils:
       - kind: object
       - kind: parenthesized_expression
         has: { matches: non-error }
+      # a sequence is its last expression: `callback((a, 1))`
+      - kind: sequence_expression
+        has: { nthChild: { position: 1, reverse: true }, matches: non-error }
       - kind: assignment_expression
         has: { field: right, matches: non-error }
       - kind: binary_expression

@@ -180,11 +180,6 @@
   eslint: 1
   port: 0
   verdict: port misses
-- id: "n/no-callback-literal"
-  code: "function f (cb) { cb((0, \"x\")) }"
-  eslint: 1
-  port: 0
-  verdict: port misses
 - id: no-unreachable-loop
   code: "for (;;) { { { { { { { { return } } } } } } } }"
   eslint: 1
