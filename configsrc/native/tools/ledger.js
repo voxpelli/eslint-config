@@ -40,8 +40,8 @@ import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
 import {
   isExact, scopeInputs, tscInputs, tscOwnerInputs,
 } from './owner-evidence.js';
-import { KINDS as TSC_KINDS, RULES as TSC_RULES } from '../neostandard/tsc.js';
-import { KINDS as SCOPE_KINDS, RULES as SCOPE_RULES } from '../neostandard/scope.js';
+import { KINDS as TSC_KINDS, OWNED as TSC_OWNED_RULES } from '../neostandard/tsc.js';
+import { KINDS as SCOPE_KINDS, OWNED as SCOPE_OWNED_RULES } from '../neostandard/scope.js';
 import { fixtureFiles, loadPortedRules, NATIVE_DIR } from './differential.js';
 import {
   assertHandOff, freshEvidence, installed, lockfiles, portsOf,
@@ -128,7 +128,7 @@ const SCOPE_OWNED = {
   adr: 'ADR 0024 (D3; maintainer confirmation open)',
   checker: 'neostandard/scope.js',
   gaps: 'No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module.',
-  rules: Object.keys(SCOPE_RULES),
+  rules: SCOPE_OWNED_RULES,
 };
 
 /**
@@ -288,7 +288,7 @@ const measuredKinds = COVERED_EXTENSIONS.map(extension => `.${extension}`).toSor
 for (const [command, kinds] of /** @type {const} */ ([['neostandard/tsc.js', TSC_KINDS], ['neostandard/scope.js', SCOPE_KINDS]])) {
   if (JSON.stringify(kinds.toSorted()) !== JSON.stringify(measuredKinds)) throw new Error(`${command} reads ${kinds.join(', ')}, but the measured kinds are ${measuredKinds.join(', ')} (ADR 0016)`);
 }
-for (const [owner, rules] of /** @type {const} */ ([['tsc', Object.keys(TSC_RULES)], ['scope', SCOPE_OWNED.rules]])) {
+for (const [owner, rules] of /** @type {const} */ ([['tsc', TSC_OWNED_RULES], ['scope', SCOPE_OWNED.rules]])) {
   for (const rule of rules) {
     const entry = entries.find(candidate => candidate.rule === rule);
     if (entry?.owner !== owner) throw new Error(`${rule}: its ${owner} owner reports it, but the ledger leaves it with ${entry?.owner ?? 'no one'}; fix the owner or remove the rule from it`);

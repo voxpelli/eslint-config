@@ -25,7 +25,7 @@ import { parseArgs } from 'node:util';
 
 import { analyze, parse } from './scope/model.js';
 import {
-  noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUseBeforeDefine, preferConst,
+  assignedUnused, noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUnusedVars, noUseBeforeDefine, preferConst,
 } from './scope/rules.js';
 
 /** @typedef {{ file: string, line: number, column: number, rule: string, message: string }} Finding */
@@ -33,16 +33,26 @@ import {
 /**
  * The rules, with ESLint's message for each reported identifier.
  *
- * @type {Record<string, { run: (variables: import('./scope/model.js').Variable[]) => import('typescript').Identifier[], message: (name: string) => string }>}
+ * @type {Record<string, { run: (variables: import('./scope/model.js').Variable[]) => import('typescript').Identifier[], message: (name: string, identifier: import('typescript').Identifier) => string }>}
  */
 export const RULES = {
   'no-class-assign': { message: name => `'${name}' is a class.`, run: noClassAssign },
   'no-const-assign': { message: name => `'${name}' is constant.`, run: noConstAssign },
   'no-func-assign': { message: name => `'${name}' is a function.`, run: noFuncAssign },
   'no-redeclare': { message: name => `'${name}' is already defined.`, run: noRedeclare },
+  'no-unused-vars': { message: (name, identifier) => `'${name}' is ${assignedUnused.has(identifier) ? 'assigned a value' : 'defined'} but never used.`, run: noUnusedVars },
   'no-use-before-define': { message: name => `'${name}' was used before it was defined.`, run: noUseBeforeDefine },
   'prefer-const': { message: name => `'${name}' is never reassigned. Use 'const' instead.`, run: preferConst },
 };
+
+/**
+ * Rules built and measured but not owned: run only when --rules names them, so the distribution
+ * keeps them in ESLint until the maintainer decides (STATUS decision 5).
+ */
+export const CANDIDATES = new Set(['no-unused-vars']);
+
+/** The rules run when --rules is not given: the owned ones. */
+export const OWNED = Object.keys(RULES).filter(rule => !CANDIDATES.has(rule));
 
 /** The file kinds the owner reads: the measured ones (ADR 0016). tools/ledger.js checks the list. */
 export const KINDS = ['.js', '.cjs', '.mjs'];
@@ -54,7 +64,7 @@ export const KINDS = ['.js', '.cjs', '.mjs'];
  * @returns {Finding[]}
  */
 export function checkScope (files, options = {}) {
-  const { readFile = file => readFileSync(file, 'utf8'), rules = Object.keys(RULES) } = options;
+  const { readFile = file => readFileSync(file, 'utf8'), rules = OWNED } = options;
   /** @type {string[]} */
   const unchecked = options.unchecked ?? [];
   const unknown = rules.filter(rule => !(rule in RULES));
@@ -75,7 +85,7 @@ export function checkScope (files, options = {}) {
         for (const identifier of run(variables)) {
           const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
           found.push({
-            column: character + 1, file, line: line + 1, message: message(identifier.text), rule,
+            column: character + 1, file, line: line + 1, message: message(identifier.text, identifier), rule,
           });
         }
       }

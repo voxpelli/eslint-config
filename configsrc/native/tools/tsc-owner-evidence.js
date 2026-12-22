@@ -7,6 +7,8 @@
 // Every no-undef difference is listed with a label from labelOf(): the class of difference, whose
 // verdict (match ESLint, policy, improvement, engine defect) is recorded in VERDICTS and LEDGER.md.
 // TypeScript's suppression comments are neutralized, as ESLint runs with inline config off.
+// Its CANDIDATES are measured in the same run and written apart (`candidates`), so the ledger does
+// not see them.
 //
 //   node native/tools/tsc-owner-evidence.js [--out evidence/tsc-owner.json]
 
@@ -16,7 +18,7 @@ import { parseArgs } from 'node:util';
 
 import ts from 'typescript';
 
-import { checkTsc, RULES } from '../neostandard/tsc.js';
+import { CANDIDATES, checkTsc, OWNED } from '../neostandard/tsc.js';
 import { digestFiles } from './digests.js';
 import { installed } from './evidence.js';
 import { globalsDeclaration } from './no-undef-globals.js';
@@ -47,22 +49,25 @@ async function labelOf (key, side) {
 
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 await writeFile(GLOBALS, await globalsDeclaration());
-const rules = await measureOwner({
-  check: files => checkTsc(files, { readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
+const measured = await measureOwner({
+  check: files => checkTsc(files, { rules: [...OWNED, ...CANDIDATES], readFile: file => ts.sys.readFile(file) === undefined ? undefined : neutralize(/** @type {string} */ (ts.sys.readFile(file))) })
     .map(({ file, line, rule }) => ({ file, line, rule })),
   fixtures: await tscFixtures(),
   labelOf: (key, side, rule) => (rule === 'no-undef' ? labelOf(key, side) : Promise.resolve('unclassified')),
   name: 'tsc-owner-evidence',
-  rules: Object.keys(RULES),
+  rules: [...OWNED, ...CANDIDATES],
 });
+const rules = Object.fromEntries(Object.entries(measured).filter(([rule]) => !CANDIDATES.has(rule)));
+const candidates = Object.fromEntries(Object.entries(measured).filter(([rule]) => CANDIDATES.has(rule)));
 /** @type {Record<string, number>} */
 const labels = {};
-for (const { corpora: ruleCorpora } of Object.values(rules)) {
+for (const { corpora: ruleCorpora } of Object.values(measured)) {
   for (const { extra, missed } of ruleCorpora) {
     for (const { label } of [...missed, ...extra]) labels[label] = (labels[label] ?? 0) + 1;
   }
 }
 const report = {
+  candidates,
   inputs: await digestFiles(await tscOwnerInputs()),
   labels,
   rules,
@@ -70,8 +75,8 @@ const report = {
   versions: { eslint: installed.eslint, neostandard: installed.neostandard, typescript: installed.typescript },
 };
 if (values.out) await writeFile(path.resolve(NATIVE_DIR, values.out), `${JSON.stringify(report, undefined, 2)}\n`);
-for (const [rule, { corpora: ruleCorpora }] of Object.entries(rules)) {
-  process.stdout.write(`${rule}\n`);
+for (const [rule, { corpora: ruleCorpora }] of Object.entries(measured)) {
+  process.stdout.write(`${rule}${CANDIDATES.has(rule) ? ' (candidate, not owned)' : ''}\n`);
   for (const { agree, corpus, eslint, extra, missed } of ruleCorpora) {
     process.stdout.write(`  ${corpus.name}: ${corpus.files} files, ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
     for (const { at } of [...missed.slice(0, 5).map(m => ({ at: `missed ${m.at}` })), ...extra.slice(0, 5).map(e => ({ at: `extra ${e.at}` }))]) process.stdout.write(`    ${at}\n`);

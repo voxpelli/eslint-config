@@ -376,3 +376,275 @@ export const noClassAssign = variables => variables.filter(variable => variable.
  * @returns {ts.Identifier[]}
  */
 export const noFuncAssign = variables => variables.filter(variable => variable.defs[0]?.kind === 'function').flatMap(modifyingReferences);
+
+/**
+ * ESTree has no parentheses: the parent a node has there.
+ *
+ * @param {ts.Node} node
+ * @returns {ts.Node}
+ */
+const esParent = (node) => {
+  let parent = node.parent;
+  while (ts.isParenthesizedExpression(parent)) parent = parent.parent;
+  return parent;
+};
+
+/**
+ * @param {ts.Node} node
+ * @returns {node is ts.BinaryExpression}
+ */
+const isComma = node => ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.CommaToken;
+
+/**
+ * ESLint's isUnusedExpression: the value of node is thrown away (an expression statement, or a
+ * sequence's operand other than its last, or the last of an unused sequence). TypeScript nests a
+ * sequence to the left, so a left operand at any depth is not the last.
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isUnusedExpression = (node) => {
+  let current = node;
+  while (isComma(esParent(current))) {
+    const sequence = /** @type {ts.BinaryExpression} */ (esParent(current));
+    if (skipParentheses(sequence.left) === current) return true;
+    current = sequence;
+  }
+  return ts.isExpressionStatement(esParent(current));
+};
+
+/** @param {ts.Node} node */
+const isFunctionNode = node => ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node) || ts.isArrowFunction(node) ||
+  ts.isMethodDeclaration(node) || ts.isConstructorDeclaration(node) || ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node);
+
+/** @param {ts.Node} node */
+const isLoop = node => ts.isForStatement(node) || ts.isForInStatement(node) || ts.isForOfStatement(node) ||
+  ts.isWhileStatement(node) || ts.isDoStatement(node);
+
+/**
+ * ESLint's astUtils.isInLoop: inside a loop, without crossing a function.
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isInLoop = (node) => {
+  for (let current = node; current && !isFunctionNode(current); current = current.parent) {
+    if (isLoop(current)) return true;
+  }
+  return false;
+};
+
+/**
+ * @param {ts.Node} inner
+ * @param {ts.Node} outer
+ * @returns {boolean}
+ */
+const isInside = (inner, outer) => inner.getStart() >= outer.getStart() && inner.end <= outer.end;
+
+/**
+ * The TypeScript kinds whose ESTree types end in Statement or Declaration (ESLint's STATEMENT_TYPE).
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isStatementType = (node) => {
+  const { kind } = node;
+  return kind === ts.SyntaxKind.Block || (kind >= ts.SyntaxKind.EmptyStatement && kind <= ts.SyntaxKind.DebuggerStatement) ||
+    ts.isVariableDeclarationList(node) || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node) ||
+    ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isExportAssignment(node);
+};
+
+/**
+ * ESLint's isStorableFunction: the function, inside the right-hand side, may be kept and called later.
+ *
+ * @param {ts.Node} fn
+ * @param {ts.Node} rhs
+ * @returns {boolean}
+ */
+const isStorableFunction = (fn, rhs) => {
+  let node = fn;
+  let parent = esParent(fn);
+  while (parent && isInside(parent, rhs)) {
+    if (isComma(parent)) {
+      if (skipParentheses(parent.left) === node) return false;
+    } else if (ts.isCallExpression(parent) || ts.isNewExpression(parent)) {
+      return skipParentheses(parent.expression) !== node;
+    } else if (isAssignment(parent) || ts.isTaggedTemplateExpression(parent) || ts.isYieldExpression(parent)) {
+      return true;
+    } else if (isStatementType(parent)) {
+      return true;
+    }
+    node = parent;
+    parent = esParent(parent);
+  }
+  return false;
+};
+
+/**
+ * @param {ts.Node} node
+ * @returns {ts.Node|undefined} the nearest function around node (ESLint's getUpperFunction)
+ */
+const upperFunction = (node) => {
+  for (let current = node.parent; current; current = current.parent) {
+    if (isFunctionNode(current)) return current;
+  }
+  return undefined;
+};
+
+/** @param {ts.BinaryExpression} node */
+const isLogicalAssignment = node => [ts.SyntaxKind.AmpersandAmpersandEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken].includes(node.operatorToken.kind);
+
+/**
+ * ESLint's isReadForItself: a read that only feeds the variable itself (`a += 1`, `a++`,
+ * `a = a + 1`), unless inside a function that may be stored.
+ *
+ * @param {Reference} reference
+ * @param {ts.Node|undefined} rhs
+ * @returns {boolean}
+ */
+const isReadForItself = (reference, rhs) => {
+  const id = reference.identifier;
+  const parent = esParent(id);
+  if (!reference.read) return false;
+  if (isAssignment(parent) && skipParentheses(parent.left) === id && isUnusedExpression(parent) && !isLogicalAssignment(parent)) return true;
+  if ((ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) && isUnusedExpression(parent)) return true;
+  if (!rhs || !isInside(id, rhs)) return false;
+  const fn = upperFunction(id);
+  return !(fn && isInside(fn, rhs) && isStorableFunction(fn, rhs));
+};
+
+/**
+ * ESLint's getRhsNode: the right-hand side of an unused assignment to the variable, whose reads of
+ * it are reads for itself, unless the variable can be used later (another function, or a loop).
+ *
+ * @param {Reference} reference
+ * @param {ts.Node|undefined} previous
+ * @returns {ts.Node|undefined}
+ */
+const rhsOf = (reference, previous) => {
+  const id = reference.identifier;
+  const parent = esParent(id);
+  const variable = /** @type {Variable} */ (reference.resolved);
+  const canBeUsedLater = reference.from.variableScope !== variable.scope.variableScope || isInLoop(id);
+  if (previous && isInside(id, previous)) return previous;
+  if (isAssignment(parent) && isUnusedExpression(parent) && skipParentheses(parent.left) === id && !canBeUsedLater) return parent.right;
+  return undefined;
+};
+
+/**
+ * ESLint's isForInOfRef: the target of a for-in or for-of whose body starts with `return`.
+ *
+ * @param {Reference} reference
+ * @returns {boolean}
+ */
+const isForInOfRef = (reference) => {
+  /** @type {ts.Node} */
+  let target = esParent(reference.identifier);
+  if (ts.isVariableDeclaration(target)) target = target.parent.parent;
+  if (!ts.isForInStatement(target) && !ts.isForOfStatement(target)) return false;
+  const first = ts.isBlock(target.statement) ? target.statement.statements[0] : target.statement;
+  return first !== undefined && ts.isReturnStatement(first);
+};
+
+/**
+ * @param {Variable} variable
+ * @returns {ts.Node[]} the functions the variable names (ESLint's getFunctionDefinitions)
+ */
+const functionDefinitions = (variable) => {
+  /** @type {ts.Node[]} */
+  const functions = [];
+  for (const { kind, node } of variable.defs) {
+    if (kind === 'function' && ts.isFunctionDeclaration(node)) functions.push(node);
+    const init = ts.isVariableDeclaration(node) && node.initializer ? skipParentheses(node.initializer) : undefined;
+    if (init && (ts.isFunctionExpression(init) || ts.isArrowFunction(init))) functions.push(init);
+  }
+  return functions;
+};
+
+/**
+ * ESLint's isUsedVariable.
+ *
+ * @param {Variable} variable
+ * @returns {boolean}
+ */
+const isUsedVariable = (variable) => {
+  const functions = functionDefinitions(variable);
+  /** @type {ts.Node|undefined} */
+  let rhs;
+  return variable.references.some((reference) => {
+    if (isForInOfRef(reference)) return true;
+    const forItself = isReadForItself(reference, rhs);
+    rhs = rhsOf(reference, rhs);
+    if (!reference.read || forItself) return false;
+    if (functions.length === 0) return true;
+    for (let scope = /** @type {Scope|undefined} */ (reference.from); scope; scope = scope.parent) {
+      if (functions.includes(scope.node)) return false;
+    }
+    return true;
+  });
+};
+
+/** @param {ts.Node} node */
+const isExportedNode = node => ts.getModifiers(/** @type {ts.HasModifiers} */ (node))?.some(modifier => modifier.kind === ts.SyntaxKind.ExportKeyword) ?? false;
+
+/**
+ * ESLint's isExported: declared in an export declaration.
+ *
+ * @param {Variable} variable
+ * @returns {boolean}
+ */
+const isExported = (variable) => {
+  const def = variable.defs[0];
+  if (!def || def.kind === 'parameter') return false;
+  if (ts.isVariableDeclaration(def.node)) return isExportedNode(def.node.parent.parent);
+  return (ts.isFunctionDeclaration(def.node) || ts.isClassDeclaration(def.node)) && isExportedNode(def.node);
+};
+
+/**
+ * ESLint's hasRestSibling, for a definition's or a reference's identifier: a property (not the
+ * rest element itself) of an object pattern that ends in a rest element.
+ *
+ * @param {ts.Identifier} identifier
+ * @returns {boolean}
+ */
+const hasRestSibling = (identifier) => {
+  const parent = esParent(identifier);
+  if (ts.isBindingElement(parent) && ts.isObjectBindingPattern(parent.parent)) {
+    return !parent.dotDotDotToken && parent.name === identifier && Boolean(parent.parent.elements.at(-1)?.dotDotDotToken);
+  }
+  // An assignment pattern: `({ a, ...rest } = value)` and `({ key: a, ...rest } = value)`.
+  if ((ts.isShorthandPropertyAssignment(parent) && !parent.objectAssignmentInitializer) || (ts.isPropertyAssignment(parent) && skipParentheses(parent.initializer) === identifier)) {
+    return ts.isObjectLiteralExpression(parent.parent) && ts.isSpreadAssignment(parent.parent.properties.at(-1) ?? parent);
+  }
+  return false;
+};
+
+/** The identifiers no-unused-vars reports for a variable that has been written (its message differs). */
+export const assignedUnused = new WeakSet();
+
+/**
+ * no-unused-vars with neostandard's options (`args: 'none'`, `caughtErrors: 'none'`,
+ * `ignoreRestSiblings: true`, `vars: 'all'`): each variable never read, other than by itself, at
+ * its last write in its own function scope, else at its first definition.
+ *
+ * @param {Variable[]} variables
+ * @returns {ts.Identifier[]}
+ */
+export function noUnusedVars (variables) {
+  /** @type {ts.Identifier[]} */
+  const reported = [];
+  for (const variable of variables) {
+    const def = variable.defs[0];
+    if (!def) continue;
+    // A function expression's own name, and a class's name inside the class.
+    if (variable.scope.kind === 'function-name' || variable.scope.kind === 'class') continue;
+    if (def.kind === 'parameter' || def.kind === 'catch') continue;
+    if (isUsedVariable(variable) || isExported(variable)) continue;
+    if (variable.defs.some(({ name }) => hasRestSibling(name)) || variable.references.some(({ identifier }) => hasRestSibling(identifier))) continue;
+    const writes = variable.references.filter(reference => reference.write && reference.from.variableScope === variable.scope.variableScope);
+    const at = writes.at(-1)?.identifier ?? def.name;
+    if (variable.references.some(reference => reference.write)) assignedUnused.add(at);
+    reported.push(at);
+  }
+  return reported;
+}

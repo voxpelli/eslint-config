@@ -198,6 +198,12 @@ try {
   // so no other check sees the file.
   const suppressedDir = await mkdtemp(path.join(root, 'suppressed-'));
   await writeFile(path.join(suppressedDir, 'ts-ignored.js'), 'export const shown = notDefined\n// @ts-ignore\nexport const hidden = alsoNotDefined\n');
+  await writeFile(path.join(suppressedDir, 'unused.js'), 'const kept = 1\nconst dropped = 2\nexport default kept\n');
+  const scopeCandidateOff = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['unused.js'], suppressedDir);
+  const scopeCandidateOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-unused-vars', 'unused.js'], suppressedDir);
+  await writeFile(path.join(suppressedDir, 'dupe.cjs'), 'function f (a, a) { return a }\nmodule.exports = f\n');
+  const tscCandidateOff = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['dupe.cjs'], suppressedDir);
+  const tscCandidateOn = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['--rules', 'no-dupe-args', 'dupe.cjs'], suppressedDir);
   const tscSuppressed = await exec(path.join(baseDir, 'node_modules/native/neostandard/tsc.js'), ['ts-ignored.js'], suppressedDir);
   const scopeCheckerFiltered = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-redeclare', 'scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
@@ -232,6 +238,8 @@ try {
     ['base: the tsc owner reports the three undefined names only, with no declaration leaking from other.js, this before super() but not in a class extending null, and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super\nundef.js:3:19  'missing' is not defined.  no-undef\nundef.js:3:28  'fromOtherFile' is not defined.  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined.  no-undef"],
     ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
     ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
+    ['base: the scope owner runs its candidate no-unused-vars only when --rules names it (STATUS decision 5)', scopeCandidateOff.code === 0 && scopeCandidateOff.stdout === '' && scopeCandidateOn.code === 1 && scopeCandidateOn.stdout.trim() === "unused.js:2:7  'dropped' is assigned a value but never used.  no-unused-vars"],
+    ['base: the tsc owner runs its candidate no-dupe-args only when --rules names it (STATUS decision 5)', tscCandidateOff.code === 0 && tscCandidateOff.stdout === '' && tscCandidateOn.code === 1 && tscCandidateOn.stdout.trim() === "dupe.cjs:1:12  Duplicate param 'a'.  no-dupe-args"],
     ['base: the tsc owner honours `// @ts-ignore` as its disable (ADR 0022): the line after it is not reported, the line before is', tscSuppressed.code === 1 && tscSuppressed.stdout.trim() === "ts-ignored.js:1:22  'notDefined' is not defined.  no-undef"],
     ['base: the tsc owner names both deep files as unchecked, exits 2, and still checks the file between them', tscDeep.code === 2 && tscDeep.err.includes('deep-parse.js: TypeScript could not check') && tscDeep.err.includes('deep-check.js: TypeScript could not check') && tscDeep.stdout.trim() === "derived.js:2:52  'this' is not allowed before 'super()'.  no-this-before-super"],
     ['base: the scope owner names both deep files as unchecked, exits 2, and still checks the file between them', scopeDeep.code === 2 && scopeDeep.err.includes('deep-parse.js: could not check') && scopeDeep.err.includes('deep-check.js: could not check') && scopeDeep.stdout === scopeChecker.stdout],

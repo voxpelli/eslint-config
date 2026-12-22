@@ -934,7 +934,7 @@
           "status": "exact"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (20), own-fixtures (8), real (0), eslint-tests (13), parens-sweep (1850), comments-sweep (7310); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (20), own-fixtures (8), real (0), eslint-tests (14), parens-sweep (1858), comments-sweep (7326); ADR 0024 (D3; maintainer confirmation open)",
       "options": [],
       "owner": "scope",
       "rule": "no-const-assign",
@@ -1348,7 +1348,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (21), parens-sweep (378), comments-sweep (2537); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (22), parens-sweep (414), comments-sweep (2635); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "builtinGlobals": false
@@ -1610,7 +1610,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (130), parens-sweep (2096), comments-sweep (10871); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (131), parens-sweep (2098), comments-sweep (10879); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "classes": false,
@@ -1757,7 +1757,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (106), parens-sweep (3146), comments-sweep (11976); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (129), parens-sweep (3414), comments-sweep (12795); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",

@@ -22,6 +22,8 @@
 //   recording the identifier itself as the declaration. Such a name is reported, with code 0.
 //
 // - Kinds: only .js, .cjs and .mjs files are read (ADR 0016); ESLint keeps both rules for the rest.
+// - Candidates: no-dupe-args (TS2300 on a parameter) is built and measured, but runs only when
+//   --rules names it, until the maintainer decides (STATUS decision 5).
 //
 // Documented differences are in LEDGER.md and native/experiments/tsc/README.md.
 //
@@ -71,9 +73,38 @@ export const OPTIONS = {
 
 /** The rules, with ESLint's message for each finding. */
 export const RULES = {
+  'no-dupe-args': { message: (/** @type {string} */ name) => `Duplicate param '${name}'.` },
   'no-this-before-super': { message: (/** @type {string} */ name) => `'${name}' is not allowed before 'super()'.` },
   'no-undef': { message: (/** @type {string} */ name) => `'${name}' is not defined.` },
 };
+
+/**
+ * Rules built and measured but not owned: run only when --rules names them, so the distribution
+ * keeps them in ESLint until the maintainer decides (STATUS decision 5).
+ */
+export const CANDIDATES = new Set(['no-dupe-args']);
+
+/** The rules run when --rules is not given: the owned ones. */
+export const OWNED = Object.keys(RULES).filter(rule => !CANDIDATES.has(rule));
+
+/**
+ * no-dupe-args from TS2300 (duplicate identifier) on a parameter: ESLint reports each duplicated
+ * name once per function, at the parameter list's opening parenthesis. TS2300 also lands on a
+ * parameter that a declaration in the body redeclares, which is not a duplicate parameter.
+ *
+ * @param {ts.SourceFile} source
+ * @param {ts.Identifier} identifier
+ * @returns {{ at: number, key: string }|undefined}
+ */
+function duplicateParameter (source, identifier) {
+  const parameter = identifier.parent;
+  if (!parameter || !ts.isParameter(parameter) || parameter.name !== identifier) return undefined;
+  const fn = parameter.parent;
+  if (!ts.isFunctionLike(fn)) return undefined;
+  if (fn.parameters.filter(other => ts.isIdentifier(other.name) && other.name.text === identifier.text).length < 2) return undefined;
+  const paren = fn.getChildren(source).find(child => child.kind === ts.SyntaxKind.OpenParenToken);
+  return { at: (paren ?? fn).getStart(source), key: `${fn.pos}:${identifier.text}` };
+}
 
 /** TS17009 `this` and TS17011 `super` property access, before `super()`. */
 const BEFORE_SUPER = new Set([17_009, 17_011]);
@@ -241,7 +272,7 @@ export const KINDS = ['.js', '.cjs', '.mjs'];
  */
 export function checkTsc (given, options = {}) {
   const {
-    batch = 400, globalsFile = GLOBALS_FILE, readFile, rules = Object.keys(RULES),
+    batch = 400, globalsFile = GLOBALS_FILE, readFile, rules = OWNED,
   } = options;
   /** @type {string[]} the files TypeScript could not check */
   const unchecked = options.unchecked ?? [];
@@ -249,6 +280,7 @@ export function checkTsc (given, options = {}) {
   if (unknown.length) throw new Error(`tsc.js has no rule ${unknown.join(', ')}; it has ${Object.keys(RULES).join(', ')}`);
   const undef = rules.includes('no-undef');
   const beforeSuper = rules.includes('no-this-before-super');
+  const dupeArgs = rules.includes('no-dupe-args');
   const files = given.filter(file => KINDS.includes(path.extname(file)));
   const host = ts.createCompilerHost(OPTIONS);
   if (readFile) {
@@ -277,8 +309,22 @@ export function checkTsc (given, options = {}) {
     let docs;
     /** @type {Map<number, ts.Identifier>|undefined} */
     let identifiers;
+    /** @type {Set<string>} each duplicated parameter name once per function */
+    const duplicates = new Set();
     for (const diagnostic of program.getSemanticDiagnostics(source)) {
       if (diagnostic.start === undefined) continue;
+      if (dupeArgs && diagnostic.code === 2300) {
+        identifiers ??= identifiersByStart(source);
+        const identifier = identifiers.get(diagnostic.start);
+        const duplicate = identifier && duplicateParameter(source, identifier);
+        if (identifier && duplicate && !duplicates.has(duplicate.key)) {
+          duplicates.add(duplicate.key);
+          const { character, line } = source.getLineAndCharacterOfPosition(duplicate.at);
+          found.push({
+            code: diagnostic.code, column: character + 1, file, line: line + 1, name: identifier.text, rule: 'no-dupe-args',
+          });
+        }
+      }
       if (beforeSuper && BEFORE_SUPER.has(diagnostic.code) && !extendsNothing(source, diagnostic.start)) {
         const { character, line } = source.getLineAndCharacterOfPosition(diagnostic.start);
         found.push({

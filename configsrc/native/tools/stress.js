@@ -21,7 +21,7 @@ import { parseArgs, promisify } from 'node:util';
 
 import { parse as parseYaml } from 'yaml';
 
-import { checkScope } from '../neostandard/scope.js';
+import { checkScope, RULES as SCOPE_RULES } from '../neostandard/scope.js';
 import { checkTsc } from '../neostandard/tsc.js';
 
 const run = promisify(execFile);
@@ -131,7 +131,9 @@ try {
       }
     }
   }
-  for (const [owner, check] of /** @type {const} */ ([['scope', checkScope], ['tsc', checkTsc]])) {
+  // The scope owner with its candidates too, so that a candidate is ready to own when decided.
+  const checkAllScope = (/** @type {string[]} */ files, /** @type {{ unchecked: string[] }} */ options) => checkScope(files, { ...options, rules: Object.keys(SCOPE_RULES) });
+  for (const [owner, check] of /** @type {const} */ ([['scope', checkAllScope], ['tsc', checkTsc]])) {
     if (only && !only.includes(owner)) continue;
     for (const name of Object.keys({ ...FILES, ...SCOPE_FILES })) {
       /** @type {string[]} */

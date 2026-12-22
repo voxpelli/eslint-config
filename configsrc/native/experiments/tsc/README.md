@@ -412,7 +412,10 @@ What is left, labelled by the intent question (match ESLint, or a silent improve
   reference, which is the scope model's work, not a filter's.
 
 So `no-unused-vars` is close: exact on real code (121 of 121) and on the fixtures but for one
-edge case, with its gaps on ESLint's tests named. It is measured with both of the maintainer's
+edge case, with its gaps on ESLint's tests named. **Superseded as the route:** the scope model
+is exact for the same rule on every corpus, these 36 included
+([scope experiment](../scope/README.md#no-unused-vars-on-the-same-model-2026-12-22)), and is the
+built candidate (ADR 0026). It is measured with both of the maintainer's
 accepted improvements off: unused JSDoc imports and unused `#private` members (dropped with the
 other class members) are not reported. A candidate for decision 5, not shipped: wiring it into
 `neostandard/tsc.js` is not built, and the counts stay at 129.
@@ -428,5 +431,11 @@ code would add on files about other rules. `filtered.json` holds the full output
 - `unused-vars.mjs` and `unused-vars.json`: the name-level comparison for `no-unused-vars`.
 - `filtered.mjs` and `filtered.json`: the filtered tsc check, scored by `tools/owner-evidence.js`.
 - `filtered-owner.json`: `no-unused-vars` and `no-dupe-args` in the shipped owner's program (`--owner`).
+  Every rule was run so too (2026-12-22): all hold as in the spike's program but `no-obj-calls`
+  (it needs the lib's types for `Math`, `JSON` and the like, which the owner's globals file
+  declares as values; real code 0 found, 5 extra), `no-const-assign` (one more fixture extra)
+  and `no-import-assign` (two fewer fixture extras). `no-dupe-args` is now built in
+  `neostandard/tsc.js` as a candidate, off by default, and measured by `tsc-owner-evidence.js`:
+  exact on every corpus (ADR 0026).
 - `residual.mjs` and `residual.json`: tsc on the five residual rules the first run left out, with controls.
 - `fixtures/unused-vars.js`: the `no-unused-vars` cases, refereed by ESLint.

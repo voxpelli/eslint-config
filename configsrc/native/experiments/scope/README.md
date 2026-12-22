@@ -112,10 +112,39 @@ that the three rules share.
   - `arguments`.
 
   None of these occurred in a way that changed a result.
-- **Other rules:** `no-undef` needs neostandard's globals, `no-unused-vars` needs its ignore
-  options, and `no-unmodified-loop-condition` needs loop analysis.
+- **Other rules:** `no-undef` needs neostandard's globals (tsc owns it, ADR 0022), and
+  `no-unmodified-loop-condition` needs loop analysis. `no-unused-vars` was ported since
+  (2026-12-22; below).
 - **Control flow:** `no-unreachable`, `no-fallthrough`, `array-callback-return` and
   `constructor-super` are the next question, and a different kind of analysis.
+
+## `no-unused-vars` on the same model (2026-12-22)
+
+Ported from ESLint's rule with neostandard's options (`args: 'none'`, `caughtErrors: 'none'`,
+`ignoreRestSiblings: true`, `vars: 'all'`) into `neostandard/scope/rules.js`, about 250 lines:
+`isUsedVariable` with its reads for itself (`a += 1`, `a++`, `a = a + 1` unless inside a
+function that may be stored), self-references inside the function a variable names, for-in and
+for-of targets whose body starts with `return`, exported declarations, rest siblings, and the
+report at the last write in the variable's own function scope. The model needed nothing new: it
+already records reads, writes and initializations per reference. ESTree's lack of parentheses and
+its flat sequences are mapped where the rule looks at parents.
+
+Measured through the shipped owner (`tools/scope-evidence.js`, its `candidates`), on the first
+run and after:
+
+| Corpus | ESLint | Agree | Missed | Extra |
+| --- | ---: | ---: | ---: | ---: |
+| fixtures | 246 | 246 | 0 | 0 |
+| own fixtures (with `fixtures/scope/unused-vars.js`) | 17 | 17 | 0 | 0 |
+| real (5,110 files) | 121 | 121 | 0 | 0 |
+| ESLint's tests for the owner's rules (965 files) | 653 | 653 | 0 | 0 |
+| parenthesis variants | 6,385 | 6,385 | 0 | 0 |
+| comment variants | 27,653 | 27,653 | 0 | 0 |
+
+Its own fixture also agrees at column and message. Against the filtered tsc route
+([tsc experiment](../tsc/README.md#no-unused-vars-through-filtered-tsc)), which misses 36 of
+ESLint's 252 test findings for the rule, this closes the self-update and self-call cases and
+the catch-redeclare fixture pair. It is a candidate, off by default (ADR 0026, STATUS decision 4).
 
 ## What it means
 
