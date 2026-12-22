@@ -117,7 +117,7 @@
     "neostandard/globals.d.ts": "sha256:495dade30c2fe127dad73f8f64faacdd9e290bec755fb2ae2b96f9b0c62e27b5",
     "neostandard/tsc.js": "sha256:b9e6e9fed9337c3d19d94f0fce7b4730cbaf247d2d61b26f400ccd16eee087e6",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
-    "tools/owner-evidence.js": "sha256:afc6b4ccb6252c93fee26c1847bd1c1626df63b356844ff91be6352bebe9ffbc",
+    "tools/owner-evidence.js": "sha256:6d4d58a76e78740baf1d5999bd37df70b7578d2ffa49ac986159b21118e31157",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",
     "tools/upstream-snippets.js": "sha256:4a21fb240bce27a5c70726edb7a8f8c12898bf6c099125d64ca046db6583601c",
     "../../package-lock.json": "sha256:5f5ceccce42dc609bd7a642836abb47b3155cd0fee4785b365150e1d74e9b65d"

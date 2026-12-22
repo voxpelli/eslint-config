@@ -24,23 +24,51 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { flowFindings } from './scope/flow.js';
-import { analyze, parse } from './scope/model.js';
+import { analyze, parse, Variable } from './scope/model.js';
 import {
-  assignedUnused, noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUnusedVars, noUseBeforeDefine, preferConst,
+  assignedUnused, noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUnmodifiedLoopCondition, noUnusedVars, noUseBeforeDefine, preferConst,
 } from './scope/rules.js';
+
+/**
+ * The globals ESLint configures under neostandard (its es2022 builtins and neostandard's
+ * globals), from the list the TypeScript owner reads for no-undef (globals.d.ts, generated and
+ * measured by tools/tsc-owner-evidence.js).
+ */
+const GLOBALS = new Set([...readFileSync(new URL('globals.d.ts', import.meta.url), 'utf8').matchAll(/^declare var (\S+): any;$/gmu)].map(match => match[1]));
+
+/**
+ * ESLint resolves the references no declaration takes to the configured globals of the same name:
+ * those globals as variables (the model has none).
+ *
+ * @param {import('./scope/model.js').Scope} module
+ * @returns {Variable[]}
+ */
+const configuredGlobals = (module) => {
+  /** @type {Map<string, Variable>} */
+  const byName = new Map();
+  for (const reference of module.through) {
+    const { text } = reference.identifier;
+    if (!GLOBALS.has(text)) continue;
+    const variable = byName.get(text) ?? new Variable(text, module);
+    byName.set(text, variable);
+    variable.references.push(reference);
+  }
+  return [...byName.values()];
+};
 
 /** @typedef {{ file: string, line: number, column: number, rule: string, message: string }} Finding */
 
 /**
  * The rules, with ESLint's message for each reported identifier.
  *
- * @type {Record<string, { run: (variables: import('./scope/model.js').Variable[]) => import('typescript').Identifier[], message: (name: string, identifier: import('typescript').Identifier) => string }>}
+ * @type {Record<string, { run: (variables: Variable[], module: import('./scope/model.js').Scope) => import('typescript').Identifier[], message: (name: string, identifier: import('typescript').Identifier) => string }>}
  */
 export const RULES = {
   'no-class-assign': { message: name => `'${name}' is a class.`, run: noClassAssign },
   'no-const-assign': { message: name => `'${name}' is constant.`, run: noConstAssign },
   'no-func-assign': { message: name => `'${name}' is a function.`, run: noFuncAssign },
   'no-redeclare': { message: name => `'${name}' is already defined.`, run: noRedeclare },
+  'no-unmodified-loop-condition': { message: name => `'${name}' is not modified in this loop.`, run: (variables, module) => noUnmodifiedLoopCondition([...variables, ...configuredGlobals(module)]) },
   'no-unused-vars': { message: (name, identifier) => `'${name}' is ${assignedUnused.has(identifier) ? 'assigned a value' : 'defined'} but never used.`, run: noUnusedVars },
   'no-use-before-define': { message: name => `'${name}' was used before it was defined.`, run: noUseBeforeDefine },
   'prefer-const': { message: name => `'${name}' is never reassigned. Use 'const' instead.`, run: preferConst },
@@ -56,7 +84,7 @@ export const FLOW_RULES = { 'array-callback-return': true, 'no-fallthrough': tru
  * Rules built and measured but not owned: run only when --rules names them, so the distribution
  * keeps them in ESLint until the maintainer decides (ADR 0026; STATUS decision 4).
  */
-export const CANDIDATES = new Set(['no-unused-vars', ...Object.keys(FLOW_RULES)]);
+export const CANDIDATES = new Set(['no-unmodified-loop-condition', 'no-unused-vars', ...Object.keys(FLOW_RULES)]);
 
 /** Every rule the owner has, owned or not. */
 export const ALL = [...Object.keys(RULES), ...Object.keys(FLOW_RULES)];
@@ -91,10 +119,10 @@ export function checkScope (files, options = {}) {
     const found = [];
     try {
       const source = parse(file, readFile(file));
-      const { variables } = scopeRules.length ? analyze(source) : { variables: [] };
+      const { module, variables } = scopeRules.length ? analyze(source) : { module: undefined, variables: [] };
       for (const [rule, { message, run }] of Object.entries(RULES)) {
         if (!scopeRules.includes(rule)) continue;
-        for (const identifier of run(variables)) {
+        for (const identifier of run(variables, /** @type {import('./scope/model.js').Scope} */ (module))) {
           const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
           found.push({
             column: character + 1, file, line: line + 1, message: message(identifier.text, identifier), rule,

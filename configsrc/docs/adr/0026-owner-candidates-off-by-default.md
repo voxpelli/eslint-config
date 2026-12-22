@@ -32,13 +32,14 @@ ship them. For `no-unused-vars` the spike's tsc program was not the owner's.
    the ledger's `DECIDED`, which records the authority for each rule tsc owns. The ledger then
    owns the rule only if every corpus agrees exactly, as for any owned rule. The distribution
    check's row that pins "off by default" becomes a row that pins it on. This was tried with
-   every candidate on (2026-12-22) and reverted. 134 rules left ESLint (tsc 3, scope 10, ESLint
-   20), both layers kept all five in ESLint, and every distribution check passed but the two
-   "off by default" rows.
+   the first five candidates on (2026-12-22) and reverted. 134 rules left ESLint (tsc 3, scope
+   10, ESLint 20), both layers kept all five in ESLint, and every distribution check passed but
+   the "off by default" rows.
 6. The ledger lists a built candidate in its candidates column ("built, off by default").
 
-The first candidates are four in the scope owner and one in the TypeScript owner:
-- `no-unused-vars` in the scope owner, on its model;
+The first candidates are five in the scope owner and one in the TypeScript owner:
+- `no-unused-vars` and `no-unmodified-loop-condition` in the scope owner, on its model (the
+  second with neostandard's configured globals, which ESLint resolves references to);
 - `no-unreachable`, `no-fallthrough` and `array-callback-return` in the scope owner, through
   the flow spike's pass, moved to `neostandard/scope/flow.js`. The same command runs it, but
   only when one of these rules is asked for. This is not a third owner;

@@ -130,26 +130,40 @@ already records reads, writes and initializations per reference. ESTree's lack o
 its flat sequences are mapped where the rule looks at parents.
 
 Measured through the shipped owner (`tools/scope-evidence.js`, its `candidates`), on the first
-run and after:
+run and after; the test corpus grows with the owner's rules (965 files when it was built, 1,352
+with the flow rules' and `no-unmodified-loop-condition`'s tests):
 
 | Corpus | ESLint | Agree | Missed | Extra |
 | --- | ---: | ---: | ---: | ---: |
 | fixtures | 246 | 246 | 0 | 0 |
 | own fixtures (with `fixtures/scope/unused-vars.js`) | 17 | 17 | 0 | 0 |
 | real (5,110 files) | 121 | 121 | 0 | 0 |
-| ESLint's tests for the owner's rules (965 files) | 653 | 653 | 0 | 0 |
-| parenthesis variants | 6,385 | 6,385 | 0 | 0 |
-| comment variants | 27,653 | 27,653 | 0 | 0 |
+| ESLint's tests for the owner's rules (1,352 files) | 743 | 743 | 0 | 0 |
+| parenthesis variants | 7,068 | 7,068 | 0 | 0 |
+| comment variants | 31,268 | 31,268 | 0 | 0 |
 
 Its own fixture also agrees at column and message. Against the filtered tsc route
 ([tsc experiment](../tsc/README.md#no-unused-vars-through-filtered-tsc)), which misses 36 of
 ESLint's 252 test findings for the rule, this closes the self-update and self-call cases and
 the catch-redeclare fixture pair. It is a candidate, off by default (ADR 0026, STATUS decision 4).
 
+## no-unmodified-loop-condition
+
+Ported onto the model (2026-12-22), a candidate as well. The rule walks every variable, the
+configured globals included: ESLint reports `while (process) {}` and `while (undefined) {}`, not
+`while (foo) {}`. The model has no global scope, so the owner makes those variables from the
+module's unresolved references whose names are in `globals.d.ts`, the list of neostandard's
+globals the TypeScript owner reads. Its patterns test ESTree node types, mapped here: TypeScript's
+binary expression is ESTree's only when not logical, assignment or comma; `import(x)` is a call in
+TypeScript but neither a sentinel nor dynamic in ESTree; a method's computed name is outside its
+function. Exact on every corpus on the first run: real 35 of 35, fixtures 17, its own 17, ESLint's
+tests 15, 3,946 parenthesis and 10,684 comment variants (`fixtures/scope/unmodified-loop.js`
+covers the groups across variables, a write in a called function declaration and the globals).
+
 Columns and messages: `columns.mjs` compares every rule of the owner, candidates and the flow rules
 included, at line, column and message against ESLint over the fixtures, the owner's own, the real
-corpus and the evidence's snippets: 61,474 files, 106,246 findings, 0 differences (78 files neither
-parses). JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
+corpus and the evidence's snippets: 64,328 files, 122,919 findings, 0 differences (78 files neither
+parses), with neostandard's globals configured. JSX, which neostandard does not parse in `.js`, is refereed by ESLint 10 with JSX on in a
 distribution-check row: a component's tag and an attribute's value are reads.
 
 ## What it means

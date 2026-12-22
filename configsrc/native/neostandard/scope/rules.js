@@ -648,3 +648,176 @@ export function noUnusedVars (variables) {
   }
   return reported;
 }
+
+// no-unmodified-loop-condition, with neostandard's options (checkConditionalExpressions off). Its
+// patterns test ESTree node types; these are their TypeScript counterparts. TypeScript's `import(x)`
+// is a call, ESTree's an ImportExpression, which is neither.
+
+/**
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isEsCall = node => ts.isCallExpression(node) && node.expression.kind !== ts.SyntaxKind.ImportKeyword;
+
+/**
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isMember = node => ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node);
+
+/**
+ * @param {ts.Node} node
+ * @returns {node is ts.MethodDeclaration | ts.GetAccessorDeclaration | ts.SetAccessorDeclaration | ts.ConstructorDeclaration}
+ */
+const isMethod = node => ts.isMethodDeclaration(node) || ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node) ||
+  ts.isConstructorDeclaration(node);
+
+/**
+ * ESLint's SENTINEL_PATTERN: a call, class, function, member, `new` or `yield` expression, or a
+ * statement or declaration. A method is a function expression in ESTree, but its computed name is
+ * outside it.
+ *
+ * @param {ts.Node} node
+ * @param {ts.Node} child
+ * @returns {boolean}
+ */
+const isLoopSentinel = (node, child) => {
+  if (isMethod(node)) return child !== node.name;
+  return isEsCall(node) || isMember(node) || ts.isNewExpression(node) || ts.isYieldExpression(node) || ts.isClassLike(node) ||
+    ts.isFunctionExpression(node) || ts.isArrowFunction(node) || ts.isFunctionDeclaration(node) || ts.isBlock(node) ||
+    (node.kind >= ts.SyntaxKind.FirstStatement && node.kind <= ts.SyntaxKind.LastStatement) || ts.isVariableDeclarationList(node) ||
+    ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || ts.isExportAssignment(node);
+};
+
+/**
+ * ESTree's BinaryExpression: not a logical, assignment or sequence expression, which TypeScript
+ * also calls binary.
+ *
+ * @param {ts.Node} node
+ * @returns {boolean}
+ */
+const isEsBinary = node => ts.isBinaryExpression(node) && !isAssignment(node) && !isComma(node) &&
+  ![ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken].includes(/** @type {ts.BinaryExpression} */ (node).operatorToken.kind);
+
+/**
+ * ESLint's hasDynamicExpressions: a call, member, `new`, tagged template or `yield` anywhere in
+ * root, functions and classes skipped (a method's computed name is not inside its function).
+ *
+ * @param {ts.Node} root
+ * @returns {boolean}
+ */
+const hasDynamicExpressions = (root) => {
+  /** @type {(node: ts.Node) => boolean} */
+  const visit = (node) => {
+    if (isEsCall(node) || isMember(node) || ts.isNewExpression(node) || ts.isTaggedTemplateExpression(node) || ts.isYieldExpression(node)) return true;
+    if (ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isClassExpression(node)) return false;
+    if (isMethod(node)) return node.name !== undefined && ts.isComputedPropertyName(node.name) && visit(node.name);
+    return ts.forEachChild(node, child => visit(child) || undefined) ?? false;
+  };
+  return visit(root);
+};
+
+/** @typedef {{ reference: Reference, group: ts.Node|undefined, loop: ts.WhileStatement|ts.DoStatement|ts.ForStatement, modified: boolean }} LoopCondition */
+
+/**
+ * ESLint's toLoopCondition: the reference is (part of) a loop's test, up to the first sentinel;
+ * a binary or conditional expression on the way groups it, unless it has dynamic parts.
+ *
+ * @param {Reference} reference
+ * @returns {LoopCondition|undefined}
+ */
+const toLoopCondition = (reference) => {
+  if (reference.init) return;
+  /** @type {ts.Node|undefined} */
+  let group;
+  /** @type {ts.Node} */
+  let child = reference.identifier;
+  /** @type {ts.Node|undefined} */
+  let node = esParent(child);
+  while (node && !ts.isSourceFile(node)) {
+    if (isLoopSentinel(node, child)) {
+      if ((ts.isWhileStatement(node) || ts.isDoStatement(node)) && skipParentheses(node.expression) === child) return { group, loop: node, modified: false, reference };
+      if (ts.isForStatement(node) && node.condition && skipParentheses(node.condition) === child) return { group, loop: node, modified: false, reference };
+      return;
+    }
+    if (isEsBinary(node) || ts.isConditionalExpression(node)) {
+      if (hasDynamicExpressions(node)) return;
+      group = node;
+    }
+    child = node;
+    node = esParent(node);
+  }
+};
+
+/**
+ * ESLint's isInLoop: inside the loop, and for a `for`, not in its initializer.
+ *
+ * @param {LoopCondition} condition
+ * @param {Reference} reference
+ * @returns {boolean}
+ */
+const isInConditionLoop = ({ loop }, reference) => isInside(reference.identifier, loop) &&
+  !(ts.isForStatement(loop) && loop.initializer !== undefined && isInside(reference.identifier, loop.initializer));
+
+/**
+ * ESLint's isWriteReference: an initializer writes only for `var`.
+ *
+ * @param {Reference} reference
+ * @returns {boolean}
+ */
+const isLoopWrite = reference => (reference.init ? reference.resolved?.defs[0]?.kind === 'var' && reference.write : reference.write);
+
+/**
+ * ESLint's hasModifierInLoop: the write is in the loop, or in a named function declaration that
+ * the loop calls (the nearest function declaration around the write, through any function
+ * expression or arrow; looked up from the scope above the write's).
+ *
+ * @param {LoopCondition} condition
+ * @param {Reference} modifier
+ * @returns {boolean}
+ */
+const hasModifierInLoop = (condition, modifier) => {
+  if (isInConditionLoop(condition, modifier)) return true;
+  /** @type {ts.Node|undefined} */
+  let node = modifier.identifier;
+  while (node && !ts.isFunctionDeclaration(node)) node = node.parent;
+  if (!node || !ts.isFunctionDeclaration(node) || !node.name || !modifier.from.parent) return false;
+  const fn = variableByName(modifier.from.parent, node.name.text);
+  return Boolean(fn?.references.some(reference => isInConditionLoop(condition, reference)));
+};
+
+/**
+ * no-unmodified-loop-condition: a variable in a loop's test that nothing in the loop writes. The
+ * conditions of one binary or conditional expression are reported only if none is written,
+ * across variables.
+ *
+ * @param {Variable[]} variables every variable, the configured globals included
+ * @returns {ts.Identifier[]}
+ */
+export function noUnmodifiedLoopCondition (variables) {
+  /** @type {ts.Identifier[]} */
+  const reported = [];
+  /** @type {Map<ts.Node, LoopCondition[]>} */
+  const groups = new Map();
+  for (const variable of variables) {
+    /** @type {LoopCondition[]} */
+    const conditions = [];
+    for (const reference of variable.references) {
+      const condition = toLoopCondition(reference);
+      if (condition) conditions.push(condition);
+    }
+    if (!conditions.length) continue;
+    for (const condition of conditions) {
+      if (condition.group) groups.set(condition.group, [...(groups.get(condition.group) ?? []), condition]);
+    }
+    const modifiers = variable.references.filter(isLoopWrite);
+    for (const condition of conditions) {
+      condition.modified = modifiers.some(modifier => hasModifierInLoop(condition, modifier));
+      if (!condition.modified && !condition.group) reported.push(condition.reference.identifier);
+    }
+  }
+  for (const conditions of groups.values()) {
+    if (conditions.every(condition => !condition.modified)) reported.push(...conditions.map(condition => condition.reference.identifier));
+  }
+  return reported;
+}

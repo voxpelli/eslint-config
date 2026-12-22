@@ -19,7 +19,12 @@ import { scopeFixtures } from '../../tools/owner-evidence.js';
 
 /** @type {Record<string, unknown>} */
 const settings = {};
-for (const config of neostandard()) Object.assign(settings, config.rules ?? {});
+/** @type {Record<string, unknown>} */
+const globals = {};
+for (const config of neostandard()) {
+  Object.assign(settings, config.rules ?? {});
+  Object.assign(globals, config.languageOptions?.globals ?? {});
+}
 const rules = Object.fromEntries(ALL.map(rule => [rule, settings[rule]]));
 const missing = Object.entries(rules).filter(([, setting]) => setting === undefined).map(([rule]) => rule);
 if (missing.length) throw new Error(`neostandard does not set ${missing.join(', ')}`);
@@ -38,7 +43,7 @@ for (const [dir, list] of corpora) {
     const text = await readFile(file, 'utf8');
     let messages;
     for (const sourceType of ['module', 'commonjs']) {
-      const out = linter.verify(text, { languageOptions: { ecmaVersion: 'latest', sourceType }, rules }, { allowInlineConfig: false });
+      const out = linter.verify(text, { languageOptions: { ecmaVersion: 'latest', globals, sourceType }, rules }, { allowInlineConfig: false });
       if (out.every(message => !message.fatal)) { messages = out; break; }
     }
     if (!messages) { unparsable++; continue; }
