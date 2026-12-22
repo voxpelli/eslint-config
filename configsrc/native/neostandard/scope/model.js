@@ -452,8 +452,11 @@ export function analyze (source) {
 }
 
 /**
+ * Parses as ESLint's SourceCode reads a file: without a leading BOM, so that the columns of line 1
+ * are ESLint's.
+ *
  * @param {string} fileName
  * @param {string} text
  * @returns {ts.SourceFile}
  */
-export const parse = (fileName, text) => ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+export const parse = (fileName, text) => ts.createSourceFile(fileName, text.startsWith('\u{FEFF}') ? text.slice(1) : text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);

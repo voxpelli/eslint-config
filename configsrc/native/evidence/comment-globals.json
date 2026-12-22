@@ -2,7 +2,7 @@
   "files": {
     "group": 675,
     "ruleConfig": 2,
-    "scanned": 80329,
+    "scanned": 80334,
     "unchecked": 0,
     "unparsable": 14,
     "usable": 659
@@ -46,6 +46,7 @@
     "fixtures/scope.cjs": "sha256:dce9d572898fa843fe01cdece7166d2e3d3a6f535dfaa55f8c4fba869011afed",
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/scope/assign.js": "sha256:cc52354108c68f6e29da793b37e417d044f8df8e60364f6e2d70edd819d3ff94",
+    "fixtures/scope/bom.js": "sha256:b959c3dc8eb28fd52bc55b6be98764dbc600e32ddf7d396e34be3fcbccbe7c8e",
     "fixtures/scope/comment-globals.js": "sha256:a252f49918d9d449da50ad5379acde06dd5bf60cd4c0932c884425059bc695bd",
     "fixtures/scope/flow.js": "sha256:d35fe7ab2c8e15c63b7e5faefd80d46795630c68518dfa3a08780e222e1e3b7c",
     "fixtures/scope/import-assign.mjs": "sha256:f820ccdc4fcd3de1a7e6504dd6e436ec2918810bbd70c70192f95201c3a2aae1",
@@ -65,7 +66,7 @@
     "neostandard/misread.js": "sha256:73d308dff8f87def28fd0cdcb59779161f1291d22427376ab81b0bea576c6d29",
     "neostandard/scope.js": "sha256:019ec50267c07811ab038e7784adf4e3e4329c35c9287e47aa9a7ad9e36e8c46",
     "neostandard/scope/flow.js": "sha256:d2a5c432f582448fc188a91a65fa6892380f4bf9cf6d604cb48f7ea539d3390b",
-    "neostandard/scope/model.js": "sha256:03b398df740d3e6709908678800e86ad465f0fc97139f4dc987c7e548deb29cf",
+    "neostandard/scope/model.js": "sha256:eed61a516ce2072cd63b12207f35fbbf9a4548ddeb2a2ba9a1bad4cf3883e4c1",
     "neostandard/scope/rules.js": "sha256:76020e3c6c277fe3d8015e3bfbe305f26da0dab39b016303fc0cde72d83d3383",
     "neostandard/tsc.js": "sha256:d96db4f2d9cddb542e81230ccb1e48a44e019c89e7b64a96d3b2659e30d58cd8",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",

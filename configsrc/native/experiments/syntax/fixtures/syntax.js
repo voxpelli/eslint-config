@@ -32,3 +32,5 @@ export const parens = (a
 (1)
 export const fine = String(
   1)
+export const flagsKeyword = a
+/foo/is

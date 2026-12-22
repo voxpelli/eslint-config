@@ -3,7 +3,7 @@
 // no-loss-of-precision, no-unexpected-multiline, no-irregular-whitespace and unicode-bom ('never').
 // Ported from ESLint 10.16.0's lib/rules and utils/ast-utils.js (MIT, Copyright OpenJS Foundation
 // and other contributors), with neostandard's options. The text is read as ESLint's SourceCode
-// reads it: a leading BOM is stripped before parsing, so positions match.
+// reads it: the scope model's parse strips a leading BOM, so positions match.
 
 import { readFileSync } from 'node:fs';
 
@@ -141,8 +141,9 @@ const MULTILINE = {
  */
 export function checkText (file, raw) {
   const hasBom = raw.startsWith('\u{FEFF}');
-  const text = hasBom ? raw.slice(1) : raw;
-  const source = parse(file, text);
+  // parse strips the BOM, as ESLint's SourceCode does: the text the rules read is the parsed one.
+  const source = parse(file, raw);
+  const { text } = source;
   if (hasMisreadMember(source)) return;
   /** @type {Finding[]} */
   const findings = [];
@@ -247,7 +248,8 @@ export function checkText (file, raw) {
       if (ts.isBinaryExpression(inner) && inner.operatorToken.kind === ts.SyntaxKind.SlashToken) {
         scanner.resetTokenState(node.operatorToken.end);
         const after = scanner.scan();
-        if (after === ts.SyntaxKind.Identifier && /^[dgimsuvy]+$/u.test(scanner.getTokenText()) && scanner.getTokenStart() === node.operatorToken.end) {
+        // ESLint's Identifier token; TypeScript's scanner gives a keyword's own kind (`/is`).
+        if ((after === ts.SyntaxKind.Identifier || (after >= ts.SyntaxKind.FirstKeyword && after <= ts.SyntaxKind.LastKeyword)) && /^[dgimsuvy]+$/u.test(scanner.getTokenText()) && scanner.getTokenStart() === node.operatorToken.end) {
           breakAfter(inner.left, 'division');
         }
       }
@@ -263,7 +265,7 @@ export function checkText (file, raw) {
     for (const [index, line] of lines.entries()) {
       for (const match of line.matchAll(IRREGULAR_WHITESPACE)) errors.push({ column: match.index, line: index + 1 });
     }
-    const breaks = text.match(LINE_BREAK) ?? [];
+    const breaks = /** @type {string[]} */ (text.match(LINE_BREAK) ?? []);
     let last = -1;
     for (const match of text.matchAll(IRREGULAR_LINE_TERMINATORS)) {
       const index = breaks.indexOf(match[0], last + 1) || 0;

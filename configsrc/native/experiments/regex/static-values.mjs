@@ -1,8 +1,9 @@
-// Experiment, not shipped: how many `RegExp(…)` patterns eslint-utils' getStaticValue resolves
-// that the experiment's own evaluator (misleading.mjs's staticValue) does not, on the real corpus
-// and every snippet measure.mjs wrote. A throwaway ESLint rule finds the calls with eslint-utils'
-// own ReferenceTracker and getStaticValue; a miss here would be under-reporting by any of the
-// three rules that read calls, whether or not a corpus has a finding there.
+// Experiment, not shipped: the `RegExp(…)` patterns eslint-utils' getStaticValue resolves and the
+// experiment's own evaluator (misleading.mjs's staticValue) does not, and the other way round, on
+// the real corpus and every snippet measure.mjs wrote. A throwaway ESLint rule finds the calls with
+// eslint-utils' own ReferenceTracker and getStaticValue. A miss would be under-reporting, and an
+// extra over-reporting, by the three rules that read calls, whether or not a corpus has a finding
+// there.
 //
 //   node native/experiments/regex/measure.mjs && node native/experiments/regex/static-values.mjs
 
@@ -35,12 +36,12 @@ const probe = {
 };
 
 const linter = new Linter();
-const config = [...neostandard({ noStyle: true }), { plugins: { probe: { rules: { calls: probe } } }, rules: { 'probe/calls': 'error' } }];
+const config = [...neostandard({ noStyle: true }), { plugins: { probe: { rules: { calls: probe } } }, rules: { 'probe/calls': /** @type {const} */ ('error') } }];
 const SNIPPETS = path.join(NATIVE_DIR, '.work/regex-experiment');
 /** @type {Record<string, string[]>} */
 const corpora = { real: [...(await realCorpus())], snippets: [] };
 // eslint-disable-next-line n/no-sync -- a measurement, before any file is read
-for (const file of readdirSync(SNIPPETS, { recursive: true })) if (String(file).endsWith('.js')) corpora.snippets?.push(path.join(SNIPPETS, String(file)));
+for (const file of readdirSync(SNIPPETS, { recursive: true })) if (String(file).endsWith('.js')) corpora['snippets']?.push(path.join(SNIPPETS, String(file)));
 
 let misses = 0;
 for (const [name, files] of Object.entries(corpora)) {
@@ -49,6 +50,8 @@ for (const [name, files] of Object.entries(corpora)) {
   let dynamic = 0;
   /** @type {string[]} */
   const missed = [];
+  /** @type {string[]} */
+  const extra = [];
   for (const file of files) {
     // eslint-disable-next-line n/no-sync -- a measurement, one file at a time
     const text = readFileSync(file, 'utf8');
@@ -71,6 +74,7 @@ for (const [name, files] of Object.entries(corpora)) {
     for (const message of messages) {
       if (message.message.startsWith('dynamic')) {
         dynamic++;
+        if (ours.has(`${message.line}:${message.column}`)) extra.push(`${path.relative(NATIVE_DIR, file)}:${message.line} (${message.message.slice(8)})`);
         continue;
       }
       resolved++;
@@ -78,8 +82,9 @@ for (const [name, files] of Object.entries(corpora)) {
       else missed.push(`${path.relative(NATIVE_DIR, file)}:${message.line} (${message.message.slice(7)})`);
     }
   }
-  misses += missed.length;
-  console.log(`${name}: ${resolved} calls with a static pattern, ${followed} followed, ${dynamic} not static`);
+  misses += missed.length + extra.length;
+  console.log(`${name}: ${resolved} calls with a static pattern, ${followed} followed; ${dynamic} not static, ${extra.length} of them followed`);
   for (const entry of missed) console.log(`  missed ${entry}`);
+  for (const entry of extra) console.log(`  extra ${entry}`);
 }
 if (misses) process.exitCode = 1;
