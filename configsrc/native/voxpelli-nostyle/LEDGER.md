@@ -49,6 +49,7 @@ Rules that leave ESLint, and rules neostandard-native moved that this layer keep
 | `no-extend-native` | ast-grep | inherited: neostandard/rules/no-extend-native |
 | `no-extra-bind` | ast-grep | inherited: neostandard/rules/no-extra-bind |
 | `no-extra-boolean-cast` | ast-grep | inherited: neostandard/rules/no-extra-boolean-cast |
+| `no-func-assign` | eslint | voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024) |
 | `no-global-assign` | ast-grep | inherited: neostandard/rules/no-global-assign |
 | `no-implied-eval` | ast-grep | inherited: neostandard/rules/no-implied-eval |
 | `no-import-assign` | tsc | voxpelli-nostyle/tsconfig.json: TS2632/TS2540 (covers) |

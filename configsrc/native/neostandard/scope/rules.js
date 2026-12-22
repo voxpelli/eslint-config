@@ -339,3 +339,40 @@ export function noUseBeforeDefine (variables) {
   }
   return reported;
 }
+
+/**
+ * ESLint's getModifyingReferences: the writes that do not initialize, one per identifier (a
+ * destructuring default can write the same identifier twice).
+ *
+ * @param {Variable} variable
+ * @returns {ts.Identifier[]}
+ */
+const modifyingReferences = variable => variable.references
+  .filter((reference, index, references) => reference.write && !reference.init && (index === 0 || references[index - 1]?.identifier !== reference.identifier))
+  .map(reference => reference.identifier);
+
+/**
+ * no-const-assign: every modifying reference to a `const`, `using` or `await using` binding.
+ *
+ * @param {Variable[]} variables
+ * @returns {ts.Identifier[]}
+ */
+export const noConstAssign = variables => variables.filter(variable => variable.defs[0]?.kind === 'const').flatMap(modifyingReferences);
+
+/**
+ * no-class-assign: every modifying reference to a class's name, outside the class (its declaration's
+ * binding) and inside it (the class scope's own binding).
+ *
+ * @param {Variable[]} variables
+ * @returns {ts.Identifier[]}
+ */
+export const noClassAssign = variables => variables.filter(variable => variable.defs[0]?.kind === 'class').flatMap(modifyingReferences);
+
+/**
+ * no-func-assign: every modifying reference to a function declaration's name, or to a function
+ * expression's own name inside it, when that is the variable's first definition.
+ *
+ * @param {Variable[]} variables
+ * @returns {ts.Identifier[]}
+ */
+export const noFuncAssign = variables => variables.filter(variable => variable.defs[0]?.kind === 'function').flatMap(modifyingReferences);

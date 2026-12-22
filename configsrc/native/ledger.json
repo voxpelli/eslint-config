@@ -2,9 +2,9 @@
   "counts": {
     "ast-grep": 89,
     "tsc": 1,
-    "scope": 3,
+    "scope": 6,
     "dprint": 32,
-    "eslint": 29
+    "eslint": 26
   },
   "entries": [
     {
@@ -903,10 +903,11 @@
           "status": "covers"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (4), real (0), eslint-tests (9), parens-sweep (780), comments-sweep (2974); ADR 0024 (D3; maintainer confirmation open)",
       "options": [],
-      "owner": "eslint",
-      "rule": "no-class-assign"
+      "owner": "scope",
+      "rule": "no-class-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],
@@ -933,10 +934,11 @@
           "status": "exact"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (20), own-fixtures (8), real (0), eslint-tests (13), parens-sweep (1562), comments-sweep (5902); ADR 0024 (D3; maintainer confirmation open)",
       "options": [],
-      "owner": "eslint",
-      "rule": "no-const-assign"
+      "owner": "scope",
+      "rule": "no-const-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],
@@ -1132,10 +1134,11 @@
           "status": "partial"
         }
       ],
-      "evidence": "no verified replacement",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (2), own-fixtures (4), real (46), eslint-tests (10), parens-sweep (782), comments-sweep (3038); ADR 0024 (D3; maintainer confirmation open)",
       "options": [],
-      "owner": "eslint",
-      "rule": "no-func-assign"
+      "owner": "scope",
+      "rule": "no-func-assign",
+      "knownGaps": "No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module."
     },
     {
       "candidates": [],
@@ -1345,7 +1348,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (5), real (133), eslint-tests (21), parens-sweep (164), comments-sweep (1666); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (12), own-fixtures (6), real (133), eslint-tests (21), parens-sweep (342), comments-sweep (2361); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "builtinGlobals": false
@@ -1606,7 +1609,7 @@
           "status": "partial"
         }
       ],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (129), parens-sweep (2090), comments-sweep (10857); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (1), own-fixtures (12), real (40), eslint-tests (130), parens-sweep (2096), comments-sweep (10871); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "classes": false,
@@ -1753,7 +1756,7 @@
     },
     {
       "candidates": [],
-      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (102), parens-sweep (3116), comments-sweep (11866); ADR 0024 (D3; maintainer confirmation open)",
+      "evidence": "neostandard/scope.js (our scope model): exact on fixtures (43), own-fixtures (11), real (2437), eslint-tests (106), parens-sweep (3146), comments-sweep (11976); ADR 0024 (D3; maintainer confirmation open)",
       "options": [
         {
           "destructuring": "all",

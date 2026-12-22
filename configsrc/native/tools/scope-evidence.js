@@ -1,5 +1,5 @@
 // Evidence for neostandard-native's scope owner (ADR 0024): neostandard/scope.js against ESLint's
-// prefer-const, no-redeclare and no-use-before-define under neostandard, on every corpus of
+// rules of the same names (its RULES) under neostandard, on every corpus of
 // owner-evidence.js plus the owner's own fixtures (fixtures/scope/). The ledger lets the owner
 // own a rule only when every corpus agrees exactly.
 //

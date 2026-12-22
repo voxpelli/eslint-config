@@ -20,7 +20,7 @@ project with two sides, one for each audience.
 | | State |
 |---|---|
 | Format, resolver (JS, Go, Rust), ESLint ponyfill, LSP smoke | ✅ verified (C0, C1) |
-| neostandard-native | 🧪 125 of 154 rules leave ESLint. On ESLint's own tests for the 71 core rules the ports report nothing ESLint does not, bar 2 snippets reported on another line; 187 misses are written down (milestone D1). On the plugin rules' own tests (n, promise, Stylistic) they report nothing ESLint does not either; 5 misses (milestone D2) |
+| neostandard-native | 🧪 128 of 154 rules leave ESLint. On ESLint's own tests for the 71 core rules the ports report nothing ESLint does not, bar 2 snippets reported on another line; 187 misses are written down (milestone D1). On the plugin rules' own tests (n, promise, Stylistic) they report nothing ESLint does not either; 5 misses (milestone D2) |
 | voxpelli-native | 🧪 124 of 615 rules leave ESLint; no plan yet for the 325 unicorn rules |
 | Autofix, editor integration for the ports, a distribution command, TypeScript files | ⬜ not built |
 | Native `.config-src` support in any tool | ⛔ none; nothing is published or proposed upstream |

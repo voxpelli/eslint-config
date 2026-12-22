@@ -11,8 +11,7 @@
 //             all of checkJs's other type errors. Exact tsc results for other rules are
 //             recorded as candidates for layers that already type-check (voxpelli).
 //   scope     neostandard/scope.js, our own scope model (ADR 0024), exact on every corpus of
-//             tools/owner-evidence.js (evidence/scope.json): prefer-const, no-redeclare,
-//             no-use-before-define
+//             tools/owner-evidence.js (evidence/scope.json): the rules in its RULES
 //   dprint    dprint output, measured over the corpus, satisfies the rule
 //             (evidence/dprint-compliance.json)
 //   eslint    everything else: the residual ESLint config keeps enforcing it

@@ -1,8 +1,8 @@
-// Written by hand, not generated: neostandard-native's owner of `prefer-const`, `no-redeclare`
-// and `no-use-before-define` (ADR 0024).
+// Written by hand, not generated: neostandard-native's owner of the rules in RULES below
+// (ADR 0024).
 //
 // A scope model of our own over TypeScript's parser (scope/model.js: createSourceFile only, no
-// program, no type checker, no lib), and the three rules ported from ESLint with neostandard's
+// program, no type checker, no lib), and the rules ported from ESLint with neostandard's
 // options (scope/rules.js; licences in scope/NOTICE.md). Each file is read on its own, as ESLint
 // lints files one at a time, and every file is analysed as a module, which held for these rules
 // on every corpus measured (native/tools/scope-evidence.js, evidence/scope.json).
@@ -23,7 +23,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { analyze, parse } from './scope/model.js';
-import { noRedeclare, noUseBeforeDefine, preferConst } from './scope/rules.js';
+import {
+  noClassAssign, noConstAssign, noFuncAssign, noRedeclare, noUseBeforeDefine, preferConst,
+} from './scope/rules.js';
 
 /** @typedef {{ file: string, line: number, column: number, rule: string, message: string }} Finding */
 
@@ -33,6 +35,9 @@ import { noRedeclare, noUseBeforeDefine, preferConst } from './scope/rules.js';
  * @type {Record<string, { run: (variables: import('./scope/model.js').Variable[]) => import('typescript').Identifier[], message: (name: string) => string }>}
  */
 export const RULES = {
+  'no-class-assign': { message: name => `'${name}' is a class.`, run: noClassAssign },
+  'no-const-assign': { message: name => `'${name}' is constant.`, run: noConstAssign },
+  'no-func-assign': { message: name => `'${name}' is a function.`, run: noFuncAssign },
   'no-redeclare': { message: name => `'${name}' is already defined.`, run: noRedeclare },
   'no-use-before-define': { message: name => `'${name}' was used before it was defined.`, run: noUseBeforeDefine },
   'prefer-const': { message: name => `'${name}' is never reassigned. Use 'const' instead.`, run: preferConst },

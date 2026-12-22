@@ -1,7 +1,8 @@
 # Notices
 
-`rules.js` ports parts of ESLint 10.16.0's rules `prefer-const`, `no-redeclare` and
-`no-use-before-define`, and `model.js` ports one resolution rule from eslint-scope 9.1.2
+`rules.js` ports parts of ESLint 10.16.0's rules `prefer-const`, `no-redeclare`,
+`no-use-before-define`, `no-const-assign`, `no-class-assign` and `no-func-assign` (and its
+`getModifyingReferences`), and `model.js` ports one resolution rule from eslint-scope 9.1.2
 (`FunctionScope.__isValidResolution`). Neither package is imported. Their licences:
 
 ## ESLint (MIT)

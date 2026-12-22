@@ -24,8 +24,8 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    does not count them.
 3. **accessor-pairs' trade.** Computed and numeric keys are not compared, which costs 13 misses
    and avoids over-reports (ADR 0020 note).
-4. **The scope owner** ([ADR 0024](docs/adr/0024-scope-owner.md)). `prefer-const`, `no-redeclare` and
-   `no-use-before-define` left ESLint for `neostandard/scope.js` on the D3 plan, without the
+4. **The scope owner** ([ADR 0024](docs/adr/0024-scope-owner.md)). `prefer-const`, `no-redeclare`,
+   `no-use-before-define`, `no-const-assign`, `no-class-assign` and `no-func-assign` left ESLint for `neostandard/scope.js` on the D3 plan, without the
    explicit yes that `no-undef` had. It has no autofix and no suppression comment (`--rules`
    leaves a rule out, for a project that keeps it in ESLint). It is also not a general engine:
    its rules are ported from ESLint's source, so the question is whether it stays as an owner or
@@ -126,8 +126,8 @@ Measured on ESLint 10.16.0 and neostandard 0.14.1 over fixtures and 5,110 real f
 | ast-grep 0.51.4 | 89 of 154 rules (12 of them check dprint's output) | `native/evidence/differential.json`: every finding agrees in every corpus, including the edge-case fixtures below | 6 ports are approximate (`native/neostandard/candidates/`). Five stay with ESLint (`no-dupe-keys`, `no-fallthrough`, `no-irregular-whitespace`, `no-unexpected-multiline`, `no-useless-escape`); `curly` went to dprint instead (ADR 0019) |
 | dprint 0.67.1 | 32: 31 of 47 @stylistic rules, and `curly` ([ADR 0019](docs/adr/0019-dprint-owns-core-layout-rules.md)) | `native/evidence/dprint-compliance.json`: 0 findings after formatting, idempotent | indent, no-tabs and generator/yield star spacing (a true conflict: dprint has no option) remain with ESLint |
 | TypeScript checker | 1: `no-undef`, through `native/neostandard/no-undef.js`, a checker filtered to that rule, by maintainer decision ([ADR 0022](docs/adr/0022-tsc-owns-no-undef.md)) | `native/evidence/no-undef.json`: 389 of 389 fixture and 587 of 587 real findings, 43 of 43 on ESLint's own no-undef tests, 200 and 788 on their parenthesis and comment variants, no extras. Plain tsc: `native/evidence/tsc-coverage.json`, 3 rules exact, 4 covered, 8 partial | Plain tsc owns nothing: neostandard does not type-check. The checker needs `typescript`, and ignores globals a project adds |
-| Scope model (ours) | 3: `prefer-const`, `no-redeclare`, `no-use-before-define`, through `native/neostandard/scope.js` ([ADR 0024](docs/adr/0024-scope-owner.md); maintainer confirmation open) | `native/evidence/scope.json`: exact on the fixtures, its own fixtures, 5,110 real files, ESLint's own tests for the three rules and their parenthesis and comment variants (2,437 real `prefer-const` findings) | No autofix (ESLint fixes `prefer-const`), no suppression comment; needs `typescript`. The layers keep the three rules in ESLint |
-| Residual ESLint | 29 rules | `native/neostandard/eslint.config.js`, generated | — |
+| Scope model (ours) | 6: `prefer-const`, `no-redeclare`, `no-use-before-define`, `no-const-assign`, `no-class-assign`, `no-func-assign`, through `native/neostandard/scope.js` ([ADR 0024](docs/adr/0024-scope-owner.md); maintainer confirmation open) | `native/evidence/scope.json`: exact on the fixtures, its own fixtures, 5,110 real files, ESLint's own tests for the six rules and their parenthesis and comment variants (2,437 real `prefer-const` and 46 `no-func-assign` findings) | No autofix (ESLint fixes `prefer-const`), no suppression comment (`--rules` leaves a rule out); needs `typescript`. The layers keep the six rules in ESLint |
+| Residual ESLint | 26 rules | `native/neostandard/eslint.config.js`, generated | — |
 
 **voxpelli-native** ([native/voxpelli/LEDGER.md](native/voxpelli/LEDGER.md),
 [ADR 0012](docs/adr/0012-layered-native-distributions.md),

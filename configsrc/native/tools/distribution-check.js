@@ -44,7 +44,7 @@ const BIN = {
 //                             that rebinds neostandard-native's port (ADR 0013)
 //   const m = { 'm' () {} }   object-shorthand--literal-method: only voxpelli (avoidQuotes)
 //   if (1 === n)              yoda: ast-grep in both layers
-//   n = 2 on a const          no-const-assign: ESLint in neostandard-native, tsc in voxpelli
+//   n = 2 on a const          no-const-assign: the scope owner in neostandard-native, tsc in voxpelli
 //   export const s = "s"      @stylistic/quotes: a "formatted" port, which voxpelli-native
 //                             inherits on a measurement of its own dprint output
 const SAMPLE = `const a = 1;
@@ -177,6 +177,8 @@ try {
   const scopedEslint = await exec(BIN.eslint, ['--format', 'json', 'scoped.js'], baseDir);
   const scopedEslintRules = new Set(JSON.parse(scopedEslint.out.slice(scopedEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId));
   const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js', 'unmeasured.ts'], baseDir);
+  // sample.js, as dprint left it (which moves lines, so the position is not checked).
+  const scopeSample = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['sample.js'], baseDir);
   const scopeCheckerFiltered = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-redeclare', 'scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
@@ -202,7 +204,7 @@ try {
   const checks = [
     ['base: ast-grep reports yoda and object-shorthand', base.astGrep.includes('yoda') && base.astGrep.includes('object-shorthand')],
     ['base: ESLint has turned yoda and object-shorthand off', !base.eslint.includes('yoda') && !base.eslint.includes('object-shorthand')],
-    ['base: ESLint still reports no-const-assign', base.eslint.includes('no-const-assign')],
+    ['base: ESLint has turned no-const-assign off, and the scope owner reports it', !base.eslint.includes('no-const-assign') && scopeSample.code === 1 && /^sample\.js:\d+:1  'n' is constant\.  no-const-assign$/m.test(scopeSample.out)],
     ['base: dprint removes semicolons', !base.dprint.includes('const a = 1;')],
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
     ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],

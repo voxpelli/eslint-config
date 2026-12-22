@@ -88,3 +88,12 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
   of 21 ports could later ask it instead of searching with ast-grep (ROADMAP D3). That change
   needs its own gates and is not part of this decision.
 - **Dependency:** the owner needs `typescript`, as `no-undef.js` does.
+
+**Note (2026-12-22, second step):** `no-const-assign`, `no-class-assign` and `no-func-assign` were
+added. They need only what the model already records: which variables are `const`, classes or
+functions, and their writes that do not initialize (ESLint's `getModifyingReferences`). They are
+exact on every corpus: 20, 1 and 2 fixture findings, 46 real `no-func-assign` findings, and ESLint's
+own tests and their variants. The model now takes `using` and `await using` as constant,
+block-scoped bindings, as ESLint does. neostandard's parser cannot read them yet, so no corpus
+measures this. 128 of 154 rules now leave ESLint. The ADR's title names the first three rules;
+`scope.js`'s `RULES` is the list.

@@ -232,7 +232,8 @@ export function analyze (source) {
   const visitDeclarationList = (list, scope, assigned) => {
     /** @type {DefKind} */
 
-    const kind = list.flags & ts.NodeFlags.Const ? 'const' : (list.flags & ts.NodeFlags.Let ? 'let' : 'var');
+    // `using` and `await using` bind constants, block-scoped, as `const` does (ESLint's no-const-assign).
+    const kind = list.flags & ts.NodeFlags.Let ? 'let' : (list.flags & (ts.NodeFlags.Const | ts.NodeFlags.Using) ? 'const' : 'var');
     const target = kind === 'var' ? scope.variableScope : scope;
     for (const declaration of list.declarations) {
       const write = assigned || declaration.initializer !== undefined;

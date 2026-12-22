@@ -677,7 +677,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-func-assign"
+      "rule": "no-func-assign",
+      "why": "voxpelli-nostyle enables it and keeps it in ESLint, so neostandard's ownership is not inherited (ADR 0018)"
     },
     {
       "evidence": "inherited: neostandard/rules/no-global-assign",

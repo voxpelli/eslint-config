@@ -435,7 +435,8 @@
     {
       "evidence": "",
       "owner": "eslint",
-      "rule": "no-func-assign"
+      "rule": "no-func-assign",
+      "why": "voxpelli-nostyle does not run neostandard-native's scope owner (ADR 0024)"
     },
     {
       "evidence": "inherited: neostandard/rules/no-global-assign",
