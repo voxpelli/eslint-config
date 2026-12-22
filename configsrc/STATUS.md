@@ -26,7 +26,10 @@ Choices made in the maintainer's absence, each in effect and reversible. Each wa
    and avoids over-reports (ADR 0020 note).
 4. **The scope owner** ([ADR 0024](docs/adr/0024-scope-owner.md)). `prefer-const`, `no-redeclare` and
    `no-use-before-define` left ESLint for `neostandard/scope.js` on the D3 plan, without the
-   explicit yes that `no-undef` had. It has no autofix and no suppression comment.
+   explicit yes that `no-undef` had. It has no autofix and no suppression comment (`--rules`
+   leaves a rule out, for a project that keeps it in ESLint). It is also not a general engine:
+   its rules are ported from ESLint's source, so the question is whether it stays as an owner or
+   is the spike that shows what a general engine must provide.
 
 ## Milestones
 

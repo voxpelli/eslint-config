@@ -96,7 +96,7 @@
     "fixtures/scope.js": "sha256:531cd7e67a0fd23e595d0aa3dac5fc1ec4435abc0b875eb14a6c5e8face4485e",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
     "neostandard/globals.d.ts": "sha256:1bc6147b110fcf76d9e836cad32340f69db815afdcaa6c434a8281df05902a25",
-    "neostandard/no-undef.js": "sha256:fca81b6ff78afb19b7a186aec9db5bf7b5d15d8f51eed3cd7da2a3ea86124e84",
+    "neostandard/no-undef.js": "sha256:a4f9c60cb562f3831535df3882e729b64e56f2097f16e7d30cad18e2ca55e79a",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",
     "tools/owner-evidence.js": "sha256:71654a04aeb61b8ed9cb9dbe515824bdf292b400906416e30888c5fdfc521a65",
     "tools/sweep-variants.js": "sha256:67ed6fc8079dcfd2079ea06c8c1b32c8e01c69bf191b106efc1b8f2c7a5f018b",

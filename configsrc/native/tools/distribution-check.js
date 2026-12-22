@@ -76,6 +76,8 @@ const NAME_DIAGNOSTICS = Object.values(/** @type {Record<string, { code: number,
 // with ESLint's message and position, while ESLint has turned them off.
 const BASE_FILES = {
   'scoped.js': 'let never = 1\nvar twice = 1\nvar twice = 2\nexport const early = later\nconst later = 1\nexport default [never, twice]\n',
+  // A kind ESLint keeps every rule for (ADR 0016): both commands must skip it.
+  'unmeasured.ts': 'let never = missingToo\nexport default never\n',
   'other.js': 'var fromOtherFile = 1\nglobalThis.fromGlobalThis = 1\n',
   'undef.js': "/** @type {NotAValue} */\nexport const u = typeof gone === 'undefined' && hasOwnProperty.call({}, 'x')\nexport const v = [missing, fromOtherFile, fromGlobalThis]\n",
 };
@@ -83,6 +85,8 @@ const BASE_FILES = {
 const LAYER_FILES = {
   'typed.ts': "const n = Number(process.argv[2]);\nif (1 === n) process.stdout.write('one');\nexport {};\n",
   'test/unused.test.js': 'const a = { b: 1 };\na.b;\n',
+  // The layers keep the scope owner's rules in ESLint (ADR 0024).
+  'scoped.js': 'let never = 1;\nexport default never;\n',
 };
 
 /**
@@ -169,14 +173,17 @@ try {
   const base = await engines(baseDir);
   const undefEslint = await exec(BIN.eslint, ['--format', 'json', 'undef.js'], baseDir);
   const undefEslintRules = JSON.parse(undefEslint.out.slice(undefEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
-  const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/no-undef.js'), ['undef.js', 'other.js'], baseDir);
+  const undefChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/no-undef.js'), ['undef.js', 'other.js', 'unmeasured.ts'], baseDir);
   const scopedEslint = await exec(BIN.eslint, ['--format', 'json', 'scoped.js'], baseDir);
   const scopedEslintRules = new Set(JSON.parse(scopedEslint.out.slice(scopedEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId));
-  const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js'], baseDir);
+  const scopeChecker = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['scoped.js', 'unmeasured.ts'], baseDir);
+  const scopeCheckerFiltered = await exec(path.join(baseDir, 'node_modules/native/neostandard/scope.js'), ['--rules', 'no-redeclare', 'scoped.js'], baseDir);
   const layerDir = await project(root, 'layer', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n', LAYER_FILES);
   const tsEslint = await exec(BIN.eslint, ['--format', 'json', 'typed.ts'], layerDir);
   const tsRules = JSON.parse(tsEslint.out.slice(tsEslint.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId);
   const testAstGrep = await exec(BIN.astGrep, ['scan', '--json=stream', 'test/unused.test.js'], layerDir);
+  const layerScoped = await exec(BIN.eslint, ['--format', 'json', 'scoped.js'], layerDir);
+  const layerScopedRules = new Set(JSON.parse(layerScoped.out.slice(layerScoped.out.indexOf('[')))[0].messages.map((/** @type {{ ruleId: string }} */ message) => message.ruleId));
   const layer = await engines(layerDir);
   const nestedDir = await project(root, 'nested', 'version = 1\nroot = true\nextends = "./node_modules/native/voxpelli/.config-src"\n\n[sources]\n"eslint.config.js" = "./eslint.local.js"\n', {
     'eslint.local.js': "import config from './node_modules/native/voxpelli/eslint.config.js';\n\nexport default [...config, { rules: { 'id-denylist': ['error', 'q'] } }];\n",
@@ -200,9 +207,11 @@ try {
     ['base: ESLint has turned curly off, and dprint braces the multi-line if', !base.eslint.includes('curly') && /if \(n > 3\) \{/.test(base.dprint)],
     ['base: ESLint has turned no-undef off', !undefEslintRules.includes('no-undef')],
     ['checker: no-undef.js lists every name diagnostic of the installed TypeScript', NAME_DIAGNOSTICS.every(code => NO_UNDEF_CODES.has(code))],
-    ['base: the no-undef checker reports the three undefined names only, with no declaration leaking from other.js', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined  no-undef"],
+    ['base: the no-undef checker reports the three undefined names only, with no declaration leaking from other.js and nothing from a .ts file', undefChecker.code === 1 && undefChecker.out.trim() === "undef.js:3:19  'missing' is not defined  no-undef\nundef.js:3:28  'fromOtherFile' is not defined  no-undef\nundef.js:3:43  'fromGlobalThis' is not defined  no-undef"],
     ['base: ESLint has turned prefer-const, no-redeclare and no-use-before-define off', ['prefer-const', 'no-redeclare', 'no-use-before-define'].every(rule => !scopedEslintRules.has(rule))],
-    ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
+    ['base: the scope owner reports one finding of each of its rules, with ESLint\'s message and position, and nothing from a .ts file', scopeChecker.code === 1 && scopeChecker.out.trim() === "scoped.js:1:5  'never' is never reassigned. Use 'const' instead.  prefer-const\nscoped.js:3:5  'twice' is already defined.  no-redeclare\nscoped.js:4:22  'later' was used before it was defined.  no-use-before-define"],
+    ['base: --rules limits the scope owner to the rules named', scopeCheckerFiltered.code === 1 && scopeCheckerFiltered.out.trim() === "scoped.js:3:5  'twice' is already defined.  no-redeclare"],
+    ['layer: ESLint still reports prefer-const, which only neostandard-native gives to the scope owner', layerScopedRules.has('prefer-const')],
     ['base: ast-grep reports object-shorthand on the quoted and the plain key', base.astGrepAt.includes('object-shorthand:3') && base.astGrepAt.includes('object-shorthand:4')],
     ['layer: ast-grep reports yoda (inherited)', layer.astGrep.includes('yoda')],
     ['layer: object-shorthand, inherited from the no-style layer, reports the plain key only (avoidQuotes)', layer.astGrepAt.filter(at => at.startsWith('object-shorthand:')).join(',') === 'object-shorthand:4'],

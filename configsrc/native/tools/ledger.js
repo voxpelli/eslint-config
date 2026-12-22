@@ -39,6 +39,8 @@ import { parse as parseYaml } from 'yaml';
 import { dprintChain, filesUnder } from './digests.js';
 import { COVERED_EXTENSIONS, settingOf, severityOf } from './layer-plan.js';
 import { isExact, noUndefInputs, scopeInputs } from './owner-evidence.js';
+import { KINDS as NO_UNDEF_KINDS } from '../neostandard/no-undef.js';
+import { KINDS as SCOPE_KINDS, RULES as SCOPE_RULES } from '../neostandard/scope.js';
 import {
   fixtureCorpus, fixtureFiles, loadPortedRules, NATIVE_DIR,
 } from './differential.js';
@@ -127,7 +129,7 @@ const SCOPE_OWNED = {
   adr: 'ADR 0024 (D3; maintainer confirmation open)',
   checker: 'neostandard/scope.js',
   gaps: 'No autofix (ESLint fixes prefer-const); eslint-disable comments do not reach it; every file is analysed as a module.',
-  rules: ['no-redeclare', 'no-use-before-define', 'prefer-const'],
+  rules: Object.keys(SCOPE_RULES),
 };
 
 /**
@@ -272,6 +274,19 @@ for (const [rule, value] of Object.entries(reference).toSorted(([a], [b]) => a.l
 
 // The ports neostandard-native runs, and its dprint config, may read only the measured kinds.
 await assertHandOff('neostandard-native', (await portsOf(DISTRIBUTION)).map(port => ({ ...port, file: `neostandard/${port.file}` })), dprintFiles);
+
+// The two commands report every rule they have, in the kinds they read: each such rule must have
+// left ESLint there, or a user would get every finding twice (once from ESLint).
+const measuredKinds = COVERED_EXTENSIONS.map(extension => `.${extension}`).toSorted();
+for (const [command, kinds] of /** @type {const} */ ([['neostandard/no-undef.js', NO_UNDEF_KINDS], ['neostandard/scope.js', SCOPE_KINDS]])) {
+  if (JSON.stringify(kinds.toSorted()) !== JSON.stringify(measuredKinds)) throw new Error(`${command} reads ${kinds.join(', ')}, but the measured kinds are ${measuredKinds.join(', ')} (ADR 0016)`);
+}
+for (const [owner, rules] of /** @type {const} */ ([['tsc', Object.keys(DECIDED)], ['scope', SCOPE_OWNED.rules]])) {
+  for (const rule of rules) {
+    const entry = entries.find(candidate => candidate.rule === rule);
+    if (entry?.owner !== owner) throw new Error(`${rule}: its ${owner} owner reports it, but the ledger leaves it with ${entry?.owner ?? 'no one'}; fix the owner or remove the rule from it`);
+  }
+}
 
 const counts = Object.fromEntries(['ast-grep', 'tsc', 'scope', 'dprint', 'eslint'].map(owner => [owner, entries.filter(entry => entry.owner === owner).length]));
 const versions = { eslint: installed.eslint, neostandard: installed.neostandard };

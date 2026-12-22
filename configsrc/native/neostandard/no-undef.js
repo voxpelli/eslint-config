@@ -15,6 +15,8 @@
 // - Expandos: in JavaScript, tsc takes `self.x = …` as declaring `self` when nothing else does,
 //   recording the identifier itself as the declaration. Such a name is reported, with code 0.
 //
+// - Kinds: only .js, .cjs and .mjs files are read (ADR 0016); ESLint keeps no-undef for the rest.
+//
 // Documented differences are in LEDGER.md and native/experiments/tsc/README.md.
 //
 //   node no-undef.js <file>...     prints file:line:column and exits 1 on any finding
@@ -172,12 +174,17 @@ function expandoOnly (source, checker, globals) {
   return found;
 }
 
+/** The file kinds the checker reads: the measured ones (ADR 0016). tools/ledger.js checks the list. */
+export const KINDS = ['.js', '.cjs', '.mjs'];
+
 /**
- * @param {string[]} files absolute paths
+ * @param {string[]} given absolute paths; those of other kinds than KINDS are skipped, as ESLint
+ *   keeps no-undef for them
  * @param {{ globalsFile?: string, batch?: number, readFile?: (file: string) => string|undefined }} [options]
  * @returns {Finding[]}
  */
-export function checkNoUndef (files, { batch = 400, globalsFile = GLOBALS_FILE, readFile } = {}) {
+export function checkNoUndef (given, { batch = 400, globalsFile = GLOBALS_FILE, readFile } = {}) {
+  const files = given.filter(file => KINDS.includes(path.extname(file)));
   const host = ts.createCompilerHost(OPTIONS);
   if (readFile) {
     const original = host.getSourceFile.bind(host);

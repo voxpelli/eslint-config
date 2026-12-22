@@ -41,7 +41,7 @@
     "fixtures/scope/redeclare.cjs": "sha256:3df5c8f9ecfa43a597145ae0faae8055e53a2c4eb63d530919ffb0c262af48d0",
     "fixtures/scope/use-before-define.js": "sha256:d66be509604e76b74c04f6b13ec1c915d297ed0c8c0816e480083db24bfedfa4",
     "fixtures/script.cjs": "sha256:aebbc984ba8208885b5b8601808692d0a77aa69213e5902f0f146aa859697378",
-    "neostandard/scope.js": "sha256:8b5e0463606402258cbb6be8c9905631885569582bb957eb53f1106367738517",
+    "neostandard/scope.js": "sha256:fd901c3625ab46e4ed6319395e6d256676c9d6d2f5f5a69c40c84e63d6edcfe9",
     "neostandard/scope/model.js": "sha256:364ec7be5d817c247d85c0dd8c81d62b99606bd25de60b680c03e95f9f9788e5",
     "neostandard/scope/rules.js": "sha256:f8b4d2a5cf4ce297e4ff9931dce4c9fdb92313520c0cc0cc76828b47a7c4220b",
     "package-lock.json": "sha256:919c144b8206d2383f48921ae1dff648e58b79d7f36bff384229fc8c1e713eff",

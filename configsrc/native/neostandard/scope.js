@@ -7,15 +7,20 @@
 // lints files one at a time, and every file is analysed as a module, which held for these rules
 // on every corpus measured (native/tools/scope-evidence.js, evidence/scope.json).
 //
-// Not done: no autofix (ESLint fixes prefer-const), no suppression comments (ESLint's
-// `eslint-disable` comments do not reach it), and only the file kinds the ast-grep ports read
-// (.js, .cjs, .mjs; ADR 0016).
+// Only the file kinds that were measured (.js, .cjs, .mjs; ADR 0016) are read: ESLint keeps these
+// rules for every other kind, so any other file given is skipped. --rules limits it to some of
+// its rules, for a project that keeps one in ESLint (it has no suppression comment).
 //
-//   node scope.js <file>...     prints file:line:column  message  rule, and exits 1 on any finding
+// Not done: no autofix (ESLint fixes prefer-const), no suppression comments (ESLint's
+// `eslint-disable` comments do not reach it).
+//
+//   node scope.js [--rules prefer-const,no-redeclare] <file>...
+//     prints file:line:column  message  rule, and exits 1 on any finding
 
 import { readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 
 import { analyze, parse } from './scope/model.js';
 import { noRedeclare, noUseBeforeDefine, preferConst } from './scope/rules.js';
@@ -33,18 +38,25 @@ export const RULES = {
   'prefer-const': { message: name => `'${name}' is never reassigned. Use 'const' instead.`, run: preferConst },
 };
 
+/** The file kinds the owner reads: the measured ones (ADR 0016). tools/ledger.js checks the list. */
+export const KINDS = ['.js', '.cjs', '.mjs'];
+
 /**
- * @param {string[]} files absolute paths
- * @param {{ readFile?: (file: string) => string }} [options]
+ * @param {string[]} files absolute paths; those of other kinds than KINDS are skipped
+ * @param {{ readFile?: (file: string) => string, rules?: string[] }} [options]
  * @returns {Finding[]}
  */
-export function checkScope (files, { readFile = file => readFileSync(file, 'utf8') } = {}) {
+export function checkScope (files, { readFile = file => readFileSync(file, 'utf8'), rules = Object.keys(RULES) } = {}) {
+  const unknown = rules.filter(rule => !(rule in RULES));
+  if (unknown.length) throw new Error(`scope.js has no rule ${unknown.join(', ')}; it has ${Object.keys(RULES).join(', ')}`);
   /** @type {Finding[]} */
   const findings = [];
   for (const file of files) {
+    if (!KINDS.includes(path.extname(file))) continue;
     const source = parse(file, readFile(file));
     const { variables } = analyze(source);
     for (const [rule, { message, run }] of Object.entries(RULES)) {
+      if (!rules.includes(rule)) continue;
       for (const identifier of run(variables)) {
         const { character, line } = source.getLineAndCharacterOfPosition(identifier.getStart(source));
         findings.push({
@@ -58,7 +70,8 @@ export function checkScope (files, { readFile = file => readFileSync(file, 'utf8
 
 // Run as a command, also through a symlink (an installed package can be one).
 if (process.argv[1] && realpathSync(path.resolve(process.argv[1])) === fileURLToPath(import.meta.url)) {
-  const findings = checkScope(process.argv.slice(2).map(file => path.resolve(file)));
+  const { positionals, values } = parseArgs({ allowPositionals: true, options: { rules: { type: 'string' } } });
+  const findings = checkScope(positionals.map(file => path.resolve(file)), values.rules ? { rules: values.rules.split(',').map(rule => rule.trim()) } : {});
   for (const { column, file, line, message, rule } of findings) {
     process.stdout.write(`${path.relative(process.cwd(), file)}:${line}:${column}  ${message}  ${rule}\n`);
   }

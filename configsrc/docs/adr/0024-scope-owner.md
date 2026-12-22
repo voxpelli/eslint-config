@@ -47,12 +47,25 @@ about these three rules. The direction they set was "tsc first, our own PoC spik
    - **No autofix.** ESLint fixes `prefer-const` (`let` to `const`); the owner only reports it.
    - **No suppression.** `eslint-disable` comments do not reach it, and it has no disable
      comment of its own yet. The maintainer has said a user moves to the applicable new disable.
-     For this owner there is none, so a project that needs one must keep the rule in ESLint.
+     For this owner there is none. A project that needs one keeps the rule in ESLint (its own
+     config turns it back on) and leaves it out of the owner with `--rules`.
+   - **It reads what ESLint cannot.** TypeScript's parser recovers where ESLint stops: JSX in a
+     `.js` file, sloppy-mode code, syntax errors. ESLint reports a parse error for such a file
+     and nothing else; the owner may report findings on it. No corpus measures such files,
+     since ESLint cannot referee them.
    - **Every file is analysed as a module.** This held for these rules on every corpus,
      CommonJS files included.
+   - **Only the measured file kinds.** Files of other kinds given to it are skipped
+     (`KINDS`), as are `no-undef.js`'s, since ESLint keeps every rule for them (ADR 0016).
+     `tools/ledger.js` fails when the list differs from the measured kinds, or when a rule
+     either command reports has not left ESLint, which would report every finding twice.
 5. **Authority.** The ledger's `SCOPE_OWNED` cites this ADR and D3, not a maintainer decision.
    Making it a maintainer decision, or reverting it, is one line there. It is on the list of
    open decisions.
+6. **Not a general engine.** VISION's general engines are tools whose own model expresses a
+   policy, such as ast-grep, dprint and tsc. This owner is three ESLint rules, ported, over a
+   model we keep. Whether it stays as an owner, or only shows what a general engine must
+   provide, is part of the open decision.
 
 ## Measurements (2026-12-22)
 
