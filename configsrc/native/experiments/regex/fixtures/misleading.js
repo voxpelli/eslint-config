@@ -30,3 +30,26 @@ const R = RegExp
 export const callTracked = new R('[👶🏻]', 'u')
 export const callUnknownFlags = RegExp("[👍]", someFlags())
 function someFlags () { return "u" }
+let letPattern = '[👍]'
+export const viaLet = new RegExp(letPattern)
+var varPattern = '[👍]'
+export const viaVar = new RegExp(varPattern, 'u')
+let reassigned = '[👍]'
+reassigned = '[👍]'
+export const viaReassigned = new RegExp(reassigned)
+const regexAlias = /[👍]/
+export const viaRegexAlias = new RegExp(regexAlias, 'u')
+export const viaTemplateRegex = new RegExp(`${regexAlias}[👍]`)
+const base = /[👍]/u
+export const viaPlus = new RegExp('^' + base.source, base.flags)
+export const viaPlusNoFlags = new RegExp(base.source + '[🇯🇵]')
+export const viaRaw = new RegExp(String.raw`[👍]\d`)
+export const viaRawSubstitution = new RegExp(String.raw`${base.source}[👶🏻]`, 'u')
+export const viaNumber = new RegExp('[👍]' + 1)
+export const viaMinus = new RegExp('[👍]' - 1)
+const parts = ['[👍]', '[🇯🇵]']
+export const viaJoin = new RegExp(parts.join('|'))
+export const viaJoinDefault = new RegExp(['[👍]', 'a'].join())
+const pushed = ['[👍]']
+pushed.push('[👶🏻]')
+export const viaPushed = new RegExp(pushed.join(''))

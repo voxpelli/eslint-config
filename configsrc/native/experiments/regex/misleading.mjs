@@ -191,39 +191,205 @@ export function codeUnits (source) {
 }
 
 /**
- * The part of eslint-utils' getStaticValue this experiment follows: a string literal, a template
- * literal whose substitutions are all such strings, a regex literal, and an identifier whose only
- * declaration is a `const` with one of those as its initializer. Anything else is not followed
- * (undefined).
+ * eslint-utils' hasMutationInProperty, for a variable whose value is an object: a reference that,
+ * through member accesses, is assigned, updated, or has a mutating array method called on it.
+ *
+ * @param {import('../../neostandard/scope/model.js').Variable} variable
+ */
+const hasMutationInProperty = (variable) => variable.references.some(({ identifier }) => {
+  /** @type {ts.Node} */
+  let node = identifier;
+  while (ts.isPropertyAccessExpression(node.parent) || ts.isElementAccessExpression(node.parent)) node = node.parent;
+  const { parent } = node;
+  if (ts.isBinaryExpression(parent) && parent.left === node && parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment) return true;
+  if ((ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator)) return true;
+  if (!ts.isCallExpression(parent) || parent.expression !== node || node === identifier) return false;
+  let name;
+  if (ts.isPropertyAccessExpression(node)) name = node.name.text;
+  else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) name = node.argumentExpression.text;
+  return ['copyWithin', 'fill', 'pop', 'push', 'reverse', 'shift', 'sort', 'splice', 'unshift'].includes(name ?? '');
+});
+
+/* eslint-disable eqeqeq -- getStaticValue's own operators */
+/**
+ * getStaticValue's binary operators (not `in`, `instanceof`, or the logical ones). The operands are
+ * the evaluator's own strings, numbers, booleans, arrays and regexes.
+ *
+ * @type {Map<ts.SyntaxKind, (left: any, right: any) => any>}
+ */
+const BINARY = new Map([
+  [ts.SyntaxKind.EqualsEqualsToken, (left, right) => left == right],
+  [ts.SyntaxKind.ExclamationEqualsToken, (left, right) => left != right],
+  [ts.SyntaxKind.EqualsEqualsEqualsToken, (left, right) => left === right],
+  [ts.SyntaxKind.ExclamationEqualsEqualsToken, (left, right) => left !== right],
+  [ts.SyntaxKind.LessThanToken, (left, right) => left < right],
+  [ts.SyntaxKind.LessThanEqualsToken, (left, right) => left <= right],
+  [ts.SyntaxKind.GreaterThanToken, (left, right) => left > right],
+  [ts.SyntaxKind.GreaterThanEqualsToken, (left, right) => left >= right],
+  [ts.SyntaxKind.LessThanLessThanToken, (left, right) => left << right],
+  [ts.SyntaxKind.GreaterThanGreaterThanToken, (left, right) => left >> right],
+  [ts.SyntaxKind.GreaterThanGreaterThanGreaterThanToken, (left, right) => left >>> right],
+  [ts.SyntaxKind.PlusToken, (left, right) => left + right],
+  [ts.SyntaxKind.MinusToken, (left, right) => left - right],
+  [ts.SyntaxKind.AsteriskToken, (left, right) => left * right],
+  [ts.SyntaxKind.SlashToken, (left, right) => left / right],
+  [ts.SyntaxKind.PercentToken, (left, right) => left % right],
+  [ts.SyntaxKind.AsteriskAsteriskToken, (left, right) => left ** right],
+  [ts.SyntaxKind.BarToken, (left, right) => left | right],
+  [ts.SyntaxKind.CaretToken, (left, right) => left ^ right],
+  [ts.SyntaxKind.AmpersandToken, (left, right) => left & right],
+]);
+/* eslint-enable eqeqeq */
+
+const REGEXP_GETTERS = new Set(['dotAll', 'flags', 'global', 'hasIndices', 'ignoreCase', 'multiline', 'source', 'sticky', 'unicode']);
+
+/**
+ * A regex literal's value, as the parser would build it: compiled, never run.
+ *
+ * @param {ts.Node} node
+ * @returns {RegExp|undefined}
+ */
+const regexValue = (node) => {
+  const text = node.getText();
+  const slash = text.lastIndexOf('/');
+  try {
+    return new RegExp(text.slice(1, slash), text.slice(slash + 1));
+  } catch {
+    // An invalid literal has no value; ESLint would not parse the file.
+  }
+};
+
+/**
+ * The part of eslint-utils' getStaticValue this experiment follows, with the same semantics:
+ * string, number and regex literals; template literals and `String.raw` templates whose
+ * substitutions are static; its binary operators; a regex's `source`, `flags` and other getters getStaticValue
+ * allows; array literals and their `join`; and an identifier whose only declaration has a static
+ * initializer and is a `const`, or a `let` or `var` written once and only read after
+ * (isEffectivelyConst), an array or regex only while its properties are not mutated. Anything else
+ * is not followed (undefined): unary and logical operators, conditionals, spreads, other calls,
+ * object literals, other member accesses, and the values of built-in globals.
  *
  * @param {ts.Node|undefined} node
- * @param {Map<ts.Node, import('../../neostandard/scope/model.js').Variable>} resolved reference -> variable
+ * @param {{ resolved: Map<ts.Node, import('../../neostandard/scope/model.js').Variable>, globals: Map<string, import('../../neostandard/scope/model.js').Variable> }} scope
  * @param {Set<ts.Node>} [seen]
- * @returns {{ value: string }|{ regex: ts.Node }|undefined}
+ * @returns {{ value: unknown }|undefined}
  */
-export function staticValue (node, resolved, seen = new Set()) {
+export function staticValue (node, scope, seen = new Set()) {
+  return staticValueOf(unparenthesized(node), scope, seen);
+}
+
+/**
+ * ESTree has no parenthesis nodes.
+ *
+ * @template {ts.Node|undefined} T
+ * @param {T} node
+ * @returns {T|ts.Expression}
+ */
+const unparenthesized = (node) => {
+  /** @type {T|ts.Expression} */
+  let bare = node;
+  while (bare && ts.isParenthesizedExpression(bare)) bare = bare.expression;
+  return bare;
+};
+
+/**
+ * @param {ts.Node|undefined} node not parenthesized
+ * @param {Parameters<typeof staticValue>[1]} scope
+ * @param {Set<ts.Node>} seen
+ * @returns {ReturnType<typeof staticValue>}
+ */
+function staticValueOf (node, scope, seen) {
   if (!node) return;
-  const bare = ts.isParenthesizedExpression(node) ? staticValue(node.expression, resolved, seen) : undefined;
-  if (bare) return bare;
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return { value: node.text };
-  if (node.kind === ts.SyntaxKind.RegularExpressionLiteral) return { regex: node };
+  if (ts.isNumericLiteral(node)) return { value: Number(node.text) };
+  if (node.kind === ts.SyntaxKind.RegularExpressionLiteral) {
+    const value = regexValue(node);
+    return value && { value };
+  }
   if (ts.isTemplateExpression(node)) {
     let value = node.head.text;
     for (const span of node.templateSpans) {
-      const part = staticValue(span.expression, resolved, seen);
-      if (!part || !('value' in part)) return;
-      value += part.value + span.literal.text;
+      const part = staticValue(span.expression, scope, seen);
+      if (!part) return;
+      value += String(part.value) + span.literal.text;
     }
     return { value };
   }
+  if (ts.isTaggedTemplateExpression(node)) {
+    const { template } = node;
+    const tag = unparenthesized(node.tag);
+    const object = ts.isPropertyAccessExpression(tag) ? unparenthesized(tag.expression) : undefined;
+    const isStringRaw = ts.isPropertyAccessExpression(tag) && object && ts.isIdentifier(object) && object.text === 'String' &&
+      tag.name.text === 'raw' && !scope.resolved.has(object) && scope.globals.has('String');
+    if (!isStringRaw) return;
+    if (ts.isNoSubstitutionTemplateLiteral(template)) return { value: String.raw({ raw: [template.rawText ?? ''] }) };
+    /** @type {unknown[]} */
+    const substitutions = [];
+    for (const span of template.templateSpans) {
+      const part = staticValue(span.expression, scope, seen);
+      if (!part) return;
+      substitutions.push(part.value);
+    }
+    const raw = [template.head.rawText ?? '', ...template.templateSpans.map(span => span.literal.rawText ?? '')];
+    return { value: String.raw({ raw }, ...substitutions) };
+  }
+  if (ts.isBinaryExpression(node)) {
+    const operate = BINARY.get(node.operatorToken.kind);
+    if (!operate) return;
+    const left = staticValue(node.left, scope, seen);
+    const right = staticValue(node.right, scope, seen);
+    return left && right ? { value: operate(left.value, right.value) } : undefined;
+  }
+  if (ts.isArrayLiteralExpression(node)) {
+    /** @type {unknown[]} */
+    const value = [];
+    for (const element of node.elements) {
+      const item = ts.isSpreadElement(element) || ts.isOmittedExpression(element) ? undefined : staticValue(element, scope, seen);
+      if (!item) return;
+      value.push(item.value);
+    }
+    return { value: /** @type {any} */ (value) };
+  }
+  const callee = ts.isCallExpression(node) ? unparenthesized(node.expression) : undefined;
+  if (ts.isCallExpression(node) && callee && ts.isPropertyAccessExpression(callee) && callee.name.text === 'join') {
+    const array = staticValue(callee.expression, scope, seen);
+    const args = node.arguments.map(argument => staticValue(argument, scope, seen));
+    if (!Array.isArray(array?.value) || args.some(argument => !argument)) return;
+    return { value: array.value.join(...args.map(argument => /** @type {any} */ (argument?.value))) };
+  }
+  if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name)) {
+    const object = staticValue(node.expression, scope, seen);
+    if (object?.value instanceof RegExp && REGEXP_GETTERS.has(node.name.text)) {
+      return { value: /** @type {Record<string, string|boolean>} */ (/** @type {unknown} */ (object.value))[node.name.text] };
+    }
+    return;
+  }
   if (!ts.isIdentifier(node) || seen.has(node)) return;
   seen.add(node);
-  const variable = resolved.get(node);
+  const variable = scope.resolved.get(node);
   const [def, ...more] = variable?.defs ?? [];
-  if (!def || more.length || def.kind !== 'const' || !ts.isVariableDeclaration(def.node) || !ts.isIdentifier(def.node.name)) return;
-  const value = staticValue(def.node.initializer, resolved, seen);
-  // getStaticValue gives a RegExp object for a regex literal, which this rule does not take.
-  return value && 'value' in value ? value : undefined;
+  if (!variable || !def || more.length || !ts.isVariableDeclaration(def.node) || !ts.isIdentifier(def.node.name)) return;
+  if (def.kind !== 'const') {
+    if (def.kind !== 'let' && def.kind !== 'var') return;
+    const inits = variable.references.filter(reference => reference.init).length;
+    const reads = variable.references.filter(reference => reference.read && !reference.write).length;
+    if (inits !== 1 || reads + inits !== variable.references.length) return;
+  }
+  const value = staticValue(def.node.initializer, scope, seen);
+  if (typeof value?.value === 'object' && hasMutationInProperty(variable)) return;
+  return value;
+}
+
+/**
+ * eslint-utils' getStringIfConstant over staticValue.
+ *
+ * @param {ts.Node|undefined} node
+ * @param {Parameters<typeof staticValue>[1]} scope
+ * @returns {string|undefined}
+ */
+export function stringIfConstant (node, scope) {
+  const value = staticValue(node, scope);
+  return value && String(value.value);
 }
 
 /**
@@ -242,7 +408,7 @@ export function readRegexFile (file) {
   const resolved = new Map();
   for (const variable of variables) for (const reference of variable.references) resolved.set(reference.identifier, variable);
   const globals = new Map(configuredGlobals(module).map(variable => [variable.name, variable]));
-  return { calls: trackGlobalCalls(variables, globals, ['RegExp']).map(({ call }) => call), globals, resolved, source };
+  return { calls: trackGlobalCalls(variables, globals, ['RegExp']).map(({ call }) => call), globals, resolved, scope: { globals, resolved }, source };
 }
 
 /**
@@ -259,7 +425,7 @@ export function checkMisleading (files, unchecked = []) {
       unchecked.push(file);
       continue;
     }
-    const { calls, resolved, source } = read;
+    const { calls, scope, source } = read;
     /**
      * @param {ts.Node} node
      * @param {Array<[keyof typeof MESSAGES, number]>} found
@@ -284,31 +450,21 @@ export function checkMisleading (files, unchecked = []) {
     const checked = new Set();
     for (const call of calls) {
       const [patternNode, flagsNode] = call.arguments ?? [];
-      const evaluated = staticValue(patternNode, resolved);
-      if (!patternNode || !evaluated) continue;
-      /** @type {string} */
-      let pattern;
-      /** @type {string|undefined} */
-      let flags;
-      if (flagsNode) {
-        if ('regex' in evaluated) {
-          const text = evaluated.regex.getText(source);
-          pattern = text.slice(1, text.lastIndexOf('/'));
-          checked.add(evaluated.regex);
-        } else {
-          pattern = evaluated.value;
-        }
-        const flagsValue = staticValue(flagsNode, resolved);
-        flags = flagsValue && 'value' in flagsValue ? flagsValue.value : undefined;
-      } else {
-        if ('regex' in evaluated) continue;
-        pattern = evaluated.value;
-        flags = '';
-      }
-      if (flags === undefined) continue;
+      if (!patternNode) continue;
       let node = patternNode;
       while (ts.isParenthesizedExpression(node)) node = node.expression;
-      if ('regex' in evaluated && evaluated.regex === node) report(node, misleading(pattern, flags), node.getStart(source) + 1);
+      // getStaticValueOrRegex: a regex literal as its pattern; any other RegExp object is not taken.
+      const literal = node.kind === ts.SyntaxKind.RegularExpressionLiteral;
+      const evaluated = literal ? undefined : staticValue(node, scope);
+      if (!literal && (!evaluated || evaluated.value instanceof RegExp)) continue;
+      // Without flags, a regex literal is checked where it stands, not through the call.
+      if (literal && !flagsNode) continue;
+      const text = node.getText(source);
+      const pattern = literal ? text.slice(1, text.lastIndexOf('/')) : String(evaluated?.value);
+      const flags = flagsNode ? stringIfConstant(flagsNode, scope) : '';
+      if (literal) checked.add(node);
+      if (flags === undefined) continue;
+      if (literal) report(node, misleading(pattern, flags), node.getStart(source) + 1);
       else if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) report(node, misleading(pattern, flags), 0, codeUnits(node.getText(source)));
       else report(node, misleading(pattern, flags));
     }

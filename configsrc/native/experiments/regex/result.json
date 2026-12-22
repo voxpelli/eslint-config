@@ -56,7 +56,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 22,
-            "files": 1664,
+            "files": 1890,
             "name": "parens-sweep"
           },
           "eslint": 1118,
@@ -68,7 +68,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 36,
-            "files": 3719,
+            "files": 4303,
             "name": "comments-sweep"
           },
           "eslint": 2772,
@@ -92,14 +92,14 @@
           "missed": []
         },
         {
-          "agree": 17,
+          "agree": 26,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
             "files": 4,
             "name": "own-fixtures"
           },
-          "eslint": 17,
+          "eslint": 26,
           "extra": [],
           "missed": []
         },
@@ -128,26 +128,26 @@
           "missed": []
         },
         {
-          "agree": 2158,
+          "agree": 7656,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 22,
-            "files": 1664,
+            "files": 1890,
             "name": "parens-sweep"
           },
-          "eslint": 2158,
+          "eslint": 7656,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 6999,
+          "agree": 21920,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 36,
-            "files": 3719,
+            "files": 4303,
             "name": "comments-sweep"
           },
-          "eslint": 6999,
+          "eslint": 21920,
           "extra": [],
           "missed": []
         }
@@ -168,14 +168,14 @@
           "missed": []
         },
         {
-          "agree": 12,
+          "agree": 19,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 0,
             "files": 4,
             "name": "own-fixtures"
           },
-          "eslint": 12,
+          "eslint": 19,
           "extra": [],
           "missed": []
         },
@@ -204,26 +204,26 @@
           "missed": []
         },
         {
-          "agree": 624,
+          "agree": 2014,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 22,
-            "files": 1664,
+            "files": 1890,
             "name": "parens-sweep"
           },
-          "eslint": 624,
+          "eslint": 2014,
           "extra": [],
           "missed": []
         },
         {
-          "agree": 2136,
+          "agree": 6080,
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 36,
-            "files": 3719,
+            "files": 4303,
             "name": "comments-sweep"
           },
-          "eslint": 2136,
+          "eslint": 6080,
           "extra": [],
           "missed": []
         }
@@ -284,7 +284,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 22,
-            "files": 1664,
+            "files": 1890,
             "name": "parens-sweep"
           },
           "eslint": 1594,
@@ -296,7 +296,7 @@
           "corpus": {
             "excludedUnchecked": 0,
             "excludedUnparsable": 36,
-            "files": 3719,
+            "files": 4303,
             "name": "comments-sweep"
           },
           "eslint": 4580,

@@ -6,7 +6,7 @@
 
 import ts from 'typescript';
 
-import { readRegexFile, regexpp, staticValue } from './misleading.mjs';
+import { readRegexFile, regexpp, stringIfConstant } from './misleading.mjs';
 
 const MESSAGES = {
   backward: 'which appears before in the same lookbehind.',
@@ -94,17 +94,12 @@ export function checkBackreferences (files, unchecked = []) {
       unchecked.push(file);
       continue;
     }
-    const { calls, resolved, source } = read;
+    const { calls, scope, source } = read;
     const report = (/** @type {ts.Node} */ node, /** @type {string[]} */ messages) => {
       const { character, line } = source.getLineAndCharacterOfPosition(node.getStart(source));
       for (const message of messages) findings.push({ column: character + 1, file, line: line + 1, message, rule: 'no-useless-backreference' });
     };
-    /** getStringIfConstant: a regex literal as its text, a static string as itself. */
-    const stringOf = (/** @type {ts.Node|undefined} */ node) => {
-      const value = staticValue(node, resolved);
-      if (!value) return;
-      return 'regex' in value ? value.regex.getText(source) : value.value;
-    };
+    const stringOf = (/** @type {ts.Node|undefined} */ node) => stringIfConstant(node, scope);
     for (const call of calls) {
       const [patternNode, flagsNode] = call.arguments ?? [];
       const pattern = stringOf(patternNode);
