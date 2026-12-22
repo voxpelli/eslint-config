@@ -38,3 +38,11 @@ export function members (value, key) {
 }
 
 function f () {}
+
+export function shadowed (Object, value) {
+  Object.assign(ns, value)
+  {
+    const Reflect = value
+    Reflect.set(ns, 'a', 1)
+  }
+}

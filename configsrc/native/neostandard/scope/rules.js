@@ -898,14 +898,14 @@ const staticName = (member) => {
 
 /**
  * ESLint's isArgumentOfWellKnownMutationFunction: the first argument of Object.assign() and the
- * like, where `Object` or `Reflect` is the global one, looked up from the module scope (a
- * declaration in an inner function does not count, as in ESLint).
+ * like, where `Object` or `Reflect` is the global one: its reference resolves to no declaration,
+ * as eslint-utils' findVariable looks it up from the innermost scope.
  *
  * @param {ts.Identifier} identifier
- * @param {Scope} module
+ * @param {Set<ts.Node>} resolved the identifiers of references that resolve to a declaration
  * @returns {boolean}
  */
-const isMutationArgument = (identifier, module) => {
+const isMutationArgument = (identifier, resolved) => {
   const call = esParent(identifier);
   if (!ts.isCallExpression(call) || call.expression.kind === ts.SyntaxKind.ImportKeyword || !call.arguments[0] || skipParentheses(call.arguments[0]) !== identifier) return false;
   const callee = skipParentheses(call.expression);
@@ -913,7 +913,7 @@ const isMutationArgument = (identifier, module) => {
   const object = skipParentheses(callee.expression);
   if (!ts.isIdentifier(object) || !(object.text === 'Object' || object.text === 'Reflect')) return false;
   const name = staticName(callee);
-  return name !== undefined && MUTATION_FUNCTIONS[object.text].test(name) && !module.variables.has(object.text);
+  return name !== undefined && MUTATION_FUNCTIONS[object.text].test(name) && !resolved.has(object);
 };
 
 /**
@@ -921,17 +921,17 @@ const isMutationArgument = (identifier, module) => {
  * namespace is handed to a mutation function.
  *
  * @param {ts.Identifier} identifier
- * @param {Scope} module
+ * @param {Set<ts.Node>} resolved
  * @returns {boolean}
  */
-const isMemberWrite = (identifier, module) => {
+const isMemberWrite = (identifier, resolved) => {
   const member = esParent(identifier);
   if ((ts.isPropertyAccessExpression(member) || ts.isElementAccessExpression(member)) && skipParentheses(member.expression) === identifier) {
     const parent = esParent(member);
     if (isAssignmentLeft(member) || isUpdate(parent) || ts.isDeleteExpression(parent)) return true;
     if ((ts.isForInStatement(parent) || ts.isForOfStatement(parent)) && skipParentheses(parent.initializer) === member) return true;
   }
-  return isMutationArgument(identifier, module);
+  return isMutationArgument(identifier, resolved);
 };
 
 /**
@@ -963,12 +963,13 @@ export const importMemberWrites = new WeakSet();
  * no-import-assign: an imported binding written, or a namespace import's members.
  *
  * @param {Variable[]} variables
- * @param {Scope} module
  * @returns {ts.Identifier[]}
  */
-export function noImportAssign (variables, module) {
+export function noImportAssign (variables) {
   /** @type {ts.Identifier[]} */
   const reported = [];
+  /** @type {Set<ts.Node>} */
+  const resolved = new Set(variables.flatMap(variable => variable.references.map(reference => reference.identifier)));
   for (const variable of variables) {
     if (variable.defs[0]?.kind !== 'import') continue;
     const checkMembers = variable.defs.some(def => ts.isNamespaceImport(def.name.parent));
@@ -977,7 +978,7 @@ export function noImportAssign (variables, module) {
       if (reference.write) {
         importWriteNode.set(identifier, writeNode(identifier));
         reported.push(identifier);
-      } else if (checkMembers && isMemberWrite(identifier, module)) {
+      } else if (checkMembers && isMemberWrite(identifier, resolved)) {
         importWriteNode.set(identifier, writeNode(identifier));
         importMemberWrites.add(identifier);
         reported.push(identifier);
