@@ -326,6 +326,7 @@ are ESLint's findings / missed / extra:
 | `no-unreachable` (TS7027) | 26/13/5 | 0/0/0 | 52/16/4 | 409/68/28 | 2,059/603/193 | Far off, in meaning: see [the flow experiment](../flow/README.md), whose own model is exact |
 | `no-fallthrough` (TS7029) | 24/17/22 | 39/33/30 | 35/15/26 | 384/160/330 | 1,265/633/1,131 | Far off as is. Placed at the next case and skipped after a fall-through comment (measured with `--rules no-fallthrough`, so on its own tests only): ESLint's tests 34/6/0, parens 374/56/0, comments 1,207/174/0, real 39/26/0, fixtures 24/4/1. What is left: empty cases followed by a blank line (no TypeScript diagnostic) and `do … while (1)` (TypeScript only reads `true` as infinite). The flow model is exact |
 | `constructor-super` (TS2377, TS2335, TS17005) | 2/0/1 | 2/2/0 | 74/46/0 | 600/412/0 | 3,195/2,046/0 | Far off: ESLint also checks what a class extends |
+| `no-unused-vars` (TS6133, TS6196, TS6192, TS6198, TS6199; `noUnusedLocals`) | 246/1/1 | 121/1/1 | 718/56/0 | 5,419/694/0 | 24,440/1,519/0 | **Close** (2026-12-22), after two rounds; see [below](#no-unused-vars-through-filtered-tsc). A candidate for decision 5, not shipped |
 
 `filtered.json` now also holds an own-fixture corpus (`fixtures/dupe-args.cjs` and its variants), so its counts for the rows measured earlier differ slightly from this table's.
 
@@ -339,6 +340,57 @@ So, for neostandard-native:
   classes (`this.x = …`) or namespaces (properties assigned to them). This answers part of open decision 4 with data: for those two, tsc is not the better
   owner.
 - The other four need more than code filters, so they stay in ESLint (or for a later spike).
+
+### `no-unused-vars` through filtered tsc
+
+The residual rule with the most real findings that is not style (121, after the 1,605 emoji-table
+findings of `no-misleading-character-class` and 224 of `no-useless-escape`, whose ast-grep
+candidate misses regular expressions with more than one useless escape). Measured with
+neostandard's options: `args: 'none'`, `caughtErrors: 'none'`, `ignoreRestSiblings: true`,
+`vars: 'all'`. TypeScript reports neither parameters (`noUnusedParameters` stays off) nor catch
+bindings, so the options need no filter.
+
+What `filtered.mjs` does with TypeScript's diagnostics:
+- **Names.** TS6133 spans a whole import declaration or binding pattern when it holds one name,
+  so the name is taken from the message. TS6192, TS6198 and TS6199 cover a whole list; each name
+  in it is reported, as ESLint does. A JSDoc `@import` is not reported (ESLint does not read
+  JSDoc); the maintainer accepted reporting it as an improvement (2026-12-16), so it can be turned
+  on. `this.x = 1`, which TypeScript takes as declaring a property in a JS file, is not a variable.
+- **Placement.** ESLint reports a variable at its last write in the variable's own function scope
+  (the initializer counts), else at its declaration; ported from the rule, with the binding's
+  references found through the type checker, `export { a }` included.
+- **Ported from the rule.** A for-in or for-of target whose loop body starts with `return` counts
+  as used (`isForInOfRef`). A name with a rest sibling in its object pattern is not reported
+  (`hasRestSibling`). A destructured name starting with `_`, which TypeScript exempts and
+  neostandard does not, is checked from its references. A local `require` from `createRequire`
+  stays used when it is called (TypeScript reads such calls as module loads).
+
+| Round | Fixtures | Real | ESLint's tests (`--rules no-unused-vars`) |
+| --- | --- | --- | --- |
+| Diagnostics as reported, placed | 246/10/4 | 121/11/9 | 252/77/18 |
+| 1: names from the message | 246/1/4 | 121/4/9 | 252/42/18 |
+| 2: the three ports, the export and JSDoc fixes | 246/1/1 | 121/1/1 | 252/42/0 |
+
+What is left, labelled by the intent question (match ESLint, or a silent improvement):
+- **Real miss (1):** a file with `// @ts-nocheck`, which TypeScript does not check at all. Its
+  `/* eslint-disable */` turns ESLint off as well in a project; the referee ignores inline config.
+  Match: a file that opts out of checking.
+- **Real extra (1):** a static method tagged `@private` in JSDoc, unused. TypeScript takes the tag
+  as `private`. In the class ESLint does not cover (unused private members), which the maintainer
+  accepted as an improvement on 2026-12-16.
+- **Fixtures (1 and 1):** `catch (e) { var e = 1 }` and `catch (e) { for (var e of arr); }`, where a
+  `var` redeclares the catch binding; TypeScript reports the second, ESLint the first.
+- **ESLint's tests (42 of 252, none on real code):** ESLint's own rules for what is not a use.
+  30 are a variable that is only updated from itself (`a = a + 1`, `a++`, `a += 1`,
+  `x = x.concat(x)`), 4 a function that only calls itself, 7 unused rest elements
+  (`const { a, ...rest } = foo`), and 1 a `var` in a static block. TypeScript counts the first two
+  as uses. ESLint's reading is deliberate and catches dead code, so these are documented misses
+  ("close enough, documented"), not improvements. Covering them needs reads and writes per
+  reference, which is the scope model's work, not a filter's.
+
+So `no-unused-vars` meets the bar `no-undef` met: exact on real code except one opted-out file
+and one accepted class, with its gaps on ESLint's tests named. It is a candidate for decision 5,
+not shipped, and the counts stay at 129.
 
 The spike's every-rule-on-every-file design applies, so these are also the false positives each
 code would add on files about other rules. `filtered.json` holds the full output.

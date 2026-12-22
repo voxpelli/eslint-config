@@ -71,9 +71,46 @@ ESLint today):
 | 4 no: it goes back to being a spike | 123, or 124 | − its 6; + `no-const-assign` if a filtered tsc check takes it (exact) |
 | 4 yes, extended to a third owner that is not a port: the flow model | 132 | + `no-unreachable`, `no-fallthrough`, `array-callback-return`; not built yet: the owner's wiring, the unchecked-file guard and an evidence file |
 | 5 yes: "tsc first" stands for each rule that is exact | 130 | + `no-dupe-args` |
+| 5 yes, also for a rule that is close and documented | 131 | + `no-unused-vars` too: real code 120 of 121, one extra in a class the maintainer accepted; 42 of ESLint's 252 test findings missed, by ESLint's rules for what is not a use ([filtered tsc](native/experiments/tsc/README.md#no-unused-vars-through-filtered-tsc)) |
 | 5 no: tsc owns only `no-undef`, by its own decision | 128 | − `no-this-before-super` |
 
-The answers are independent: yes to both, the flow model included, gives 133.
+The answers are independent: yes to both, the flow model and `no-unused-vars` included, gives 134.
+
+The 25 residual rules by ESLint's findings with neostandard's options (one referee run,
+2026-12-22): the real corpus (5,110 files, unformatted, so the style rules lead) and the fixtures.
+
+<details>
+<summary>Residual rules by findings</summary>
+
+| Rule | Real | Fixtures |
+| --- | ---: | ---: |
+| `@stylistic/indent` | 285,159 | 7 |
+| `@stylistic/no-tabs` | 188,893 | 1 |
+| `no-misleading-character-class` | 1,605 | 0 |
+| `no-useless-escape` | 224 | 47 |
+| `no-unused-vars` | 121 | 246 |
+| `@stylistic/generator-star-spacing` | 89 | 5 |
+| `@stylistic/yield-star-spacing` | 72 | 1 |
+| `no-fallthrough` | 39 | 24 |
+| `no-unmodified-loop-condition` | 35 | 17 |
+| `n/no-deprecated-api` | 9 | 0 |
+| `array-callback-return` | 7 | 0 |
+| `constructor-super` | 2 | 2 |
+| `no-unexpected-multiline` | 2 | 11 |
+| `no-dupe-args` | 1 | 1 |
+| `n/process-exit-as-throw` | 0 | 0 |
+| `no-dupe-class-members` | 0 | 1 |
+| `no-dupe-keys` | 0 | 35 |
+| `no-import-assign` | 0 | 2 |
+| `no-invalid-regexp` | 0 | 0 |
+| `no-irregular-whitespace` | 0 | 34 |
+| `no-loss-of-precision` | 0 | 0 |
+| `no-obj-calls` | 0 | 4 |
+| `no-unreachable` | 0 | 26 |
+| `no-useless-backreference` | 0 | 0 |
+| `unicode-bom` | 0 | 1 |
+
+</details>
 
 ## Milestones
 

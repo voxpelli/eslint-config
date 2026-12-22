@@ -71,8 +71,249 @@ const atNextCase = (node, source) => {
   return { at: next.getStart(source), once: String(next.pos) };
 };
 
-/** @type {Record<string, { codes: number[], where?: (node: ts.Node) => boolean, place?: (node: ts.Node, source: ts.SourceFile) => { at: number, once: string }|undefined }>} */
+/** @typedef {{ at: number, once: string|undefined }} Placed */
+
+/**
+ * ESLint's variable scope: the nearest function, class field initializer or static block, or the
+ * file.
+ *
+ * @param {ts.Node} node
+ * @returns {ts.Node}
+ */
+const variableScopeOf = node => {
+  for (let current = node.parent; current; current = current.parent) {
+    if (ts.isFunctionLike(current) || ts.isClassStaticBlockDeclaration(current) || ts.isSourceFile(current)) return current;
+    if (ts.isPropertyDeclaration(current) && current.initializer && node.pos >= current.initializer.pos) return current;
+  }
+  return node.getSourceFile();
+};
+
+/**
+ * @param {ts.Node} node
+ * @returns {boolean} whether it is an object or array literal, which in a destructuring assignment is a pattern
+ */
+const isPatternLiteral = node => ts.isObjectLiteralExpression(node) || ts.isArrayLiteralExpression(node);
+
+/**
+ * Whether an identifier is written there: ESLint's `isWrite()` for its reference.
+ *
+ * @param {ts.Identifier} id
+ * @returns {boolean}
+ */
+const isWrite = id => {
+  /** @type {ts.Node} */
+  let node = id;
+  // Out through a destructuring pattern, to the declaration or assignment that holds it.
+  for (;;) {
+    const parent = node.parent;
+    if (ts.isBindingElement(parent) && parent.propertyName === node) return false;
+    const isDefault = ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && isPatternLiteral(parent.parent);
+    // A default value inside a destructuring assignment: `[a = 1] = x` reads nothing of `a`.
+    if (isDefault && parent.right === node) return false;
+    const passesThrough = ts.isParenthesizedExpression(parent) ||
+      (ts.isBindingElement(parent) && parent.name === node) ||
+      ts.isObjectBindingPattern(parent) || ts.isArrayBindingPattern(parent) ||
+      (ts.isShorthandPropertyAssignment(parent) && parent.name === node) ||
+      (ts.isPropertyAssignment(parent) && parent.initializer === node) ||
+      ts.isSpreadAssignment(parent) || ts.isSpreadElement(parent) ||
+      isPatternLiteral(parent) ||
+      (isDefault && parent.left === node && node !== id);
+    if (!passesThrough) break;
+    node = parent;
+  }
+  const parent = node.parent;
+  if (ts.isVariableDeclaration(parent) && parent.name === node) {
+    return parent.initializer !== undefined || ts.isForInStatement(parent.parent.parent) || ts.isForOfStatement(parent.parent.parent);
+  }
+  if (ts.isBinaryExpression(parent) && parent.left === node) return parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment;
+  if ((ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent)) && (parent.operator === ts.SyntaxKind.PlusPlusToken || parent.operator === ts.SyntaxKind.MinusMinusToken)) return true;
+  if ((ts.isForInStatement(parent) || ts.isForOfStatement(parent)) && parent.initializer === node) return true;
+  return false;
+};
+
+/** @type {WeakMap<ts.SourceFile, Map<ts.Symbol, ts.Identifier[]>>} */
+const identifiersBySymbol = new WeakMap();
+
+/**
+ * @param {ts.SourceFile} source
+ * @param {ts.TypeChecker} checker
+ * @returns {Map<ts.Symbol, ts.Identifier[]>} every identifier in the file, by the symbol it names
+ */
+const symbolsOf = (source, checker) => {
+  let map = identifiersBySymbol.get(source);
+  if (map) return map;
+  map = new Map();
+  /** @param {ts.Node} node */
+  const visit = node => {
+    if (ts.isIdentifier(node)) {
+      const parent = node.parent;
+      let symbol = checker.getSymbolAtLocation(node);
+      if (ts.isShorthandPropertyAssignment(parent) && parent.name === node) symbol = checker.getShorthandAssignmentValueSymbol(parent);
+      // `export { a }` and `export { a as b }` name the local binding, not the export.
+      if (ts.isExportSpecifier(parent) && (parent.propertyName ?? parent.name) === node && !parent.parent.parent.moduleSpecifier) symbol = checker.getExportSpecifierLocalTargetSymbol(parent);
+      if (symbol) map?.set(symbol, [...(map.get(symbol) ?? []), node]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  identifiersBySymbol.set(source, map);
+  return map;
+};
+
+/**
+ * The names a TypeScript unused-binding diagnostic covers: one for TS6133 and TS6196, every name
+ * of the list for TS6192, TS6198 and TS6199.
+ *
+ * @param {ts.Node} node
+ * @param {ts.Diagnostic} diagnostic
+ * @returns {ts.Identifier[]}
+ */
+const unusedNamesAt = (node, diagnostic) => {
+  const { code } = diagnostic;
+  if (code === 6133 || code === 6196) {
+    // `this.x = 1` in a JS file declares a property for TypeScript; it is not a variable.
+    if (ts.isIdentifier(node)) return ts.isPropertyAccessExpression(node.parent) ? [] : [node];
+    // On a single-name import or destructuring, the diagnostic spans the whole declaration or
+    // pattern; the message names the binding.
+    const name = /'([^']+)'/u.exec(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))?.[1];
+    /** @type {ts.Identifier|undefined} */
+    let found;
+    /** @param {ts.Node} child */
+    const find = child => {
+      if (found) return;
+      if (ts.isIdentifier(child) && child.text === name && ts.getNameOfDeclaration(/** @type {ts.Declaration} */ (child.parent)) === child) found = child;
+      else ts.forEachChild(child, find);
+    };
+    find(node);
+    return found ? [found] : [];
+  }
+  /** @type {ts.Identifier[]} */
+  const names = [];
+  /** @type {ts.Node} */
+  let list = node;
+  /** @type {Record<number, (n: ts.Node) => boolean>} */
+  const LISTS = {
+    '6192': n => ts.isImportDeclaration(n) || ts.isJSDocImportTag(n),
+    '6198': n => ts.isObjectBindingPattern(n) || ts.isArrayBindingPattern(n),
+    '6199': n => ts.isVariableDeclarationList(n),
+  };
+  const isList = LISTS[code] ?? (() => false);
+  while (list.parent && !isList(list)) list = list.parent;
+  if (!isList(list)) return [];
+  /** @param {ts.Node} child */
+  const collect = child => {
+    const owner = child.parent;
+    const declares = ts.isBindingElement(owner) || ts.isVariableDeclaration(owner) || ts.isImportClause(owner) || ts.isImportSpecifier(owner) || ts.isNamespaceImport(owner);
+    if (ts.isIdentifier(child) && declares && owner.name === child) names.push(child);
+    if (!ts.isExpression(child) || ts.isIdentifier(child)) ts.forEachChild(child, collect);
+  };
+  ts.forEachChild(list, collect);
+  return names;
+};
+
+/**
+ * ESLint's isForInOfRef: a for-in or for-of target whose loop body starts with `return` counts as
+ * used.
+ *
+ * @param {ts.Identifier} id
+ * @returns {boolean}
+ */
+const isForInOfReturn = id => {
+  /** @type {ts.Node} */
+  let target = id.parent;
+  while (ts.isParenthesizedExpression(target)) target = target.parent;
+  if (ts.isVariableDeclaration(target) && target.name === id) target = target.parent.parent;
+  if (!ts.isForInStatement(target) && !ts.isForOfStatement(target)) return false;
+  const body = ts.isBlock(target.statement) ? target.statement.statements[0] : target.statement;
+  return body !== undefined && ts.isReturnStatement(body);
+};
+
+/**
+ * ESLint's hasRestSibling: a property of an object pattern whose last element is a rest element.
+ *
+ * @param {ts.Identifier} id
+ * @returns {boolean}
+ */
+const hasRestSibling = id => {
+  const parent = id.parent;
+  if (ts.isBindingElement(parent) && parent.name === id && ts.isObjectBindingPattern(parent.parent)) {
+    return parent.parent.elements.at(-1)?.dotDotDotToken !== undefined;
+  }
+  if ((ts.isShorthandPropertyAssignment(parent) && parent.name === id) || (ts.isPropertyAssignment(parent) && parent.initializer === id)) {
+    const last = parent.parent.properties.at(-1);
+    return last !== undefined && ts.isSpreadAssignment(last);
+  }
+  return false;
+};
+
+/**
+ * Whether an identifier is read there: not a declaration's name and not only written.
+ *
+ * @param {ts.Identifier} id
+ * @returns {boolean}
+ */
+const isRead = id => {
+  const parent = id.parent;
+  // A declaration's own name is not a read; an export specifier's is (it exports the binding).
+  const declaresHere = ts.getNameOfDeclaration(/** @type {ts.Declaration} */ (parent)) === id && !ts.isShorthandPropertyAssignment(parent) && !ts.isPropertyAssignment(parent) && !ts.isExportSpecifier(parent);
+  // Compound assignments and updates also read; ESLint does not count a read for itself, nor does
+  // this spike (TypeScript does, which is a documented difference).
+  return !declaresHere && !isWrite(id);
+};
+
+/**
+ * no-unused-vars, for what TypeScript exempts and neostandard does not: a destructured name that
+ * starts with `_`.
+ *
+ * @param {ts.SourceFile} source
+ * @param {ts.TypeChecker} checker
+ * @returns {Placed[]}
+ */
+const underscoreUnused = (source, checker) => {
+  /** @type {Placed[]} */
+  const placed = [];
+  /** @param {ts.Node} node */
+  const visit = node => {
+    if (ts.isBindingElement(node) && ts.isIdentifier(node.name) && node.name.text.startsWith('_') && !ts.isParameter(ts.walkUpBindingElementsAndPatterns(node))) {
+      const symbol = checker.getSymbolAtLocation(node.name);
+      const identifiers = symbol ? symbolsOf(source, checker).get(symbol) ?? [] : [];
+      if (symbol && identifiers.every(id => !isRead(id))) {
+        const at = atLastWrite(node.name, source, checker);
+        if (at) placed.push(at);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return placed;
+};
+
+/**
+ * no-unused-vars: ESLint reports a variable at its last write in the variable's own function scope,
+ * or else at its first declaration.
+ *
+ * @param {ts.Identifier} name
+ * @param {ts.SourceFile} source
+ * @param {ts.TypeChecker} checker
+ * @returns {Placed|undefined}
+ */
+const atLastWrite = (name, source, checker) => {
+  const symbol = checker.getSymbolAtLocation(name);
+  if (!symbol) return { at: name.getStart(source), once: String(name.pos) };
+  const identifiers = symbolsOf(source, checker).get(symbol) ?? [name];
+  if (identifiers.some(id => isForInOfReturn(id) || hasRestSibling(id))) return;
+  // A local `require` that TypeScript reads as the module loader is still called.
+  if (name.text === 'require' && /\brequire\s*\(/u.test(source.text.slice(name.end))) return;
+  const scope = variableScopeOf(symbol.declarations?.[0] ?? name);
+  const writes = identifiers.filter(id => isWrite(id) && variableScopeOf(id) === scope);
+  const first = /** @type {ts.Node} */ (symbol.declarations?.[0] && ts.getNameOfDeclaration(symbol.declarations[0])) ?? name;
+  const at = writes.length ? writes.at(-1) : first;
+  return { at: /** @type {ts.Node} */ (at).getStart(source), once: `symbol:${first.pos}` };
+};
+
+/** @type {Record<string, { codes: number[], where?: (node: ts.Node) => boolean, place?: (node: ts.Node, source: ts.SourceFile, checker: ts.TypeChecker, diagnostic: ts.Diagnostic) => Placed|Placed[]|undefined, extra?: (source: ts.SourceFile, checker: ts.TypeChecker) => Placed[] }>} */
 const RULES = {
+  // (each rule may also add findings of its own per file: `extra`)
   // For comparison with the scope owner, which owns these now (ADR 0024).
   'no-class-assign': { codes: [2629] },
   'no-const-assign': { codes: [2588] },
@@ -87,6 +328,13 @@ const RULES = {
   'constructor-super': { codes: [2377, 2335, 17005] },
   'no-fallthrough': { codes: [7029], place: atNextCase },
   'no-unreachable': { codes: [7027] },
+  // neostandard: args 'none', caughtErrors 'none', ignoreRestSiblings, vars 'all'. TypeScript's
+  // noUnusedLocals reports neither parameters (noUnusedParameters is off) nor catch bindings.
+  'no-unused-vars': {
+    codes: [6133, 6196, 6192, 6198, 6199],
+    extra: underscoreUnused,
+    place: (node, source, checker, diagnostic) => unusedNamesAt(node, diagnostic).flatMap(name => atLastWrite(name, source, checker) ?? []),
+  },
 };
 
 /** @type {ts.CompilerOptions} */
@@ -99,6 +347,7 @@ const OPTIONS = {
   allowUnreachableCode: false,
   noEmit: true,
   noFallthroughCasesInSwitch: true,
+  noUnusedLocals: true,
   noResolve: true,
   target: ts.ScriptTarget.ESNext,
   types: [],
@@ -139,6 +388,20 @@ const checker = rules => given => {
       if (!source) continue;
       /** @type {Set<string>} */
       const once = new Set();
+      const typeChecker = program.getTypeChecker();
+      /**
+       * @param {string} rule
+       * @param {Placed[]} placed
+       */
+      const report = (rule, placed) => {
+        for (const { at, once: key } of placed) {
+          if (key !== undefined) {
+            if (once.has(`${rule}:${key}`)) continue;
+            once.add(`${rule}:${key}`);
+          }
+          findings.push({ file, line: source.getLineAndCharacterOfPosition(at).line + 1, rule });
+        }
+      };
       for (const diagnostic of [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]) {
         if (diagnostic.start === undefined) continue;
         for (const rule of rules) {
@@ -146,14 +409,13 @@ const checker = rules => given => {
           if (!codes.includes(diagnostic.code)) continue;
           const node = nodeAt(source, diagnostic.start);
           if (where && !where(node)) continue;
-          const placed = place ? place(node, source) : { at: diagnostic.start, once: undefined };
-          if (!placed) continue;
-          if (placed.once !== undefined) {
-            if (once.has(`${rule}:${placed.once}`)) continue;
-            once.add(`${rule}:${placed.once}`);
-          }
-          findings.push({ file, line: source.getLineAndCharacterOfPosition(placed.at).line + 1, rule });
+          const placed = place ? place(node, source, typeChecker, diagnostic) : { at: diagnostic.start, once: undefined };
+          report(rule, [placed ?? []].flat());
         }
+      }
+      for (const rule of rules) {
+        const extra = RULES[rule]?.extra;
+        if (extra) report(rule, extra(source, typeChecker));
       }
     }
   }
@@ -170,7 +432,7 @@ for (const [rule, { corpora }] of Object.entries(result)) {
   process.stdout.write(`${rule}\n`);
   for (const { agree, corpus, eslint, extra, missed } of corpora) {
     process.stdout.write(`  ${corpus.name}: ESLint ${eslint}, agree ${agree}, missed ${missed.length}, extra ${extra.length}\n`);
-    for (const { at } of [...missed.slice(0, 4).map(m => ({ at: `missed ${m.at}` })), ...extra.slice(0, 4).map(e => ({ at: `extra ${e.at}` }))]) process.stdout.write(`    ${at}\n`);
+    for (const { at } of [...missed.slice(0, Number(process.env.SHOW ?? 4)).map(m => ({ at: `missed ${m.at}` })), ...extra.slice(0, Number(process.env.SHOW ?? 4)).map(e => ({ at: `extra ${e.at}` }))]) process.stdout.write(`    ${at}\n`);
   }
 }
 process.stdout.write(`(${Math.round((performance.now() - started) / 1000)} s)\n`);
